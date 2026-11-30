@@ -31,10 +31,19 @@ const cardsData = [
         title: "Valid ID | B2B",
         subtitle: "Created Nov 25, 2026",
         description: "Create a photocopy-style valid ID layout with its front and back arranged on a single page, ready for printing.",
-        category: "Photocopy",
+        category: "Document",
         cover: "Assets/ValidID_Cover.webp",
         logo: "V",
         href: "Valid_ID.html"
+    },
+       {
+        title: "Document Cleanup",
+        subtitle: "Created Nov 30, 2026",
+        description: "Clean up and organize document layouts for printing.",
+        category: "Document",
+        cover: "Assets/DocumentCleanup_Cover.webp",
+        logo: "DC",
+        href: "Document_Cleanup.html"
     }
 ];
 
