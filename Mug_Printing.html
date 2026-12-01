@@ -416,12 +416,17 @@
     .printer-paper-row { display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; align-items:center; }
     .printer-paper-row .static-label { flex-grow:0; padding:0; }
     .printer-paper-row .select-wrapper { width:100%; min-width:0; }
-    .dimension-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; }
-    .dimension-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
-    .dimension-label { color:var(--text-muted); font-size:.7rem; font-weight:600; }
-    .dimension-input { width:100%; min-width:0; gap:5px; }
+    /* Image and Dimension use one shared label/control row for consistent alignment. */
+    .frame-image-control,
+    .frame-dimension-control { display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; align-items:center; width:100%; }
+    .frame-image-control { margin:0 0 12px; }
+    .frame-image-heading { color:#fff; margin:0; }
+    .frame-image-control .segmented-control { display:flex; width:100%; min-width:0; box-sizing:border-box; }
+    .frame-image-control .segmented-control button { flex:1 1 0; min-width:0; }
+    .dimension-heading { display:flex; align-items:center; margin:0; color:var(--text-muted); font-size:.7rem; font-weight:650; line-height:18px; }
+    .dimension-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; min-width:0; }
+    .dimension-input { display:flex; width:100%; min-width:0; gap:0; }
     .dimension-input input { width:100%; min-width:0; flex:1 1 auto; height:30px; padding:4px 5px; }
-    .dimension-input span { color:var(--text-muted); font-size:.68rem; font-weight:600; }
 
     .segmented-control {
         display: flex; background: var(--bg-workspace); border: 1px solid var(--border);
@@ -914,9 +919,6 @@
     .crop-mini-reset { width:23px; height:23px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); cursor:pointer; }
     .crop-mini-reset svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
     .crop-mini-reset:hover { background:var(--bg-workspace); color:var(--primary); }
-    .crop-apply-all { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid var(--border); border-radius:7px; background:var(--bg-workspace); cursor:pointer; min-height:44px; }
-    .crop-apply-all input { accent-color:var(--primary); flex:0 0 auto; width:16px; height:16px; }
-    .crop-apply-all strong { display:block; color:var(--text-main); font-size:.75rem; }
     .crop-footer { display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-shrink:0; padding-top:2px; }
     .crop-footer .btn { min-height:40px; padding:8px 13px; }
     .crop-undo-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
@@ -1170,6 +1172,178 @@
     #captureArea { transform:none!important; width:auto!important; height:auto!important; }
 }
 
+
+
+/* Align the workspace toolbar with the sidebar headers. */
+.sidebar > .header,
+.right-sidebar > .header {
+    height:54px;
+    min-height:54px;
+    padding-top:0;
+    padding-bottom:0;
+    box-sizing:border-box;
+}
+.workspace-topbar {
+    height:54px;
+    min-height:54px;
+    padding:0 16px;
+    box-sizing:border-box;
+}
+.toolbar-spacer { min-width:0; min-height:1px; }
+
+/* Stack spacing directly beneath alignment, matching the inspector hierarchy. */
+.alignment-spacing-grid {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:14px;
+    margin-bottom:14px;
+}
+.alignment-spacing-grid .alignment-block {
+    min-width:0;
+    margin-bottom:0;
+}
+.alignment-spacing-grid .alignment-block .setting-label,
+.spacing-block > .setting-label {
+    display:block;
+    margin:0 0 8px;
+}
+.alignment-spacing-grid .alignment-row {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+}
+.alignment-spacing-grid .alignment-group {
+    min-width:0;
+}
+.spacing-block { min-width:0; position:relative; }
+.spacing-heading-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+.spacing-heading-row > .setting-label { display:block; margin:0; }
+.spacing-settings-btn { width:30px; height:30px; display:grid; place-items:center; padding:0; border:0; border-radius:5px; background:transparent; color:#fff; cursor:pointer; transition:opacity .15s; }
+.spacing-settings-btn:hover,.spacing-settings-btn[aria-expanded="true"] { background:transparent; border:0; color:#fff; opacity:.78; }
+.spacing-settings-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.spacing-settings-btn svg { width:17px; height:17px; stroke:#fff; fill:none; }
+.spacing-popover { position:fixed; z-index:2100; top:12px; left:12px; width:250px; max-width:calc(100vw - 24px); padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-panel); box-shadow:0 14px 34px rgba(0,0,0,.38); display:grid; gap:11px; }
+.spacing-popover[hidden] { display:none; }
+.spacing-popover-head { display:flex; align-items:center; justify-content:space-between; color:var(--text-main); font-size:.73rem; font-weight:650; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.spacing-popover-field { display:grid; grid-template-columns:minmax(0,1fr) 84px; align-items:center; gap:10px; color:var(--text-muted); font-size:.68rem; font-weight:650; }
+.spacing-popover-field input,.spacing-popover-field select { width:100%; min-width:0; height:30px; padding:4px 7px; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); color:var(--text-main); font-size:.72rem; }
+.spacing-popover-note { color:var(--text-muted); font-size:.62rem; line-height:1.45; }
+.spacing-popover-close { width:24px; height:24px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer; }
+.spacing-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+.spacing-input-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)) 30px;
+    align-items:center;
+    gap:7px;
+    width:100%;
+}
+.spacing-number-control {
+    display:grid;
+    grid-template-columns:14px minmax(0,1fr);
+    align-items:center;
+    gap:4px;
+    min-width:0;
+    height:30px;
+}
+.spacing-number-control svg {
+    display:block;
+    width:14px;
+    height:14px;
+    color:var(--text-muted);
+}
+.spacing-number-control input {
+    width:100%;
+    min-width:0;
+    height:30px;
+    padding:2px 4px;
+    border:1px solid var(--border);
+    border-radius:4px;
+    background:var(--input-bg);
+    color:var(--text-main);
+    text-align:center;
+    font-size:.78rem;
+    font-weight:650;
+    outline:none;
+}
+.spacing-number-control input:focus { border-color:var(--primary); }
+
+/* Drag horizontally on numeric values to adjust them like Figma. */
+.scrub-input {
+    cursor:ew-resize!important;
+    user-select:none;
+    -webkit-user-select:none;
+    font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;
+}
+.scrub-input:focus {
+    cursor:text!important;
+    user-select:text;
+    -webkit-user-select:text;
+}
+.scrub-input::-webkit-inner-spin-button,
+.scrub-input::-webkit-outer-spin-button {
+    -webkit-appearance:none;
+    margin:0;
+}
+.setting-value-wrapper input.scrub-input { cursor:ew-resize!important; }
+@media(max-width:360px) {
+    .alignment-spacing-grid { gap:12px; }
+}
+
+
+/* Document Cleanup-style anchored Edit popover. */
+.workspace-topbar { position:relative; z-index:300; overflow:visible; }
+.mug-edit-anchor { position:relative; display:inline-flex; align-items:center; z-index:450; }
+.mug-edit-toggle svg { width:14px; height:14px; }
+.mug-edit-toggle.active { border-color:var(--primary); color:var(--primary-hover); background:rgba(37,99,235,.1); }
+.mug-edit-toggle:disabled { opacity:.38; cursor:not-allowed; }
+.mug-edit-popover { position:absolute; top:calc(100% + 8px); right:0; display:none; z-index:950; min-width:0; }
+.mug-edit-popover.open { display:block; animation:mug-edit-pop-in .14s ease-out; }
+@keyframes mug-edit-pop-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.mug-edit-panel { width:min(330px,calc(100vw - 28px)); max-height:min(76vh,560px); display:flex; flex-direction:column; gap:12px; padding:14px; overflow:hidden; border:1px solid var(--border); border-radius:9px; background:var(--bg-panel); color:var(--text-main); box-shadow:0 14px 38px rgba(0,0,0,.42); }
+.mug-edit-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:0 0 auto; padding:0 0 10px; border-bottom:1px solid var(--border); }
+.mug-edit-head h2 { font-size:.83rem; font-weight:700; letter-spacing:-.01em; }
+.mug-edit-sub { margin-top:3px; max-width:245px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-muted); font-size:.64rem; }
+.mug-edit-close { width:27px; height:27px; flex:0 0 27px; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:20px; line-height:1; cursor:pointer; }
+.mug-edit-close:hover { background:var(--hover-bg); color:var(--text-main); }
+.mug-edit-settings { min-width:0; min-height:0; max-height:calc(min(76vh,560px) - 100px); overflow-y:auto; padding:0 4px 2px 0; scrollbar-width:thin; }
+.mug-edit-apply-all { display:flex; align-items:flex-start; gap:9px; padding:9px 10px; margin:0 0 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-workspace); cursor:pointer; }
+.mug-edit-apply-all input { width:15px; height:15px; flex:0 0 15px; margin-top:1px; accent-color:var(--primary); cursor:pointer; }
+.mug-edit-apply-all span { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.mug-edit-apply-all strong { color:var(--text-main); font-size:.7rem; font-weight:650; }
+.mug-edit-apply-all small { color:var(--text-muted); font-size:.62rem; line-height:1.4; }
+.crop-tool-btn svg { width:14px; height:14px; }
+
+.mug-edit-range { margin-bottom:13px; }
+.mug-edit-range-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:27px; margin-bottom:2px; }
+.mug-edit-range-head label { color:var(--text-main); font-size:.72rem; font-weight:650; }
+.mug-edit-value-tools { display:flex; align-items:center; gap:5px; color:var(--text-muted); }
+.mug-edit-value-tools output { min-width:38px; text-align:right; font-size:.68rem; font-variant-numeric:tabular-nums; }
+.mug-edit-reset { width:21px; height:21px; flex:0 0 21px; display:grid; place-items:center; padding:0; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; }
+.mug-edit-reset:hover { background:var(--hover-bg); color:var(--primary); }
+.mug-edit-reset svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; }
+.mug-edit-slider { width:100%; height:22px; margin:6px 0 2px; appearance:none; background:transparent; outline:none; cursor:pointer; }
+.mug-edit-slider::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:linear-gradient(to right,var(--primary) 0 var(--range-progress,50%),#737987 var(--range-progress,50%) 100%); }
+.mug-edit-slider::-moz-range-track { height:4px; border-radius:999px; background:#737987; }
+.mug-edit-slider::-moz-range-progress { height:4px; border-radius:999px; background:var(--primary); }
+.mug-edit-slider::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-4px; border:0; border-radius:50%; background:var(--primary); }
+.mug-edit-slider::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:var(--primary); }
+.mug-edit-footer { display:flex; justify-content:flex-end; flex:0 0 auto; padding-top:9px; border-top:1px solid var(--border); }
+.mug-edit-reset-all { height:29px; padding:0 10px; border:1px solid var(--border); border-radius:5px; background:var(--bg-workspace); color:var(--text-muted); font-size:.68rem; font-weight:650; cursor:pointer; }
+.mug-edit-reset-all:hover { border-color:var(--primary); background:var(--hover-bg); color:var(--text-main); }
+@media(max-width:680px) { .mug-edit-popover { right:-8px; } .mug-edit-panel { width:min(310px,calc(100vw - 20px)); } }
+
+
+
+/* Compact keyboard shortcut rows and keep the edit-wide checkbox under the sliders. */
+.shortcut-row { grid-template-columns:max-content minmax(0,1fr); gap:7px; }
+.shortcut-keys { gap:2px; }
+.shortcut-keys kbd { min-width:20px; padding:3px 4px; }
+.paper-size-control .select-wrapper select,
+.paper-size-control .select-wrapper select option { color:var(--text-muted) !important; }
+.mug-edit-apply-all { align-items:center; gap:8px; padding:5px 2px 0; margin:0; border:0; border-radius:0; background:transparent; }
+.mug-edit-apply-all input { margin:0; }
+.mug-edit-apply-all strong { color:var(--text-muted); font-size:.68rem; font-weight:600; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1244,22 +1418,52 @@
     <!-- ============ CENTER WORKSPACE ============ -->
     <div class="workspace" id="workspaceArea">
         <div class="workspace-topbar" role="toolbar" aria-label="Canvas controls">
-            <div class="toolbar-group toolbar-tools-left topbar-spacing-controls" aria-label="Spacing controls">
-                <span class="topbar-spacing-title">Spacing</span>
-                <label class="topbar-number-control" title="Horizontal page inset" aria-label="Horizontal spacing">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4-4"/></svg>
-                    <input type="number" id="numGapH" min="0" max="200" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Horizontal spacing">
-                </label>
-                <label class="topbar-number-control" title="Vertical gap between mug frames" aria-label="Vertical spacing">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
-                    <input type="number" id="numGapV" min="0" max="200" step="1" value="8" oninput="updateLayoutSettings()" aria-label="Vertical spacing">
-                </label>
+            <div class="toolbar-group toolbar-tools-left" aria-label="Image tools">
+                <button type="button" class="tool-btn crop-tool-btn" id="cropBtn" title="Crop selected layer (C)" aria-label="Crop selected layer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12a3 3 0 0 0 3 3h12"/><path d="M18 21V9a3 3 0 0 0-3-3H3"/></svg>Crop
+                </button>
             </div>
             <div class="toolbar-group topbar-actions" aria-label="Canvas zoom">
                 <button type="button" class="tool-btn zoom-step-btn" id="zoomOutBtn" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
                 <span class="zoom-readout" id="zoomLevelLabel">100%</span>
                 <button type="button" class="tool-btn zoom-step-btn" id="zoomInBtn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
                 <button type="button" class="tool-btn" id="fitZoomBtn" title="Fit canvas (Ctrl + 0)">Fit</button>
+                <div class="mug-edit-anchor" id="editMenuAnchor">
+                    <button type="button" class="tool-btn mug-edit-toggle" id="editToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" title="Edit selected image (E)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Edit
+                    </button>
+                    <div class="mug-edit-popover" id="editorModal" role="dialog" aria-modal="false" aria-label="Image adjustments" aria-hidden="true">
+                        <section class="mug-edit-panel">
+                            <div class="mug-edit-head">
+                                <div><h2>Edit Image</h2><div class="mug-edit-sub" id="editTargetName">Adjust selected mug images</div></div>
+                                <button type="button" class="mug-edit-close" id="closeEditorBtn" aria-label="Close edit panel" title="Close">×</button>
+                            </div>
+                            <div class="mug-edit-settings">
+                                <div class="mug-edit-range">
+                                    <div class="mug-edit-range-head"><label for="editBrightness">Brightness</label><div class="mug-edit-value-tools"><output id="editBrightnessValue">100%</output><button class="mug-edit-reset" type="button" data-edit-reset="brightness" title="Reset brightness" aria-label="Reset brightness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                                    <input class="mug-edit-slider" type="range" id="editBrightness" min="0" max="200" value="100">
+                                </div>
+                                <div class="mug-edit-range">
+                                    <div class="mug-edit-range-head"><label for="editContrast">Contrast</label><div class="mug-edit-value-tools"><output id="editContrastValue">100%</output><button class="mug-edit-reset" type="button" data-edit-reset="contrast" title="Reset contrast" aria-label="Reset contrast"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                                    <input class="mug-edit-slider" type="range" id="editContrast" min="0" max="200" value="100">
+                                </div>
+                                <div class="mug-edit-range">
+                                    <div class="mug-edit-range-head"><label for="editHue">Hue</label><div class="mug-edit-value-tools"><output id="editHueValue">0°</output><button class="mug-edit-reset" type="button" data-edit-reset="hue" title="Reset hue" aria-label="Reset hue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                                    <input class="mug-edit-slider" type="range" id="editHue" min="0" max="360" value="0">
+                                </div>
+                                <div class="mug-edit-range" style="margin-bottom:4px">
+                                    <div class="mug-edit-range-head"><label for="editSaturation">Saturation</label><div class="mug-edit-value-tools"><output id="editSaturationValue">100%</output><button class="mug-edit-reset" type="button" data-edit-reset="saturation" title="Reset saturation" aria-label="Reset saturation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                                    <input class="mug-edit-slider" type="range" id="editSaturation" min="0" max="200" value="100">
+                                </div>
+                            </div>
+                            <label class="mug-edit-apply-all" for="editApplyAll">
+                                <input type="checkbox" id="editApplyAll">
+                                <strong>Apply to all layout</strong>
+                            </label>
+                            <div class="mug-edit-footer"><button type="button" class="mug-edit-reset-all" id="resetEditChangesBtn">Reset changes</button></div>
+                        </section>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="workspace-canvas" id="workspaceCanvas">
@@ -1323,8 +1527,9 @@
 
             <!-- SPACING & BORDER -->
             <details open id="acc-layout">
-                <summary>Border &amp; Alignment</summary>
+                <summary>Spacing &amp; Border</summary>
                 <div class="details-content">
+                    <div class="alignment-spacing-grid">
                     <div class="alignment-block">
                         <span class="setting-label">Alignment</span>
                         <div class="alignment-row">
@@ -1340,17 +1545,42 @@
                             </div>
                         </div>
                     </div>
+                    <div class="spacing-block">
+                        <div class="spacing-heading-row">
+                            <span class="setting-label">Spacing</span>
+                        </div>
+                        <div class="spacing-input-grid">
+                            <label class="spacing-number-control" title="Horizontal spacing" aria-label="Horizontal spacing">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4-4"/></svg>
+                                <input class="scrub-input" type="number" id="numGapH" min="0" max="200" step="1" data-scrub-step="1" value="0" oninput="updateLayoutSettings('spacing')" aria-label="Horizontal spacing" title="Drag left or right to adjust · Shift for 10×">
+                            </label>
+                            <label class="spacing-number-control" title="Vertical spacing" aria-label="Vertical spacing">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
+                                <input class="scrub-input" type="number" id="numGapV" min="0" max="200" step="1" data-scrub-step="1" value="8" oninput="updateLayoutSettings('spacing')" aria-label="Vertical spacing" title="Drag left or right to adjust · Shift for 10×">
+                            </label>
+                            <button type="button" class="spacing-settings-btn" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingSettingsPopover">
+                                <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
+                            </button>
+                        </div>
+                        <div class="spacing-popover" id="spacingSettingsPopover" hidden>
+                            <div class="spacing-popover-head"><strong>Spacing settings</strong><button type="button" class="spacing-popover-close" id="spacingSettingsClose" aria-label="Close spacing settings">×</button></div>
+                            <label class="spacing-popover-field" for="spacingPresetSelect"><span>Spacing preset</span><select id="spacingPresetSelect" aria-label="Spacing preset"><option value="default" selected>Default</option><option value="none">No spacing</option><option value="between">Space between</option></select></label>
+                            <label class="spacing-popover-field" for="spacingShiftIncrement"><span>Shift increment</span><input type="number" id="spacingShiftIncrement" min="1" max="1000" step="1" value="10" inputmode="numeric" aria-label="Shift increment"></label>
+                            <div class="spacing-popover-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</div>
+                        </div>
+                    </div>
+                    </div>
                     
                     <div class="border-controls">
                         <div class="border-heading-row"><span class="setting-label border-label">Border</span></div>
                         <div class="border-input-row">
                             <label class="border-number-control" title="Border width">
                                 <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/><path d="M2 8h12" stroke-width="2.6"/></svg>
-                                <div class="setting-value-wrapper"><input type="number" id="numBorderW" min="0" max="30" step="0.1" value="1" oninput="updateLayoutSettings()" aria-label="Border width" title="Shift + ↑/↓ changes by 10"></div>
+                                <div class="setting-value-wrapper"><input class="scrub-input" type="number" id="numBorderW" min="0" max="30" step="0.1" data-scrub-step="0.1" value="1" oninput="updateLayoutSettings()" aria-label="Border width" title="Shift + ↑/↓ changes by 10"></div>
                             </label>
                             <label class="border-number-control" title="Border corner radius">
                                 <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 14V8a6 6 0 0 1 6-6h6"/></svg>
-                                <div class="setting-value-wrapper"><input type="number" id="numBorderR" min="0" max="200" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Border radius" title="Shift + ↑/↓ changes by 10"></div>
+                                <div class="setting-value-wrapper"><input class="scrub-input" type="number" id="numBorderR" min="0" max="200" step="1" data-scrub-step="1" value="0" oninput="updateLayoutSettings()" aria-label="Border radius" title="Shift + ↑/↓ changes by 10"></div>
                             </label>
                             <button type="button" class="border-settings-btn" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
@@ -1377,21 +1607,18 @@
                 <summary>Adjust Layout</summary>
                 <div class="details-content">
                     <div id="frameControls">
-                        <div class="input-group" style="margin-bottom:12px;">
-                            <div class="static-label">Image</div>
-                            <div class="segmented-control" style="width:150px;">
+                        <div class="frame-image-control">
+                            <div class="dimension-heading frame-image-heading">Image</div>
+                            <div class="segmented-control" role="group" aria-label="Image fit mode">
                                 <button id="fitFill" type="button" onclick="setFit('cover')">Fill</button>
                                 <button id="fitFit" type="button" onclick="setFit('contain')">Fit</button>
                             </div>
                         </div>
-                        <div class="dimension-row">
-                            <div class="dimension-field">
-                                <label class="dimension-label" for="frameW">Width</label>
-                                <div class="input-wrapper dimension-input"><input type="number" id="frameW" step="0.01" min="1" max="8.5" value="8" oninput="applyFrameInputs()"><span>in</span></div>
-                            </div>
-                            <div class="dimension-field">
-                                <label class="dimension-label" for="frameH">Height</label>
-                                <div class="input-wrapper dimension-input"><input type="number" id="frameH" step="0.01" min="0.5" max="13" value="3.74" oninput="applyFrameInputs()"><span>in</span></div>
+                        <div class="frame-dimension-control">
+                            <div class="dimension-heading">Dimension</div>
+                            <div class="dimension-row">
+                                <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameW" step="0.01" min="1" max="8.5" data-scrub-step="0.01" value="8" oninput="applyFrameInputs()" aria-label="Width in inches" title="Drag left or right to adjust"></div>
+                                <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameH" step="0.01" min="0.5" max="13" data-scrub-step="0.01" value="3.74" oninput="applyFrameInputs()" aria-label="Height in inches" title="Drag left or right to adjust"></div>
                             </div>
                         </div>
                     </div>
@@ -1451,11 +1678,6 @@
                 <div class="crop-settings">
                     <div><label class="crop-setting-label" for="cropAspectSelect">Crop mode</label><select id="cropAspectSelect" class="crop-mode-select" onchange="setCropAspect(this.value)"><option value="image">Original Image</option><option value="free">Free Form</option></select></div>
                     <div id="cropZoomRow" class="crop-adjust-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropZoomSlider" style="margin:0">Zoom</label><span class="crop-adjust-value" id="cropZoomValue">1×</span></div><input class="crop-zoom-slider" type="range" id="cropZoomSlider" min="1" max="4" step="0.05" value="1" oninput="onCropZoomInput(this.value)"></div>
-                    <div class="crop-adjust-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropBrightness" style="margin:0">Brightness</label><span class="crop-adjust-value" id="cropBrightnessValue">100%</span></div><input class="crop-adjust-slider" type="range" id="cropBrightness" min="0" max="200" value="100" oninput="updateCropAdjustments()"></div>
-                    <div class="crop-adjust-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropContrast" style="margin:0">Contrast</label><span class="crop-adjust-value" id="cropContrastValue">100%</span></div><input class="crop-adjust-slider" type="range" id="cropContrast" min="0" max="200" value="100" oninput="updateCropAdjustments()"></div>
-                    <div class="crop-adjust-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropHue" style="margin:0">Hue</label><span class="crop-adjust-value" id="cropHueValue">0°</span></div><input class="crop-adjust-slider" type="range" id="cropHue" min="0" max="360" value="0" oninput="updateCropAdjustments()"></div>
-                    <div class="crop-adjust-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropSaturation" style="margin:0">Saturation</label><span class="crop-adjust-value" id="cropSaturationValue">100%</span></div><input class="crop-adjust-slider" type="range" id="cropSaturation" min="0" max="200" value="100" oninput="updateCropAdjustments()"></div>
-                    <label class="crop-apply-all"><input type="checkbox" id="cropApplyAll"><strong>Apply to all</strong></label>
                 </div>
             </div>
             <div class="crop-footer">
@@ -1494,7 +1716,8 @@
       </section>
       <section class="shortcut-group" aria-labelledby="shortcuts-tools-title">
         <h3 id="shortcuts-tools-title">Editing &amp; export</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Edit selected image</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Crop selected layer</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image adjustments</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
       </section>
@@ -1531,7 +1754,7 @@
     const MAX_LAYERS_PER_PAGE = 3;
 
     const settings = {
-        gapH: 0, gapV: 2.1, borderW: 1, borderR: 0,
+        gapH: 0, gapV: 2.1, spacePreset: 'default', borderW: 1, borderR: 0,
         borderStyle: 'solid', borderPosition: 'inside', borderC: '#9CA3AF',
         alignH: 'center', alignV: 'top', safeZone: true, theme: 'dark',
         paperSize: 'a4', frameW: DEFAULT_FRAME.wIn, frameH: DEFAULT_FRAME.hIn, frameFit: DEFAULT_FRAME.fit
@@ -1655,6 +1878,8 @@
         document.getElementById('numGapV').value = Math.round((settings.gapV || 0) * MM_TO_PX);
         document.getElementById('numBorderW').value = Number(settings.borderW ?? 1);
         document.getElementById('numBorderR').value = Number(settings.borderR ?? 0);
+        const spacingPreset = document.getElementById('spacingPresetSelect');
+        if (spacingPreset) spacingPreset.value = ['default','none','between'].includes(settings.spacePreset) ? settings.spacePreset : 'default';
         document.getElementById('borderStyleSelect').value = settings.borderStyle || 'solid';
         document.getElementById('borderPositionSelect').value = settings.borderPosition || 'inside';
         document.getElementById('borderColorPicker').value = settings.borderC || '#9CA3AF';
@@ -1665,13 +1890,30 @@
         syncAlignmentControls();
     }
     function loadSettings() {
-        try { const raw = localStorage.getItem('mug_settings'); if (raw) Object.assign(settings, JSON.parse(raw)); } catch (e) {}
+        try {
+            const raw = localStorage.getItem('mug_settings');
+            if (raw) Object.assign(settings, JSON.parse(raw));
+            // One-time migration from the previous forced Space between default
+            // back to Mug Printing's ordinary default gap (0 mm horizontal, 2.1 mm vertical).
+            // One-time migration to the requested default preset and alignment.
+            // Older builds could leave Space between selected as the initial layout.
+            if (localStorage.getItem('mug_spacing_default_v4') !== '1') {
+                settings.spacePreset = 'default';
+                settings.gapH = 0;
+                settings.gapV = 2.1;
+                settings.alignH = 'center';
+                settings.alignV = 'top';
+                localStorage.setItem('mug_spacing_default_v4', '1');
+                saveSettings();
+            }
+        } catch (e) {}
         if (!['left','center','right'].includes(settings.alignH)) settings.alignH = 'center';
         if (!['top','center','bottom'].includes(settings.alignV)) settings.alignV = 'top';
         if (!['solid','dashed','dotted'].includes(settings.borderStyle)) settings.borderStyle = 'solid';
         if (!['inside','outside'].includes(settings.borderPosition)) settings.borderPosition = 'inside';
         if (!Number.isFinite(Number(settings.gapH))) settings.gapH = 0;
         if (!Number.isFinite(Number(settings.gapV))) settings.gapV = 2.1;
+        if (!['default','none','between'].includes(settings.spacePreset)) settings.spacePreset = 'default';
         if (!Number.isFinite(Number(settings.borderW))) settings.borderW = 1;
         if (!Number.isFinite(Number(settings.borderR))) settings.borderR = 0;
         // Migrate the old nearly invisible default stroke to a clear 1 px border.
@@ -1741,6 +1983,120 @@
         document.addEventListener('change',e=>{if(!inEditor(e.target)||skip(e.target)||e.target===fileInput)return;beginUndoCapture(250);},true);
     }
 
+    /* ============ FLOATING IMAGE ADJUSTMENTS (Document Cleanup pattern) ============ */
+    const DEFAULT_IMAGE_ADJUSTMENTS = {brightness:100,contrast:100,hue:0,saturation:100};
+    let imageEditSession = null;
+    let imageEditCommitPromise = Promise.resolve();
+    function imageFilterString(values){return `brightness(${values.brightness}%) contrast(${values.contrast}%) hue-rotate(${values.hue}deg) saturate(${values.saturation}%)`;}
+    function getEditTargets(){return layers.filter(layer=>selectedIds.has(layer.id));}
+    function updateEditButtonState(){const button=document.getElementById('editToggleBtn');if(button)button.disabled=!getEditTargets().length;}
+    function updateEditPanelControls(){
+      if(!imageEditSession)return;
+      const v=imageEditSession.values;
+      [['brightness','%'],['contrast','%'],['hue','°'],['saturation','%']].forEach(([key,unit])=>{
+        const input=document.getElementById('edit'+key.charAt(0).toUpperCase()+key.slice(1));
+        const output=document.getElementById('edit'+key.charAt(0).toUpperCase()+key.slice(1)+'Value');
+        if(input){input.value=v[key];updateRangeProgress(input)}
+        if(output)output.textContent=String(v[key])+unit;
+      });
+    }
+    function updateEditScopeLabel(){
+      if(!imageEditSession)return;
+      const label=document.getElementById('editTargetName');
+      const targets=layers.filter(layer=>imageEditSession.layerIds.includes(layer.id));
+      if(imageEditSession.applyToAll){
+        label.textContent=`Entire layout · ${targets.length} mug layer${targets.length===1?'':'s'}`;
+      }else{
+        const names=targets.map(layer=>layer.name).filter(Boolean);
+        label.textContent=targets.length===1?(names[0]||'Selected mug'):`${targets.length} selected mug images`;
+      }
+    }
+    async function openEditPopover(targetLayerId=null){
+      if(imageEditSession)await closeEditPopover();
+      else await imageEditCommitPromise;
+      const targetLayer=targetLayerId?layers.find(layer=>layer.id===targetLayerId):null;
+      const targets=targetLayer?[targetLayer]:getEditTargets();
+      if(!targets.length){toast('Select a mug layer first.');return;}
+      const baseLayerIds=targets.map(layer=>layer.id);
+      const values={...DEFAULT_IMAGE_ADJUSTMENTS};
+      imageEditSession={
+        baseLayerIds,
+        layerIds:[...baseLayerIds],
+        baseSources:new Map(layers.map(layer=>[layer.id,layer.imgSrc])),
+        values,applyToAll:false,changed:false,closing:false
+      };
+      document.getElementById('editApplyAll').checked=false;
+      updateEditScopeLabel();
+      updateEditPanelControls();
+      const panel=document.getElementById('editorModal');panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+      const button=document.getElementById('editToggleBtn');button.classList.add('active');button.setAttribute('aria-expanded','true');
+      document.getElementById('closeEditorBtn').focus();
+    }
+    function setEditApplyToAll(checked){
+      if(!imageEditSession||imageEditSession.closing)return;
+      imageEditSession.applyToAll=!!checked;
+      imageEditSession.layerIds=checked?layers.map(layer=>layer.id):[...imageEditSession.baseLayerIds];
+      updateEditScopeLabel();
+      renderCanvas();
+    }
+    function previewEditPopover(){
+      if(!imageEditSession||imageEditSession.closing)return;
+      beginUndoCapture(30000);
+      imageEditSession.changed=true;
+      updateEditPanelControls();
+      renderCanvas();
+    }
+    async function makeFilteredImage(src,values){
+      const neutral=values.brightness===100&&values.contrast===100&&values.hue===0&&values.saturation===100;
+      if(neutral)return src;
+      const image=new Image();image.src=src;
+      if(image.decode)await image.decode();else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;});
+      const canvas=document.createElement('canvas');canvas.width=image.naturalWidth||image.width;canvas.height=image.naturalHeight||image.height;
+      const context=canvas.getContext('2d');context.filter=imageFilterString(values);context.drawImage(image,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL('image/jpeg',.94);
+    }
+    function closeEditPopover(){
+      const session=imageEditSession;
+      const panel=document.getElementById('editorModal'),button=document.getElementById('editToggleBtn');
+      panel.classList.remove('open');panel.setAttribute('aria-hidden','true');button.classList.remove('active');button.setAttribute('aria-expanded','false');
+      if(!session)return imageEditCommitPromise;
+      if(!session.changed){imageEditSession=null;return Promise.resolve();}
+      if(session.closing)return imageEditCommitPromise;
+      session.closing=true;button.disabled=true;
+      imageEditCommitPromise=(async()=>{
+        try{
+          const rendered=await Promise.all(session.layerIds.map(async id=>({id,src:await makeFilteredImage(session.baseSources.get(id),session.values)})));
+          rendered.forEach(item=>{const layer=layers.find(l=>l.id===item.id);if(layer)layer.imgSrc=item.src;});
+          imageEditSession=null;
+          renderLayerList();renderCanvas();updateFrameControls();
+          finalizeUndoCapture();
+        }catch(error){
+          console.error('Image adjustments failed:',error);
+          imageEditSession=null;finalizeUndoCapture();renderCanvas();
+          toast('Could not apply image adjustments.');
+        }finally{button.disabled=!getEditTargets().length;}
+      })();
+      return imageEditCommitPromise;
+    }
+    function resetEditAdjustment(key){if(!imageEditSession||!(key in DEFAULT_IMAGE_ADJUSTMENTS))return;imageEditSession.values[key]=DEFAULT_IMAGE_ADJUSTMENTS[key];previewEditPopover();}
+    function resetAllImageAdjustments(){if(!imageEditSession)return;imageEditSession.values={...DEFAULT_IMAGE_ADJUSTMENTS};previewEditPopover();}
+    function initEditPopover(){
+      const button=document.getElementById('editToggleBtn');
+      button.addEventListener('click',()=>{if(imageEditSession)closeEditPopover();else openEditPopover();});
+      document.getElementById('closeEditorBtn').addEventListener('click',closeEditPopover);
+      document.getElementById('resetEditChangesBtn').addEventListener('click',resetAllImageAdjustments);
+      document.getElementById('editApplyAll').addEventListener('change',e=>setEditApplyToAll(e.target.checked));
+      const keys=['brightness','contrast','hue','saturation'];
+      keys.forEach(key=>{
+        const input=document.getElementById('edit'+key.charAt(0).toUpperCase()+key.slice(1));
+        input.addEventListener('input',()=>{if(!imageEditSession)return;imageEditSession.values[key]=Number(input.value);previewEditPopover();});
+        input.addEventListener('change',()=>{if(imageEditSession)previewEditPopover();});
+      });
+      document.querySelectorAll('[data-edit-reset]').forEach(btn=>btn.addEventListener('click',()=>resetEditAdjustment(btn.dataset.editReset)));
+      document.addEventListener('pointerdown',e=>{if(imageEditSession&&!e.target.closest('#editMenuAnchor'))closeEditPopover();},true);
+      updateEditButtonState();
+    }
+
     /* ============ IMAGE EDIT MODAL + TEMPORARY UNDO ============ */
     let crop=null, cropUndoHistory=[], pendingCropUndoSnapshot=null, cropUndoCaptureTimer=null, cropUndoPointerActive=false;
     const CROP_UNDO_LIMIT=40;
@@ -1750,18 +2106,23 @@
     function beginCropUndo(delay=350){if(!crop)return;if(!pendingCropUndoSnapshot)pendingCropUndoSnapshot=cloneCrop(crop);if(cropUndoCaptureTimer)clearTimeout(cropUndoCaptureTimer);if(!cropUndoPointerActive)cropUndoCaptureTimer=setTimeout(finishCropUndo,delay);updateCropUndoButton();}
     function undoCropAction(){finishCropUndo();const v=cropUndoHistory.pop();if(!v||!crop)return;crop=cloneCrop(v);syncCropModal();updateCropUndoButton();}
     function updateRangeProgress(el){if(!el)return;const min=+el.min||0,max=+el.max||100,val=+el.value||0;el.style.setProperty('--range-progress',`${max>min?(val-min)/(max-min)*100:0}%`);}
-    function updateCropAdjustments(capture=true){if(!crop)return;if(capture)beginCropUndo(450);crop.brightness=+document.getElementById('cropBrightness').value;crop.contrast=+document.getElementById('cropContrast').value;crop.hue=+document.getElementById('cropHue').value;crop.saturation=+document.getElementById('cropSaturation').value;document.getElementById('cropZoomValue').textContent=crop.zoom.toFixed(2)+'×';document.getElementById('cropBrightnessValue').textContent=crop.brightness+'%';document.getElementById('cropContrastValue').textContent=crop.contrast+'%';document.getElementById('cropHueValue').textContent=crop.hue+'°';document.getElementById('cropSaturationValue').textContent=crop.saturation+'%';['cropZoomSlider','cropBrightness','cropContrast','cropHue','cropSaturation'].forEach(id=>updateRangeProgress(document.getElementById(id)));document.getElementById('cropImg').style.filter=`brightness(${crop.brightness}%) contrast(${crop.contrast}%) hue-rotate(${crop.hue}deg) saturate(${crop.saturation}%)`;}
+    function updateCropAdjustments(capture=true){if(!crop)return;if(capture)beginCropUndo(450);document.getElementById('cropZoomValue').textContent=crop.zoom.toFixed(2)+'×';updateRangeProgress(document.getElementById('cropZoomSlider'));document.getElementById('cropImg').style.filter='none';}
     function syncCropAspectUI(){if(!crop)return;const free=crop.aspectMode==='free';document.getElementById('cropStage').classList.toggle('free-crop-active',free);document.getElementById('cropZoomRow').style.display=free?'none':'';document.getElementById('cropSubHint').textContent=free?'Drag inside the crop area to move it, or drag an edge or corner to resize':'Drag to pan · Use the zoom slider or scroll over the image to zoom';}
     function layoutCrop(){if(!crop)return;const img=document.getElementById('cropImg'),boxEl=document.getElementById('cropBoxRect');if(crop.aspectMode==='free'){img.style.width=crop.stageW+'px';img.style.height=crop.stageH+'px';img.style.left='0px';img.style.top='0px';crop.box.w=Math.max(24,Math.min(crop.stageW,crop.box.w));crop.box.h=Math.max(24,Math.min(crop.stageH,crop.box.h));crop.box.x=Math.max(0,Math.min(crop.stageW-crop.box.w,crop.box.x));crop.box.y=Math.max(0,Math.min(crop.stageH-crop.box.h,crop.box.y));boxEl.style.left=crop.box.x+'px';boxEl.style.top=crop.box.y+'px';boxEl.style.width=crop.box.w+'px';boxEl.style.height=crop.box.h+'px';return;}const w=crop.stageW*crop.zoom,h=crop.stageH*crop.zoom,left0=(crop.stageW-w)/2,top0=(crop.stageH-h)/2,left=Math.max(crop.stageW-w,Math.min(0,left0+crop.panX)),top=Math.max(crop.stageH-h,Math.min(0,top0+crop.panY));crop.panX=left-left0;crop.panY=top-top0;img.style.width=w+'px';img.style.height=h+'px';img.style.left=left+'px';img.style.top=top+'px';}
-    function syncCropModal(){if(!crop)return;const stage=document.getElementById('cropStage'),img=document.getElementById('cropImg');stage.style.width=crop.stageW+'px';stage.style.height=crop.stageH+'px';img.src=crop.src;document.getElementById('cropAspectSelect').value=crop.aspectMode;document.getElementById('cropZoomSlider').value=crop.zoom;document.getElementById('cropBrightness').value=crop.brightness;document.getElementById('cropContrast').value=crop.contrast;document.getElementById('cropHue').value=crop.hue;document.getElementById('cropSaturation').value=crop.saturation;syncCropAspectUI();layoutCrop();updateCropAdjustments(false);}
-    function openCropModal(layerId){const layer=layers.find(l=>l.id===layerId);if(!layer)return;const img=new Image();img.onload=()=>{const scale=Math.min(780/img.naturalWidth,560/img.naturalHeight,1),stageW=Math.max(1,Math.round(img.naturalWidth*scale)),stageH=Math.max(1,Math.round(img.naturalHeight*scale));const selection=selectedIds.has(layerId)?layers.filter(l=>selectedIds.has(l.id)).map(l=>l.id):[layerId];crop={layerId,targetIds:selection,src:layer.imgSrc,natW:img.naturalWidth,natH:img.naturalHeight,stageW,stageH,aspectMode:'image',zoom:1,panX:0,panY:0,brightness:100,contrast:100,hue:0,saturation:100,box:{x:stageW*.1,y:stageH*.1,w:stageW*.8,h:stageH*.8},drag:null};cropUndoHistory=[];pendingCropUndoSnapshot=null;document.getElementById('cropApplyAll').checked=false;document.getElementById('cropModalTitle').textContent='Edit Image · '+layer.name;syncCropModal();updateCropUndoButton();document.getElementById('cropModal').classList.add('active');};img.onerror=()=>showAlert('Unable to Edit Image','This image could not be opened in the editor.');img.src=layer.imgSrc;}
+    function syncCropModal(){if(!crop)return;const stage=document.getElementById('cropStage'),img=document.getElementById('cropImg');stage.style.width=crop.stageW+'px';stage.style.height=crop.stageH+'px';img.src=crop.src;document.getElementById('cropAspectSelect').value=crop.aspectMode;document.getElementById('cropZoomSlider').value=crop.zoom;syncCropAspectUI();layoutCrop();updateCropAdjustments(false);}
+    async function openCropModal(layerId){if(imageEditSession)await closeEditPopover();else await imageEditCommitPromise;const layer=layers.find(l=>l.id===layerId);if(!layer)return;const img=new Image();img.onload=()=>{const scale=Math.min(780/img.naturalWidth,560/img.naturalHeight,1),stageW=Math.max(1,Math.round(img.naturalWidth*scale)),stageH=Math.max(1,Math.round(img.naturalHeight*scale));const selection=selectedIds.has(layerId)?layers.filter(l=>selectedIds.has(l.id)).map(l=>l.id):[layerId];crop={layerId,targetIds:selection,src:layer.imgSrc,natW:img.naturalWidth,natH:img.naturalHeight,stageW,stageH,aspectMode:'image',zoom:1,panX:0,panY:0,box:{x:stageW*.1,y:stageH*.1,w:stageW*.8,h:stageH*.8},drag:null};cropUndoHistory=[];pendingCropUndoSnapshot=null;document.getElementById('cropModalTitle').textContent='Crop Image · '+layer.name;syncCropModal();updateCropUndoButton();document.getElementById('cropModal').classList.add('active');};img.onerror=()=>showAlert('Unable to Edit Image','This image could not be opened in the editor.');img.src=layer.imgSrc;}
+    function openCropForSelection(){
+      const layerId=(lastSelectedId&&selectedIds.has(lastSelectedId))?lastSelectedId:(layers.find(layer=>selectedIds.has(layer.id))?.id||null);
+      if(!layerId){toast('Select a mug layer to crop.');return;}
+      openCropModal(layerId);
+    }
     function setCropAspect(value){if(!crop)return;beginCropUndo();crop.aspectMode=value==='free'?'free':'image';crop.zoom=1;crop.panX=0;crop.panY=0;if(crop.aspectMode==='free')crop.box={x:crop.stageW*.1,y:crop.stageH*.1,w:crop.stageW*.8,h:crop.stageH*.8};syncCropAspectUI();layoutCrop();}
     function onCropZoomInput(value){if(!crop)return;beginCropUndo(450);crop.zoom=clamp(parseFloat(value)||1,1,4);layoutCrop();updateCropAdjustments(false);}
-    function resetCrop(){if(!crop)return;beginCropUndo();crop.zoom=1;crop.panX=0;crop.panY=0;crop.brightness=100;crop.contrast=100;crop.hue=0;crop.saturation=100;crop.box={x:crop.stageW*.1,y:crop.stageH*.1,w:crop.stageW*.8,h:crop.stageH*.8};['cropZoomSlider','cropBrightness','cropContrast','cropSaturation'].forEach(id=>document.getElementById(id).value=id==='cropZoomSlider'?1:100);document.getElementById('cropHue').value=0;layoutCrop();updateCropAdjustments(false);}
+    function resetCrop(){if(!crop)return;beginCropUndo();crop.zoom=1;crop.panX=0;crop.panY=0;crop.box={x:crop.stageW*.1,y:crop.stageH*.1,w:crop.stageW*.8,h:crop.stageH*.8};document.getElementById('cropZoomSlider').value=1;layoutCrop();updateCropAdjustments(false);}
     function closeCrop(){document.getElementById('cropModal').classList.remove('active');crop=null;cropUndoHistory=[];pendingCropUndoSnapshot=null;if(cropUndoCaptureTimer)clearTimeout(cropUndoCaptureTimer);cropUndoCaptureTimer=null;cropUndoPointerActive=false;updateCropUndoButton();}
     function getCropFractions(){if(crop.aspectMode==='free')return {x:crop.box.x/crop.stageW,y:crop.box.y/crop.stageH,w:crop.box.w/crop.stageW,h:crop.box.h/crop.stageH};const img=document.getElementById('cropImg'),left=parseFloat(img.style.left)||0,top=parseFloat(img.style.top)||0,w=parseFloat(img.style.width)||crop.stageW,h=parseFloat(img.style.height)||crop.stageH;return {x:(0-left)/w,y:(0-top)/h,w:crop.stageW/w,h:crop.stageH/h};}
     async function makeEditedImage(src,fractions,filters){const source=new Image();source.src=src;if(source.decode)await source.decode();else await new Promise((res,rej)=>{source.onload=res;source.onerror=rej;});const sx=clamp(fractions.x,0,1)*source.naturalWidth,sy=clamp(fractions.y,0,1)*source.naturalHeight,sw=Math.max(1,Math.min(source.naturalWidth-sx, fractions.w*source.naturalWidth)),sh=Math.max(1,Math.min(source.naturalHeight-sy,fractions.h*source.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw));canvas.height=Math.max(1,Math.round(sh));const ctx=canvas.getContext('2d');ctx.filter=`brightness(${filters.brightness}%) contrast(${filters.contrast}%) hue-rotate(${filters.hue}deg) saturate(${filters.saturation}%)`;ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.94);}
-    async function applyCrop(){if(!crop)return;finishCropUndo();const fractions=getCropFractions(),filters={brightness:crop.brightness,contrast:crop.contrast,hue:crop.hue,saturation:crop.saturation};const applyAll=document.getElementById('cropApplyAll').checked;let targetIds=applyAll?layers.map(l=>l.id):crop.targetIds.filter(id=>selectedIds.has(id));if(!applyAll&&!targetIds.length)targetIds=[crop.layerId];const targets=layers.filter(l=>targetIds.includes(l.id));if(!targets.length){closeCrop();return;}undoPointerActive=true;beginUndoCapture(250);try{const edited=await Promise.all(targets.map(async layer=>({id:layer.id,src:await makeEditedImage(layer.imgSrc,fractions,filters)})));edited.forEach(item=>{const target=layers.find(l=>l.id===item.id);if(target)target.imgSrc=item.src;});closeCrop();renderLayerList();renderCanvas();undoPointerActive=false;finalizeUndoCapture();}catch(err){undoPointerActive=false;finalizeUndoCapture();console.error(err);showAlert('Edit Failed','One or more images could not be processed. Please try again.');}}
+    async function applyCrop(){if(!crop)return;finishCropUndo();const fractions=getCropFractions(),filters={brightness:100,contrast:100,hue:0,saturation:100};let targetIds=crop.targetIds.filter(id=>layers.some(layer=>layer.id===id));if(!targetIds.length)targetIds=[crop.layerId];const targets=layers.filter(l=>targetIds.includes(l.id));if(!targets.length){closeCrop();return;}undoPointerActive=true;beginUndoCapture(250);try{const edited=await Promise.all(targets.map(async layer=>({id:layer.id,src:await makeEditedImage(layer.imgSrc,fractions,filters)})));edited.forEach(item=>{const target=layers.find(l=>l.id===item.id);if(target)target.imgSrc=item.src;});closeCrop();renderLayerList();renderCanvas();undoPointerActive=false;finalizeUndoCapture();}catch(err){undoPointerActive=false;finalizeUndoCapture();console.error(err);showAlert('Edit Failed','One or more images could not be processed. Please try again.');}}
     const cropStageEl=document.getElementById('cropStage'),cropBoxRectEl=document.getElementById('cropBoxRect');
     cropStageEl.addEventListener('pointerdown',e=>{if(!crop||e.button!==0)return;beginCropUndo(500);cropUndoPointerActive=true;if(crop.aspectMode==='free'){const handle=e.target.dataset?.handle||null;if(!handle&&!(e.target===cropBoxRectEl||cropBoxRectEl.contains(e.target)))return;crop.drag={mode:handle?'resize':'move',handle,startX:e.clientX,startY:e.clientY,origin:{...crop.box}};}else crop.drag={mode:'pan',startX:e.clientX,startY:e.clientY,origX:crop.panX,origY:crop.panY};cropStageEl.setPointerCapture(e.pointerId);e.preventDefault();});
     cropStageEl.addEventListener('pointermove',e=>{if(!crop||!crop.drag)return;const dx=e.clientX-crop.drag.startX,dy=e.clientY-crop.drag.startY;if(crop.drag.mode==='move'){crop.box.x=crop.drag.origin.x+dx;crop.box.y=crop.drag.origin.y+dy;layoutCrop();return;}if(crop.drag.mode==='resize'){const o=crop.drag.origin,h=crop.drag.handle;let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;if(h.includes('w'))x1+=dx;if(h.includes('e'))x2+=dx;if(h.includes('n'))y1+=dy;if(h.includes('s'))y2+=dy;if(x2-x1<24){if(h.includes('w'))x1=x2-24;else x2=x1+24;}if(y2-y1<24){if(h.includes('n'))y1=y2-24;else y2=y1+24;}crop.box={x:x1,y:y1,w:x2-x1,h:y2-y1};layoutCrop();return;}crop.panX=crop.drag.origX+dx;crop.panY=crop.drag.origY+dy;layoutCrop();});
@@ -1819,11 +2180,17 @@
     /* =========================================================
        LAYOUT SETTINGS
        ========================================================= */
-    function updateLayoutSettings() {
+    function updateLayoutSettings(source = 'all') {
         const gapHpx = clamp(parseFloat(document.getElementById('numGapH').value) || 0, 0, 200);
         const gapVpx = clamp(parseFloat(document.getElementById('numGapV').value) || 0, 0, 200);
         settings.gapH = gapHpx / MM_TO_PX;
         settings.gapV = gapVpx / MM_TO_PX;
+        if (source === 'spacing') {
+            // Manual numeric edits stay within the simplified preset UI.
+            settings.spacePreset = 'default';
+            const presetSelect = document.getElementById('spacingPresetSelect');
+            if (presetSelect) presetSelect.value = 'default';
+        }
         settings.borderW = clamp(parseFloat(document.getElementById('numBorderW').value) || 0, 0, 30);
         settings.borderR = clamp(parseFloat(document.getElementById('numBorderR').value) || 0, 0, 200);
         document.documentElement.style.setProperty('--gap-h', settings.gapH + 'mm');
@@ -1832,6 +2199,26 @@
         document.documentElement.style.setProperty('--border-r', settings.borderR + 'px');
         document.documentElement.style.setProperty('--border-c', settings.borderC || '#9CA3AF');
         syncAlignmentControls(); saveSettings(); renderCanvas();
+    }
+    function setSpacingPreset(value) {
+        const presets = {
+            default: { h:0, v:2.1 * MM_TO_PX },
+            none: { h:0, v:0 },
+            between: { h:0, v:0 }
+        };
+        if (!presets[value]) return;
+        beginUndoCapture();
+        settings.spacePreset = value;
+        if (presets[value]) {
+            settings.gapH = presets[value].h / MM_TO_PX;
+            settings.gapV = presets[value].v / MM_TO_PX;
+        }
+        syncLayoutControlsFromSettings();
+        document.documentElement.style.setProperty('--gap-h', settings.gapH + 'mm');
+        document.documentElement.style.setProperty('--gap-v', settings.gapV + 'mm');
+        saveSettings();
+        renderCanvas();
+        finalizeUndoCapture();
     }
     function syncAlignmentControls() {
         const map = {alignH:{left:'alignLeftBtn',center:'alignCenterHBtn',right:'alignRightBtn'},alignV:{top:'alignTopBtn',center:'alignCenterVBtn',bottom:'alignBottomBtn'}};
@@ -1893,6 +2280,100 @@
         if (!pop || !trigger) return;
         pop.hidden=true; trigger.setAttribute('aria-expanded','false');
     }
+    const DEFAULT_SHIFT_INCREMENT = 10;
+    let shiftIncrement = DEFAULT_SHIFT_INCREMENT; // intentionally session-only; resets to 10 on reload
+    let activeScrubDrag = null;
+    function initScrubInputs() {
+        document.addEventListener('pointerdown', e => {
+            const input = e.target.closest?.('.scrub-input');
+            if (!input || e.button !== 0 || e.pointerType === 'touch') return;
+            activeScrubDrag = {
+                input,
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startValue: Number(input.value) || 0,
+                step: Number(input.dataset.scrubStep) || Number(input.step) || 1,
+                changed: false
+            };
+        }, true);
+        document.addEventListener('pointermove', e => {
+            const drag = activeScrubDrag;
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            const dx = e.clientX - drag.startX;
+            if (Math.abs(dx) < 2) return;
+            const input = drag.input;
+            const multiplier = e.shiftKey ? shiftIncrement : (e.altKey ? 0.1 : 1);
+            const min = input.min === '' ? -Infinity : Number(input.min);
+            const max = input.max === '' ? Infinity : Number(input.max);
+            const raw = drag.startValue + (dx / 3) * drag.step * multiplier;
+            const decimals = Math.min(4, (String(drag.step).split('.')[1] || '').length);
+            const factor = 10 ** decimals;
+            const next = clamp(Math.round(raw * factor) / factor, min, max);
+            if (Number(input.value) === next) return;
+            input.value = String(next);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            drag.changed = true;
+            e.preventDefault();
+        }, true);
+        const finish = e => {
+            if (!activeScrubDrag || e.pointerId !== activeScrubDrag.pointerId) return;
+            if (activeScrubDrag.changed) {
+                activeScrubDrag.input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            activeScrubDrag = null;
+        };
+        document.addEventListener('pointerup', finish, true);
+        document.addEventListener('pointercancel', finish, true);
+        document.addEventListener('keydown', e => {
+            const input = e.target.closest?.('.scrub-input');
+            if (!input || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+            e.preventDefault();
+            const min = input.min === '' ? -Infinity : Number(input.min);
+            const max = input.max === '' ? Infinity : Number(input.max);
+            const current = Number(input.value) || 0;
+            const next = clamp(current + (e.key === 'ArrowUp' ? shiftIncrement : -shiftIncrement), min, max);
+            if (next === current) return;
+            input.value = String(next);
+            input.dispatchEvent(new Event('input', { bubbles:true }));
+            input.dispatchEvent(new Event('change', { bubbles:true }));
+        }, true);
+    }
+
+    function initSpacingSettingsPopover() {
+        const trigger = document.getElementById('spacingSettingsTrigger');
+        const pop = document.getElementById('spacingSettingsPopover');
+        const incrementInput = document.getElementById('spacingShiftIncrement');
+        const presetSelect = document.getElementById('spacingPresetSelect');
+        if (!trigger || !pop || !incrementInput || !presetSelect) return;
+        const close = () => { pop.hidden = true; trigger.setAttribute('aria-expanded','false'); };
+        const position = () => {
+            if (pop.hidden) return;
+            const sidebar = document.querySelector('.right-sidebar');
+            const rect = trigger.getBoundingClientRect();
+            const panel = sidebar?.getBoundingClientRect();
+            const pad = 12, gap = 10, width = Math.min(250, window.innerWidth - pad * 2);
+            pop.style.width = width + 'px';
+            const height = pop.getBoundingClientRect().height || 190;
+            let left = panel && panel.left - gap - width >= pad ? panel.left - gap - width : Math.max(pad, Math.min(rect.left, window.innerWidth - width - pad));
+            let top = Math.max(pad, Math.min(rect.top - 4, window.innerHeight - height - pad));
+            pop.style.left = left + 'px'; pop.style.top = top + 'px';
+        };
+        const open = () => { pop.hidden = false; trigger.setAttribute('aria-expanded','true'); requestAnimationFrame(position); };
+        trigger.addEventListener('click', () => pop.hidden ? open() : close());
+        document.getElementById('spacingSettingsClose')?.addEventListener('click', close);
+        document.addEventListener('pointerdown', e => { if (!e.target.closest('#spacingSettingsPopover') && !e.target.closest('#spacingSettingsTrigger')) close(); });
+        window.addEventListener('resize', position);
+        window.addEventListener('scroll', position, true);
+        incrementInput.value = String(DEFAULT_SHIFT_INCREMENT);
+        incrementInput.addEventListener('change', () => {
+            const value = Math.round(Number(incrementInput.value));
+            shiftIncrement = Number.isFinite(value) ? Math.max(1, Math.min(1000, value)) : DEFAULT_SHIFT_INCREMENT;
+            incrementInput.value = String(shiftIncrement);
+        });
+        presetSelect.value = ['default','none','between'].includes(settings.spacePreset) ? settings.spacePreset : 'default';
+        presetSelect.addEventListener('change', e => setSpacingPreset(e.target.value));
+    }
+
     function initBorderPopover() {
         const trigger=document.getElementById('borderPopoverTrigger');
         const pop=document.getElementById('borderPopover');
@@ -1908,21 +2389,9 @@
         document.addEventListener('pointerdown',e=>{if(!e.target.closest('#borderPopover')&&!e.target.closest('#borderPopoverTrigger'))closeBorderPopover();});
         window.addEventListener('resize',positionBorderPopover);
         window.addEventListener('scroll',positionBorderPopover,true);
-        ['numBorderW','numBorderR'].forEach(id=>{
-            const input=document.getElementById(id);
-            input.addEventListener('keydown',e=>{
-                if(!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
-                e.preventDefault();
-                const min=input.min===''?-Infinity:Number(input.min), max=input.max===''?Infinity:Number(input.max);
-                const current=Number(input.value)||0, next=Math.max(min,Math.min(max,current+(e.key==='ArrowUp'?10:-10)));
-                input.value=String(next);
-                input.dispatchEvent(new Event('input',{bubbles:true}));
-                input.dispatchEvent(new Event('change',{bubbles:true}));
-            });
-        });
     }
     function resetLayoutStyle() {
-        beginUndoCapture(); Object.assign(settings,{gapH:0,gapV:2.1,borderW:1,borderR:0,borderStyle:'solid',borderPosition:'inside',borderC:'#9CA3AF',alignH:'center',alignV:'top'});
+        beginUndoCapture(); Object.assign(settings,{gapH:0,gapV:2.1,spacePreset:'default',borderW:1,borderR:0,borderStyle:'solid',borderPosition:'inside',borderC:'#9CA3AF',alignH:'center',alignV:'top'});
         syncLayoutControlsFromSettings(); saveSettings(); renderCanvas(); finalizeUndoCapture();
     }
 
@@ -2145,9 +2614,9 @@
             timg.draggable = false;
             thumb.appendChild(timg);
             const editBtn = document.createElement('button');
-            editBtn.type = 'button'; editBtn.className = 'layer-edit-overlay'; editBtn.title = 'Edit image'; editBtn.setAttribute('aria-label', `Edit ${layer.name}`);
+            editBtn.type = 'button'; editBtn.className = 'layer-edit-overlay'; editBtn.title = 'Edit image adjustments'; editBtn.setAttribute('aria-label', `Edit ${layer.name}`);
             editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
-            editBtn.addEventListener('click', e => { e.stopPropagation(); openCropModal(layer.id); });
+            editBtn.addEventListener('click', e => { e.stopPropagation(); openEditPopover(layer.id); });
             thumb.appendChild(editBtn);
 
             const name = document.createElement('div');
@@ -2186,6 +2655,7 @@
             row.addEventListener('click', (e) => selectLayer(layer.id, e));
             list.appendChild(row);
         });
+        updateEditButtonState();
     }
 
     function startRename(id, row) {
@@ -2591,8 +3061,8 @@
             page.className = 'paper-page';
             page.style.paddingLeft = `calc(3mm + ${settings.gapH}mm)`;
             page.style.paddingRight = `calc(3mm + ${settings.gapH}mm)`;
-            page.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
-            page.style.justifyContent = settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start');
+            page.style.alignItems = settings.spacePreset === 'between' ? 'stretch' : (settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center'));
+            page.style.justifyContent = settings.spacePreset === 'between' ? 'flex-start' : (settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start'));
             if (settings.safeZone) page.classList.add('safe-zone-active');
             
             const label = document.createElement('div');
@@ -2620,6 +3090,7 @@
                 stack.className = 'mug-stack';
                 stack.style.gap = settings.gapV + 'mm';
                 stack.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
+                if (settings.spacePreset === 'between') { stack.style.flex = '1 1 auto'; stack.style.width = '100%'; stack.style.justifyContent = 'space-between'; }
 
                 pageLayers.forEach(layer => {
                     if (layer.visible) {
@@ -2675,6 +3146,7 @@
         img.draggable = false;
         img.style.objectFit = layer.fit;
         img.style.transform = 'translate(' + layer.ox + '%, ' + layer.oy + '%) scale(' + layer.zoom + ')';
+        if(imageEditSession && !imageEditSession.closing && imageEditSession.layerIds.includes(layer.id)) img.style.filter = imageFilterString(imageEditSession.values);
         viewport.appendChild(img);
         el.appendChild(viewport);
 
@@ -2766,6 +3238,7 @@
        PRINT & EXPORT
        ========================================================= */
     async function triggerPrint() {
+        if(imageEditSession) await closeEditPopover(); else await imageEditCommitPromise;
         if (layers.length === 0) {
             showAlert('Empty Canvas', 'Please add at least one layer before printing.');
             return;
@@ -2795,6 +3268,7 @@
     }
 
     async function exportFile() {
+        if(imageEditSession) await closeEditPopover(); else await imageEditCommitPromise;
         const format = document.getElementById('exportFormat').value;
         
         if (layers.length === 0) {
@@ -2845,13 +3319,14 @@
                     pageEl.style.margin = '0';
                     pageEl.style.paddingLeft = `calc(3mm + ${settings.gapH}mm)`;
                     pageEl.style.paddingRight = `calc(3mm + ${settings.gapH}mm)`;
-                    pageEl.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
-                    pageEl.style.justifyContent = settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start');
+                    pageEl.style.alignItems = settings.spacePreset === 'between' ? 'stretch' : (settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center'));
+                    pageEl.style.justifyContent = settings.spacePreset === 'between' ? 'flex-start' : (settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start'));
                     
                     const stack = document.createElement('div');
                     stack.className = 'mug-stack';
                     stack.style.gap = settings.gapV + 'mm';
                     stack.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
+                    if (settings.spacePreset === 'between') { stack.style.flex = '1 1 auto'; stack.style.width = '100%'; stack.style.justifyContent = 'space-between'; }
 
                     pageLayers.forEach(layer => {
                         if (layer.visible) {
@@ -2965,6 +3440,7 @@
         if(mod&&!e.altKey&&key==='s'){e.preventDefault();e.stopPropagation();exportFile();return;}
         if(mod&&!e.altKey&&key==='z'&&(cropOpen||!typing)){e.preventDefault();e.stopPropagation();if(cropOpen)undoCropAction();else undoAction();return;}
         if(cropOpen){if(e.key==='Escape'){e.preventDefault();closeCrop();}return;}
+        if(imageEditSession && e.key==='Escape'){e.preventDefault();closeEditPopover();return;}
 
         if (mod && !e.altKey && !typing) {
             if (e.key === '=' || e.key === '+') { e.preventDefault(); setCanvasZoom(viewZoom + 0.1); return; }
@@ -2980,10 +3456,8 @@
         if (!mod && !e.altKey && e.key === 'ArrowUp' && selectedIds.size) { e.preventDefault(); moveSelectedLayers(-1); return; }
         if (!mod && !e.altKey && e.key === 'ArrowDown' && selectedIds.size) { e.preventDefault(); moveSelectedLayers(1); return; }
 
-        if(!mod&&!e.altKey&&key==='e'){
-            const selected=getSelectedImageLayers();const id=selectedIds.has(lastSelectedId)?lastSelectedId:(selected[0]?.id);
-            if(id){e.preventDefault();openCropModal(id);}return;
-        }
+        if(!mod&&!e.altKey&&key==='c'){e.preventDefault();openCropForSelection();return;}
+        if(!mod&&!e.altKey&&key==='e'){e.preventDefault();if(imageEditSession)closeEditPopover();else openEditPopover();return;}
         if(mod&&key==='a'){e.preventDefault();beginUndoCapture();selectedIds.clear();layers.forEach(l=>selectedIds.add(l.id));lastSelectedId=layers[0]?.id||null;renderLayerList();renderCanvas();updateFrameControls();finalizeUndoCapture();return;}
         if(mod&&(key==='d'||key==='j')){e.preventDefault();duplicateSelected();return;}
         if(e.key==='Delete'||e.key==='Backspace'){if(selectedIds.size){e.preventDefault();beginUndoCapture();Array.from(selectedIds).forEach(deleteLayer);finalizeUndoCapture();}}
@@ -3012,6 +3486,7 @@
         document.getElementById('zoomOutBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom - 0.1));
         document.getElementById('zoomInBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom + 0.1));
         document.getElementById('fitZoomBtn')?.addEventListener('click', fitCanvasZoom);
+        document.getElementById('cropBtn')?.addEventListener('click', openCropForSelection);
         document.getElementById('shortcutsHelpBtn')?.addEventListener('click', openShortcutsModal);
         document.getElementById('closeShortcutsBtn')?.addEventListener('click', closeShortcutsModal);
         document.getElementById('shortcutsModal')?.addEventListener('click', e => {
@@ -3024,8 +3499,11 @@
        BOOT
        ========================================================= */
     loadSettings();
+    initScrubInputs();
+    initSpacingSettingsPopover();
     initBorderPopover();
     initWorkspaceToolbar();
+    initEditPopover();
     initAccordions();
     renderLayerList();
     updateFrameControls();
