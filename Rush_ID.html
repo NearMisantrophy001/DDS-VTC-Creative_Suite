@@ -1263,7 +1263,7 @@
                         </label>
                         <label class="items-per-row-item" for="col1x1">
                             <span>1×1</span>
-                            <input type="number" id="col1x1" min="1" max="12" value="12" onchange="changeCols('1x1', this.value)">
+                            <input type="number" id="col1x1" min="1" max="12" value="6" onchange="changeCols('1x1', this.value)">
                         </label>
                         <label class="items-per-row-item" for="colPassport">
                             <span>Passport</span>
@@ -1759,7 +1759,7 @@
 
     <script>
         const defaultConfig = {
-            cols2x2: 4, cols1x1: 12, colsPassport: 5, colsAsa: 2,
+            cols2x2: 4, cols1x1: 6, colsPassport: 5, colsAsa: 2,
             set2x2: 4, set1x1: 12, setPassport: 5, setAsa: 2,
             def2x2: 4, def1x1: 12, defPassport: 5, defAsa: 2,
             gapV: 0, gapH: 0, borderW: 0.1, borderRadius: 0, borderC: '#E5E7EB',
@@ -2092,6 +2092,12 @@
             if (saved) {
                 try { appConfig = { ...defaultConfig, ...JSON.parse(saved) }; } catch (e) {}
             }
+
+            // Always default Items per Row on load instead of restoring from localStorage
+            appConfig.cols2x2 = defaultConfig.cols2x2;
+            appConfig.cols1x1 = defaultConfig.cols1x1;
+            appConfig.colsPassport = defaultConfig.colsPassport;
+            appConfig.colsAsa = defaultConfig.colsAsa;
             
             document.getElementById('col2x2').value = appConfig.cols2x2;
             document.getElementById('col1x1').value = appConfig.cols1x1;
@@ -2729,13 +2735,13 @@
             canvasItems = [];
             
             appConfig.cols2x2 = 4;
-            appConfig.cols1x1 = 12;
+            appConfig.cols1x1 = 6;
             appConfig.colsPassport = 5;
             appConfig.colsAsa = 2;
             localStorage.setItem('rushid_config', JSON.stringify(appConfig));
 
             document.getElementById('col2x2').value = 4;
-            document.getElementById('col1x1').value = 12;
+            document.getElementById('col1x1').value = 6;
             document.getElementById('colPassport').value = 5;
             document.getElementById('colAsa').value = 2;
 
@@ -4066,21 +4072,23 @@
                 crop.hue === 0 && (crop.saturation ?? 100) === 100;
             const isUnchangedOriginal = crop.aspectMode === 'original' && crop.zoom === 1 &&
                 Math.abs(crop.panX) < 0.01 && Math.abs(crop.panY) < 0.01 && filtersUnchanged;
-            const sameAspectSquare = ['2x2', '1x1'].includes(crop.aspectMode) &&
-                Math.abs((crop.natW / crop.natH) - 1) < 0.002 && crop.zoom === 1 &&
-                Math.abs(crop.panX) < 0.01 && Math.abs(crop.panY) < 0.01 && filtersUnchanged;
+            const sameAspectSquare = ['2x2', '1x1'].includes(crop.aspectMode) && Math.abs(crop.natW - crop.natH) < 1 &&
+                crop.zoom === 1 && Math.abs(crop.panX) < 0.01 && Math.abs(crop.panY) < 0.01 && filtersUnchanged;
 
             obj.croppedSrc = (isUnchangedOriginal || sameAspectSquare) ? null : output.toDataURL('image/png');
-            // Clear previous tag variants, then save the tag only under the exact selected size.
-            obj.nameTagVariants = {};
+            obj.nameTagVariants = obj.nameTagVariants && typeof obj.nameTagVariants === 'object' ? obj.nameTagVariants : {};
             if (taggedOutput && selectedPhotoSize) {
                 obj.nameTagVariants[selectedPhotoSize] = taggedOutput.toDataURL('image/png');
+                obj.nameTagAppliedSize = selectedPhotoSize;
+            } else if (selectedPhotoSize) {
+                delete obj.nameTagVariants[selectedPhotoSize];
+                if (obj.nameTagAppliedSize === selectedPhotoSize) obj.nameTagAppliedSize = null;
+            } else if (!tagTextValue) {
+                obj.nameTagVariants = {};
+                obj.nameTagAppliedSize = null;
             }
-            obj.nameTagAppliedSize = taggedOutput ? selectedPhotoSize : null;
             obj.cropMode = crop.aspectMode;
-            obj.cropRect = crop.aspectMode === 'free' ? null : {
-                zoom: crop.zoom, panX: crop.panX, panY: crop.panY
-            };
+            obj.cropRect = { zoom: crop.zoom, panX: crop.panX, panY: crop.panY };
             obj.freeCropRectNormalized = crop.aspectMode === 'free' ? {
                 x: crop.box.x / crop.stageW,
                 y: crop.box.y / crop.stageH,
@@ -4090,184 +4098,93 @@
             obj.brightness = crop.brightness;
             obj.contrast = crop.contrast;
             obj.hue = crop.hue;
-            obj.saturation = crop.saturation;
+            obj.saturation = crop.saturation ?? 100;
 
             closeCrop();
             renderImageQueue();
             renderCanvas(false);
         }
 
-        /* Pointer interaction: pan/zoom fixed ratios; move or resize Free Form crop box. */
-        const cropStageEl = document.getElementById('cropStage');
-        const cropBoxRectEl = document.getElementById('cropBoxRect');
-        cropStageEl.addEventListener('pointerdown', event => {
-            if (!crop) return;
-            if (crop.aspectMode === 'free') {
-                const handleEl = event.target.closest('[data-handle]');
-                const handle = handleEl ? handleEl.dataset.handle : null;
-                if (handle || event.target === cropBoxRectEl || cropBoxRectEl.contains(event.target)) {
-                    crop.drag = {
-                        mode: handle ? 'resize' : 'move', handle,
-                        startX: event.clientX, startY: event.clientY,
-                        origin: { ...crop.box }
-                    };
-                    cropStageEl.setPointerCapture(event.pointerId);
-                    event.preventDefault();
+        function initCropInteraction() {
+            const stage = document.getElementById('cropStage');
+            const boxRect = document.getElementById('cropBoxRect');
+            if (!stage || !boxRect) return;
+
+            stage.addEventListener('pointerdown', (e) => {
+                if (!crop) return;
+                if (crop.aspectMode === 'free') {
+                    const handle = e.target.closest('.crop-handle');
+                    if (handle) {
+                        crop.drag = {
+                            kind: 'resize', handle: handle.dataset.handle,
+                            x: e.clientX, y: e.clientY, startBox: { ...crop.box }
+                        };
+                    } else if (e.target === boxRect || boxRect.contains(e.target)) {
+                        crop.drag = {
+                            kind: 'move-box', x: e.clientX, y: e.clientY, startBox: { ...crop.box }
+                        };
+                    } else return;
+                } else {
+                    crop.drag = { kind: 'pan-image', x: e.clientX, y: e.clientY, px: crop.panX, py: crop.panY };
                 }
-                return;
-            }
-            crop.drag = { mode: 'pan', startX: event.clientX, startY: event.clientY, origX: crop.panX, origY: crop.panY };
-            cropStageEl.setPointerCapture(event.pointerId);
-        });
-        cropStageEl.addEventListener('pointermove', event => {
-            if (!crop || !crop.drag) return;
-            const dx = event.clientX - crop.drag.startX;
-            const dy = event.clientY - crop.drag.startY;
-            if (crop.drag.mode === 'move') {
-                crop.box.x = crop.drag.origin.x + dx;
-                crop.box.y = crop.drag.origin.y + dy;
+                stage.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            });
+
+            stage.addEventListener('pointermove', (e) => {
+                if (!crop || !crop.drag) return;
+                const dx = e.clientX - crop.drag.x;
+                const dy = e.clientY - crop.drag.y;
+                if (crop.drag.kind === 'pan-image') {
+                    crop.panX = crop.drag.px + dx;
+                    crop.panY = crop.drag.py + dy;
+                } else if (crop.drag.kind === 'move-box') {
+                    crop.box.x = Math.max(0, Math.min(crop.stageW - crop.box.w, crop.drag.startBox.x + dx));
+                    crop.box.y = Math.max(0, Math.min(crop.stageH - crop.box.h, crop.drag.startBox.y + dy));
+                } else if (crop.drag.kind === 'resize') {
+                    const b = { ...crop.drag.startBox };
+                    const minSize = 24;
+                    const h = crop.drag.handle;
+                    if (h.includes('e')) b.w = Math.max(minSize, Math.min(crop.stageW - b.x, b.w + dx));
+                    if (h.includes('s')) b.h = Math.max(minSize, Math.min(crop.stageH - b.y, b.h + dy));
+                    if (h.includes('w')) {
+                        const nx = Math.max(0, Math.min(b.x + b.w - minSize, b.x + dx));
+                        b.w = b.x + b.w - nx; b.x = nx;
+                    }
+                    if (h.includes('n')) {
+                        const ny = Math.max(0, Math.min(b.y + b.h - minSize, b.y + dy));
+                        b.h = b.y + b.h - ny; b.y = ny;
+                    }
+                    crop.box = b;
+                }
                 layoutCrop();
-                return;
-            }
-            if (crop.drag.mode === 'resize') {
-                const origin = crop.drag.origin;
-                const handle = crop.drag.handle;
-                let left = origin.x, top = origin.y, right = origin.x + origin.w, bottom = origin.y + origin.h;
-                if (handle.includes('w')) left += dx;
-                if (handle.includes('e')) right += dx;
-                if (handle.includes('n')) top += dy;
-                if (handle.includes('s')) bottom += dy;
-                if (right - left < 24) { if (handle.includes('w')) left = right - 24; else right = left + 24; }
-                if (bottom - top < 24) { if (handle.includes('n')) top = bottom - 24; else bottom = top + 24; }
-                crop.box = { x: left, y: top, w: right - left, h: bottom - top };
-                layoutCrop();
-                return;
-            }
-            crop.panX = crop.drag.origX + dx;
-            crop.panY = crop.drag.origY + dy;
-            layoutCrop();
-        });
-        const endCropDrag = () => { if (crop) crop.drag = null; };
-        cropStageEl.addEventListener('pointerup', endCropDrag);
-        cropStageEl.addEventListener('pointercancel', endCropDrag);
-        cropStageEl.addEventListener('wheel', event => {
-            if (!crop || crop.aspectMode === 'free') return;
-            event.preventDefault();
-            const step = event.deltaY < 0 ? 0.15 : -0.15;
-            onCropZoomInput(crop.zoom + step, true);
-        }, { passive: false });
-
-        document.addEventListener('keydown', event => {
-            const modal = document.getElementById('cropModal');
-            if (!modal || !modal.classList.contains('active')) return;
-            if (event.key === 'Escape') { closeCrop(); return; }
-            if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-            if (event.key === '+' || event.key === '=') onCropZoomInput(crop.zoom + 0.15, true);
-            if (event.key === '-') onCropZoomInput(crop.zoom - 0.15, true);
-            if (event.key === '0') resetCrop();
-        });
-
-
-        // Persist the user's crop-editor preferences between sessions.
-        // Image-specific name text and crop position are intentionally excluded.
-        const CROP_PREF_KEY = 'rushid_crop_editor_preferences_v1';
-        const CROP_PREF_CONTROL_IDS = [
-            'cropNameFont', 'cropNameSize', 'cropNameWeight', 'cropNameItalic',
-            'cropNameHeight', 'cropNameSpacing', 'cropNameStretch',
-            'cropNameColor', 'cropNameBg',
-            'cropBorderColor', 'cropBorderTopWidth', 'cropBorderRightWidth',
-            'cropBorderBottomWidth', 'cropBorderLeftWidth',
-            'cropAspectSelect', 'cropBrightness', 'cropContrast', 'cropSaturation',
-            'cropZoomSlider'
-        ];
-
-        function loadCropEditorPreferences() {
-            let saved = {};
-            try { saved = JSON.parse(localStorage.getItem(CROP_PREF_KEY) || '{}') || {}; }
-            catch (e) { saved = {}; }
-
-            CROP_PREF_CONTROL_IDS.forEach(id => {
-                const el = document.getElementById(id);
-                if (!el || !Object.prototype.hasOwnProperty.call(saved.controls || {}, id)) return;
-                const value = saved.controls[id];
-                if (el.type === 'checkbox') el.checked = !!value;
-                else el.value = value;
             });
 
-            document.querySelectorAll('#cropModal details[id]').forEach(details => {
-                const state = saved.accordions && saved.accordions[details.id];
-                if (typeof state === 'boolean') details.open = state;
-            });
+            const endDrag = () => { if (crop) crop.drag = null; };
+            stage.addEventListener('pointerup', endDrag);
+            stage.addEventListener('pointercancel', endDrag);
 
-            // Refresh labels and preview after restoring the saved controls.
-            if (typeof updateNameTagPreview === 'function') updateNameTagPreview();
-            if (typeof updateCropAdjustments === 'function') updateCropAdjustments();
+            stage.addEventListener('wheel', (e) => {
+                if (!crop || crop.aspectMode === 'free') return;
+                e.preventDefault();
+                const step = e.deltaY < 0 ? 0.1 : -0.1;
+                onCropZoomInput(crop.zoom + step, true);
+            }, { passive: false });
         }
 
-        function saveCropEditorPreferences() {
-            const controls = {};
-            CROP_PREF_CONTROL_IDS.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) controls[id] = el.type === 'checkbox' ? el.checked : el.value;
-            });
-            const accordions = {};
-            document.querySelectorAll('#cropModal details[id]').forEach(details => {
-                accordions[details.id] = details.open;
-            });
-            try {
-                localStorage.setItem(CROP_PREF_KEY, JSON.stringify({ controls, accordions }));
-            } catch (e) {
-                // Keep the editor usable if browser storage is unavailable or full.
-            }
-        }
-
-        function initCropEditorPreferences() {
-            loadCropEditorPreferences();
-            const modal = document.getElementById('cropModal');
-            if (!modal) return;
-
-            modal.addEventListener('input', event => {
-                if (event.target.matches('input, select, textarea')) saveCropEditorPreferences();
-            });
-            modal.addEventListener('change', event => {
-                if (event.target.matches('input, select, textarea')) saveCropEditorPreferences();
-            });
-            modal.querySelectorAll('details[id]').forEach(details => {
-                details.addEventListener('toggle', saveCropEditorPreferences);
-            });
-        }
-
-        function initApp() {
+        // Initial setup
+        window.addEventListener('load', () => {
+            initAccordions();
             loadConfig();
             loadStats();
-            initAccordions();
-            initCropEditorPreferences();
-            setPaperSize('A4');
-            syncInputsToCanvas();
+            initCropInteraction();
+            renderCanvas();
             fitToViewport();
-            renderCanvas(false);
             updateUndoButton();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
-
-        window.addEventListener('load', () => {
-            const minDisplay = 1200;
-            const startedAt = performance.now();
-
-            setLoadingText('Loading Workspace');
-            fitToViewport();
-
-            const elapsed = performance.now() - startedAt;
-            const delay = Math.max(0, minDisplay - elapsed);
 
             setTimeout(() => {
                 hideLoading();
-            }, delay);
+            }, 900);
         });
     </script>
 </body>
