@@ -564,21 +564,33 @@
 
     .mug-frame {
         position: relative;
-        overflow: hidden;
-        background: #fff;
+        overflow: visible;
+        background: transparent;
         flex-shrink: 0;
-        border-width: var(--border-w);
-        border-style: solid;
-        border-color: var(--border-c);
+        border: 0;
         pointer-events: auto;
         cursor: pointer;
         z-index: 1;
         box-sizing: border-box;
+        border-radius: var(--border-r, 0px);
     }
-    
+    .mug-frame-viewport {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #fff;
+        border-radius: inherit;
+        z-index: 1;
+    }
+    .mug-frame-stroke {
+        position: absolute;
+        pointer-events: none;
+        box-sizing: border-box;
+        z-index: 5;
+    }
     .mug-frame.is-selected { z-index:50; }
-    .mug-frame.is-selected::after { content:''; position:absolute; inset:0; z-index:20; border:2px solid #111827; pointer-events:none; }
-    /* Selection is an editor-only overlay; never include it in exported artwork. */
+    .mug-frame.is-selected::after { content:''; position:absolute; inset:0; z-index:20; border:2px solid #111827; border-radius:inherit; pointer-events:none; }
+    /* Selection is an editor-only overlay; the actual stroke remains in exported artwork. */
     html.export-clean .mug-frame::after { content:none !important; display:none !important; }
 
     .mug-frame img {
@@ -818,6 +830,48 @@
     .border-color-group { display:grid; grid-template-columns:minmax(0,1fr) 34px; gap:6px; min-width:0; }
     .border-color-group input[type="text"] { width:100%; min-width:0; height:30px; padding:4px 7px; border:1px solid var(--border); border-radius:4px; background:var(--input-bg); color:var(--text-main); font:600 .75rem ui-monospace,SFMono-Regular,Menlo,monospace; }
     .border-color-group input[type="color"] { width:34px; height:30px; padding:2px; border:1px solid var(--border); border-radius:4px; background:var(--bg-workspace); cursor:pointer; }
+    /* Document Cleanup-style border controls and edge-docked popover. */
+    .border-controls { position:relative; display:flex; flex-direction:column; gap:8px; margin-top:3px; }
+    .border-heading-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .border-label { display:block; width:max-content; margin:0; padding:0; color:var(--text-muted); font-size:.7rem; font-weight:700; line-height:1.3; }
+    .border-input-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px; align-items:center; gap:8px; }
+    .border-settings-btn { width:30px; height:30px; display:grid; place-items:center; padding:0; border:0; border-radius:5px; background:transparent; color:#fff; cursor:pointer; transition:opacity .15s; }
+    .border-settings-btn:hover,.border-settings-btn[aria-expanded="true"] { background:transparent; border:0; color:#fff; opacity:.78; }
+    .border-settings-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .border-settings-btn svg { width:17px; height:17px; color:#fff; }
+    .border-settings-btn svg path { stroke:#fff; fill:none; }
+    .border-number-control { display:grid; grid-template-columns:16px minmax(0,1fr); align-items:center; gap:6px; min-width:0; }
+    .border-control-icon { width:16px; height:16px; color:var(--text-muted); flex:0 0 16px; }
+    .border-number-control .setting-value-wrapper { width:100%; height:30px; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); align-items:center; }
+    .border-number-control .setting-value-wrapper input { width:100%; min-width:0; height:30px; padding:2px 4px; border:1px solid var(--border); border-radius:4px; background:var(--input-bg); color:var(--text-main); text-align:center; font-size:.8rem; font-weight:600; outline:none; -moz-appearance:textfield; }
+    .border-number-control .setting-value-wrapper input::-webkit-outer-spin-button,.border-number-control .setting-value-wrapper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .border-number-control .setting-value-wrapper input:focus { border-color:var(--primary); }
+    .border-popover { position:fixed; z-index:2000; top:12px; left:12px; width:270px; max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); overflow:auto; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-panel); box-shadow:0 14px 34px rgba(0,0,0,.38); display:grid; gap:11px; }
+    .border-popover[hidden] { display:none; }
+    .border-popover.compact { padding:10px; gap:9px; }
+    .border-popover.compact .border-popover-color-row { grid-template-columns:30px minmax(0,1fr); gap:6px; }
+    .border-popover.compact .border-hex-input { grid-template-columns:26px minmax(0,1fr); gap:5px; padding:0 6px; }
+    .border-popover.compact .border-popover-select-grid { grid-template-columns:minmax(0,1fr); gap:7px; }
+    .border-popover.compact .popover-field { display:grid; grid-template-columns:54px minmax(0,1fr); align-items:center; gap:6px; }
+    .border-popover.compact .popover-field select { min-width:0; padding-left:6px; padding-right:20px; font-size:.65rem; }
+    .border-popover-head { display:flex; align-items:center; justify-content:space-between; color:var(--text-main); font-size:.73rem; font-weight:650; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .border-popover-head .icon-btn { font-size:18px; line-height:1; }
+    .border-popover-color-row { display:grid; grid-template-columns:34px minmax(0,1fr); gap:8px; align-items:center; }
+    .border-color-swatch { width:34px; height:30px; display:block; overflow:hidden; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); cursor:pointer; }
+    .border-color-swatch input { width:100%; height:100%; display:block; padding:0; border:0; background:transparent; cursor:pointer; }
+    .border-color-swatch input::-webkit-color-swatch-wrapper { padding:0; }
+    .border-color-swatch input::-webkit-color-swatch { border:0; border-radius:3px; }
+    .border-hex-input { height:30px; display:grid; grid-template-columns:32px minmax(0,1fr); align-items:center; gap:7px; padding:0 8px; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); color:var(--text-muted); font-size:.61rem; font-weight:700; letter-spacing:.04em; }
+    .border-hex-input input { width:100%; min-width:0; height:26px; padding:0; border:0; outline:none; background:transparent; color:var(--text-main); font:600 .71rem ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .border-popover-select-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .popover-field { display:flex; flex-direction:column; gap:5px; min-width:0; color:var(--text-muted); font-size:.64rem; font-weight:650; }
+    .popover-field .select-wrapper,.popover-field select { width:100%; min-width:0; }
+    .popover-field select { height:30px; padding:4px 24px 4px 8px; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); color:var(--text-main); font-size:.68rem; }
+    .border-popover-footer { display:flex; justify-content:flex-end; align-items:center; padding-top:9px; margin-top:1px; border-top:1px solid var(--border); }
+    .border-popover-reset { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:5px; background:var(--bg-workspace); color:var(--text-muted); font-size:.67rem; font-weight:650; cursor:pointer; }
+    .border-popover-reset:hover { border-color:var(--primary); background:var(--hover-bg); color:var(--text-main); }
+    @media(max-width:360px) { .border-input-row { gap:5px; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px; } .border-number-control { gap:4px; grid-template-columns:14px minmax(0,1fr); } .border-control-icon { width:14px; height:14px; } }
+
     .compact-reset-row { display:flex; justify-content:flex-end; margin-top:4px; }
     .undo-action-btn { min-width:82px; padding:6px 10px; }
     .undo-action-btn svg { width:14px; height:14px; }
@@ -909,6 +963,213 @@
         .mug-frame.is-selected { outline:none!important; }
         .mug-frame.is-selected::after { display:none!important; }
     }
+
+
+    /* Document Cleanup-style workspace topbar and compact spacing controls. */
+    .workspace { min-width:0; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; padding:0; }
+    .workspace-topbar { height:54px; min-height:54px; flex:0 0 54px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:10px; align-items:center; padding:0 18px; border-bottom:1px solid var(--border); background:var(--bg-panel); }
+    .toolbar-group { display:flex; align-items:center; gap:5px; min-width:0; }
+    .toolbar-tools-left { justify-content:flex-start; }
+    .topbar-actions { justify-self:end; justify-content:flex-end; min-width:0; }
+    .tool-btn { height:30px; min-width:30px; padding:0 9px; border:1px solid var(--border); border-radius:5px; background:var(--bg-panel); color:var(--text-main); font-size:.7rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+    .tool-btn:hover { background:var(--hover-bg); }
+    .tool-btn:focus-visible,.shortcut-help-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .tool-btn svg { width:14px; height:14px; }
+    .zoom-step-btn { width:30px; min-width:30px; padding:0; font-size:1rem; font-weight:650; }
+    .zoom-readout { font-size:.68rem; min-width:42px; text-align:center; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .topbar-spacing-controls { gap:8px; }
+    .topbar-spacing-title { color:var(--text-muted); font-size:.68rem; font-weight:700; letter-spacing:.04em; margin-right:3px; white-space:nowrap; }
+    .topbar-number-control { display:grid; grid-template-columns:15px 60px; align-items:center; gap:5px; min-width:0; }
+    .topbar-number-control svg { width:15px; height:15px; color:var(--text-muted); }
+    .topbar-number-control input { width:60px; min-width:0; height:30px; padding:2px 5px; border:1px solid var(--border); border-radius:4px; background:var(--input-bg); color:var(--text-main); text-align:center; font-size:.75rem; font-weight:600; outline:none; -moz-appearance:textfield; }
+    .topbar-number-control input::-webkit-outer-spin-button,.topbar-number-control input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .topbar-number-control input:focus { border-color:var(--primary); }
+    .workspace-canvas { flex:1 1 auto; min-height:0; min-width:0; width:100%; position:relative; overflow:hidden; display:flex; justify-content:center; align-items:center; padding:20px; background:var(--bg-workspace); }
+    .header-tools { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+    .shortcut-help-btn { width:30px; height:30px; display:grid; place-items:center; padding:0; border:1px solid var(--border); border-radius:5px; background:var(--bg-panel); color:var(--text-muted); cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+    .shortcut-help-btn:hover { background:var(--hover-bg); color:var(--text-main); border-color:var(--primary); }
+    .shortcut-help-btn svg { width:16px; height:16px; }
+    .empty-state { color:#111827; font-size:1.2rem; font-weight:750; gap:14px; }
+    .empty-state span { color:#111827; font-size:1.25rem; font-weight:750; letter-spacing:-.025em; }
+    .empty-state svg { width:56px; height:56px; color:#374151; margin-bottom:2px; }
+    @media(max-width:900px) { .workspace-topbar { column-gap:6px; padding-left:10px; padding-right:10px; } .topbar-spacing-controls { gap:5px; } .topbar-number-control { grid-template-columns:13px 52px; gap:3px; } .topbar-number-control input { width:52px; } }
+    @media(max-width:680px) { .workspace-topbar { height:auto; min-height:54px; grid-template-columns:1fr; row-gap:6px; padding:8px 10px; } .topbar-spacing-controls { justify-content:flex-start; } .topbar-actions { justify-self:start; } .workspace-canvas { padding:12px; } }
+    .paper-size-control { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+    .paper-size-control .dimension-label { color:var(--text-muted); font-size:.7rem; font-weight:650; }
+    .paper-size-control .select-wrapper { width:100%; min-width:0; }
+    .paper-size-control .select-wrapper select { width:100%; min-height:34px; padding:7px 28px 7px 9px; background:var(--bg-workspace); color:var(--text-main); border:1px solid var(--border); font-size:.75rem; }
+    .safe-zone-toggle { background:transparent; border:0; border-radius:0; padding:2px 0; color:var(--text-muted); }
+    .compact-setting-row { display:flex; flex-direction:column; align-items:stretch; gap:8px; min-height:0; margin-bottom:14px; }
+    .compact-setting-row > .setting-label { display:block; color:var(--text-muted); font-size:.7rem; font-weight:650; }
+    .compact-setting-row .setting-value-wrapper { grid-template-columns:minmax(0,1fr); }
+    .compact-setting-row .setting-value-wrapper input { min-height:32px; }
+    .spacing-control-group { gap:8px; }
+    .icon-number-control { grid-template-columns:17px minmax(0,1fr); gap:6px; }
+    .control-icon { width:16px; height:16px; }
+    .shortcuts-modal-box { width:min(92vw,560px); max-width:560px; max-height:90vh; overflow:auto; padding:20px; }
+    .shortcuts-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+    .shortcuts-modal-head .modal-header { margin-bottom:4px; }
+    .shortcuts-modal-head p { color:var(--text-muted); font-size:.75rem; }
+    .shortcuts-close-btn { width:28px; height:28px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:21px; line-height:1; cursor:pointer; }
+    .shortcuts-close-btn:hover { background:var(--hover-bg); color:var(--text-main); }
+    .shortcuts-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; row-gap:0; border-top:1px solid var(--border); }
+    .shortcut-row { min-width:0; min-height:38px; display:flex; align-items:center; justify-content:space-between; gap:5px; border-bottom:1px solid var(--border); color:var(--text-muted); font-size:.72rem; }
+    .shortcut-row span { flex:1; min-width:0; }
+    .shortcut-row kbd { min-width:22px; padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--bg-workspace); color:var(--text-main); text-align:center; font:600 .65rem ui-monospace,SFMono-Regular,Menlo,monospace; box-shadow:0 1px 0 var(--border); }
+    .shortcuts-modal-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; color:var(--text-muted); font-size:.65rem; }
+    .shortcuts-modal-footer .btn { min-width:72px; padding:7px 12px; }
+    @media(max-width:680px) { .shortcuts-grid { grid-template-columns:minmax(0,1fr); } .shortcuts-modal-footer { align-items:flex-start; } }
+    /* Keep the topbar fixed while zoomed pages scroll only inside the canvas viewport. */
+    .workspace-canvas { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; min-height:0; min-width:0; padding:0; overflow:hidden; }
+    .canvas-scroll-viewport { flex:1 1 auto; width:100%; height:100%; min-width:0; min-height:0; overflow:auto; padding:24px; box-sizing:border-box; overscroll-behavior:contain; }
+    .canvas-scale-stage { position:relative; flex:0 0 auto; width:0; height:0; margin:0 auto 24px; }
+    #captureArea { transform-origin:top left; }
+    .canvas-scroll-viewport::-webkit-scrollbar { width:10px; height:10px; }
+    .canvas-scroll-viewport::-webkit-scrollbar-thumb { background:var(--border); border:2px solid var(--bg-workspace); border-radius:999px; }
+    .canvas-scroll-viewport::-webkit-scrollbar-track { background:transparent; }
+    @media(max-width:680px) { .canvas-scroll-viewport { padding:14px; } }
+    @media print {
+        .workspace-topbar { display:none!important; }
+        .workspace-canvas { display:block!important; overflow:visible!important; padding:0!important; }
+        .canvas-scroll-viewport { display:block!important; width:auto!important; height:auto!important; overflow:visible!important; padding:0!important; }
+        .canvas-scale-stage { width:auto!important; height:auto!important; margin:0!important; }
+        #captureArea { transform:none!important; }
+    }
+
+
+/* Workspace topbar — matched to Document Cleanup. */
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.workspace-topbar{height:54px;min-height:54px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:var(--bg-panel);flex-shrink:0}
+.workspace-topbar>.toolbar-tools-left{min-width:0}
+.workspace-topbar>.topbar-actions{justify-self:end;min-width:0}
+.toolbar-group{display:flex;align-items:center;gap:5px;min-width:0}
+.toolbar-tools-left{justify-content:flex-start}
+.topbar-actions{justify-content:flex-end;min-width:0}
+.tool-btn{height:30px;min-width:30px;padding:0 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg-panel);color:var(--text-main);font-size:.7rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.tool-btn:hover{background:var(--hover-bg)}
+.tool-btn.active{border-color:var(--primary);color:var(--primary-hover);background:rgba(37,99,235,.1)}
+.tool-btn:disabled{opacity:.35;cursor:not-allowed}
+.tool-btn:focus-visible,.shortcut-help-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tool-btn svg{width:14px;height:14px}
+.zoom-step-btn{width:30px;min-width:30px;padding:0;font-size:1rem;font-weight:650}
+.zoom-readout{font-size:.68rem;min-width:42px;text-align:center;color:var(--text-muted);font-variant-numeric:tabular-nums}
+@media(max-width:900px){.workspace-topbar{column-gap:6px;padding-left:10px;padding-right:10px}.toolbar-tools-left{gap:3px}.topbar-actions{gap:3px}}
+.topbar-spacing-controls{gap:8px}
+.topbar-spacing-title{color:var(--text-muted);font-size:.68rem;font-weight:700;letter-spacing:.04em;margin-right:3px;white-space:nowrap}
+.topbar-number-control{display:grid;grid-template-columns:15px 60px;align-items:center;gap:5px;min-width:0}
+.topbar-number-control svg{width:15px;height:15px;color:var(--text-muted)}
+.topbar-number-control input{width:60px;min-width:0;height:30px;padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:var(--input-bg);color:var(--text-main);text-align:center;font-size:.75rem;font-weight:600;outline:none;-moz-appearance:textfield}
+.topbar-number-control input::-webkit-outer-spin-button,.topbar-number-control input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.topbar-number-control input:focus{border-color:var(--primary)}
+@media(max-width:900px){.topbar-spacing-controls{gap:5px}.topbar-number-control{grid-template-columns:13px 52px;gap:3px}.topbar-number-control input{width:52px}}
+@media(max-width:680px){.workspace-topbar{height:auto;min-height:54px;grid-template-columns:1fr;row-gap:6px;padding:8px 10px}.topbar-spacing-controls{justify-content:flex-start}.topbar-actions{justify-self:start}.workspace-canvas{padding:12px}}
+
+
+/* Print-adjacent keyboard shortcut helper. */
+.header-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.shortcut-help-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:5px;background:var(--bg-panel);color:var(--text-muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.shortcut-help-btn:hover{background:var(--hover-bg);color:var(--text-main);border-color:var(--primary)}
+.shortcut-help-btn:focus-visible,.shortcuts-close:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.shortcut-help-btn svg{width:16px;height:16px}
+.shortcuts-backdrop{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.shortcuts-backdrop.open{display:flex;animation:shortcuts-fade-in .14s ease-out}
+@keyframes shortcuts-fade-in{from{opacity:0}to{opacity:1}}
+.shortcuts-modal{width:min(650px,96vw);max-height:min(82vh,760px);overflow:auto;padding:22px;border:1px solid var(--border);border-radius:12px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 22px 65px rgba(0,0,0,.48);scrollbar-width:thin}
+.shortcuts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.shortcuts-head h2{font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
+.shortcuts-head p{margin-top:5px;color:var(--text-muted);font-size:.76rem;line-height:1.45}
+.shortcuts-close{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:23px;line-height:1;cursor:pointer}
+.shortcuts-close:hover{background:var(--hover-bg);color:var(--text-main)}
+.shortcuts-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:16px}
+.shortcut-group{min-width:0;padding:13px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg-workspace)}
+.shortcut-group h3{margin:0 0 5px;color:var(--text-muted);font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.shortcut-row{display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.72rem;line-height:1.4}
+.shortcut-row:last-child{border-bottom:0;padding-bottom:2px}
+.shortcut-row>span:last-child{color:var(--text-main)}
+.shortcut-keys{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;color:var(--text-muted);font-size:.64rem}
+.shortcut-keys kbd,.shortcuts-footnote kbd{min-width:22px;padding:3px 5px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;background:var(--bg-panel);color:var(--text-main);font-family:inherit;font-size:.65rem;font-weight:650;line-height:1.2;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.shortcuts-footnote{margin:14px 2px 0;color:var(--text-muted);font-size:.67rem;line-height:1.5}
+@media(max-width:560px){.shortcuts-backdrop{padding:10px}.shortcuts-modal{padding:17px}.shortcuts-groups{grid-template-columns:1fr;gap:9px}.shortcut-row{grid-template-columns:112px minmax(0,1fr)}}
+
+/* Right-sidebar header tools — matched to Document Cleanup. */
+.right-sidebar .header{gap:8px}
+.header-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.print-btn{height:30px;padding:0 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-panel);font-size:.72rem;font-weight:650;display:flex;align-items:center;gap:5px;color:var(--text-main);cursor:pointer}
+.print-btn:hover{background:var(--hover-bg)}
+.print-btn svg{width:14px;height:14px}
+
+/* Mug Printing canvas restoration: preserve true paper dimensions under zoom. */
+.workspace {
+    flex:1 1 auto;
+    min-width:0;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:stretch;
+    overflow:hidden;
+    padding:0;
+    position:relative;
+}
+.workspace-canvas {
+    flex:1 1 auto;
+    min-width:0;
+    min-height:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:stretch;
+    overflow:hidden;
+    padding:0;
+    background:var(--bg-workspace);
+}
+.canvas-scroll-viewport {
+    flex:1 1 auto;
+    width:100%;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+    overflow:auto;
+    padding:24px;
+    box-sizing:border-box;
+    overscroll-behavior:contain;
+}
+.canvas-scale-stage {
+    position:relative;
+    display:block;
+    flex:0 0 auto;
+    width:0;
+    height:0;
+    margin:auto;
+}
+#captureArea {
+    display:block;
+    flex:0 0 auto;
+    width:var(--paper-width);
+    height:var(--paper-height);
+    transform:scale(var(--preview-scale));
+    transform-origin:top left;
+}
+.paper-page {
+    flex:0 0 auto;
+    width:var(--paper-width);
+    height:var(--paper-height);
+}
+@media(max-width:680px) {
+    .canvas-scroll-viewport { padding:14px; }
+}
+@media print {
+    .workspace { display:block!important; overflow:visible!important; }
+    .workspace-canvas { display:block!important; overflow:visible!important; padding:0!important; }
+    .canvas-scroll-viewport { display:block!important; width:auto!important; height:auto!important; overflow:visible!important; padding:0!important; }
+    .canvas-scale-stage { width:auto!important; height:auto!important; margin:0!important; }
+    #captureArea { transform:none!important; width:auto!important; height:auto!important; }
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -982,19 +1243,43 @@
 
     <!-- ============ CENTER WORKSPACE ============ -->
     <div class="workspace" id="workspaceArea">
-        <div id="captureArea">
-            <!-- Pages will be generated here -->
+        <div class="workspace-topbar" role="toolbar" aria-label="Canvas controls">
+            <div class="toolbar-group toolbar-tools-left topbar-spacing-controls" aria-label="Spacing controls">
+                <span class="topbar-spacing-title">Spacing</span>
+                <label class="topbar-number-control" title="Horizontal page inset" aria-label="Horizontal spacing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4-4"/></svg>
+                    <input type="number" id="numGapH" min="0" max="200" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Horizontal spacing">
+                </label>
+                <label class="topbar-number-control" title="Vertical gap between mug frames" aria-label="Vertical spacing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
+                    <input type="number" id="numGapV" min="0" max="200" step="1" value="8" oninput="updateLayoutSettings()" aria-label="Vertical spacing">
+                </label>
+            </div>
+            <div class="toolbar-group topbar-actions" aria-label="Canvas zoom">
+                <button type="button" class="tool-btn zoom-step-btn" id="zoomOutBtn" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
+                <span class="zoom-readout" id="zoomLevelLabel">100%</span>
+                <button type="button" class="tool-btn zoom-step-btn" id="zoomInBtn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
+                <button type="button" class="tool-btn" id="fitZoomBtn" title="Fit canvas (Ctrl + 0)">Fit</button>
+            </div>
         </div>
-        
-        <!-- PAGE NAVIGATION -->
-        <div class="page-nav" id="pageNav">
-            <button onclick="changePage(-1)" id="prevPageBtn" title="Previous Page">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <span class="page-nav-text" id="pageNavText">Page 1 of 1</span>
-            <button onclick="changePage(1)" id="nextPageBtn" title="Next Page">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
+        <div class="workspace-canvas" id="workspaceCanvas">
+            <div class="canvas-scroll-viewport" id="canvasScrollViewport" aria-label="Scrollable canvas viewport">
+                <div class="canvas-scale-stage" id="canvasScaleStage">
+                    <div id="captureArea">
+                        <!-- Pages will be generated here -->
+                    </div>
+                </div>
+            </div>
+            <!-- PAGE NAVIGATION -->
+            <div class="page-nav" id="pageNav">
+                <button onclick="changePage(-1)" id="prevPageBtn" title="Previous Page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <span class="page-nav-text" id="pageNavText">Page 1 of 1</span>
+                <button onclick="changePage(1)" id="nextPageBtn" title="Next Page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1004,14 +1289,14 @@
             <button type="button" class="btn undo-action-btn" id="undoActionBtn" onclick="undoAction()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>Undo
             </button>
-            <button class="btn" onclick="triggerPrint()" style="border-radius: 6px; padding: 6px 12px; font-size: 0.8rem;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                    <rect x="6" y="14" width="12" height="8"></rect>
-                </svg>
-                Print
-            </button>
+            <div class="header-tools">
+                <button class="print-btn" id="printBtn" type="button" onclick="triggerPrint()" title="Print">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print
+                </button>
+                <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="sidebar-content">
@@ -1019,17 +1304,17 @@
             <details open id="acc-safezone">
                 <summary>Printer</summary>
                 <div class="details-content">
-                    <div class="input-group printer-paper-row" style="margin-bottom:10px;">
-                        <label class="static-label" for="paperSizeSelect">Paper Size</label>
+                    <div class="paper-size-control">
+                        <label class="dimension-label" for="paperSizeSelect">Paper Size</label>
                         <div class="select-wrapper full">
                             <select id="paperSizeSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
-                                <option value="a4">A4 — 8.27 × 11.69 in</option>
-                                <option value="letter">Letter — 8.5 × 11 in</option>
-                                <option value="legal">Legal — 8.5 × 13 in</option>
+                                <option value="a4">A4 · 8.27 × 11.69 in</option>
+                                <option value="letter">Letter · 8.5 × 11 in</option>
+                                <option value="legal">Legal · 8.5 × 13 in</option>
                             </select>
                         </div>
                     </div>
-                    <label class="toggle-label">
+                    <label class="toggle-label safe-zone-toggle">
                         <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
                         Show Printer Safe Zone
                     </label>
@@ -1038,7 +1323,7 @@
 
             <!-- SPACING & BORDER -->
             <details open id="acc-layout">
-                <summary>Spacing &amp; Border</summary>
+                <summary>Border &amp; Alignment</summary>
                 <div class="details-content">
                     <div class="alignment-block">
                         <span class="setting-label">Alignment</span>
@@ -1055,32 +1340,35 @@
                             </div>
                         </div>
                     </div>
-                    <div class="compact-setting-row">
-                        <span class="setting-label">Spacing</span>
-                        <div class="spacing-control-group">
-                            <div class="icon-number-control" title="Horizontal page inset"><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4-4"/></svg><div class="setting-value-wrapper"><input type="number" id="numGapH" min="0" max="200" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Horizontal spacing"><span>px</span></div></div>
-                            <div class="icon-number-control" title="Vertical gap between mug frames"><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg><div class="setting-value-wrapper"><input type="number" id="numGapV" min="0" max="200" step="1" value="8" oninput="updateLayoutSettings()" aria-label="Vertical spacing"><span>px</span></div></div>
+                    
+                    <div class="border-controls">
+                        <div class="border-heading-row"><span class="setting-label border-label">Border</span></div>
+                        <div class="border-input-row">
+                            <label class="border-number-control" title="Border width">
+                                <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/><path d="M2 8h12" stroke-width="2.6"/></svg>
+                                <div class="setting-value-wrapper"><input type="number" id="numBorderW" min="0" max="30" step="0.1" value="1" oninput="updateLayoutSettings()" aria-label="Border width" title="Shift + ↑/↓ changes by 10"></div>
+                            </label>
+                            <label class="border-number-control" title="Border corner radius">
+                                <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 14V8a6 6 0 0 1 6-6h6"/></svg>
+                                <div class="setting-value-wrapper"><input type="number" id="numBorderR" min="0" max="200" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Border radius" title="Shift + ↑/↓ changes by 10"></div>
+                            </label>
+                            <button type="button" class="border-settings-btn" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
+                            </button>
+                        </div>
+                        <div class="border-popover" id="borderPopover" hidden>
+                            <div class="border-popover-head"><strong>Stroke</strong><button type="button" class="icon-btn" id="borderPopoverClose" aria-label="Close border settings">×</button></div>
+                            <div class="border-popover-color-row">
+                                <label class="border-color-swatch" title="Choose stroke color"><input type="color" id="borderColorPicker" value="#9CA3AF" aria-label="Border color picker"></label>
+                                <label class="border-hex-input"><span>HEX</span><input type="text" id="borderHex" value="#9CA3AF" maxlength="7" spellcheck="false" aria-label="Border color hex"></label>
+                            </div>
+                            <div class="border-popover-select-grid">
+                                <label class="popover-field"><span>Position</span><div class="select-wrapper full"><select id="borderPositionSelect" aria-label="Border position"><option value="inside">Inside</option><option value="outside">Outside</option></select></div></label>
+                                <label class="popover-field"><span>Style</span><div class="select-wrapper full"><select id="borderStyleSelect" aria-label="Border style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></div></label>
+                            </div>
+                            <div class="border-popover-footer"><button type="button" class="border-popover-reset" id="resetBorderBtn">Reset</button></div>
                         </div>
                     </div>
-                    <div class="compact-setting-row">
-                        <span class="setting-label">Border</span>
-                        <div class="spacing-control-group">
-                            <div class="icon-number-control" title="Border width"><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M4 12h16" stroke-width="3"/></svg><div class="setting-value-wrapper"><input type="number" id="numBorderW" min="0" max="20" step="0.1" value="0.1" oninput="updateLayoutSettings()" aria-label="Border width"><span>px</span></div></div>
-                            <div class="icon-number-control" title="Border corner radius"><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18v-8a6 6 0 0 1 6-6h8"/></svg><div class="setting-value-wrapper"><input type="number" id="numBorderR" min="0" max="999" step="1" value="0" oninput="updateLayoutSettings()" aria-label="Border radius"><span>px</span></div></div>
-                        </div>
-                    </div>
-                    <div class="compact-setting-row">
-                        <span class="setting-label">Stroke</span>
-                        <div class="stroke-select-group">
-                            <div class="select-wrapper full"><select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Border style"><option value="solid">Line</option><option value="dotted">Dotted</option></select></div>
-                            <div class="select-wrapper full"><select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Border position"><option value="inside">Inside</option><option value="outside">Outside</option></select></div>
-                        </div>
-                    </div>
-                    <div class="compact-setting-row">
-                        <span class="setting-label">Border Color</span>
-                        <div class="border-color-group"><input type="text" id="hexBorderC" value="#D1D5DB" maxlength="7" spellcheck="false" onchange="onBorderHexBlur()" oninput="onBorderHexInput(this.value)" aria-label="Border color hex"><input type="color" id="setBorderC" value="#D1D5DB" oninput="onBorderColorPicker(this.value)" aria-label="Border color picker"></div>
-                    </div>
-                    <div class="compact-reset-row"><button type="button" class="text-btn text-muted" onclick="resetLayoutStyle()">Reset style</button></div>
                 </div>
             </details>
 
@@ -1179,6 +1467,42 @@
         </div>
     </div>
 
+    <!-- KEYBOARD SHORTCUTS — Document Cleanup layout -->
+<div class="shortcuts-backdrop" id="shortcutsModal" aria-hidden="true">
+  <section class="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" aria-describedby="shortcutsDescription">
+    <div class="shortcuts-head">
+      <div>
+        <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+        <p id="shortcutsDescription">Quick actions to help you work faster.</p>
+      </div>
+      <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
+    </div>
+    <div class="shortcuts-groups">
+      <section class="shortcut-group" aria-labelledby="shortcuts-canvas-title">
+        <h3 id="shortcuts-canvas-title">Canvas &amp; pages</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>+</kbd></span><span>Zoom in</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>−</kbd></span><span>Zoom out</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>0</kbd></span><span>Fit canvas to workspace</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Previous / next page</span></div>
+      </section>
+      <section class="shortcut-group" aria-labelledby="shortcuts-layers-title">
+        <h3 id="shortcuts-layers-title">Layers</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Move selected layer up / down</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>D</kbd></span><span>Duplicate selected layer</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd></span><span>Delete selected layer</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
+      </section>
+      <section class="shortcut-group" aria-labelledby="shortcuts-tools-title">
+        <h3 id="shortcuts-tools-title">Editing &amp; export</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Edit selected image</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
+      </section>
+    </div>
+    <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Arrow-key shortcuts work when you are not typing in a field.</p>
+  </section>
+</div>
+
 <script>
     /* =========================================================
        STATE
@@ -1202,11 +1526,13 @@
     let lastSelectedId = null;
     let idCounter = 0;
     let currentPageIndex = 0;
+    let viewZoom = 1;
+    let baseFitScale = 1;
     const MAX_LAYERS_PER_PAGE = 3;
 
     const settings = {
-        gapH: 0, gapV: 2.1, borderW: 0.1, borderR: 0,
-        borderStyle: 'solid', borderPosition: 'inside', borderC: '#D1D5DB',
+        gapH: 0, gapV: 2.1, borderW: 1, borderR: 0,
+        borderStyle: 'solid', borderPosition: 'inside', borderC: '#9CA3AF',
         alignH: 'center', alignV: 'top', safeZone: true, theme: 'dark',
         paperSize: 'a4', frameW: DEFAULT_FRAME.wIn, frameH: DEFAULT_FRAME.hIn, frameFit: DEFAULT_FRAME.fit
     };
@@ -1327,12 +1653,12 @@
     function syncLayoutControlsFromSettings() {
         document.getElementById('numGapH').value = Math.round((settings.gapH || 0) * MM_TO_PX);
         document.getElementById('numGapV').value = Math.round((settings.gapV || 0) * MM_TO_PX);
-        document.getElementById('numBorderW').value = Number(settings.borderW ?? 0);
+        document.getElementById('numBorderW').value = Number(settings.borderW ?? 1);
         document.getElementById('numBorderR').value = Number(settings.borderR ?? 0);
         document.getElementById('borderStyleSelect').value = settings.borderStyle || 'solid';
         document.getElementById('borderPositionSelect').value = settings.borderPosition || 'inside';
-        document.getElementById('setBorderC').value = settings.borderC || '#D1D5DB';
-        document.getElementById('hexBorderC').value = (settings.borderC || '#D1D5DB').toUpperCase();
+        document.getElementById('borderColorPicker').value = settings.borderC || '#9CA3AF';
+        document.getElementById('borderHex').value = (settings.borderC || '#9CA3AF').toUpperCase();
         document.getElementById('safeZoneToggle').checked = Boolean(settings.safeZone);
         const paperSelect = document.getElementById('paperSizeSelect');
         if (paperSelect) paperSelect.value = settings.paperSize || 'a4';
@@ -1342,11 +1668,15 @@
         try { const raw = localStorage.getItem('mug_settings'); if (raw) Object.assign(settings, JSON.parse(raw)); } catch (e) {}
         if (!['left','center','right'].includes(settings.alignH)) settings.alignH = 'center';
         if (!['top','center','bottom'].includes(settings.alignV)) settings.alignV = 'top';
-        if (!['solid','dotted'].includes(settings.borderStyle)) settings.borderStyle = 'solid';
+        if (!['solid','dashed','dotted'].includes(settings.borderStyle)) settings.borderStyle = 'solid';
         if (!['inside','outside'].includes(settings.borderPosition)) settings.borderPosition = 'inside';
         if (!Number.isFinite(Number(settings.gapH))) settings.gapH = 0;
         if (!Number.isFinite(Number(settings.gapV))) settings.gapV = 2.1;
+        if (!Number.isFinite(Number(settings.borderW))) settings.borderW = 1;
         if (!Number.isFinite(Number(settings.borderR))) settings.borderR = 0;
+        // Migrate the old nearly invisible default stroke to a clear 1 px border.
+        if (Number(settings.borderW) === 0.1) settings.borderW = 1;
+        if (['#D1D5DB','#E5E7EB'].includes(String(settings.borderC || '').toUpperCase())) settings.borderC = '#9CA3AF';
         if (!PAPER_SIZES[settings.paperSize]) settings.paperSize = 'a4';
         if (!Number.isFinite(Number(settings.frameW))) settings.frameW = DEFAULT_FRAME.wIn;
         if (!Number.isFinite(Number(settings.frameH))) settings.frameH = DEFAULT_FRAME.hIn;
@@ -1458,13 +1788,6 @@
 
     function toggleTheme() {
         settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
-        if (settings.theme === 'dark') {
-            settings.borderC = '#D1D5DB';
-        } else {
-            settings.borderC = '#E5E7EB';
-        }
-        document.getElementById('setBorderC').value = settings.borderC;
-        document.getElementById('hexBorderC').value = settings.borderC.toUpperCase();
         applyTheme();
         saveSettings();
         updateLayoutSettings();
@@ -1501,14 +1824,13 @@
         const gapVpx = clamp(parseFloat(document.getElementById('numGapV').value) || 0, 0, 200);
         settings.gapH = gapHpx / MM_TO_PX;
         settings.gapV = gapVpx / MM_TO_PX;
-        settings.borderW = clamp(parseFloat(document.getElementById('numBorderW').value) || 0, 0, 20);
-        settings.borderR = clamp(parseFloat(document.getElementById('numBorderR').value) || 0, 0, 999);
-        settings.borderC = document.getElementById('setBorderC').value || '#D1D5DB';
+        settings.borderW = clamp(parseFloat(document.getElementById('numBorderW').value) || 0, 0, 30);
+        settings.borderR = clamp(parseFloat(document.getElementById('numBorderR').value) || 0, 0, 200);
         document.documentElement.style.setProperty('--gap-h', settings.gapH + 'mm');
         document.documentElement.style.setProperty('--gap-v', settings.gapV + 'mm');
         document.documentElement.style.setProperty('--border-w', settings.borderW + 'px');
         document.documentElement.style.setProperty('--border-r', settings.borderR + 'px');
-        document.documentElement.style.setProperty('--border-c', settings.borderC);
+        document.documentElement.style.setProperty('--border-c', settings.borderC || '#9CA3AF');
         syncAlignmentControls(); saveSettings(); renderCanvas();
     }
     function syncAlignmentControls() {
@@ -1517,15 +1839,90 @@
     }
     function setAlignH(value) { if (!['left','center','right'].includes(value)) return; beginUndoCapture(); settings.alignH=value; syncAlignmentControls(); saveSettings(); renderCanvas(); finalizeUndoCapture(); }
     function setAlignV(value) { if (!['top','center','bottom'].includes(value)) return; beginUndoCapture(); settings.alignV=value; syncAlignmentControls(); saveSettings(); renderCanvas(); finalizeUndoCapture(); }
-    function setBorderStyle(value) { settings.borderStyle=value === 'dotted' ? 'dotted' : 'solid'; saveSettings(); renderCanvas(); }
+    function setBorderStyle(value) { settings.borderStyle=['solid','dashed','dotted'].includes(value) ? value : 'solid'; saveSettings(); renderCanvas(); }
     function setBorderPosition(value) { settings.borderPosition=value === 'outside' ? 'outside' : 'inside'; saveSettings(); renderCanvas(); }
-    function onBorderHexInput(value) {
-        if (/^#[0-9a-fA-F]{6}$/.test(String(value || '').trim())) { document.getElementById('setBorderC').value=value; settings.borderC=value; saveSettings(); renderCanvas(); }
+    function setBorderColor(value) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(String(value || '').trim())) return;
+        settings.borderC=value.toUpperCase();
+        document.getElementById('borderColorPicker').value=settings.borderC;
+        document.getElementById('borderHex').value=settings.borderC;
+        document.documentElement.style.setProperty('--border-c', settings.borderC);
+        saveSettings(); renderCanvas();
     }
-    function onBorderHexBlur() { const el=document.getElementById('hexBorderC'); if (!/^#[0-9a-fA-F]{6}$/.test(el.value.trim())) el.value=settings.borderC.toUpperCase(); }
-    function onBorderColorPicker(value) { settings.borderC=value; document.getElementById('hexBorderC').value=value.toUpperCase(); saveSettings(); renderCanvas(); }
+    function commitBorderHex() {
+        const field=document.getElementById('borderHex');
+        const value=String(field.value || '').trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(value)) setBorderColor(value);
+        else field.value=(settings.borderC || '#9CA3AF').toUpperCase();
+    }
+    function resetBorderSettings() {
+        beginUndoCapture();
+        Object.assign(settings,{borderW:1,borderR:0,borderStyle:'solid',borderPosition:'inside',borderC:'#9CA3AF'});
+        syncLayoutControlsFromSettings();
+        document.documentElement.style.setProperty('--border-w',settings.borderW+'px');
+        document.documentElement.style.setProperty('--border-r',settings.borderR+'px');
+        document.documentElement.style.setProperty('--border-c',settings.borderC);
+        saveSettings(); renderCanvas(); finalizeUndoCapture();
+    }
+    function positionBorderPopover() {
+        const pop=document.getElementById('borderPopover');
+        const trigger=document.getElementById('borderPopoverTrigger');
+        const sidebar=document.querySelector('.right-sidebar');
+        if (!pop || pop.hidden || !trigger || !sidebar) return;
+        const rect=trigger.getBoundingClientRect(), panel=sidebar.getBoundingClientRect(), pad=12, gap=10;
+        const availableLeft=Math.max(0,panel.left-pad-gap);
+        const viewportMax=Math.max(140,window.innerWidth-pad*2);
+        const width=Math.min(270,availableLeft>=140?availableLeft:viewportMax);
+        pop.style.width=`${width}px`;
+        pop.classList.toggle('compact',width<235);
+        const bounds=pop.getBoundingClientRect(), h=bounds.height||190, w=bounds.width||width;
+        let left=availableLeft>=140?panel.left-gap-w:pad;
+        left=Math.max(pad,Math.min(left,window.innerWidth-w-pad));
+        let top=rect.top-6;
+        top=Math.max(pad,Math.min(top,window.innerHeight-h-pad));
+        pop.style.left=`${left}px`; pop.style.top=`${top}px`;
+    }
+    function openBorderPopover() {
+        const pop=document.getElementById('borderPopover'), trigger=document.getElementById('borderPopoverTrigger');
+        if (!pop || !trigger) return;
+        pop.hidden=false; trigger.setAttribute('aria-expanded','true');
+        requestAnimationFrame(positionBorderPopover);
+    }
+    function closeBorderPopover() {
+        const pop=document.getElementById('borderPopover'), trigger=document.getElementById('borderPopoverTrigger');
+        if (!pop || !trigger) return;
+        pop.hidden=true; trigger.setAttribute('aria-expanded','false');
+    }
+    function initBorderPopover() {
+        const trigger=document.getElementById('borderPopoverTrigger');
+        const pop=document.getElementById('borderPopover');
+        if (!trigger || !pop) return;
+        trigger.addEventListener('click',()=>pop.hidden?openBorderPopover():closeBorderPopover());
+        document.getElementById('borderPopoverClose').addEventListener('click',closeBorderPopover);
+        document.getElementById('resetBorderBtn').addEventListener('click',resetBorderSettings);
+        document.getElementById('borderColorPicker').addEventListener('input',e=>setBorderColor(e.target.value));
+        document.getElementById('borderHex').addEventListener('change',commitBorderHex);
+        document.getElementById('borderHex').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitBorderHex();e.target.blur();}});
+        document.getElementById('borderStyleSelect').addEventListener('change',e=>setBorderStyle(e.target.value));
+        document.getElementById('borderPositionSelect').addEventListener('change',e=>setBorderPosition(e.target.value));
+        document.addEventListener('pointerdown',e=>{if(!e.target.closest('#borderPopover')&&!e.target.closest('#borderPopoverTrigger'))closeBorderPopover();});
+        window.addEventListener('resize',positionBorderPopover);
+        window.addEventListener('scroll',positionBorderPopover,true);
+        ['numBorderW','numBorderR'].forEach(id=>{
+            const input=document.getElementById(id);
+            input.addEventListener('keydown',e=>{
+                if(!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
+                e.preventDefault();
+                const min=input.min===''?-Infinity:Number(input.min), max=input.max===''?Infinity:Number(input.max);
+                const current=Number(input.value)||0, next=Math.max(min,Math.min(max,current+(e.key==='ArrowUp'?10:-10)));
+                input.value=String(next);
+                input.dispatchEvent(new Event('input',{bubbles:true}));
+                input.dispatchEvent(new Event('change',{bubbles:true}));
+            });
+        });
+    }
     function resetLayoutStyle() {
-        beginUndoCapture(); Object.assign(settings,{gapH:0,gapV:2.1,borderW:0.1,borderR:0,borderStyle:'solid',borderPosition:'inside',borderC:settings.theme==='dark'?'#D1D5DB':'#E5E7EB',alignH:'center',alignV:'top'});
+        beginUndoCapture(); Object.assign(settings,{gapH:0,gapV:2.1,borderW:1,borderR:0,borderStyle:'solid',borderPosition:'inside',borderC:'#9CA3AF',alignH:'center',alignV:'top'});
         syncLayoutControlsFromSettings(); saveSettings(); renderCanvas(); finalizeUndoCapture();
     }
 
@@ -1991,6 +2388,45 @@
         finalizeUndoCapture();
     }
 
+    function moveSelectedLayers(direction) {
+        if (!selectedIds.size || ![-1, 1].includes(direction) || layers.length < 2) return false;
+        const reordered = layers.slice();
+        let changed = false;
+        if (direction < 0) {
+            for (let i = 1; i < reordered.length; i++) {
+                if (selectedIds.has(reordered[i].id) && !selectedIds.has(reordered[i - 1].id)) {
+                    [reordered[i - 1], reordered[i]] = [reordered[i], reordered[i - 1]];
+                    changed = true;
+                }
+            }
+        } else {
+            for (let i = reordered.length - 2; i >= 0; i--) {
+                if (selectedIds.has(reordered[i].id) && !selectedIds.has(reordered[i + 1].id)) {
+                    [reordered[i], reordered[i + 1]] = [reordered[i + 1], reordered[i]];
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) return false;
+        beginUndoCapture();
+        layers = reordered;
+        const selectedPrimaryIndex = layers.findIndex(l => l.id === lastSelectedId && l.visible);
+        if (selectedPrimaryIndex >= 0) {
+            let visiblePage = 0;
+            for (let start = 0; start < layers.length; start += getPageCapacity()) {
+                const chunk = layers.slice(start, start + getPageCapacity());
+                if (!chunk.some(l => l.visible)) continue;
+                if (selectedPrimaryIndex >= start && selectedPrimaryIndex < start + getPageCapacity()) {
+                    currentPageIndex = visiblePage;
+                    break;
+                }
+                visiblePage++;
+            }
+        }
+        renderLayerList(); renderCanvas(); updateFrameControls(); fitToViewport(); finalizeUndoCapture();
+        return true;
+    }
+
     function getSelectedImageLayers() {
         return layers.filter(l => selectedIds.has(l.id));
     }
@@ -2205,10 +2641,14 @@
         const pageLayers = activePages[currentPageIndex];
         captureArea.appendChild(createPage(pageLayers));
         checkOverflow();
+        requestAnimationFrame(applyPreviewZoom);
     }
 
     function changePage(delta) {
-        currentPageIndex += delta;
+        const totalPages = getActivePages().length;
+        const nextIndex = Math.max(0, Math.min(Math.max(0, totalPages - 1), currentPageIndex + delta));
+        if (nextIndex === currentPageIndex) return;
+        currentPageIndex = nextIndex;
         renderCanvas();
         fitToViewport();
     }
@@ -2219,8 +2659,6 @@
         el.style.width = layer.wIn + 'in';
         el.style.height = layer.hIn + 'in';
         el.style.borderRadius = settings.borderR + 'px';
-        if (settings.borderPosition === 'outside' && settings.borderW > 0) { el.style.border='0'; el.style.outline=`${settings.borderW}px ${settings.borderStyle} ${settings.borderC}`; }
-        else { el.style.border=`${settings.borderW}px ${settings.borderStyle} ${settings.borderC}`; el.style.outline='none'; }
         el.dataset.id = layer.id;
 
         el.addEventListener('click', (e) => {
@@ -2228,13 +2666,28 @@
             selectLayer(layer.id, e);
         });
 
+        const viewport = document.createElement('div');
+        viewport.className = 'mug-frame-viewport';
+        viewport.style.borderRadius = settings.borderR + 'px';
+
         const img = document.createElement('img');
         img.src = layer.imgSrc;
         img.draggable = false;
         img.style.objectFit = layer.fit;
         img.style.transform = 'translate(' + layer.ox + '%, ' + layer.oy + '%) scale(' + layer.zoom + ')';
+        viewport.appendChild(img);
+        el.appendChild(viewport);
 
-        el.appendChild(img);
+        const strokeWidth = Math.max(0, Number(settings.borderW) || 0);
+        if (strokeWidth > 0) {
+            const stroke = document.createElement('div');
+            stroke.className = 'mug-frame-stroke';
+            const outside = settings.borderPosition === 'outside';
+            stroke.style.inset = outside ? `-${strokeWidth}px` : '0';
+            stroke.style.border = `${strokeWidth}px ${settings.borderStyle || 'solid'} ${settings.borderC || '#9CA3AF'}`;
+            stroke.style.borderRadius = `${Math.max(0, Number(settings.borderR) || 0) + (outside ? strokeWidth : 0)}px`;
+            el.appendChild(stroke);
+        }
         return el;
     }
 
@@ -2252,24 +2705,62 @@
     /* =========================================================
        VIEWPORT SCALING
        ========================================================= */
-    function fitToViewport() {
-        const workspace = document.querySelector('.workspace');
-        const availW = workspace.clientWidth - 80; 
-        const availH = workspace.clientHeight - 120; 
-
+    function updateZoomUI() {
+        const label = document.getElementById('zoomLevelLabel');
+        if (label) label.textContent = Math.round(viewZoom * 100) + '%';
+    }
+    function applyPreviewZoom() {
+        const scale = baseFitScale * viewZoom;
+        document.documentElement.style.setProperty('--preview-scale', scale);
+        const captureArea = document.getElementById('captureArea');
+        const stage = document.getElementById('canvasScaleStage');
         const paper = getPaperSize();
-        const paperW_px = paper.widthMm * 3.7795;
-        const paperH_px = paper.heightMm * 3.7795;
-
+        const naturalWidth = paper.widthMm * 3.7795275591;
+        const naturalHeight = paper.heightMm * 3.7795275591;
+        if (captureArea && stage) {
+            // Keep the real paper dimensions in layout; only the visual transform changes.
+            // This prevents the page from flex-shrinking into a narrow strip.
+            captureArea.style.width = naturalWidth + 'px';
+            captureArea.style.height = naturalHeight + 'px';
+            const page = captureArea.firstElementChild;
+            if (page) {
+                page.style.width = naturalWidth + 'px';
+                page.style.height = naturalHeight + 'px';
+                page.style.flex = '0 0 auto';
+            }
+            stage.style.width = Math.ceil(naturalWidth * scale) + 'px';
+            stage.style.height = Math.ceil(naturalHeight * scale) + 'px';
+        }
+        updateZoomUI();
+    }
+    function setCanvasZoom(nextZoom) {
+        viewZoom = Math.max(0.25, Math.min(2.5, Math.round(nextZoom * 100) / 100));
+        applyPreviewZoom();
+    }
+    function fitCanvasZoom() {
+        viewZoom = 1;
+        fitToViewport();
+    }
+    function fitToViewport() {
+        const viewport = document.getElementById('canvasScrollViewport') || document.querySelector('.workspace-canvas');
+        if (!viewport) return;
+        // Account for the viewport's own padding. The topbar is outside this
+        // element, so it can never be overlapped by a zoomed page.
+        const styles = getComputedStyle(viewport);
+        const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+        const padY = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+        const availW = Math.max(120, viewport.clientWidth - padX);
+        const availH = Math.max(120, viewport.clientHeight - padY);
+        const paper = getPaperSize();
+        const paperW_px = paper.widthMm * 3.7795275591;
+        const paperH_px = paper.heightMm * 3.7795275591;
         const scaleW = availW / paperW_px;
         const scaleH = availH / paperH_px;
-        
-        const scale = Math.min(scaleW, scaleH, 1.2);
-
-        document.documentElement.style.setProperty('--preview-scale', scale);
+        baseFitScale = Math.min(scaleW, scaleH, 1);
+        applyPreviewZoom();
     }
 
-    window.addEventListener('resize', fitToViewport);
+    window.addEventListener('resize', () => requestAnimationFrame(fitToViewport));
 
     /* =========================================================
        PRINT & EXPORT
@@ -2337,7 +2828,8 @@
                 exportContainer.style.position = 'absolute';
                 exportContainer.style.left = '-9999px';
                 exportContainer.style.top = '0';
-                exportContainer.style.zIndex = '-1';
+                exportContainer.style.zIndex = '0';
+                exportContainer.style.pointerEvents = 'none';
                 document.body.appendChild(exportContainer);
 
                 for (let i = 0; i < totalPages; i++) {
@@ -2461,23 +2953,79 @@
         const typing=e.target.isContentEditable||tag==='textarea'||tag==='input'||tag==='select';
         const mod=e.ctrlKey||e.metaKey;
         const cropOpen=document.getElementById('cropModal').classList.contains('active');
-        if(mod&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();exportFile();return;}
-        if(mod&&!e.altKey&&e.key.toLowerCase()==='z'&&(cropOpen||!typing)){e.preventDefault();e.stopPropagation();if(cropOpen)undoCropAction();else undoAction();return;}
+        const shortcutsModal=document.getElementById('shortcutsModal');
+        const shortcutsOpen=!!shortcutsModal?.classList.contains('open');
+        const key=e.key.toLowerCase();
+
+        if (shortcutsOpen) {
+            if (e.key === 'Escape' || (!typing && !mod && !e.altKey && key === 'h')) { e.preventDefault(); closeShortcutsModal(); return; }
+            if (e.key === 'Tab') { e.preventDefault(); document.getElementById('closeShortcutsBtn')?.focus(); return; }
+            return;
+        }
+        if(mod&&!e.altKey&&key==='s'){e.preventDefault();e.stopPropagation();exportFile();return;}
+        if(mod&&!e.altKey&&key==='z'&&(cropOpen||!typing)){e.preventDefault();e.stopPropagation();if(cropOpen)undoCropAction();else undoAction();return;}
         if(cropOpen){if(e.key==='Escape'){e.preventDefault();closeCrop();}return;}
+
+        if (mod && !e.altKey && !typing) {
+            if (e.key === '=' || e.key === '+') { e.preventDefault(); setCanvasZoom(viewZoom + 0.1); return; }
+            if (e.key === '-') { e.preventDefault(); setCanvasZoom(viewZoom - 0.1); return; }
+            if (e.key === '0') { e.preventDefault(); fitCanvasZoom(); return; }
+        }
         if(typing||tag==='select')return;
-        if(!mod&&!e.altKey&&e.key.toLowerCase()==='e'){
+
+        if (!mod && !e.altKey && !typing && key === 'h') { e.preventDefault(); toggleShortcutsModal(); return; }
+        if (!mod && !e.altKey && !typing && e.key === '?') { e.preventDefault(); toggleShortcutsModal(); return; }
+        if (!mod && !e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); changePage(-1); return; }
+        if (!mod && !e.altKey && e.key === 'ArrowRight') { e.preventDefault(); changePage(1); return; }
+        if (!mod && !e.altKey && e.key === 'ArrowUp' && selectedIds.size) { e.preventDefault(); moveSelectedLayers(-1); return; }
+        if (!mod && !e.altKey && e.key === 'ArrowDown' && selectedIds.size) { e.preventDefault(); moveSelectedLayers(1); return; }
+
+        if(!mod&&!e.altKey&&key==='e'){
             const selected=getSelectedImageLayers();const id=selectedIds.has(lastSelectedId)?lastSelectedId:(selected[0]?.id);
             if(id){e.preventDefault();openCropModal(id);}return;
         }
-        if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();beginUndoCapture();selectedIds.clear();layers.forEach(l=>selectedIds.add(l.id));lastSelectedId=layers[0]?.id||null;renderLayerList();renderCanvas();updateFrameControls();finalizeUndoCapture();return;}
-        if(mod&&(e.key.toLowerCase()==='d'||e.key.toLowerCase()==='j')){e.preventDefault();duplicateSelected();return;}
+        if(mod&&key==='a'){e.preventDefault();beginUndoCapture();selectedIds.clear();layers.forEach(l=>selectedIds.add(l.id));lastSelectedId=layers[0]?.id||null;renderLayerList();renderCanvas();updateFrameControls();finalizeUndoCapture();return;}
+        if(mod&&(key==='d'||key==='j')){e.preventDefault();duplicateSelected();return;}
         if(e.key==='Delete'||e.key==='Backspace'){if(selectedIds.size){e.preventDefault();beginUndoCapture();Array.from(selectedIds).forEach(deleteLayer);finalizeUndoCapture();}}
     });
+
+    function openShortcutsModal() {
+        const modal = document.getElementById('shortcutsModal');
+        if (!modal) return;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.getElementById('closeShortcutsBtn')?.focus();
+    }
+    function closeShortcutsModal() {
+        const modal = document.getElementById('shortcutsModal');
+        if (!modal) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.getElementById('shortcutsHelpBtn')?.focus();
+    }
+    function toggleShortcutsModal() {
+        const modal = document.getElementById('shortcutsModal');
+        if (modal?.classList.contains('open')) closeShortcutsModal();
+        else openShortcutsModal();
+    }
+    function initWorkspaceToolbar() {
+        document.getElementById('zoomOutBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom - 0.1));
+        document.getElementById('zoomInBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom + 0.1));
+        document.getElementById('fitZoomBtn')?.addEventListener('click', fitCanvasZoom);
+        document.getElementById('shortcutsHelpBtn')?.addEventListener('click', openShortcutsModal);
+        document.getElementById('closeShortcutsBtn')?.addEventListener('click', closeShortcutsModal);
+        document.getElementById('shortcutsModal')?.addEventListener('click', e => {
+            if (e.target.id === 'shortcutsModal') closeShortcutsModal();
+        });
+        updateZoomUI();
+    }
 
     /* =========================================================
        BOOT
        ========================================================= */
     loadSettings();
+    initBorderPopover();
+    initWorkspaceToolbar();
     initAccordions();
     renderLayerList();
     updateFrameControls();
