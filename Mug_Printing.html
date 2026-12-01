@@ -512,19 +512,22 @@
         overflow: hidden; padding: 20px; position: relative;
         transition: background-color 0.3s;
     }
-    .workspace.dragover-canvas {
-        background-color: rgba(29, 78, 216, 0.06);
-        outline: 2px dashed var(--primary); outline-offset: -10px;
+    /* Drop feedback is anchored to the canvas viewport, below the toolbar. */
+    .workspace-canvas.dragover-canvas {
+        background-color: rgba(37, 99, 235, 0.13);
     }
-    .workspace.dragover-canvas::after {
+    .workspace-canvas.dragover-canvas::after {
         content: "";
         position: absolute;
-        inset: 10px;
-        border: 2px dashed var(--primary);
-        border-radius: 9px;
-        box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.08), 0 0 0 3px rgba(29, 78, 216, 0.08);
+        inset: 14px;
+        border: 3px dashed #2563EB;
+        border-radius: 11px;
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+            0 0 0 4px rgba(37, 99, 235, 0.18),
+            0 0 24px rgba(37, 99, 235, 0.28);
         pointer-events: none;
-        z-index: 100;
+        z-index: 90;
     }
 
     #captureArea {
@@ -1357,6 +1360,8 @@
 .mug-edit-apply-all { align-items:center; gap:8px; padding:5px 2px 0; margin:0; border:0; border-radius:0; background:transparent; }
 .mug-edit-apply-all input { margin:0; }
 .mug-edit-apply-all strong { color:var(--text-muted); font-size:.68rem; font-weight:600; }
+
+    .workspace-canvas { position: relative; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2420,7 +2425,7 @@
        ========================================================= */
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
-    const workspaceArea = document.getElementById('workspaceArea');
+    const workspaceCanvas = document.getElementById('workspaceCanvas');
 
     dropZone.addEventListener('click', () => fileInput.click());
     dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
@@ -2438,30 +2443,30 @@
 
     let workspaceDragDepth = 0;
     const hasDraggedFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files') || !!e.dataTransfer?.files?.length;
-    workspaceArea.addEventListener('dragenter', (e) => {
+    workspaceCanvas.addEventListener('dragenter', (e) => {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
         workspaceDragDepth++;
-        workspaceArea.classList.add('dragover-canvas');
+        workspaceCanvas.classList.add('dragover-canvas');
     });
-    workspaceArea.addEventListener('dragover', (e) => {
+    workspaceCanvas.addEventListener('dragover', (e) => {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-        workspaceArea.classList.add('dragover-canvas');
+        workspaceCanvas.classList.add('dragover-canvas');
     });
-    workspaceArea.addEventListener('dragleave', (e) => {
+    workspaceCanvas.addEventListener('dragleave', (e) => {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
         workspaceDragDepth = Math.max(0, workspaceDragDepth - 1);
-        if (workspaceDragDepth === 0 && !workspaceArea.contains(e.relatedTarget)) {
-            workspaceArea.classList.remove('dragover-canvas');
+        if (workspaceDragDepth === 0 && !workspaceCanvas.contains(e.relatedTarget)) {
+            workspaceCanvas.classList.remove('dragover-canvas');
         }
     });
-    workspaceArea.addEventListener('drop', (e) => {
+    workspaceCanvas.addEventListener('drop', (e) => {
         e.preventDefault();
         workspaceDragDepth = 0;
-        workspaceArea.classList.remove('dragover-canvas');
+        workspaceCanvas.classList.remove('dragover-canvas');
         if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
     });
 
@@ -3278,12 +3283,40 @@
         hideLoading();
     }
 
-    // Strip editor-only selection styling from html2canvas's cloned document.
+    // Prepare a clean export clone. html2canvas can flatten replaced <img> elements
+    // without consistently honoring object-fit, which makes artwork look stretched.
+    // Recreate each image as a clipped background layer so cover/contain keep the
+    // same proportions as the live canvas in both raster and PDF exports.
     function cleanExportClone(clonedDoc) {
         if (!clonedDoc) return;
         clonedDoc.documentElement.classList.add('export-clean');
         clonedDoc.querySelectorAll('.mug-frame.is-selected').forEach(el => {
             el.classList.remove('is-selected');
+        });
+
+        clonedDoc.querySelectorAll('.mug-frame').forEach(frame => {
+            const img = frame.querySelector('.mug-frame-viewport img');
+            const viewport = img?.parentElement;
+            if (!img || !viewport) return;
+
+            const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
+            const visual = clonedDoc.createElement('div');
+            visual.className = 'mug-export-image';
+            visual.setAttribute('aria-hidden', 'true');
+            visual.style.position = 'absolute';
+            visual.style.inset = '0';
+            visual.style.width = '100%';
+            visual.style.height = '100%';
+            visual.style.backgroundImage = `url("${img.getAttribute('src') || img.src}")`;
+            visual.style.backgroundRepeat = 'no-repeat';
+            visual.style.backgroundPosition = 'center center';
+            visual.style.backgroundSize = (layer?.fit || img.style.objectFit || 'cover');
+            visual.style.transform = img.style.transform || 'none';
+            visual.style.transformOrigin = img.style.transformOrigin || 'center center';
+            if (img.style.filter) visual.style.filter = img.style.filter;
+
+            img.style.display = 'none';
+            viewport.appendChild(visual);
         });
     }
 
