@@ -1335,10 +1335,13 @@
 
 
 
-/* Compact keyboard shortcut rows and keep the edit-wide checkbox under the sliders. */
-.shortcut-row { grid-template-columns:max-content minmax(0,1fr); gap:7px; }
-.shortcut-keys { gap:2px; }
-.shortcut-keys kbd { min-width:20px; padding:3px 4px; }
+/* Keyboard shortcuts: keep descriptions aligned while keycaps stay tightly grouped like Document Cleanup. */
+.shortcut-row { grid-template-columns:112px minmax(0,1fr); column-gap:12px; align-items:center; }
+.shortcut-row > span:last-child { min-width:0; text-align:left; justify-self:stretch; }
+.shortcut-keys { display:flex; align-items:center; gap:4px; justify-content:flex-start; min-width:0; white-space:nowrap; }
+/* The legacy row rule gives all descendant spans flex:1; reset the slash separator so Ctrl / ⌘ S cannot stretch apart. */
+.shortcut-keys > span { flex:0 0 auto; min-width:0; }
+.shortcut-keys kbd { min-width:22px; padding:3px 5px; }
 .paper-size-control .select-wrapper select,
 .paper-size-control .select-wrapper select option { color:var(--text-muted) !important; }
 .mug-edit-apply-all { align-items:center; gap:8px; padding:5px 2px 0; margin:0; border:0; border-radius:0; background:transparent; }
