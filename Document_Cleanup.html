@@ -10,7 +10,7 @@
 :root{--bg-workspace:#1e1e1e;--bg-panel:#2c2c2c;--text-main:#e5e5e5;--text-muted:#a3a3a3;--primary:#2563eb;--primary-hover:#3b82f6;--border:#444;--hover-bg:#3a3a3a;--input-bg:#1e1e1e;--danger:#ff8a80;--danger-bg:#4a1c1c;--paper-width:210mm;--paper-height:297mm;--preview-scale:1;--brand-green:#9fcc3a;--brand-blue:#00a5e2}
 [data-theme="light"]{--bg-workspace:#f3f4f6;--bg-panel:#fff;--text-main:#111827;--text-muted:#6b7280;--primary:#1d4ed8;--primary-hover:#1e40af;--border:#e5e7eb;--hover-bg:#f9fafb;--input-bg:#fff;--danger:#dc2626;--danger-bg:#fef2f2}
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;width:100%}body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg-workspace);color:var(--text-main);display:flex;overflow:hidden;font-size:13px;transition:background .2s,color .2s}button,input,select{font:inherit}button{color:inherit}
-.sidebar,.right-sidebar{height:100vh;background:var(--bg-panel);display:flex;flex-direction:column;flex-shrink:0;z-index:10;min-height:0}.sidebar{width:290px;border-right:1px solid var(--border)}.right-sidebar{width:310px;border-left:1px solid var(--border)}.header{height:54px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg-panel);flex-shrink:0}.header-left{display:flex;align-items:center;gap:9px}.back-btn,.icon-btn{background:transparent;border:0;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;padding:5px;text-decoration:none}.back-btn:hover,.icon-btn:hover{background:var(--hover-bg);color:var(--text-main)}.back-btn svg{width:18px;height:18px}.logo-mark{width:27px;height:25px;display:grid;place-items:center;flex:0 0 auto}.logo-mark svg{display:block;width:27px;height:17px;overflow:visible}.logo-title h1{font-size:.92rem;font-weight:650;letter-spacing:-.02em}.logo-title small{display:block;font-size:.62rem;color:var(--text-muted);margin-top:1px}.theme-toggle{width:27px;height:27px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;display:grid;place-items:center}.theme-toggle:hover{background:var(--hover-bg);color:var(--text-main)}.theme-toggle svg{width:14px;height:14px}
+.sidebar,.right-sidebar{height:100vh;background:var(--bg-panel);display:flex;flex-direction:column;flex-shrink:0;z-index:10;min-height:0}.sidebar{width:290px;border-right:1px solid var(--border)}.right-sidebar{width:300px;border-left:1px solid var(--border)}.header{height:54px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg-panel);flex-shrink:0}.header-left{display:flex;align-items:center;gap:9px}.back-btn,.icon-btn{background:transparent;border:0;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;padding:5px;text-decoration:none}.back-btn:hover,.icon-btn:hover{background:var(--hover-bg);color:var(--text-main)}.back-btn svg{width:18px;height:18px}.logo-mark{width:27px;height:25px;display:grid;place-items:center;flex:0 0 auto}.logo-mark svg{display:block;width:27px;height:17px;overflow:visible}.logo-title h1{font-size:.92rem;font-weight:650;letter-spacing:-.02em}.logo-title small{display:block;font-size:.62rem;color:var(--text-muted);margin-top:1px}.theme-toggle{width:27px;height:27px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;display:grid;place-items:center}.theme-toggle:hover{background:var(--hover-bg);color:var(--text-main)}.theme-toggle svg{width:14px;height:14px}
 .sidebar-content{padding:15px;display:flex;flex-direction:column;gap:18px;overflow:auto;flex:1;min-height:0}.sidebar-content::-webkit-scrollbar{width:4px}.sidebar-content::-webkit-scrollbar-thumb{background:#555;border-radius:8px}.section-title{font-size:.65rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}.section-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:9px}.text-btn{background:none;border:0;cursor:pointer;font-size:.67rem;font-weight:650;color:var(--text-muted)}.text-btn:hover{color:var(--text-main);text-decoration:underline}.drop-zone{border:2px dashed var(--border);border-radius:7px;padding:19px 10px;text-align:center;cursor:pointer;background:var(--hover-bg);transition:.18s}.drop-zone:hover,.drop-zone.dragover{border-color:var(--primary);background:rgba(37,99,235,.09)}.drop-zone svg{width:21px;height:21px;color:var(--text-muted);margin-bottom:7px}.drop-zone strong{color:var(--primary-hover)}.drop-zone .main-copy{font-size:.75rem;font-weight:650;margin-bottom:4px}.drop-zone .sub-copy{font-size:.65rem;color:var(--text-muted)}.drop-zone input{display:none}
 .page-list{display:flex;flex-direction:column;gap:5px;min-height:50px}.empty-pages{font-size:.7rem;line-height:1.55;text-align:center;color:var(--text-muted);padding:17px 9px;border:1px dashed var(--border);border-radius:6px}.page-item{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid transparent;border-radius:6px;background:var(--bg-workspace);cursor:pointer;min-width:0}.page-item:hover{border-color:var(--border)}.page-item.active{border-color:var(--border);border-left:3px solid var(--primary);background:var(--hover-bg);padding-left:4px}.page-thumb{width:42px;height:48px;flex-shrink:0;position:relative;border:1px solid var(--border);border-radius:3px;background:#fff;display:grid;place-items:center;overflow:hidden}.page-thumb img{width:100%;height:100%;object-fit:contain}.thumb-edit-overlay{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.72);color:#fff;opacity:0;cursor:pointer;z-index:2;transition:opacity .15s}.page-item:hover .thumb-edit-overlay,.page-item:focus-within .thumb-edit-overlay{opacity:1}.thumb-edit-overlay svg{width:15px;height:15px}.page-meta{flex:1;min-width:0}.page-delete-btn{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:var(--text-muted);cursor:pointer;opacity:.55;transition:all .15s}.page-item:hover .page-delete-btn,.page-item:focus-within .page-delete-btn{opacity:1}.page-delete-btn:hover{background:var(--danger-bg);color:var(--danger)}.page-delete-btn svg{width:15px;height:15px}.page-name{font-size:.7rem;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.page-sub{font-size:.62rem;color:var(--text-muted);margin-top:3px}.page-item:focus-visible{outline:2px solid var(--primary);outline-offset:1px}.count-badge{font-size:.6rem;padding:1px 6px;border:1px solid var(--border);border-radius:10px;color:var(--text-muted)}
 .workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}.workspace-topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:var(--bg-panel);flex-shrink:0}
@@ -57,7 +57,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .tool-options-bar.visible{display:flex;animation:toolbar-in-footer .16s ease-out both}
 @keyframes toolbar-in-footer{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .tool-options-context{display:flex;align-items:center;gap:8px;min-width:0}
-.tool-options-context[hidden]{display:none!important}.rotate-preset-group{display:flex;align-items:center;gap:3px}.rotate-preset{height:29px;min-width:42px;padding:0 7px;border:1px solid var(--border);border-radius:5px;background:var(--bg-workspace);color:var(--text-muted);font-size:.68rem;font-weight:700;cursor:pointer}.rotate-preset:hover{border-color:var(--primary);color:var(--text-main)}.rotate-preset.active{background:rgba(37,99,235,.14);border-color:var(--primary);color:var(--primary-hover)}.rotate-fine-control{display:flex;align-items:center;gap:5px;min-width:92px;padding-left:9px;border-left:1px solid var(--border)}.rotate-angle-input{width:76px;height:29px;padding:3px 5px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text-main);font-size:.72rem;font-weight:650;text-align:center;font-variant-numeric:tabular-nums;outline:none}.rotate-angle-input:focus{border-color:var(--primary)}.rotate-angle-unit{font-size:.67rem;color:var(--text-muted);margin-left:-2px}.rotate-angle-readout{display:none}
+.tool-options-context[hidden]{display:none!important}.rotate-step-control{display:flex;align-items:center;gap:8px}.rotate-step-btn{width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:5px;background:var(--bg-workspace);color:var(--text-main);cursor:pointer;transition:background .15s,border-color .15s,color .15s}.rotate-step-btn svg{width:16px;height:16px}.rotate-step-btn:hover{background:var(--hover-bg);border-color:var(--primary);color:var(--primary-hover)}.rotate-step-btn:active{background:rgba(37,99,235,.14);border-color:var(--primary)}.rotate-step-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.rotate-angle-input-wrap{height:30px;width:76px;display:grid;grid-template-columns:minmax(0,1fr) 13px;align-items:center;gap:2px;padding:0 6px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text-muted)}.rotate-angle-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px rgba(37,99,235,.12)}.rotate-angle-input-wrap input{width:100%;min-width:0;height:26px;padding:0;border:0;outline:0;background:transparent;color:var(--text-main);font-size:.72rem;font-weight:650;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}.rotate-angle-input-wrap input::-webkit-outer-spin-button,.rotate-angle-input-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.rotate-angle-input-wrap span{font-size:.68rem;color:var(--text-muted);text-align:center}
 .tool-options-name{font-size:.7rem;font-weight:700;color:var(--text-muted);padding:0 3px}
 .tool-options-select{width:116px;flex:0 0 116px}
 .tool-options-select select{height:30px;padding:5px 20px 5px 8px;font-size:.7rem}
@@ -67,7 +67,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .tool-options-btn.primary{border-color:var(--primary);background:var(--primary);color:#fff}
 .tool-options-btn.primary:hover{background:var(--primary-hover)}
 .tool-options-btn:disabled{opacity:.38;cursor:not-allowed}
-@media(max-width:560px){.tool-options-bar{gap:6px;padding:7px}.tool-options-name{display:none}.tool-options-select{width:104px;flex-basis:104px}.tool-options-btn{padding:0 9px}.rotate-fine-control{min-width:76px;gap:3px}.rotate-angle-input{width:62px}.rotate-preset{min-width:36px;padding:0 5px}}
+@media(max-width:560px){.tool-options-bar{gap:6px;padding:7px}.tool-options-name{display:none}.tool-options-select{width:104px;flex-basis:104px}.tool-options-btn{padding:0 9px}.rotate-step-btn{width:32px}}
 
 
 /* Compact printer row: paper size and page margin share one line. */
@@ -208,11 +208,11 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .border-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .border-label{display:block;width:max-content;margin:0;padding:0;color:var(--text-muted);font-size:.7rem;font-weight:700;line-height:1.3}
 .border-input-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;gap:8px}
-.border-settings-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:#fff;cursor:pointer;transition:opacity .15s}
-.border-settings-btn:hover,.border-settings-btn[aria-expanded="true"]{background:transparent;border:0;color:#fff;opacity:.78}
+.border-settings-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;transition:color .15s,background .15s}
+.border-settings-btn:hover,.border-settings-btn[aria-expanded="true"]{background:var(--hover-bg);border:0;color:var(--text-main)}
 .border-settings-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.border-settings-btn svg{width:17px;height:17px;color:#fff}
-.border-settings-btn svg path{stroke:#fff;fill:none}
+.border-settings-btn svg{width:17px;height:17px;color:currentColor}
+.border-settings-btn svg path{stroke:currentColor;fill:none}
 .border-number-control{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:6px;min-width:0}
 .border-control-icon{width:16px;height:16px;color:var(--text-muted);flex:0 0 16px}
 .border-number-control .setting-value-wrapper{width:100%;height:30px;min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -310,23 +310,211 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .empty-state-visual{width:52px;height:52px;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:var(--text-muted)}
 .empty-state-visual svg{width:42px;height:42px;opacity:1}
 .empty-state-copy{display:flex;flex-direction:column;align-items:center;gap:9px;max-width:460px;text-align:center}
-.empty-state-copy strong{font-size:1.35rem;line-height:1.25;font-weight:750;color:#111827}
-.empty-state-copy span:last-child{font-size:.9rem;line-height:1.6;color:#374151}
-.empty-state .empty-upload-btn{min-height:46px;margin-top:1px;padding:0 24px;font-size:.84rem}
+.empty-state-copy strong{font-size:1.05rem;line-height:1.3;font-weight:700;color:#111827}
+.empty-state-copy span:last-child{font-size:.78rem;line-height:1.55;color:#374151}
+.empty-state .empty-upload-btn{min-height:40px;margin-top:1px;padding:0 20px;font-size:.78rem}
 .empty-state .empty-upload-btn svg{width:17px;height:17px}
 @media(max-width:560px){.empty-state-card{padding:10px 12px;gap:16px}.empty-state-visual{width:48px;height:48px}.empty-state-visual svg{width:40px;height:40px}.empty-state-copy strong{font-size:1.12rem}.empty-state-copy span:last-child{font-size:.82rem}}
 .document-wrap.transform-movable,.document-wrap.transform-movable .doc-canvas{cursor:grab;touch-action:none}
 .document-wrap.transform-movable{outline:1px dashed rgba(37,99,235,.65);outline-offset:3px}
 .document-wrap.transform-dragging,.document-wrap.transform-dragging .doc-canvas{cursor:grabbing}
-@media(max-width:560px){.empty-state-card{padding:24px 18px;gap:13px}.empty-state-copy strong{font-size:1.08rem}.empty-state-copy span:last-child{font-size:.8rem}.empty-state-step{font-size:.67rem;padding:6px 8px}}
+@media(max-width:560px){.empty-state-card{padding:24px 18px;gap:13px}.empty-state-copy strong{font-size:1.02rem}.empty-state-copy span:last-child{font-size:.76rem}.empty-state-step{font-size:.67rem;padding:6px 8px}}
+
+
+/* Figma-style image crop: eight frame handles, pan the image inside the frame. */
+.crop-box{border:1px dashed #0ea5e9;outline:1px solid rgba(14,165,233,.75);cursor:grab;box-shadow:0 0 0 9999px rgba(0,0,0,.34);touch-action:none}
+.crop-box:active{cursor:grabbing}
+.document-wrap.crop-editing{overflow:visible!important;z-index:22}
+.crop-handle{width:10px;height:10px;border:1px solid #fff;border-radius:2px;background:#0ea5e9;box-shadow:0 0 0 1px #0284c7;z-index:4}
+.crop-handle.nw{left:0;top:0;right:auto;bottom:auto;transform:translate(0,0);cursor:nwse-resize}
+.crop-handle.n{left:50%;top:0;right:auto;bottom:auto;transform:translate(-50%,0);cursor:ns-resize}
+.crop-handle.ne{left:auto;right:0;top:0;bottom:auto;transform:translate(0,0);cursor:nesw-resize}
+.crop-handle.e{left:auto;right:0;top:50%;bottom:auto;transform:translate(0,-50%);cursor:ew-resize}
+.crop-handle.se{left:auto;right:0;top:auto;bottom:0;transform:translate(0,0);cursor:nwse-resize}
+.crop-handle.s{left:50%;right:auto;top:auto;bottom:0;transform:translate(-50%,0);cursor:ns-resize}
+.crop-handle.sw{left:0;right:auto;top:auto;bottom:0;transform:translate(0,0);cursor:nesw-resize}
+.crop-handle.w{left:0;right:auto;top:50%;bottom:auto;transform:translate(0,-50%);cursor:ew-resize}
+.crop-zoom-control{display:flex;align-items:center;gap:7px;color:var(--text-muted);font-size:.66rem;font-weight:650;white-space:nowrap}
+.crop-zoom-control input{width:112px;height:5px;accent-color:var(--primary);cursor:pointer}
+.crop-zoom-control output{min-width:36px;text-align:right;font-size:.66rem;font-variant-numeric:tabular-nums;color:var(--text-main)}
+@media(max-width:560px){.crop-zoom-control{gap:4px}.crop-zoom-control input{width:76px}.crop-zoom-label{display:none}}
+
+
+/* More visible Figma-style crop handles: large hit targets centered on each edge. */
+.crop-overlay{z-index:30;overflow:visible;}
+.crop-box{z-index:31;}
+.crop-handle{width:18px;height:18px;min-width:18px;min-height:18px;padding:0;border:2px solid #fff;border-radius:3px;background:#0ea5e9;box-shadow:0 0 0 1.5px #0369a1,0 1px 4px rgba(0,0,0,.35);}
+.crop-handle.nw{left:0;top:0;transform:translate(-50%,-50%);}
+.crop-handle.n{left:50%;top:0;transform:translate(-50%,-50%);}
+.crop-handle.ne{right:0;top:0;transform:translate(50%,-50%);}
+.crop-handle.e{right:0;top:50%;transform:translate(50%,-50%);}
+.crop-handle.se{right:0;bottom:0;transform:translate(50%,50%);}
+.crop-handle.s{left:50%;bottom:0;transform:translate(-50%,50%);}
+.crop-handle.sw{left:0;bottom:0;transform:translate(-50%,50%);}
+.crop-handle.w{left:0;top:50%;transform:translate(-50%,-50%);}
+.crop-handle:hover{background:#fff;box-shadow:0 0 0 2px #0284c7,0 2px 7px rgba(0,0,0,.45);}
+.perspective-handle{width:36px;height:36px;}
+.crop-overlay.perspective-mode .crop-handle{display:none!important;}
+
+
+/* ---------- LOADING OVERLAY (Logo Animation) ---------- */
+    .loading-overlay {
+        position: fixed; inset: 0;
+        background: #050505;
+        display: flex; justify-content: center; align-items: center;
+        z-index: 10000;
+        opacity: 1; visibility: visible;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .loading-overlay .loading-box {
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+        position: relative;
+    }
+
+    .loading-overlay .loading-box::before {
+        content: '';
+        position: absolute; top: 50%; left: 50%;
+        width: 180px; height: 180px;
+        transform: translate(-50%, -60%);
+        background: radial-gradient(circle, rgba(0,165,226,0.2), rgba(159,204,58,0.1) 50%, transparent 70%);
+        filter: blur(12px);
+        pointer-events: none;
+        animation: rush-glow 2.4s ease-in-out infinite;
+    }
+    @keyframes rush-glow {
+        0%, 100% { opacity: 0.5; transform: translate(-50%, -60%) scale(0.9); }
+        50%      { opacity: 1;    transform: translate(-50%, -60%) scale(1.1); }
+    }
+
+    .loading-overlay .loading-logo {
+        width: 100px;
+        height: auto;
+        overflow: visible;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 8px;
+    }
+
+    .loading-logo .logo-left {
+        animation: spin-hourglass 2.4s ease-in-out infinite, glow-blue 2.4s ease-in-out infinite;
+        transform-origin: 50px 30px; /* Center of the SVG viewBox */
+    }
+    .loading-logo .logo-right {
+        animation: spin-hourglass 2.4s ease-in-out infinite, glow-green 2.4s ease-in-out infinite;
+        transform-origin: 50px 30px; /* Center of the SVG viewBox */
+    }
+
+    @keyframes spin-hourglass {
+        0%   { transform: rotate(0deg); }
+        35%  { transform: rotate(180deg); }
+        50%  { transform: rotate(180deg); }
+        85%  { transform: rotate(360deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes glow-blue {
+        0%, 100% { filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)) drop-shadow(0 0 4px rgba(0, 165, 226, 0.4)); }
+        50% { filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)) drop-shadow(0 0 16px rgba(0, 165, 226, 0.8)); }
+    }
+    @keyframes glow-green {
+        0%, 100% { filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)) drop-shadow(0 0 4px rgba(159, 204, 58, 0.4)); }
+        50% { filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)) drop-shadow(0 0 16px rgba(159, 204, 58, 0.8)); }
+    }
+
+    .loading-overlay .loading-brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+        position: relative; z-index: 1;
+    }
+
+    /* ---- Loading progress bar ---- */
+    .loading-overlay .loading-progress {
+        width: 190px;
+        height: 4px;
+        margin-top: -6px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .loading-overlay .loading-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--brand-blue) 0%, var(--brand-green) 100%);
+        box-shadow: 0 0 8px rgba(0, 165, 226, 0.75), 0 0 14px rgba(159, 204, 58, 0.45);
+        transition: width 0.25s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loading-overlay .loading-progress-fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+        transform: translateX(-100%);
+        animation: progress-sheen 1.1s linear infinite;
+    }
+
+    @keyframes progress-sheen {
+        0%   { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .loading-overlay .loading-text {
+        font-size: 0.8rem; font-weight: 600;
+        color: #9A9A9A; text-align: center;
+        letter-spacing: 0.02em;
+        animation: rush-text-fade 1.6s ease-in-out infinite;
+        min-height: 1.2em;
+        position: relative; z-index: 1;
+    }
+    @keyframes rush-text-fade {
+        0%, 100% { opacity: 0.55; }
+        50%      { opacity: 1;    }
+    }
+
+
+    
+    @media (prefers-reduced-motion: reduce) {
+        .loading-overlay *, .loading-overlay *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
 
 </style>
 </head>
 <body data-theme="dark">
+
+<!-- Mug Printing-style startup loader -->
+<div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading Document Cleanup workspace">
+    <div class="loading-box">
+        <svg class="loading-logo" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g class="logo-left">
+                <path fill-rule="evenodd" d="M 10 10 L 40 10 L 50 30 L 40 50 L 10 50 Z M 18 42 L 34 42 L 41 30 L 34 18 L 18 18 Z" fill="#00A5E2" />
+            </g>
+            <g class="logo-right">
+                <path fill-rule="evenodd" d="M 60 10 L 90 10 L 90 50 L 60 50 L 50 30 Z M 66 42 L 82 42 L 82 18 L 66 18 L 59 30 Z" fill="#9FCC3A" />
+            </g>
+        </svg>
+        <div class="loading-brand">Document Cleanup</div>
+        <div class="loading-progress" aria-hidden="true">
+            <div class="loading-progress-fill" id="loadingBarFill"></div>
+        </div>
+        <div class="loading-text" id="loadingText">Loading workspace...</div>
+    </div>
+</div>
+
 <!-- LEFT: PAGE MANAGER -->
 <aside class="sidebar">
   <div class="header">
-    <div class="header-left"><a class="back-btn" href="./index.html" title="Back to index" aria-label="Back to index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="logo-title"><h1>Digital Cleanup</h1></div></div>
+    <div class="header-left"><a class="back-btn" href="./index.html" title="Back to index" aria-label="Back to index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="logo-title"><h1>Document Cleanup</h1></div></div>
     <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
   </div>
   <div class="sidebar-content">
@@ -431,11 +619,15 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
       <div class="paper-label" id="paperLabel">A4 · PORTRAIT</div>
       <div class="paper-inner" id="paperInner">
         <div class="document-wrap" id="documentWrap"><canvas id="documentCanvas" class="doc-canvas"></canvas><div class="crop-overlay" id="cropOverlay">
-          <div class="crop-box" id="cropBox" aria-label="Crop selection">
+          <div class="crop-box" id="cropBox" aria-label="Crop frame; drag the image to reposition it">
             <button type="button" class="crop-handle nw" data-crop-handle="nw" aria-label="Resize crop top-left"></button>
+            <button type="button" class="crop-handle n" data-crop-handle="n" aria-label="Resize crop top"></button>
             <button type="button" class="crop-handle ne" data-crop-handle="ne" aria-label="Resize crop top-right"></button>
+            <button type="button" class="crop-handle e" data-crop-handle="e" aria-label="Resize crop right"></button>
             <button type="button" class="crop-handle se" data-crop-handle="se" aria-label="Resize crop bottom-right"></button>
+            <button type="button" class="crop-handle s" data-crop-handle="s" aria-label="Resize crop bottom"></button>
             <button type="button" class="crop-handle sw" data-crop-handle="sw" aria-label="Resize crop bottom-left"></button>
+            <button type="button" class="crop-handle w" data-crop-handle="w" aria-label="Resize crop left"></button>
           </div>
           <svg class="perspective-svg" id="perspectiveSvg" preserveAspectRatio="none" aria-hidden="true"><polygon id="perspectivePolygon" points=""></polygon></svg>
           <button type="button" class="perspective-handle" data-corner="0" aria-label="Move top-left point"></button>
@@ -481,6 +673,11 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     <div class="tool-options-bar" id="toolOptionsBar" role="toolbar" aria-label="Active document tool options" aria-hidden="true">
       <div class="tool-options-context" id="cropToolOptions" hidden>
         <span class="tool-options-name">Crop</span>
+        <label class="crop-zoom-control" title="Zoom image inside the crop frame">
+          <span class="crop-zoom-label">Zoom</span>
+          <input type="range" id="cropZoomInput" min="100" max="400" step="1" value="100" aria-label="Crop image zoom">
+          <output id="cropZoomOutput">100%</output>
+        </label>
         <div class="select-wrapper tool-options-select"><select id="cropAspectSelect" aria-label="Crop aspect ratio" title="Crop aspect ratio"><option value="free" selected>Free Form</option><option value="original">Original Ratio</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="16:9">16:9</option></select></div>
       </div>
       <div class="tool-options-context" id="perspectiveToolOptions" hidden>
@@ -489,16 +686,14 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
       </div>
       <div class="tool-options-context" id="rotateToolOptions" hidden>
         <span class="tool-options-name">Rotate</span>
-        <div class="rotate-preset-group" role="group" aria-label="Quick rotation angles">
-          <button type="button" class="rotate-preset" data-rotate-angle="-90" title="Rotate counterclockwise 90 degrees">−90°</button>
-          <button type="button" class="rotate-preset active" data-rotate-angle="0" title="No rotation">0°</button>
-          <button type="button" class="rotate-preset" data-rotate-angle="90" title="Rotate clockwise 90 degrees">+90°</button>
-          <button type="button" class="rotate-preset" data-rotate-angle="180" title="Rotate 180 degrees">180°</button>
-        </div>
-        <div class="rotate-fine-control" title="Enter a rotation angle from −360 to +360 degrees">
-          <input type="number" class="rotate-angle-input" id="rotateAngleInput" min="-360" max="360" step="0.1" value="0" inputmode="decimal" aria-label="Rotation angle in degrees">
-          <span class="rotate-angle-unit">°</span>
-          <output class="rotate-angle-readout" id="rotateAngleValue">0°</output>
+        <div class="rotate-step-control">
+          <button type="button" class="rotate-step-btn" id="rotateStepBtn" title="Rotate clockwise 90° (auto-apply)" aria-label="Rotate clockwise 90 degrees and apply immediately">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 8a9 9 0 1 0 2.64 6.36"/></svg>
+          </button>
+          <label class="rotate-angle-input-wrap" title="Enter a precise rotation angle">
+            <input type="number" id="rotateAngleInput" min="-360" max="360" step="0.1" value="0" inputmode="decimal" aria-label="Rotation angle in degrees">
+            <span aria-hidden="true">°</span>
+          </label>
         </div>
       </div>
       <div class="tool-options-context transform-toolbar-context" id="transformToolOptions" hidden>
@@ -516,7 +711,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
         <div class="transform-toolbar-section transform-toolbar-free" id="transformFreeSection" hidden title="Image overflow is clipped at the page margin" aria-label="Overflow is cropped at the safe zone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 6h8v8H6z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
         <button type="button" class="transform-toolbar-reset" id="resetTransformBtn" title="Reset transform">Reset</button>
       </div>
-      <span class="tool-options-divider" aria-hidden="true"></span>
+      <span class="tool-options-divider" id="toolOptionsActionDivider" aria-hidden="true"></span>
       <button type="button" class="tool-options-btn" id="toolCancelBtn">Cancel</button>
       <button type="button" class="tool-options-btn primary" id="toolApplyBtn" aria-keyshortcuts="Enter" title="Apply changes (Enter)" disabled>Apply Crop</button>
     </div>
@@ -655,11 +850,11 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
       <section class="shortcut-group" aria-labelledby="shortcuts-tools-title">
         <h3 id="shortcuts-tools-title">Editing tools</h3>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open or close Edit</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Start Rotation</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Rotate 90° and open the rotation toolbar</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Start Crop</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Start Perspective</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Start Transform</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply the active tool or finish Edit adjustments</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply the active tool or finish Rotate</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Cancel the active tool or close Edit</span></div>
       </section>
       <section class="shortcut-group" aria-labelledby="shortcuts-history-title">
@@ -676,7 +871,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 const $=id=>document.getElementById(id);
 const PAPER_SIZES={a4:[210,297],letter:[215.9,279.4],legal:[215.9,330.2]};
 const DEFAULT_PAGE_MARGIN_MM=3; // Shared default for the page margin and printer safe-zone guide.
-const state={pages:[],selected:0,zoom:1,rotateMode:false,rotateDraft:0,transformMode:false,cropMode:false,perspectiveMode:false,perspectivePoints:null,perspectiveDrag:-1,perspectiveCount:4,cropAspect:'free',cropStart:null,cropRect:null,cropDrag:null,alignX:'center',alignY:'top',theme:'dark',settings:{settingsVersion:4,paperSize:'a4',orientation:'portrait',safeZone:true,fitMode:'fit',alignX:'center',alignY:'top',borderWidth:0,borderRadius:0,borderStyle:'solid',borderPosition:'inside',borderColor:'#9CA3AF',outputDpi:300}};
+const state={pages:[],selected:0,zoom:1,rotateMode:false,rotateDraft:0,transformMode:false,cropMode:false,perspectiveMode:false,perspectivePoints:null,perspectiveDrag:-1,perspectiveCount:4,cropAspect:'free',cropStart:null,cropRect:null,cropDrag:null,cropImage:{x:0,y:0,scale:1},alignX:'center',alignY:'top',theme:'dark',settings:{settingsVersion:4,paperSize:'a4',orientation:'portrait',safeZone:true,fitMode:'fit',alignX:'center',alignY:'top',borderWidth:0,borderRadius:0,borderStyle:'solid',borderPosition:'inside',borderColor:'#9CA3AF',outputDpi:300}};
 let toastTimer=null;
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 function activePage(){return state.pages[state.selected]||null}
@@ -831,8 +1026,11 @@ function renderPreview(){
   wrap.classList.toggle('transform-free-active',!!freeActive);
   wrap.classList.toggle('transform-movable',!!state.transformMode);
   canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.style.maxWidth='none';canvas.style.maxHeight='none';
+  canvas.style.transformOrigin='top left';
+  if(state.cropMode)updateCropImageTransform(cssW,cssH);else canvas.style.transform='';
   wrap.style.width=(cssW+borderPx*2)+'px';wrap.style.height=(cssH+borderPx*2)+'px';
-  overlay.style.left='0px';overlay.style.top='0px';overlay.style.width=cssW+'px';overlay.style.height=cssH+'px';
+  overlay.style.position='absolute';overlay.style.left='0px';overlay.style.top='0px';overlay.style.width=cssW+'px';overlay.style.height=cssH+'px';
+  overlay.style.pointerEvents=state.cropMode||state.perspectiveMode?'auto':'none';
   updateTransformOverlayPosition(freeActive);
   updateCropMode();
 }
@@ -905,9 +1103,12 @@ function updateToolOptionsBar(){
   const crop=!!state.cropMode,perspective=!!state.perspectiveMode,rotate=!!state.rotateMode,transform=!!state.transformMode,active=crop||perspective||rotate||transform;
   bar.classList.toggle('visible',active);bar.setAttribute('aria-hidden',String(!active));
   $('cropToolOptions').hidden=!crop;$('perspectiveToolOptions').hidden=!perspective;$('rotateToolOptions').hidden=!rotate;$('transformToolOptions').hidden=!transform;
-  $('toolApplyBtn').textContent=crop?'Apply Crop':perspective?`Apply ${state.perspectiveCount}-Point`:rotate?'Apply Rotation':transform?'Apply Transform':'Apply';$('toolApplyBtn').title='Apply changes (Enter)';
-  $('toolApplyBtn').disabled=crop?!(state.cropRect&&state.cropRect.w>.005&&state.cropRect.h>.005):perspective?!state.perspectivePoints:rotate?Math.abs(state.rotateDraft%360)<.05:false;
-  $('toolCancelBtn').textContent='Cancel';
+  $('toolApplyBtn').textContent=crop?'Apply Crop':perspective?`Apply ${state.perspectiveCount}-Point`:transform?'Apply Transform':'Apply';$('toolApplyBtn').title='Apply changes (Enter)';
+  $('toolApplyBtn').hidden=rotate;
+  $('toolOptionsActionDivider').hidden=rotate;
+  $('toolApplyBtn').disabled=crop?!(state.cropRect&&state.cropRect.w>.005&&state.cropRect.h>.005):perspective?!state.perspectivePoints:false;
+  $('toolCancelBtn').textContent=rotate?'Done':'Cancel';
+  $('toolCancelBtn').title=rotate?'Finish rotation (Enter)':'Cancel active tool';
   // Showing the toolbar now reserves a real footer row below the scrollable canvas.
   // Refit once when its visibility changes so the sheet and Free Form handles
   // stay above the toolbar instead of being overlapped by it.
@@ -923,13 +1124,14 @@ function discardTransformDraft(){
 
 function clearCrop(){
   if(state.transformMode)discardTransformDraft();
-  state.cropStart=null;state.cropRect=null;state.cropDrag=null;state.perspectiveDrag=-1;
+  state.cropStart=null;state.cropRect=null;state.cropDrag=null;state.cropImage={x:0,y:0,scale:1};state.perspectiveDrag=-1;
   state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;
   state.rotateMode=false;state.rotateDraft=0;
   const overlay=$('cropOverlay');
   overlay.classList.remove('active','has-selection','perspective-mode');
   overlay.removeAttribute('data-point-count');
-  $('documentWrap').classList.remove('perspective-editing');$('paperInner').classList.remove('perspective-editing');$('paper').classList.remove('perspective-editing');
+  $('documentCanvas').style.transform='';
+  $('documentWrap').classList.remove('perspective-editing','crop-editing');$('paperInner').classList.remove('perspective-editing');$('paper').classList.remove('perspective-editing');
   $('cropBox').style.cssText='';
   document.querySelectorAll('.perspective-handle').forEach(h=>{h.classList.remove('visible');h.removeAttribute('data-point-index');h.style.left='';h.style.top=''});
   $('cropBtn').classList.remove('active');$('perspectiveBtn').classList.remove('active');$('rotateLeftBtn').classList.remove('active');
@@ -937,8 +1139,8 @@ function clearCrop(){
 }
 function updateCropMode(){
   const overlay=$('cropOverlay'),active=state.cropMode||state.perspectiveMode;
-  overlay.classList.toggle('active',active);overlay.classList.toggle('perspective-mode',state.perspectiveMode);
-  $('documentWrap').classList.toggle('perspective-editing',state.perspectiveMode);$('paperInner').classList.toggle('perspective-editing',state.perspectiveMode);$('paper').classList.toggle('perspective-editing',state.perspectiveMode);
+  overlay.classList.toggle('active',active);overlay.classList.toggle('perspective-mode',state.perspectiveMode);overlay.style.pointerEvents=active?'auto':'none';
+  $('documentWrap').classList.toggle('perspective-editing',state.perspectiveMode);$('documentWrap').classList.toggle('crop-editing',state.cropMode);$('paperInner').classList.toggle('perspective-editing',state.perspectiveMode);$('paper').classList.toggle('perspective-editing',state.perspectiveMode);
   if(state.perspectiveMode){overlay.dataset.pointCount=String(state.perspectivePoints?.length||state.perspectiveCount)}else overlay.removeAttribute('data-point-count');
   $('cropBtn').classList.toggle('active',state.cropMode);$('perspectiveBtn').classList.toggle('active',state.perspectiveMode);
   updateCropBox();
@@ -949,8 +1151,11 @@ function beginCrop(){
   if(!activePage())return;
   if(state.cropMode){cancelCrop();return}
   clearCrop();
-  state.cropAspect=$('cropAspectSelect').value||'free';
-  state.cropMode=true;state.cropRect=null;state.cropStart=null;state.cropDrag=null;
+  // Figma-style crop starts with the entire image inside a free-form frame.
+  state.cropAspect='free';$('cropAspectSelect').value='free';
+  $('cropZoomInput').value='100';$('cropZoomOutput').textContent='100%';
+  state.cropImage={x:0,y:0,scale:1};
+  state.cropMode=true;state.cropRect={x:0,y:0,w:1,h:1};state.cropStart=null;state.cropDrag=null;
   updateCropMode();renderPreview();
 }
 function cancelCrop(){clearCrop();renderPreview()}
@@ -1008,35 +1213,74 @@ function buildCropFromDrag(start,point,shiftKey=false){
   if(ratio){if(w/Math.max(h,.000001)>ratio)h=w/ratio;else w=h*ratio}
   const sx=Math.sign(dx)||1,sy=Math.sign(dy)||1;
   w=Math.min(w,sx>0?1-start.x:start.x);h=Math.min(h,sy>0?1-start.y:start.y);
-  if(ratio){if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w*ratio}
+  if(ratio){if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio}
   return {x:sx>0?start.x:start.x-w,y:sy>0?start.y:start.y-h,w,h};
 }
 function clampCropRect(r){
   const x=clamp(r.x,0,1),y=clamp(r.y,0,1),w=clamp(r.w,0,1-x),h=clamp(r.h,0,1-y);
   return {x,y,w,h};
 }
+function clampCropImageTransform(){
+  if(!state.cropRect)return;
+  const r=state.cropRect,t=state.cropImage||(state.cropImage={x:0,y:0,scale:1});
+  // Coordinates are normalized to the unscaled image viewport. Keep enough
+  // source image underneath every edge of the crop frame at all times.
+  const minScale=Math.max(.01,r.w,r.h);
+  t.scale=clamp(Number.isFinite(Number(t.scale))?Number(t.scale):1,minScale,4);
+  const minX=r.x+r.w-t.scale,maxX=r.x;
+  const minY=r.y+r.h-t.scale,maxY=r.y;
+  t.x=clamp(Number.isFinite(Number(t.x))?Number(t.x):0,minX,maxX);
+  t.y=clamp(Number.isFinite(Number(t.y))?Number(t.y):0,minY,maxY);
+}
+function updateCropImageTransform(baseW,baseH){
+  const canvas=$('documentCanvas'),overlay=$('cropOverlay');
+  const w=Math.max(1,baseW||parseFloat(canvas.style.width)||overlay.clientWidth||1);
+  const h=Math.max(1,baseH||parseFloat(canvas.style.height)||overlay.clientHeight||1);
+  clampCropImageTransform();
+  const t=state.cropImage||{x:0,y:0,scale:1};
+  // A matrix avoids transform-order ambiguity and keeps the image anchored at
+  // the same top-left origin while the user pans or zooms it under the frame.
+  canvas.style.transform=`matrix(${t.scale},0,0,${t.scale},${t.x*w},${t.y*h})`;
+  const zoom=Math.round(t.scale*100);
+  if($('cropZoomInput'))$('cropZoomInput').value=String(clamp(zoom,100,400));
+  if($('cropZoomOutput'))$('cropZoomOutput').textContent=zoom+'%';
+}
 function updateCropBox(){
   const r=state.cropRect,b=$('cropBox');
   if(!r){$('cropOverlay').classList.remove('has-selection');b.style.cssText='';updateToolOptionsBar();return}
   b.style.left=(r.x*100)+'%';b.style.top=(r.y*100)+'%';b.style.width=(r.w*100)+'%';b.style.height=(r.h*100)+'%';
   $('cropOverlay').classList.toggle('has-selection',r.w>.005&&r.h>.005);
+  if(state.cropMode)updateCropImageTransform();
   updateToolOptionsBar();
 }
 function resizeCropFromDrag(point,shiftKey=false){
   const drag=state.cropDrag;if(!drag||!state.cropRect)return;
-  const o=drag.origin,h=drag.handle,ratio=cropAspectNormRatio(shiftKey);
-  if(drag.mode==='move'){
-    const dx=point.x-drag.start.x,dy=point.y-drag.start.y;
-    state.cropRect=clampCropRect({x:o.x+dx,y:o.y+dy,w:o.w,h:o.h});updateCropBox();return;
+  const o=drag.origin,h=drag.handle,ratio=cropAspectNormRatio(shiftKey),min=.008;
+  let r={...o};
+  if(['nw','ne','se','sw'].includes(h)){
+    const left=h.includes('w'),top=h.includes('n');
+    const anchorX=left?o.x+o.w:o.x,anchorY=top?o.y+o.h:o.y;
+    let w=Math.max(min,Math.abs(point.x-anchorX)),hh=Math.max(min,Math.abs(point.y-anchorY));
+    if(ratio){if(w/Math.max(hh,.000001)>ratio)hh=w/ratio;else w=hh*ratio}
+    const dirX=point.x<anchorX?-1:1,dirY=point.y<anchorY?-1:1;
+    const maxW=dirX<0?anchorX:1-anchorX,maxH=dirY<0?anchorY:1-anchorY;
+    w=Math.min(w,maxW);hh=Math.min(hh,maxH);
+    if(ratio){const factor=Math.min(maxW/Math.max(min,w),maxH/Math.max(min,hh));w*=factor;hh*=factor}else{w=Math.min(w,maxW);hh=Math.min(hh,maxH)}
+    r={x:dirX<0?anchorX-w:anchorX,y:dirY<0?anchorY-hh:anchorY,w,h:hh};
+  }else if(h==='e'||h==='w'){
+    const centerY=o.y+o.h/2,anchorX=h==='w'?o.x+o.w:o.x;
+    let w=Math.max(min,Math.abs(point.x-anchorX));w=Math.min(w,h==='w'?anchorX:1-anchorX);
+    let hh=ratio?w/ratio:o.h;
+    if(ratio){const maxH=Math.min(centerY,1-centerY)*2;if(hh>maxH){hh=maxH;w=hh*ratio}}
+    r={x:h==='w'?anchorX-w:anchorX,y:centerY-hh/2,w,h:hh};
+  }else if(h==='n'||h==='s'){
+    const centerX=o.x+o.w/2,anchorY=h==='n'?o.y+o.h:o.y;
+    let hh=Math.max(min,Math.abs(point.y-anchorY));hh=Math.min(hh,h==='n'?anchorY:1-anchorY);
+    let w=ratio?hh*ratio:o.w;
+    if(ratio){const maxW=Math.min(centerX,1-centerX)*2;if(w>maxW){w=maxW;hh=w/ratio}}
+    r={x:centerX-w/2,y:h==='n'?anchorY-hh:anchorY,w,h:hh};
   }
-  const left=h.includes('w'),top=h.includes('n');
-  const anchorX=left?o.x+o.w:o.x,anchorY=top?o.y+o.h:o.y;
-  let w=Math.abs(point.x-anchorX),hh=Math.abs(point.y-anchorY);
-  if(ratio){if(w/Math.max(hh,.000001)>ratio)hh=w/ratio;else w=hh*ratio}
-  const dirX=point.x<anchorX?-1:1,dirY=point.y<anchorY?-1:1;
-  w=Math.min(w,dirX<0?anchorX:1-anchorX);hh=Math.min(hh,dirY<0?anchorY:1-anchorY);
-  if(ratio){if(w/Math.max(hh,.000001)>ratio)w=hh*ratio;else hh=w*ratio}
-  state.cropRect=clampCropRect({x:dirX<0?anchorX-w:anchorX,y:dirY<0?anchorY-hh:anchorY,w,h:hh});updateCropBox();
+  state.cropRect=clampCropRect(r);clampCropImageTransform();updateCropBox();
 }
 function updatePerspectiveUI(){
   const pts=state.perspectivePoints;if(!pts)return;
@@ -1062,6 +1306,25 @@ function updatePerspectiveUI(){
   updateToolOptionsBar();
 }
 
+function panCropImage(point){
+  const drag=state.cropDrag;if(!drag||!state.cropRect)return;
+  const dx=point.x-drag.start.x,dy=point.y-drag.start.y;
+  const origin=drag.origin||{x:0,y:0,scale:1};
+  state.cropImage={...origin,x:origin.x+dx,y:origin.y+dy};
+  clampCropImageTransform();updateCropImageTransform();
+}
+function setCropZoom(value){
+  if(!state.cropMode||!state.cropRect)return;
+  const t=state.cropImage||{x:0,y:0,scale:1};
+  const minScale=Math.max(state.cropRect.w,state.cropRect.h,.01);
+  const next=clamp(Number(value)/100,minScale,4);
+  const centerX=state.cropRect.x+state.cropRect.w/2,centerY=state.cropRect.y+state.cropRect.h/2;
+  const old=t.scale||1;
+  // Keep the same image point under the crop-frame center while zooming.
+  const anchorX=(centerX-t.x)/old,anchorY=(centerY-t.y)/old;
+  state.cropImage={x:centerX-anchorX*next,y:centerY-anchorY*next,scale:next};
+  clampCropImageTransform();updateCropImageTransform();
+}
 $('cropOverlay').addEventListener('pointerdown',e=>{
   if(state.perspectiveMode){
     const handle=e.target.closest('.perspective-handle.visible');if(!handle)return;
@@ -1069,30 +1332,34 @@ $('cropOverlay').addEventListener('pointerdown',e=>{
   }
   if(!state.cropMode)return;
   e.preventDefault();$('cropOverlay').setPointerCapture(e.pointerId);
-  const point=pointerPoint(e),handle=e.target.closest('[data-crop-handle]');
+  const point=pointerPoint(e),handle=e.target.closest('[data-crop-handle]'),box=e.target.closest('#cropBox');
   if(handle&&state.cropRect){state.cropDrag={mode:'resize',handle:handle.dataset.cropHandle,start:point,origin:{...state.cropRect}};return}
-  if(e.target=== $('cropBox')&&state.cropRect){state.cropDrag={mode:'move',handle:'move',start:point,origin:{...state.cropRect}};return}
-  state.cropStart=point;state.cropDrag=null;state.cropRect={x:point.x,y:point.y,w:0,h:0};updateCropBox();
+  if(box&&state.cropRect){state.cropDrag={mode:'pan-image',handle:'pan-image',start:point,origin:{...state.cropImage}};return}
+  state.cropStart=point;state.cropDrag=null;state.cropRect={x:point.x,y:point.y,w:0,h:0};
+  clampCropImageTransform();updateCropBox();
 });
 $('cropOverlay').addEventListener('pointermove',e=>{
   if(state.perspectiveMode&&state.perspectiveDrag>=0){e.preventDefault();state.perspectivePoints[state.perspectiveDrag]=pointerPoint(e);updatePerspectiveUI();return}
   if(!state.cropMode)return;
   const point=pointerPoint(e);
-  if(state.cropDrag){e.preventDefault();resizeCropFromDrag(point,e.shiftKey);return}
+  if(state.cropDrag){e.preventDefault();if(state.cropDrag.mode==='pan-image')panCropImage(point);else resizeCropFromDrag(point,e.shiftKey);return}
   if(!state.cropStart)return;
-  e.preventDefault();state.cropRect=buildCropFromDrag(state.cropStart,point,e.shiftKey);updateCropBox();
+  e.preventDefault();state.cropRect=buildCropFromDrag(state.cropStart,point,e.shiftKey);clampCropImageTransform();updateCropBox();
 });
 function endPointerEdit(){state.cropStart=null;state.cropDrag=null;state.perspectiveDrag=-1;updateCropMode()}
 $('cropOverlay').addEventListener('pointerup',endPointerEdit);
 $('cropOverlay').addEventListener('pointercancel',endPointerEdit);
+$('cropOverlay').addEventListener('lostpointercapture',endPointerEdit);
 async function applyCrop(){
   const page=activePage(),rect=state.cropRect;
   if(!page||!rect||rect.w<=.005||rect.h<=.005){toast('Select a crop area first.');return}
   const sourceW=page.img.naturalWidth,sourceH=page.img.naturalHeight;
-  const left=clamp(Math.round(rect.x*sourceW),0,sourceW-1);
-  const top=clamp(Math.round(rect.y*sourceH),0,sourceH-1);
-  const right=clamp(Math.round((rect.x+rect.w)*sourceW),left+1,sourceW);
-  const bottom=clamp(Math.round((rect.y+rect.h)*sourceH),top+1,sourceH);
+  const image=state.cropImage||{x:0,y:0,scale:1},scale=Math.max(.01,image.scale||1);
+  // Convert the crop frame's displayed coordinates back through the image pan/zoom transform.
+  const left=clamp(Math.round(((rect.x-image.x)/scale)*sourceW),0,sourceW-1);
+  const top=clamp(Math.round(((rect.y-image.y)/scale)*sourceH),0,sourceH-1);
+  const right=clamp(Math.round((((rect.x+rect.w)-image.x)/scale)*sourceW),left+1,sourceW);
+  const bottom=clamp(Math.round((((rect.y+rect.h)-image.y)/scale)*sourceH),top+1,sourceH);
   const width=right-left,height=bottom-top;
   if(width<4||height<4){toast('Select a larger crop area.');return}
   try{
@@ -1220,31 +1487,78 @@ async function applyPerspective(){
     }
   }catch(err){console.error(err);toast(err.message||'Perspective correction failed. Adjust the points and try again.');}
 }
+function normalizeRotateAngle(value){
+  const n=Number(value);
+  if(!Number.isFinite(n))return 0;
+  const rounded=Math.round(n*10)/10;
+  if(Math.abs(rounded)<.05||Math.abs(rounded)%360<.05)return 0;
+  const wrapped=((rounded%360)+360)%360;
+  // Preserve negative angles for fine counter-clockwise adjustments (for example, -5°).
+  return rounded<0&&wrapped!==0?wrapped-360:wrapped;
+}
+let rotateCommitQueue=Promise.resolve();
 function beginRotate(){
   const p=activePage();if(!p){toast('Import a document first.');return}
   if(state.cropMode||state.perspectiveMode||state.transformMode)clearCrop();
-  if(state.rotateMode){cancelRotate();return}
-  state.rotateMode=true;state.rotateDraft=0;
-  $('rotateLeftBtn').classList.add('active');$('cropBtn').classList.remove('active');$('perspectiveBtn').classList.remove('active');
-  $('rotateAngleInput').value='0';$('rotateAngleValue').textContent='0°';syncRotatePresetButtons();
+  if(!state.rotateMode){
+    state.rotateMode=true;state.rotateDraft=0;
+    $('rotateLeftBtn').classList.add('active');$('cropBtn').classList.remove('active');$('perspectiveBtn').classList.remove('active');
+    $('rotateAngleInput').value='0';
+    updateToolOptionsBar();renderPreview();
+  }
+  // The main Rotate button and R shortcut both perform a clockwise quarter-turn
+  // immediately. The rotation toolbar stays active for further adjustments.
+  commitRotateAngle(90);
+}
+function setRotateDraft(value,options={}){
+  if(!state.rotateMode)return;
+  const n=Number(value);
+  if(!Number.isFinite(n))return;
+  state.rotateDraft=normalizeRotateAngle(n);
+  if(options.syncInput!==false){
+    const input=$('rotateAngleInput');
+    if(input)input.value=String(state.rotateDraft);
+  }
   updateToolOptionsBar();renderPreview();
 }
-function normalizeRotateAngle(value){const n=Number(value);const v=clamp(Number.isFinite(n)?n:0,-360,360);return Math.abs(v)<.05?0:Math.round(v*10)/10}
-function syncRotatePresetButtons(){document.querySelectorAll('[data-rotate-angle]').forEach(b=>{const target=Number(b.dataset.rotateAngle);b.classList.toggle('active',Math.abs(state.rotateDraft-target)<.05)})}
-function setRotateDraft(value,syncNumberInput=true){if(!state.rotateMode)return;state.rotateDraft=normalizeRotateAngle(value);if(syncNumberInput)$('rotateAngleInput').value=String(state.rotateDraft);$('rotateAngleValue').textContent=`${state.rotateDraft.toFixed(state.rotateDraft%1?1:0)}°`;syncRotatePresetButtons();updateToolOptionsBar();renderPreview()}
-function cancelRotate(){if(!state.rotateMode)return;state.rotateMode=false;state.rotateDraft=0;$('rotateLeftBtn').classList.remove('active');updateToolOptionsBar();renderPreview()}
-async function applyRotate(){
-  const p=activePage();if(!p||!state.rotateMode)return;
-  const angle=normalizeRotateAngle(state.rotateDraft);
-  if(Math.abs(angle%360)<.05){cancelRotate();return}
-  try{
-    snapshot(p);
-    const rotated=createRotatedSource(p.img,angle);
-    const canvas=document.createElement('canvas');canvas.width=rotated.naturalWidth||rotated.width;canvas.height=rotated.naturalHeight||rotated.height;
-    canvas.getContext('2d').drawImage(rotated,0,0);
-    p.dataUrl=canvas.toDataURL('image/png');p.img=await loadImage(p.dataUrl);
-    state.rotateMode=false;state.rotateDraft=0;$('rotateLeftBtn').classList.remove('active');updateToolOptionsBar();renderAll();toast(`Rotated ${angle}°`);
-  }catch(err){console.error(err);toast('Rotation failed. Try a smaller image or angle.')}
+function commitRotateAngle(value){
+  const p=activePage();
+  const angle=normalizeRotateAngle(value);
+  if(!p||!state.rotateMode||Math.abs(angle)<.05)return Promise.resolve();
+  state.rotateDraft=0;
+  $('rotateAngleInput').value='0';
+  updateToolOptionsBar();renderPreview();
+  // Serialize image rotations so quick repeated R presses are all applied in order.
+  rotateCommitQueue=rotateCommitQueue.then(async()=>{
+    if(!state.pages.includes(p))return;
+    try{
+      snapshot(p);
+      const rotated=createRotatedSource(p.img,angle);
+      const canvas=document.createElement('canvas');canvas.width=rotated.naturalWidth||rotated.width;canvas.height=rotated.naturalHeight||rotated.height;
+      canvas.getContext('2d').drawImage(rotated,0,0);
+      const dataUrl=canvas.toDataURL('image/png');
+      const image=await loadImage(dataUrl);
+      p.dataUrl=dataUrl;p.img=image;
+      if(activePage()===p)renderAll();else updateHistoryButtons();
+      toast(`Rotated ${angle}°`);
+    }catch(err){console.error(err);toast('Rotation failed. Try a smaller image or angle.')}
+  });
+  return rotateCommitQueue;
+}
+function stepRotateDraft(){if(state.rotateMode)commitRotateAngle(90)}
+function finishRotate(){
+  if(!state.rotateMode)return;
+  const pending=state.rotateDraft;
+  if(Math.abs(pending)>=.05)commitRotateAngle(pending);
+  state.rotateMode=false;state.rotateDraft=0;
+  $('rotateAngleInput').value='0';$('rotateLeftBtn').classList.remove('active');
+  updateToolOptionsBar();renderPreview();
+}
+function cancelRotate(){
+  if(!state.rotateMode)return;
+  // Completed turns are already applied; Escape only discards an unfinished angle entry.
+  state.rotateMode=false;state.rotateDraft=0;$('rotateAngleInput').value='0';
+  $('rotateLeftBtn').classList.remove('active');updateToolOptionsBar();renderPreview();
 }
 function openEditor(){
   const p=activePage();
@@ -1547,7 +1861,7 @@ function initScrubInputs(){
 }
 function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
 function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('shortcutsHelpBtn')?.focus()}
-function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;document.querySelectorAll('[data-rotate-angle]').forEach(b=>b.onclick=()=>setRotateDraft(Number(b.dataset.rotateAngle)));$('rotateAngleInput').addEventListener('input',e=>{if(e.target.value.trim()==='')return;const n=Number(e.target.value);if(Number.isFinite(n))setRotateDraft(clamp(n,-360,360),false)});$('rotateAngleInput').addEventListener('change',e=>{const n=Number(e.target.value);setRotateDraft(clamp(Number.isFinite(n)?n:0,-360,360))});$('rotateAngleInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const h=Math.min(r.h,r.w/ratio),w=h*ratio;state.cropRect={...r,w,h};updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)applyRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)cancelRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('themeToggle').onclick=toggleTheme;$('printBtn').onclick=printAll;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;
+function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))commitRotateAngle(n);else{state.rotateDraft=0;e.target.value='0';renderPreview()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('themeToggle').onclick=toggleTheme;$('printBtn').onclick=printAll;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;
  document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let checkpoint=false;const input=$(k);input.addEventListener('input',e=>{const p=activePage();if(!p||e.target.value==='')return;if(!checkpoint){snapshot(p);checkpoint=true}updateAdjustment(k,e.target.value)});input.addEventListener('change',e=>{if(e.target.value!==''){const min=Number(input.min),max=Number(input.max),v=clamp(Number(e.target.value),min,max);input.value=String(v);updateAdjustment(k,v)}checkpoint=false});input.addEventListener('blur',()=>{checkpoint=false})});$('resetCleanupBtn')?.addEventListener('click',resetCleanup);document.querySelectorAll('[data-reset-adjust]').forEach(b=>b.addEventListener('click',()=>resetAdjustment(b.dataset.resetAdjust)));
  ['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','borderColor','outputDpi'].forEach(id=>{$(id).addEventListener('change',()=>{updateSettingsFromControls()});$(id).addEventListener('input',()=>{if(['borderWidth','borderRadius'].includes(id))updateSettingsFromControls()})});$('borderHex').addEventListener('change',()=>{const v=$('borderHex').value.trim();if(/^#[0-9a-f]{6}$/i.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}else $('borderHex').value=state.settings.borderColor.toUpperCase()});$('borderColorPicker').addEventListener('input',()=>{$('borderColor').value=$('borderColorPicker').value;$('borderHex').value=$('borderColorPicker').value.toUpperCase();updateSettingsFromControls()});$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;document.addEventListener('pointerdown',e=>{if(!e.target.closest('.border-controls')&&!e.target.closest('#borderPopover'))closeBorderPopover()});window.addEventListener('resize',positionBorderPopover);window.addEventListener('scroll',positionBorderPopover,true);['borderWidth','borderRadius'].forEach(id=>{const input=$(id);input.addEventListener('keydown',e=>{if(!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const min=input.min===''?-Infinity:Number(input.min),max=input.max===''?Infinity:Number(input.max),current=Number(input.value)||0,next=clamp(current+(e.key==='ArrowUp'?10:-10),min,max);input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))})});$('resetBorderBtn').onclick=resetBorderSettings;document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>{setAlignment('x',b.dataset.alignX);syncControls()});document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>{setAlignment('y',b.dataset.alignY);syncControls()});$('modalCancel').onclick=()=>$('confirmModal').classList.remove('open');$('closeEditorBtn').onclick=closeEditor;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('editToggleBtn').addEventListener('animationend',e=>{if(e.animationName==='edit-prompt-glow')e.currentTarget.classList.remove('prompt-glow')});$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').onchange=e=>setTransformMode(e.target.value);$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformScale(e.target.value)});$('transformWidthInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformDimension('width',e.target.value)});$('transformHeightInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformDimension('height',e.target.value)});document.querySelectorAll('[data-transform-step]').forEach(b=>b.onclick=()=>stepTransformDimension(b.dataset.transformStep,Number(b.dataset.step)||0));$('resetTransformBtn').onclick=resetPageTransform;const documentLayer=$('documentWrap');documentLayer.addEventListener('pointerdown',beginTransformMoveDrag);documentLayer.addEventListener('pointermove',moveTransformMoveDrag);documentLayer.addEventListener('pointerup',endTransformMoveDrag);documentLayer.addEventListener('pointercancel',endTransformMoveDrag);const transformLayer=$('transformResizeOverlay');transformLayer.addEventListener('pointerdown',beginTransformHandleDrag);transformLayer.addEventListener('pointermove',moveTransformHandleDrag);transformLayer.addEventListener('pointerup',endTransformHandleDrag);transformLayer.addEventListener('pointercancel',endTransformHandleDrag);document.addEventListener('pointerdown',e=>{if($('editorModal').classList.contains('open')&&!e.target.closest('#editMenuAnchor'))closeEditor()});window.addEventListener('resize',()=>{fitPaper();renderPreview()});document.querySelectorAll('details[id]').forEach(d=>{const key='document_cleanup_'+d.id;try{const v=localStorage.getItem(key);if(v!==null)d.open=v==='true';d.addEventListener('toggle',()=>{try{localStorage.setItem(key,String(d.open))}catch(e){}})}catch(e){}});document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
@@ -1584,7 +1898,7 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
     if(state.cropMode){e.preventDefault();const cropSelect=$('cropAspectSelect');if(cropSelect.value!==state.cropAspect)cropSelect.dispatchEvent(new Event('change',{bubbles:true}));applyCrop();return}
     if(state.perspectiveMode){e.preventDefault();if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective();return}
     if(state.transformMode){e.preventDefault();commitTransformInputs();applyTransform();return}
-    if(state.rotateMode){e.preventDefault();applyRotate();return}
+    if(state.rotateMode){e.preventDefault();finishRotate();return}
     if(editorOpen&&e.target.closest?.('.editor-modal')&&tag!=='select'&&tag!=='textarea'&&tag!=='button'){
       e.preventDefault();closeEditor();toast('Edits applied');return;
     }
@@ -1615,5 +1929,56 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
 });updatePaper();clearCrop();renderAll()}
 init();
 </script>
+
+<script>
+(() => {
+    const overlay = document.getElementById('loadingOverlay');
+    const fill = document.getElementById('loadingBarFill');
+    const label = document.getElementById('loadingText');
+    if (!overlay || !fill || !label) return;
+
+    const startedAt = performance.now();
+    const minimumVisibleMs = 1200;
+    let progress = 0;
+    let creepTimer = null;
+    let finished = false;
+
+    const paint = (value) => {
+        progress = Math.max(0, Math.min(100, value));
+        fill.style.width = progress.toFixed(1) + '%';
+    };
+
+    // Match Mug Printing's progress behavior: keep moving, but don't show
+    // completion until the browser has finished loading the workspace.
+    creepTimer = window.setInterval(() => {
+        if (finished || progress >= 90) return;
+        const remaining = 90 - progress;
+        paint(progress + Math.max(0.4, remaining * 0.07));
+    }, 100);
+
+    const finishLoading = () => {
+        if (finished) return;
+        finished = true;
+        if (creepTimer !== null) window.clearInterval(creepTimer);
+        label.textContent = 'Workspace ready';
+        paint(100);
+
+        const elapsed = performance.now() - startedAt;
+        const remainingVisible = Math.max(0, minimumVisibleMs - elapsed);
+        window.setTimeout(() => {
+            overlay.classList.add('hidden');
+            // Remove the overlay after its fade to leave no invisible layer.
+            window.setTimeout(() => overlay.remove(), 600);
+        }, remainingVisible + 280);
+    };
+
+    if (document.readyState === 'complete') {
+        window.requestAnimationFrame(finishLoading);
+    } else {
+        window.addEventListener('load', finishLoading, { once: true });
+    }
+})();
+</script>
+
 </body>
 </html>
