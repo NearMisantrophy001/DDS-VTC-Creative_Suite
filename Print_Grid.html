@@ -571,14 +571,6 @@
         .spacing-control-group { column-gap: 6px; }
         .icon-number-control { column-gap: 4px; }
     }
-    .printer-check {
-        display: flex; align-items: center; gap: 8px;
-        padding: 2px 0; margin: 0; border: 0; border-radius: 0;
-        background: transparent; color: var(--text-muted);
-        font-size: .72rem; font-weight: 500; cursor: pointer;
-    }
-    .printer-check:hover { background: transparent; color: var(--text-main); }
-    .printer-check input[type="checkbox"] { width: 14px; height: 14px; }
     .setting-value-wrapper { display: flex; align-items: center; gap: 3px; }
     .setting-value-wrapper input {
         width: 52px; height: 28px; padding: 2px 4px;
@@ -1115,20 +1107,21 @@
         user-select: none;
     }
 
-    /* Compact two-column printer controls */
-    .printer-options-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 92px;
-        gap: 10px;
-        align-items: end;
-        margin-bottom: 12px;
+    /* Printer accordion follows Mug Printing's simple, full-width control rhythm. */
+    .paper-size-control { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+    .paper-size-control .dimension-label { color:var(--text-muted); font-size:.7rem; font-weight:650; }
+    .paper-size-control .select-wrapper { width:100%; min-width:0; }
+    .paper-size-control .select-wrapper select {
+        width:100%; min-height:34px; padding:7px 28px 7px 9px;
+        background:var(--bg-workspace); color:var(--text-main);
+        border:1px solid var(--border); font-size:.75rem;
     }
-    .printer-option { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .printer-option .setting-label { display: block; }
-    .printer-option .select-wrapper { width: 100%; min-width: 0; }
-    .printer-option .select-wrapper select { width: 100%; min-width: 0; }
-    .margin-value-wrapper { display: flex; align-items: center; gap: 5px; min-height: 34px; }
-    .margin-value-wrapper input { width: 100%; min-width: 0; height: 30px; text-align: center; }
+    /* Match Mug Printing: muted paper-size text and a simple, unboxed safe-zone toggle. */
+    .paper-size-control .select-wrapper select,
+    .paper-size-control .select-wrapper select option { color:var(--text-muted) !important; }
+    .safe-zone-toggle { background:transparent; border:0; border-radius:0; padding:2px 0; color:var(--text-muted); }
+    .safe-zone-toggle:hover { background:transparent; color:var(--text-main); }
+    .safe-zone-toggle input[type="checkbox"] { width:14px; height:14px; }
 
     /* Consistent two-column alignment for all Adjust Layout controls */
     #acc-adjust .details-content .input-group,
@@ -1382,7 +1375,6 @@
     .border-popover-reset { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:5px; background:var(--bg-workspace); color:var(--text-muted); font-size:.67rem; font-weight:650; cursor:pointer; }
     .border-popover-reset:hover:not(:disabled) { border-color:var(--primary); background:var(--hover-bg); color:var(--text-main); }
     .border-popover-reset:disabled,.border-settings-btn:disabled { opacity:.4; cursor:not-allowed; }
-    .style-reset-row { display:flex; justify-content:flex-end; margin-top:4px; }
 
     body.group-child-layer-selected #acc-spacing .spacing-block { opacity:.45; pointer-events:none; user-select:none; }
     body.group-selected #acc-spacing .border-controls { opacity:.45; pointer-events:none; user-select:none; }
@@ -1544,33 +1536,24 @@
     </div>
 
     <div class="sidebar-content">
-        <!-- PRINTER -->
+        <!-- PRINTER: same compact UI as Mug Printing; 3 mm safe-zone margin is fixed in layout. -->
         <details open id="acc-paper">
             <summary>Printer</summary>
             <div class="details-content">
-                <div class="printer-options-grid">
-                    <div class="printer-option">
-                        <span class="setting-label">Paper Size</span>
-                        <div class="select-wrapper full">
-                            <select id="paperSelect" onchange="setPaperSize(this.value)">
-                                <option value="A4">A4</option>
-                                <option value="Letter">Letter</option>
-                                <option value="Legal">Legal</option>
-                                <option value="5R">5R</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="printer-option">
-                        <span class="setting-label">Page Margin</span>
-                        <div class="setting-value-wrapper margin-value-wrapper">
-                            <input type="number" id="numMargin" step="0.01" min="0" max="1.2" value="0.00" oninput="updateSettings()" aria-label="Page margin">
-                            <span>in</span>
-                        </div>
+                <div class="paper-size-control">
+                    <label class="dimension-label" for="paperSelect">Paper Size</label>
+                    <div class="select-wrapper full">
+                        <select id="paperSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
+                            <option value="A4">A4 · 8.27 × 11.69 in</option>
+                            <option value="Letter">Letter · 8.5 × 11 in</option>
+                            <option value="Legal">Legal · 8.5 × 13 in</option>
+                            <option value="5R">5R · 5 × 7 in</option>
+                        </select>
                     </div>
                 </div>
-                <label class="toggle-label printer-check">
+                <label class="toggle-label safe-zone-toggle">
                     <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
-                    Show printer safe zone
+                    Show Printer Safe Zone
                 </label>
             </div>
         </details>
@@ -1733,9 +1716,6 @@
                     </div>
                 </div>
 
-                <div class="style-reset-row">
-                    <button type="button" class="text-btn" onclick="resetCurrentStyleOverride()" title="Use default spacing and border for this layer or group">Reset layer style</button>
-                </div>
             </div>
         </details>
 
@@ -2121,11 +2101,13 @@ const paperSizes = {
 const PX_TO_MM = 25.4 / 96;
 const MM_TO_PX = 96 / 25.4;
 
+const DEFAULT_PAGE_MARGIN_MM = 3;
+
 const DEFAULT_CONFIG = {
     tileW: 1.5, tileH: 1.5,
     gapH: 5 * PX_TO_MM, gapV: 5 * PX_TO_MM,
     borderW: 0, borderR: 0, borderStyle: 'solid', borderPosition: 'inside', borderC: '#E5E7EB',
-    margin: 0,
+    margin: DEFAULT_PAGE_MARGIN_MM,
     fit: 'cover',
     alignH: 'center',
     alignV: 'center',
@@ -2526,29 +2508,6 @@ function syncSpacingBorderControls(imageId = activeImageId) {
     applyBorderCssVars(style);
 }
 
-function resetCurrentStyleOverride() {
-    const groupPage = getSelectedGroupPage();
-    if (groupPage) {
-        delete groupPage.styleOverride;
-    } else {
-        const targets = getSelectedBorderTargetImages();
-        if (targets.length) {
-            targets.forEach(imgObj => {
-                delete imgObj.styleOverride;
-                if (!isIndividualGroupLayerSelected(imgObj.id)) {
-                    imgObj.gapH = appConfig.gapH;
-                    imgObj.gapV = appConfig.gapV;
-                }
-                imgObj.borderW = appConfig.borderW;
-                imgObj.borderR = appConfig.borderR;
-                imgObj.borderStyle = appConfig.borderStyle;
-                imgObj.borderC = appConfig.borderC;
-            });
-        }
-    }
-    syncSpacingBorderControls(activeImageId);
-    renderCanvas();
-}
 function getImageTileSize(imageId = activeImageId) {
     const obj = renderImageById.get(imageId) || uploadedImages.find(i => i.id === imageId);
     return {
@@ -2691,13 +2650,16 @@ function loadConfig() {
     try {
         const raw = localStorage.getItem('printgrid_config');
         if (raw) appConfig = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+        // Printer margin is fixed to the same 3 mm used by the safe-zone guide.
+        appConfig.margin = DEFAULT_PAGE_MARGIN_MM;
         appConfig.gapH = DEFAULT_CONFIG.gapH;
         appConfig.gapV = DEFAULT_CONFIG.gapV;
         appConfig.borderW = DEFAULT_CONFIG.borderW;
         appConfig.borderR = DEFAULT_CONFIG.borderR;
         appConfig.borderStyle = DEFAULT_CONFIG.borderStyle;
         appConfig.borderC = DEFAULT_CONFIG.borderC;
-    } catch (e) { appConfig = { ...DEFAULT_CONFIG }; }
+        saveConfig();
+    } catch (e) { appConfig = { ...DEFAULT_CONFIG, margin: DEFAULT_PAGE_MARGIN_MM }; }
 
     currentPaper = paperSizes[appConfig.paper] ? appConfig.paper : 'A4';
 
@@ -2714,8 +2676,6 @@ function loadConfig() {
     syncBorderStyleControls();
 
     applyBorderCssVars();
-
-    document.getElementById('numMargin').value = (appConfig.margin / 25.4).toFixed(2);
 
     if (appConfig.fit !== 'cover' && appConfig.fit !== 'contain') appConfig.fit = 'cover';
     if (!['left', 'center', 'right'].includes(appConfig.alignH)) appConfig.alignH = 'center';
@@ -3203,16 +3163,8 @@ function updateSettings() {
         appConfig.borderPosition = nextBorderPosition;
     }
 
-    const rawMarginIn = parseFloat(document.getElementById('numMargin').value);
-    const safeZoneEnabled = Boolean(document.getElementById('safeZoneToggle')?.checked);
-    const minMarginMM = safeZoneEnabled ? 3 : 0;
-    const clampedMarginMM = Math.max(minMarginMM, (Number.isFinite(rawMarginIn) ? rawMarginIn : 0) * 25.4);
-    appConfig.margin = clampedMarginMM;
-
-    const marginInputEl = document.getElementById('numMargin');
-    if (marginInputEl && document.activeElement !== marginInputEl) {
-        marginInputEl.value = (clampedMarginMM / 25.4).toFixed(2);
-    }
+    // Keep the printable content inset fixed to the 3 mm safe-zone margin.
+    appConfig.margin = DEFAULT_PAGE_MARGIN_MM;
 
     syncSpacingLockState(activeImg?.id);
     applyBorderCssVars();
@@ -4207,8 +4159,7 @@ function computeGroupTilePlan(page, layout) {
     });
 
     const paper = paperSizes[currentPaper];
-    const safeZoneEnabled = Boolean(document.getElementById('safeZoneToggle')?.checked);
-    const minMarginMM = safeZoneEnabled ? 3 : 0;
+    const minMarginMM = 0;
     const maxMarginMM = Math.max(minMarginMM, Math.min(paper.w, paper.h) * 0.45);
     const m = Math.max(minMarginMM, Math.min(maxMarginMM, appConfig.margin));
     const availW = Math.max(1, paper.w - m * 2);
@@ -4471,7 +4422,7 @@ function syncQuantityControl(imageId = activeImageId) {
     if (tileWInp)  tileWInp.disabled  = groupSizeLocked;
     if (tileHInp)  tileHInp.disabled  = groupSizeLocked;
 
-    ['paperSelect', 'numMargin', 'safeZoneToggle', 'numGapH', 'numGapV']
+    ['paperSelect', 'safeZoneToggle', 'numGapH', 'numGapV']
         .forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = isIndividualGroupLayer;
@@ -4808,14 +4759,13 @@ function restoreStateSnapshot(snapshot) {
         document.querySelectorAll('.paper-page').forEach(page => page.classList.toggle('safe-zone-active', Boolean(snapshot.safeZoneEnabled)));
         restorePaperUI();
 
-        const numMargin = document.getElementById('numMargin');
+        appConfig.margin = DEFAULT_PAGE_MARGIN_MM;
         const numGapH = document.getElementById('numGapH');
         const numGapV = document.getElementById('numGapV');
         const numBorderW = document.getElementById('numBorderW');
         const numBorderR = document.getElementById('numBorderR');
         const setBorderC = document.getElementById('setBorderC');
         const hexBorderC = document.getElementById('hexBorderC');
-        if (numMargin) numMargin.value = (appConfig.margin / 25.4).toFixed(2);
         if (numGapH) numGapH.value = Math.round(appConfig.gapH * MM_TO_PX);
         if (numGapV) numGapV.value = Math.round(appConfig.gapV * MM_TO_PX);
         if (numBorderW) numBorderW.value = Math.round(appConfig.borderW);
@@ -5236,11 +5186,10 @@ async function resetAll() {
     draggedLayerIds = [];
     pages = [{ id: newPageId(), imageId: null }];
     activePageIndex = 0;
-    appConfig = { ...DEFAULT_CONFIG, margin: 0 };
+    appConfig = { ...DEFAULT_CONFIG };
     currentPaper = 'A4';
     saveConfig();
     loadConfig();
-    document.getElementById('numMargin').value = '0.00';
     setPaperSize('A4');
     reconcileSelectionAndUI();
 }
@@ -5319,8 +5268,7 @@ function updatePageVisibility() {
 function snapLayoutBounds(imageId = activeImageId) {
     const paper = paperSizes[currentPaper];
     const size = getImageTileSize(imageId);
-    const safeZoneEnabled = Boolean(document.getElementById('safeZoneToggle')?.checked);
-    const minMarginMM = safeZoneEnabled ? 3 : 0;
+    const minMarginMM = 0;
 
     const maxMarginMM = Math.max(minMarginMM, Math.min(paper.w, paper.h) * 0.45);
     const m = Math.max(minMarginMM, Math.min(maxMarginMM, appConfig.margin));
