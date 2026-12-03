@@ -1275,14 +1275,27 @@
     .spacing-block { min-width:0; position:relative; }
     .spacing-heading-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
     .spacing-heading-row > .setting-label { display:block; margin:0; }
-    .spacing-input-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:8px; width:100%; }
-    .spacing-number-control { display:grid; grid-template-columns:15px minmax(0,1fr); align-items:center; gap:6px; min-width:0; height:30px; }
-    .spacing-number-control svg { display:block; width:15px; height:15px; color:var(--text-muted); }
+    .spacing-input-grid {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr)) 30px;
+        align-items:center;
+        gap:7px;
+        width:100%;
+    }
+    .spacing-number-control {
+        display:grid;
+        grid-template-columns:14px minmax(0,1fr);
+        align-items:center;
+        gap:4px;
+        min-width:0;
+        height:30px;
+    }
+    .spacing-number-control svg { display:block; width:14px; height:14px; color:var(--text-muted); }
     .spacing-number-control input {
         width:100%; min-width:0; height:30px; padding:2px 4px;
         border:1px solid var(--border); border-radius:4px;
         background:var(--input-bg); color:var(--text-main);
-        text-align:center; font-size:.8rem; font-weight:600; outline:none;
+        text-align:center; font-size:.78rem; font-weight:650; outline:none;
         -moz-appearance:textfield;
     }
     .spacing-number-control input::-webkit-outer-spin-button,
@@ -1292,6 +1305,33 @@
     .spacing-number-control input:focus,
     .border-number-control input:focus { border-color:var(--primary); }
     .spacing-input-grid.spacing-locked { opacity:.48; }
+    .spacing-settings-btn {
+        width:30px; height:30px; display:grid; place-items:center; padding:0;
+        border:1px solid var(--border); border-radius:5px;
+        background:var(--bg-panel); color:var(--text-muted); cursor:pointer;
+        transition:background .15s,color .15s,border-color .15s;
+    }
+    .spacing-settings-btn:hover,.spacing-settings-btn[aria-expanded="true"] { background:var(--hover-bg); border-color:var(--primary); color:var(--text-main); }
+    .spacing-settings-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .spacing-settings-btn svg { width:16px; height:16px; stroke:currentColor; fill:none; }
+    .spacing-settings-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .spacing-popover {
+        position:fixed; z-index:12000; top:12px; left:12px;
+        width:250px; max-width:calc(100vw - 24px); max-height:calc(100vh - 24px);
+        overflow:auto; padding:12px; border:1px solid var(--border); border-radius:9px;
+        background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 14px 34px rgba(0,0,0,.38); display:grid; gap:11px;
+    }
+    .spacing-popover[hidden] { display:none; }
+    .spacing-popover-head { display:flex; align-items:center; justify-content:space-between; color:var(--text-main); font-size:.73rem; font-weight:650; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .spacing-popover-field { display:grid; grid-template-columns:minmax(0,1fr) 90px; align-items:center; gap:10px; color:var(--text-muted); font-size:.68rem; font-weight:650; }
+    .spacing-popover-field input,.spacing-popover-field select { width:100%; min-width:0; height:30px; padding:4px 7px; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); color:var(--text-main); font-size:.72rem; }
+    .spacing-popover-note { color:var(--text-muted); font-size:.62rem; line-height:1.45; }
+    .spacing-popover-close { width:24px; height:24px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); font-size:18px; line-height:1; cursor:pointer; }
+    .spacing-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+    .scrub-input { cursor:ew-resize!important; user-select:none; -webkit-user-select:none; font-variant-numeric:tabular-nums; }
+    .scrub-input:focus { cursor:text!important; user-select:text; -webkit-user-select:text; }
+    .scrub-input::-webkit-inner-spin-button,.scrub-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 
     .border-controls { position:relative; display:flex; flex-direction:column; gap:8px; margin-top:3px; }
     .border-heading-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -1348,6 +1388,9 @@
     body.group-selected #acc-spacing .border-controls { opacity:.45; pointer-events:none; user-select:none; }
     @media(max-width:360px) {
         .alignment-spacing-grid { gap:12px; }
+        .spacing-input-grid { grid-template-columns:repeat(2,minmax(0,1fr)) 28px; gap:5px; }
+        .spacing-number-control { grid-template-columns:13px minmax(0,1fr); gap:3px; }
+        .spacing-number-control svg { width:13px; height:13px; }
         .border-input-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px; gap:5px; }
         .border-number-control { grid-template-columns:14px minmax(0,1fr); gap:4px; }
         .border-control-icon { width:14px; height:14px; }
@@ -1395,7 +1438,7 @@
         .shortcuts-groups { grid-template-columns:1fr; gap:9px; }
         .shortcut-row { grid-template-columns:112px minmax(0,1fr); }
     }
-    @media print { .shortcuts-backdrop,.border-popover { display:none !important; } }
+    @media print { .shortcuts-backdrop,.spacing-popover,.border-popover { display:none !important; } }
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1594,14 +1637,36 @@
                             <span class="setting-label">Spacing</span>
                         </div>
                         <div class="spacing-input-grid" aria-label="Tile spacing">
-                            <label class="spacing-number-control" title="Horizontal spacing (pixels)">
+                            <label class="spacing-number-control" title="Horizontal spacing">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
-                                <input type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Horizontal spacing in pixels">
+                                <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" data-scrub-step="1" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Drag left or right to adjust · Shift for 10×">
                             </label>
-                            <label class="spacing-number-control" title="Vertical spacing (pixels)">
+                            <label class="spacing-number-control" title="Vertical spacing">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
-                                <input type="number" id="numGapV" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Vertical spacing" title="Vertical spacing in pixels">
+                                <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" data-scrub-step="1" value="5" oninput="updateSettings()" aria-label="Vertical spacing" title="Drag left or right to adjust · Shift for 10×">
                             </label>
+                            <button type="button" class="spacing-settings-btn" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingSettingsPopover">
+                                <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
+                            </button>
+                        </div>
+                        <div class="spacing-popover" id="spacingSettingsPopover" hidden>
+                            <div class="spacing-popover-head">
+                                <strong>Spacing settings</strong>
+                                <button type="button" class="spacing-popover-close" id="spacingSettingsClose" aria-label="Close spacing settings" title="Close">×</button>
+                            </div>
+                            <label class="spacing-popover-field" for="spacingPresetSelect">
+                                <span>Spacing preset</span>
+                                <select id="spacingPresetSelect" aria-label="Spacing preset">
+                                    <option value="default" selected>Default</option>
+                                    <option value="none">No spacing</option>
+                                    <option value="custom" disabled>Custom</option>
+                                </select>
+                            </label>
+                            <label class="spacing-popover-field" for="spacingShiftIncrement">
+                                <span>Shift increment</span>
+                                <input type="number" id="spacingShiftIncrement" min="1" max="1000" step="1" value="10" inputmode="numeric" aria-label="Shift increment">
+                            </label>
+                            <div class="spacing-popover-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</div>
                         </div>
                     </div>
                 </div>
@@ -1614,13 +1679,13 @@
                         <label class="border-number-control" title="Border width in pixels">
                             <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/><path d="M2 8h12" stroke-width="2.6"/></svg>
                             <div class="setting-value-wrapper">
-                                <input type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width" title="Border width in pixels">
+                                <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" data-scrub-step="1" value="0" oninput="updateSettings()" aria-label="Border width" title="Drag left or right to adjust · Shift for 10×">
                             </div>
                         </label>
                         <label class="border-number-control" title="Border corner radius in pixels. Press Q to toggle rounded corners.">
                             <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 14V8a6 6 0 0 1 6-6h6"/></svg>
                             <div class="setting-value-wrapper">
-                                <input type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateSettings()" aria-label="Border radius" title="Border radius in pixels">
+                                <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" data-scrub-step="1" value="0" oninput="updateSettings()" aria-label="Border radius" title="Drag left or right to adjust · Shift for 10×. Press Q to toggle rounded corners.">
                             </div>
                         </label>
                         <button type="button" class="border-settings-btn" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover">
@@ -1882,7 +1947,8 @@
                 <h3 id="shortcuts-pages-title">Canvas &amp; pages</h3>
                 <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd></span><span>Previous page</span></div>
                 <div class="shortcut-row"><span class="shortcut-keys"><kbd>→</kbd></span><span>Next page</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field</span></div>
+                <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field by 1</span></div>
+                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust by the configured Shift increment (10 by default)</span></div>
             </section>
             <section class="shortcut-group" aria-labelledby="shortcuts-layers-title">
                 <h3 id="shortcuts-layers-title">Layers &amp; groups</h3>
@@ -2406,6 +2472,9 @@ function syncSpacingLockState(imageId = activeImageId) {
     const gapVInput = document.getElementById('numGapV');
     if (gapHInput) gapHInput.disabled = locked;
     if (gapVInput) gapVInput.disabled = locked;
+    const spacingSettingsTrigger = document.getElementById('spacingSettingsTrigger');
+    if (spacingSettingsTrigger) spacingSettingsTrigger.disabled = locked;
+    if (locked) closeSpacingSettingsPopover();
 
     const bwInput = document.getElementById('numBorderW');
     const brInput = document.getElementById('numBorderR');
@@ -2443,6 +2512,7 @@ function syncSpacingBorderControls(imageId = activeImageId) {
 
     if (gapHInput) gapHInput.value = String(Math.round((style.gapH || 0) * MM_TO_PX));
     if (gapVInput) gapVInput.value = String(Math.round((style.gapV || 0) * MM_TO_PX));
+    syncSpacingPresetSelect(style);
     if (bwInput) bwInput.value = String(Math.round(style.borderW || 0));
     if (brInput) brInput.value = String(Math.round(style.borderR || 0));
     if (colorPicker) colorPicker.value = borderColor;
@@ -2548,6 +2618,7 @@ function syncSpacingAndBorderControls(imageId = activeImageId) {
 
     if (elGapH) elGapH.value = Math.round(st.gapH * MM_TO_PX);
     if (elGapV) elGapV.value = Math.round(st.gapV * MM_TO_PX);
+    syncSpacingPresetSelect(st);
     if (elBorderW) elBorderW.value = Math.round(st.borderW);
     if (elBorderR) elBorderR.value = Math.round(st.borderR);
     if (elSetC) elSetC.value = st.borderC;
@@ -2871,6 +2942,7 @@ function openBorderPopover() {
     const pop = document.getElementById('borderPopover');
     const trigger = document.getElementById('borderPopoverTrigger');
     if (!pop || !trigger || trigger.disabled) return;
+    closeSpacingSettingsPopover();
     pop.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(positionBorderPopover);
@@ -2922,6 +2994,131 @@ function initBorderPopover() {
     window.addEventListener('scroll', positionBorderPopover, true);
 }
 
+const DEFAULT_SHIFT_INCREMENT = 10;
+let shiftIncrement = DEFAULT_SHIFT_INCREMENT; // Session-only, matching Mug Printing.
+let activeScrubDrag = null;
+let applyingSpacingPreset = false;
+
+function syncSpacingPresetSelect(style = null) {
+    const select = document.getElementById('spacingPresetSelect');
+    if (!select) return;
+    const gapH = style ? Number(style.gapH) || 0 : Number(appConfig.gapH) || 0;
+    const gapV = style ? Number(style.gapV) || 0 : Number(appConfig.gapV) || 0;
+    const isNone = Math.abs(gapH) < 0.0001 && Math.abs(gapV) < 0.0001;
+    const isDefault = Math.abs(gapH - DEFAULT_CONFIG.gapH) < 0.0001 && Math.abs(gapV - DEFAULT_CONFIG.gapV) < 0.0001;
+    select.value = isNone ? 'none' : (isDefault ? 'default' : 'custom');
+}
+
+function setSpacingPreset(value) {
+    if (!['default', 'none'].includes(value)) return;
+    const gapH = value === 'none' ? 0 : DEFAULT_CONFIG.gapH;
+    const gapV = value === 'none' ? 0 : DEFAULT_CONFIG.gapV;
+    const gapHInput = document.getElementById('numGapH');
+    const gapVInput = document.getElementById('numGapV');
+    if (!gapHInput || !gapVInput || gapHInput.disabled || gapVInput.disabled) return;
+    beginUndoCapture();
+    gapHInput.value = String(Math.round(gapH * MM_TO_PX));
+    gapVInput.value = String(Math.round(gapV * MM_TO_PX));
+    applyingSpacingPreset = true;
+    updateSettings();
+    applyingSpacingPreset = false;
+    syncSpacingPresetSelect({ gapH, gapV });
+    finalizeUndoCapture();
+}
+
+function positionSpacingSettingsPopover() {
+    const pop = document.getElementById('spacingSettingsPopover');
+    const trigger = document.getElementById('spacingSettingsTrigger');
+    const sidebar = document.querySelector('.right-sidebar');
+    if (!pop || pop.hidden || !trigger || !sidebar) return;
+    const rect = trigger.getBoundingClientRect();
+    const panel = sidebar.getBoundingClientRect();
+    const pad = 12, gap = 10;
+    const width = Math.min(250, window.innerWidth - pad * 2);
+    pop.style.width = `${width}px`;
+    const height = pop.getBoundingClientRect().height || 180;
+    let left = panel.left - gap - width;
+    if (left < pad) left = Math.max(pad, Math.min(rect.left, window.innerWidth - width - pad));
+    const top = Math.max(pad, Math.min(rect.top - 4, window.innerHeight - height - pad));
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+}
+
+function openSpacingSettingsPopover() {
+    const pop = document.getElementById('spacingSettingsPopover');
+    const trigger = document.getElementById('spacingSettingsTrigger');
+    if (!pop || !trigger || trigger.disabled) return;
+    closeBorderPopover();
+    pop.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(positionSpacingSettingsPopover);
+}
+
+function closeSpacingSettingsPopover() {
+    const pop = document.getElementById('spacingSettingsPopover');
+    const trigger = document.getElementById('spacingSettingsTrigger');
+    if (!pop || !trigger) return;
+    pop.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+}
+
+function initSpacingSettingsPopover() {
+    const trigger = document.getElementById('spacingSettingsTrigger');
+    const pop = document.getElementById('spacingSettingsPopover');
+    const incrementInput = document.getElementById('spacingShiftIncrement');
+    const presetSelect = document.getElementById('spacingPresetSelect');
+    if (!trigger || !pop || !incrementInput || !presetSelect) return;
+    trigger.addEventListener('click', () => pop.hidden ? openSpacingSettingsPopover() : closeSpacingSettingsPopover());
+    document.getElementById('spacingSettingsClose')?.addEventListener('click', closeSpacingSettingsPopover);
+    document.addEventListener('pointerdown', event => {
+        if (!event.target.closest('#spacingSettingsPopover') && !event.target.closest('#spacingSettingsTrigger')) closeSpacingSettingsPopover();
+    });
+    window.addEventListener('resize', positionSpacingSettingsPopover);
+    window.addEventListener('scroll', positionSpacingSettingsPopover, true);
+    incrementInput.value = String(DEFAULT_SHIFT_INCREMENT);
+    incrementInput.addEventListener('change', () => {
+        const value = Math.round(Number(incrementInput.value));
+        shiftIncrement = Number.isFinite(value) ? Math.max(1, Math.min(1000, value)) : DEFAULT_SHIFT_INCREMENT;
+        incrementInput.value = String(shiftIncrement);
+    });
+    presetSelect.addEventListener('change', event => setSpacingPreset(event.target.value));
+    syncSpacingPresetSelect();
+}
+
+function initScrubInputs() {
+    document.addEventListener('pointerdown', event => {
+        const input = event.target.closest?.('.scrub-input');
+        if (!input || input.disabled || event.button !== 0 || event.pointerType === 'touch') return;
+        activeScrubDrag = { input, pointerId:event.pointerId, startX:event.clientX, startValue:Number(input.value)||0, step:Number(input.dataset.scrubStep)||Number(input.step)||1, changed:false };
+    }, true);
+    document.addEventListener('pointermove', event => {
+        const drag = activeScrubDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        if (Math.abs(dx) < 2) return;
+        const input = drag.input;
+        const multiplier = event.shiftKey ? shiftIncrement : (event.altKey ? 0.1 : 1);
+        const min = input.min === '' ? -Infinity : Number(input.min);
+        const max = input.max === '' ? Infinity : Number(input.max);
+        const raw = drag.startValue + (dx / 3) * drag.step * multiplier;
+        const decimals = Math.min(4, (String(drag.step).split('.')[1] || '').length);
+        const factor = 10 ** decimals;
+        const next = Math.min(max, Math.max(min, Math.round(raw * factor) / factor));
+        if (Number(input.value) === next) return;
+        input.value = String(next);
+        input.dispatchEvent(new Event('input', { bubbles:true }));
+        drag.changed = true;
+        event.preventDefault();
+    }, true);
+    const finish = event => {
+        if (!activeScrubDrag || event.pointerId !== activeScrubDrag.pointerId) return;
+        if (activeScrubDrag.changed) activeScrubDrag.input.dispatchEvent(new Event('change', { bubbles:true }));
+        activeScrubDrag = null;
+    };
+    document.addEventListener('pointerup', finish, true);
+    document.addEventListener('pointercancel', finish, true);
+}
+
 function updateSettings() {
     const gapHPx     = Math.max(0, Math.round(parseFloat(document.getElementById('numGapH').value) || 0));
     const gapVPx     = Math.max(0, Math.round(parseFloat(document.getElementById('numGapV').value) || 0));
@@ -2933,6 +3130,10 @@ function updateSettings() {
     const nextBC     = normalizeHexColor(rawColor) || rawColor || '#E5E7EB';
     const nextStyle  = document.getElementById('borderStyleSelect')?.value === 'dotted' ? 'dotted' : 'solid';
     const nextBorderPosition = document.getElementById('borderPositionSelect')?.value === 'inside' ? 'inside' : 'outside';
+    if (!applyingSpacingPreset && ['numGapH', 'numGapV'].includes(document.activeElement?.id)) {
+        const spacingPreset = document.getElementById('spacingPresetSelect');
+        if (spacingPreset) spacingPreset.value = 'custom';
+    }
 
     const groupPage = getSelectedGroupPage();
     const activeImg = getActiveImage();
@@ -3036,12 +3237,10 @@ function bindWholeNumberStepControls() {
             updateSettings();
         };
         input.addEventListener('keydown', e => {
-            if (e.key === 'ArrowUp') {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                 e.preventDefault();
-                adjust(1);
-            } else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                adjust(-1);
+                const amount = e.shiftKey ? shiftIncrement : 1;
+                adjust(e.key === 'ArrowUp' ? amount : -amount);
             }
         });
         input.addEventListener('wheel', e => {
@@ -6030,6 +6229,7 @@ function openShortcutsModal() {
     const modal = document.getElementById('shortcutsModal');
     if (!modal) return;
     closeBorderPopover();
+    closeSpacingSettingsPopover();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.getElementById('closeShortcutsBtn')?.focus();
@@ -6083,6 +6283,10 @@ document.addEventListener('keydown', e => {
     }
 
     if (e.key === 'Escape') {
+        const spacingPopover = document.getElementById('spacingSettingsPopover');
+        const borderPopover = document.getElementById('borderPopover');
+        if (spacingPopover && !spacingPopover.hidden) { closeSpacingSettingsPopover(); return; }
+        if (borderPopover && !borderPopover.hidden) { closeBorderPopover(); return; }
         if (cropModalOpen) { closeCrop(); return; }
         if (document.getElementById('customModal').classList.contains('active')) { closeModal(false); return; }
     }
@@ -6184,6 +6388,8 @@ loadUIPreferences();
 bindUIPreferencePersistence();
 loadConfig();
 bindWholeNumberStepControls();
+initScrubInputs();
+initSpacingSettingsPopover();
 setPaperSize(currentPaper);
 reconcileSelectionAndUI();
 initBorderPopover();
