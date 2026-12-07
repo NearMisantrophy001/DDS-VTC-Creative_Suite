@@ -252,6 +252,13 @@ details > summary:hover { color: var(--text-main); }
 }
 .compact-setting-row .setting-value-wrapper input:focus { border-color: var(--brand-blue); }
 .compact-setting-row .setting-value-wrapper span { text-align: left; font-size: .7rem; color: var(--text-muted); font-weight: 600; }
+/* Keep spacing and border numeric fields full-width when their unit labels are hidden. */
+.spacing-setting-row .setting-value-wrapper,
+.border-setting-row .setting-value-wrapper { grid-template-columns: minmax(0, 1fr); }
+/* Paper size selector uses the secondary gray text color in both themes. */
+#acc-paper #paperSelect { color: var(--text-muted) !important; }
+#acc-paper #paperSelect option { color: var(--text-muted); background-color: var(--bg-panel); }
+
 .spacing-control-group {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center; column-gap: 8px; min-width: 0; width: 100%;
@@ -568,6 +575,9 @@ details > summary:hover { color: var(--text-main); }
 .floating-popover-head strong { font-size: .73rem; font-weight: 700; }
 .floating-popover-close { width: 25px; height: 25px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 19px; line-height: 1; cursor: pointer; }
 .floating-popover-close:hover { background: var(--hover-bg); color: var(--text-main); }
+.floating-popover-footer { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); }
+.floating-popover-reset { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-workspace); color: var(--text-muted); font-size: .67rem; font-weight: 650; cursor: pointer; }
+.floating-popover-reset:hover { border-color: var(--primary); background: var(--hover-bg); color: var(--text-main); }
 .spacing-increment-row { display: grid; grid-template-columns: minmax(0,1fr) 84px; align-items: center; gap: 10px; }
 .spacing-increment-row label { color: var(--text-main); font-size: .72rem; font-weight: 650; }
 .spacing-increment-row input {
@@ -576,7 +586,7 @@ details > summary:hover { color: var(--text-main); }
 }
 .spacing-increment-row input:focus { border-color: var(--primary); }
 .spacing-increment-note { color: var(--text-muted); font-size: .65rem; line-height: 1.45; margin-top: -2px; }
-.floating-border-color { display: grid; grid-template-columns: minmax(0,1fr) 36px; gap: 8px; align-items: center; }
+.floating-border-color { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 8px; align-items: center; }
 .floating-border-color input[type="text"] {
   width: 100%; min-width: 0; height: 30px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px;
   background: var(--input-bg); color: var(--text-main); font: 600 .72rem ui-monospace, monospace; text-transform: uppercase;
@@ -586,7 +596,6 @@ details > summary:hover { color: var(--text-main); }
 .popover-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--text-muted); font-size: .64rem; font-weight: 650; }
 .popover-field .select-wrapper, .popover-field select { width: 100%; min-width: 0; }
 .popover-field select { height: 30px; padding: 4px 22px 4px 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); color: var(--text-main); font-size: .68rem; }
-.floating-popover-footer { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); }
 /* Spacing and Border labels sit above their matching input controls. */
 .stacked-setting-row { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin-bottom: 13px; }
 .stacked-setting-row > .setting-label { display: block; color: var(--text-muted); line-height: 1.2; }
@@ -595,8 +604,6 @@ details > summary:hover { color: var(--text-main); }
 .header-right-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .header-shortcuts-btn { width: 32px; height: 32px; min-width: 32px; padding: 0; color: var(--text-muted); }
 .header-shortcuts-btn svg { width: 16px; height: 16px; }
-.floating-popover-reset { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-workspace); color: var(--text-muted); font-size: .67rem; font-weight: 650; cursor: pointer; }
-.floating-popover-reset:hover { border-color: var(--primary); background: var(--hover-bg); color: var(--text-main); }
 
 /* Figma-style numeric scrubbing; Shift applies the configured spacing increment. */
 .scrub-input { cursor: ew-resize !important; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
@@ -1252,14 +1259,14 @@ details > summary:hover { color: var(--text-main); }
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
               <div class="setting-value-wrapper">
                 <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
-                <span>px</span>
+                
               </div>
             </div>
             <div class="icon-number-control" title="Vertical spacing">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
               <div class="setting-value-wrapper">
                 <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
-                <span>px</span>
+                
               </div>
             </div>
             <button type="button" class="floating-settings-trigger" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
@@ -1283,14 +1290,14 @@ details > summary:hover { color: var(--text-main); }
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" stroke-width="1.5"/><line x1="4" y1="12" x2="20" y2="12" stroke-width="2.5"/><line x1="4" y1="18" x2="20" y2="18" stroke-width="3.5"/></svg>
               <div class="setting-value-wrapper">
                 <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
-                <span>px</span>
+                
               </div>
             </div>
             <div class="icon-number-control" id="borderRadiusControl" title="Border radius">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V10a6 6 0 0 1 6-6h8"/></svg>
               <div class="setting-value-wrapper">
                 <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
-                <span>px</span>
+                
               </div>
             </div>
             <button type="button" class="floating-settings-trigger" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
@@ -1302,17 +1309,14 @@ details > summary:hover { color: var(--text-main); }
             <button type="button" class="floating-popover-close" id="borderPopoverClose" aria-label="Close border settings">×</button>
           </div>
           <div class="border-color-group floating-border-color">
-            <input type="text" id="hexBorderC" value="#E5E7EB" maxlength="7" spellcheck="false" autocomplete="off" oninput="onBorderHexInput(this.value)" onchange="onBorderHexBlur()" aria-label="Border color hex">
             <input type="color" id="setBorderC" value="#E5E7EB" oninput="onBorderColorPicker(this.value)" onchange="onBorderColorPicker(this.value)" aria-label="Border color picker">
+            <input type="text" id="hexBorderC" value="#E5E7EB" maxlength="7" spellcheck="false" autocomplete="off" oninput="onBorderHexInput(this.value)" onchange="onBorderHexBlur()" aria-label="Border color hex">
           </div>
           <div class="border-popover-select-grid">
             <label class="popover-field"><span>Stroke style</span><div class="select-wrapper full"><select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Stroke style"><option value="solid">Line</option><option value="dotted">Dotted</option></select></div></label>
             <label class="popover-field"><span>Stroke position</span><div class="select-wrapper full"><select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Stroke position"><option value="inside">Inside</option><option value="outside">Outside</option></select></div></label>
           </div>
           <div class="floating-popover-footer"><button type="button" class="floating-popover-reset" id="resetBorderBtn">Reset</button></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
-          <button type="button" class="text-btn" onclick="resetCurrentStyleOverride()" title="Use default spacing and border for this layer">Reset layer style</button>
         </div>
       </div>
     </details>
@@ -2663,19 +2667,6 @@ function setupFloatingSettingsPopovers() {
     });
   }
 }
-function resetBorderSettings() {
-  const page = getActivePage();
-  if (!page) return;
-  pushUndo();
-  page.borderW = 0;
-  page.borderR = 0;
-  page.borderStyle = 'solid';
-  page.borderColor = '#E5E7EB';
-  state.config.borderPosition = 'inside';
-  renderAll();
-  closeFloatingSettingsPopovers();
-  showToast('Border reset');
-}
 function setupNumericScrubbing() {
   document.addEventListener('pointerdown', e => {
     const input = e.target.closest?.('.scrub-input');
@@ -2756,6 +2747,19 @@ function onBorderColorPicker(v) {
   document.getElementById('hexBorderC').value = v.toUpperCase();
   renderCanvas();
   savePreferences();
+}
+function resetBorderSettings() {
+  const page = getActivePage();
+  if (!page) return;
+  pushUndo();
+  page.borderW = 0;
+  page.borderR = 0;
+  page.borderStyle = 'solid';
+  page.borderColor = '#E5E7EB';
+  state.config.borderPosition = 'inside';
+  renderAll();
+  closeFloatingSettingsPopovers();
+  showToast('Border reset');
 }
 function resetCurrentStyleOverride() {
   const p = getActivePage(); if (!p) return;
