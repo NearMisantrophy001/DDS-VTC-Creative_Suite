@@ -498,15 +498,15 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .workspace-canvas::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
 
 
-/* Edit panel: keep all settings visible without an inner scrollbar. The edit
-   accordions are exclusive, so only one content section expands at a time. */
-.editor-modal{height:auto;max-height:none!important;overflow:visible}
-.editor-settings{height:auto;max-height:none!important;min-height:0;overflow:visible!important;overflow-y:visible!important;padding-right:0;scrollbar-width:none}
+/* Edit panel: keep every control expanded in one roomy, non-scrolling panel. */
+.editor-modal{width:min(370px,calc(100vw - 28px));height:auto;max-height:none!important;overflow:visible}
+.editor-settings{height:auto;max-height:none!important;min-height:0;overflow:visible!important;overflow-y:visible!important;padding:0;scrollbar-width:none}
 .editor-settings::-webkit-scrollbar{display:none}
-.editor-settings .editor-accordion{margin-bottom:11px}
+.editor-settings .editor-accordion{display:block;margin:0 0 15px}
 .editor-settings .editor-accordion:last-child{margin-bottom:0}
-.editor-settings .editor-accordion .details-content{padding-top:9px}
-@media(max-width:760px){.editor-modal{max-height:none!important}.editor-settings{max-height:none!important;overflow:visible!important}}
+.editor-settings .editor-section-title{display:flex;align-items:center;padding:0 0 8px;border-bottom:1px solid var(--border);color:var(--text-muted);font-size:.65rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase;user-select:none}
+.editor-settings .editor-accordion .details-content{padding-top:11px}
+@media(max-width:760px){.editor-modal{width:min(360px,calc(100vw - 20px));max-height:none!important}.editor-settings{max-height:none!important;overflow:visible!important}}
 
 </style>
 </head>
@@ -574,8 +574,8 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
               <button type="button" class="editor-close" id="closeEditorBtn" aria-label="Close edit panel" title="Close">×</button>
             </div>
             <div class="editor-settings">
-              <details open id="acc-presets" class="editor-accordion" name="editor-settings">
-                <summary>Presets</summary>
+              <section id="acc-presets" class="editor-accordion">
+                <div class="editor-section-title">Presets</div>
                 <div class="details-content">
                   <div class="scan-preset-grid">
                     <button class="scan-preset-btn preset-btn" data-preset="scan" type="button" aria-label="Apply scanned black and white preset">
@@ -598,9 +598,9 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
                     <button class="preset-btn" data-preset="soft">Soft scan</button>
                   </div>
                 </div>
-              </details>
-              <details id="acc-appearance-compact" class="editor-accordion" name="editor-settings">
-                <summary>Appearance</summary>
+              </section>
+              <section id="acc-appearance-compact" class="editor-accordion">
+                <div class="editor-section-title">Appearance</div>
                 <div class="details-content">
                   <div class="range-row">
                     <div class="range-head"><label for="brightness">Brightness</label><div class="range-value-tools"><output id="brightnessOut">0</output><button class="range-reset-btn" type="button" data-reset-adjust="brightness" title="Reset brightness" aria-label="Reset brightness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
@@ -619,7 +619,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
                     <input id="threshold" type="range" min="80" max="230" value="175">
                   </div>
                 </div>
-              </details>
+              </section>
             </div>
             <div class="editor-modal-footer">
               <button type="button" class="editor-reset-changes" id="resetCleanupBtn" title="Reset all edit adjustments to the original image">
