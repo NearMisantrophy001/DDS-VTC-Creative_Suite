@@ -1053,6 +1053,54 @@ details > summary:hover { color: var(--text-main); }
   .topbar-button svg { width: 16px; height: 16px; }
   .topbar-zoom-readout { min-width: 36px; }
 }
+
+/* Floating per-image Edit panel — mirrors Document Cleanup's compact editor popover. */
+.slot-edit-anchor{position:relative;display:inline-flex;align-items:center;z-index:225}
+.slot-adjust-popover{position:absolute;top:calc(100% + 8px);right:0;display:none;width:min(360px,calc(100vw - 24px));max-height:min(78vh,680px);padding:14px;background:var(--bg-panel);color:var(--text-main);border:1px solid var(--border);border-radius:9px;box-shadow:0 14px 38px rgba(0,0,0,.42);z-index:980;overflow:hidden}
+.slot-adjust-popover.open{display:flex;flex-direction:column;gap:12px;animation:slot-adjust-pop-in .14s ease-out}
+@keyframes slot-adjust-pop-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.slot-adjust-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.slot-adjust-head strong{display:block;font-size:.82rem;font-weight:700}
+.slot-adjust-file{display:block;max-width:270px;margin-top:3px;color:var(--text-muted);font-size:.64rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-adjust-close{width:27px;height:27px;flex:0 0 27px;border:0;border-radius:5px;background:transparent;color:var(--text-muted);font-size:20px;line-height:1;cursor:pointer}
+.slot-adjust-close:hover{background:var(--hover-bg);color:var(--text-main)}
+.slot-adjust-settings{min-width:0;min-height:0;overflow:auto;padding:0 4px 2px 0;scrollbar-width:thin;scrollbar-color:#777 transparent}
+.slot-adjust-settings::-webkit-scrollbar{width:5px}
+.slot-adjust-settings::-webkit-scrollbar-thumb{background:#777;border-radius:8px}
+.slot-adjust-settings::-webkit-scrollbar-track{background:transparent}
+[data-theme="light"] .slot-adjust-settings{scrollbar-color:#c4c8cf transparent}
+[data-theme="light"] .slot-adjust-settings::-webkit-scrollbar-thumb{background:#c4c8cf}
+.slot-adjust-accordion{display:block;margin:0 0 13px}
+.slot-adjust-accordion>summary{padding:0 0 7px}
+.slot-adjust-accordion .details-content{padding-top:11px}
+.slot-scan-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.slot-scan-preset{min-width:0;min-height:58px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--border);border-radius:7px;background:var(--bg-workspace);color:var(--text-main);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.slot-scan-preset:hover{border-color:var(--primary);background:var(--hover-bg)}
+.slot-scan-preset.active{border-color:var(--primary);background:rgba(37,99,235,.09);box-shadow:inset 0 0 0 1px var(--primary)}
+.slot-scan-sphere{width:36px;height:36px;flex:0 0 36px;display:block;position:relative;overflow:hidden;border-radius:50%;border:1px solid rgba(120,120,120,.55);box-shadow:inset -3px -4px 7px rgba(0,0,0,.22),inset 2px 2px 5px rgba(255,255,255,.48),0 1px 2px rgba(0,0,0,.12)}
+.slot-scan-sphere:after{content:"";position:absolute;inset:1px;border-radius:50%;background:radial-gradient(ellipse at 29% 19%,rgba(255,255,255,.78),rgba(255,255,255,.18) 25%,transparent 49%),radial-gradient(ellipse at 72% 82%,rgba(0,0,0,.22),transparent 55%);pointer-events:none}
+.slot-scan-sphere-bw{background:linear-gradient(90deg,#f7f7f7 0 50%,#252525 50% 100%)}
+.slot-scan-sphere-color{background:conic-gradient(from -32deg,#ef4444 0deg 52deg,#f59e0b 52deg 108deg,#a3c83e 108deg 164deg,#16a6a0 164deg 220deg,#3978e8 220deg 276deg,#9655c9 276deg 332deg,#ef4444 332deg 360deg)}
+.slot-scan-preset strong{font-size:.72rem;line-height:1.2;font-weight:700}
+.slot-preset-divider{height:1px;background:var(--border);margin:1px 0 10px}
+.slot-preset-more-label{display:block;margin-bottom:7px}
+.slot-more-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px}
+.slot-more-presets .preset-btn{min-width:0;padding:0 4px;font-size:.63rem}
+.slot-adjust-range{margin-bottom:13px}
+.slot-adjust-range:last-child{margin-bottom:5px}
+.slot-adjust-range-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.slot-adjust-range-head label{font-size:.71rem;font-weight:600;color:var(--text-main)}
+.slot-adjust-value-tools{display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:.67rem;font-variant-numeric:tabular-nums}
+.slot-adjust-reset{width:21px;height:21px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:var(--text-muted);cursor:pointer}
+.slot-adjust-reset:hover{background:var(--hover-bg);color:var(--primary)}
+.slot-adjust-reset svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.slot-adjust-range input[type=range]{width:100%;height:5px;accent-color:var(--primary);cursor:pointer}
+.slot-adjust-footer{display:flex;justify-content:flex-end;align-items:center;flex:0 0 auto;padding-top:10px;border-top:1px solid var(--border)}
+.slot-adjust-reset-all{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-workspace);color:var(--text-muted);font-size:.69rem;font-weight:650;cursor:pointer}
+.slot-adjust-reset-all:hover{background:var(--hover-bg);border-color:var(--primary);color:var(--text-main)}
+.slot-adjust-reset-all svg{width:14px;height:14px}
+@media(max-width:760px){.slot-edit-anchor{position:static}.slot-adjust-popover{right:8px;top:calc(100% + 4px);width:min(360px,calc(100vw - 16px));max-height:78vh}}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -1140,10 +1188,70 @@ details > summary:hover { color: var(--text-main); }
       </div>
       <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)"><span>Fit</span></button>
       <span class="topbar-divider" aria-hidden="true"></span>
-      <button type="button" class="topbar-button" id="editTopbarBtn" title="Edit last or first image on this page (E)" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-        Edit
-      </button>
+      <div class="slot-edit-anchor" id="slotEditAnchor">
+        <button type="button" class="topbar-button" id="editTopbarBtn" title="Edit image adjustments (E)" aria-haspopup="dialog" aria-expanded="false" aria-controls="slotAdjustPopover" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          Edit
+        </button>
+        <section class="slot-adjust-popover" id="slotAdjustPopover" role="dialog" aria-modal="false" aria-label="Image adjustments" aria-hidden="true">
+          <div class="slot-adjust-head">
+            <div><strong>Edit Image</strong><span class="slot-adjust-file" id="slotAdjustFileName"></span></div>
+            <button type="button" class="slot-adjust-close" id="closeSlotAdjustBtn" aria-label="Close edit adjustments" title="Close">×</button>
+          </div>
+          <div class="slot-adjust-settings">
+            <details id="slot-adjust-presets" class="slot-adjust-accordion">
+              <summary>Presets</summary>
+              <div class="details-content">
+                <div class="slot-scan-preset-grid">
+                  <button class="slot-scan-preset" type="button" data-slot-preset="scan" aria-label="Apply scanned black and white preset">
+                    <span class="slot-scan-sphere slot-scan-sphere-bw" aria-hidden="true"></span><strong>Scanned B&amp;W</strong>
+                  </button>
+                  <button class="slot-scan-preset" type="button" data-slot-preset="scan-color" aria-label="Apply scanned color preset">
+                    <span class="slot-scan-sphere slot-scan-sphere-color" aria-hidden="true"></span><strong>Scanned Color</strong>
+                  </button>
+                </div>
+                <div class="slot-preset-divider"></div>
+                <span class="setting-label slot-preset-more-label">More presets</span>
+                <div class="slot-more-presets">
+                  <button class="preset-btn" type="button" data-slot-preset="original">Original</button>
+                  <button class="preset-btn" type="button" data-slot-preset="grayscale">Grayscale</button>
+                  <button class="preset-btn" type="button" data-slot-preset="bw">B&amp;W</button>
+                  <button class="preset-btn" type="button" data-slot-preset="contrast">Contrast</button>
+                  <button class="preset-btn" type="button" data-slot-preset="paper">White paper</button>
+                  <button class="preset-btn" type="button" data-slot-preset="soft">Soft scan</button>
+                </div>
+              </div>
+            </details>
+            <details id="slot-adjust-appearance" class="slot-adjust-accordion">
+              <summary>Appearance</summary>
+              <div class="details-content">
+                <div class="slot-adjust-range">
+                  <div class="slot-adjust-range-head"><label for="slotAdjBrightness">Brightness</label><div class="slot-adjust-value-tools"><output id="slotAdjBrightnessOut">0</output><button type="button" class="slot-adjust-reset" data-slot-reset="brightness" title="Reset brightness" aria-label="Reset brightness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                  <input id="slotAdjBrightness" type="range" min="-60" max="60" value="0" oninput="updateSlotAdjustment('brightness',this.value)" onchange="finishSlotAdjustmentEdit()">
+                </div>
+                <div class="slot-adjust-range">
+                  <div class="slot-adjust-range-head"><label for="slotAdjContrast">Contrast</label><div class="slot-adjust-value-tools"><output id="slotAdjContrastOut">0</output><button type="button" class="slot-adjust-reset" data-slot-reset="contrast" title="Reset contrast" aria-label="Reset contrast"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                  <input id="slotAdjContrast" type="range" min="-60" max="100" value="0" oninput="updateSlotAdjustment('contrast',this.value)" onchange="finishSlotAdjustmentEdit()">
+                </div>
+                <div class="slot-adjust-range">
+                  <div class="slot-adjust-range-head"><label for="slotAdjWhiten">Paper whitening</label><div class="slot-adjust-value-tools"><output id="slotAdjWhitenOut">0%</output><button type="button" class="slot-adjust-reset" data-slot-reset="whiten" title="Reset paper whitening" aria-label="Reset paper whitening"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                  <input id="slotAdjWhiten" type="range" min="0" max="100" value="0" oninput="updateSlotAdjustment('whiten',this.value)" onchange="finishSlotAdjustmentEdit()">
+                </div>
+                <div class="slot-adjust-range">
+                  <div class="slot-adjust-range-head"><label for="slotAdjThreshold">B&amp;W threshold</label><div class="slot-adjust-value-tools"><output id="slotAdjThresholdOut">175</output><button type="button" class="slot-adjust-reset" data-slot-reset="threshold" title="Reset B&amp;W threshold" aria-label="Reset B&amp;W threshold"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                  <input id="slotAdjThreshold" type="range" min="80" max="230" value="175" oninput="updateSlotAdjustment('threshold',this.value)" onchange="finishSlotAdjustmentEdit()">
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="slot-adjust-footer">
+            <button type="button" class="slot-adjust-reset-all" id="resetSlotAdjustmentsBtn" title="Reset all adjustments to the original image">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg>
+              Reset changes
+            </button>
+          </div>
+        </section>
+      </div>
       <button type="button" class="topbar-button" id="cropTopbarBtn" title="Crop using the selected ID ratio (C)" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg>
         Crop
@@ -1440,8 +1548,8 @@ details > summary:hover { color: var(--text-main); }
       </section>
       <section class="shortcut-group">
         <h3>Editing</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit for the active page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Open Crop using the selected ID ratio</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image adjustments for the active page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Open the image editor with the selected ID crop ratio</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a page</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Adjust numeric values by the shift increment</span></div>
@@ -2303,7 +2411,7 @@ function renderPagesList() {
         const img = state.images.get(slot.imageId);
         layerEl.innerHTML = `
           <div class="layer-thumb">
-            ${img ? `<img src="${slot.crop?.croppedSrc || img.src}" alt="">` : ''}
+            ${img ? `<img src="${slot.adjustedSrc || slot.crop?.croppedSrc || img.src}" alt="">` : ''}
             <button type="button" class="layer-thumb-overlay" title="Edit image (E)" aria-label="Edit image" aria-keyshortcuts="E">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
             </button>
@@ -2322,7 +2430,7 @@ function renderPagesList() {
           </div>
         `;
         layerEl.querySelector('.layer-thumb-overlay').addEventListener('click', e => {
-          e.stopPropagation(); openEditModal(page.id, i);
+          e.stopPropagation(); openSlotAdjustments(page.id, i);
         });
         layerEl.querySelector('.hide-btn').addEventListener('click', e => {
           e.stopPropagation(); toggleHideImage(page.id, i);
@@ -2332,7 +2440,7 @@ function renderPagesList() {
         });
         layerEl.addEventListener('click', e => {
           if (e.target.closest('.layer-btn') || e.target.closest('.layer-thumb-overlay')) return;
-          openEditModal(page.id, i);
+          openSlotAdjustments(page.id, i);
         });
         layers.appendChild(layerEl);
       });
@@ -2416,7 +2524,7 @@ function createSlotEl(page, index, slot) {
     const img = state.images.get(slot.imageId);
     if (img) {
       const imgEl = document.createElement('img');
-      imgEl.src = slot.crop?.croppedSrc || img.src;
+      imgEl.src = slot.adjustedSrc || slot.crop?.croppedSrc || img.src;
       imgEl.alt = img.name || '';
       applyCropStyle(imgEl, slot.crop);
       if (slot.crop?.mode === 'free') imgEl.style.objectFit = 'fill';
@@ -2432,7 +2540,7 @@ function createSlotEl(page, index, slot) {
     el.addEventListener('dragend', () => el.classList.remove('dragging'));
     el.addEventListener('dblclick', e => {
       e.preventDefault();
-      openEditModal(page.id, index);
+      openSlotAdjustments(page.id, index);
     });
   } else {
     el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="9" cy="8.5" r="1.5"/></svg>`;
@@ -3005,7 +3113,256 @@ function setEditSource(src, afterLoad) {
   }
 }
 
+
+/* =========================================================
+   FLOATING IMAGE ADJUSTMENTS — Document Cleanup preset behavior
+   ========================================================= */
+const SLOT_ADJUST_DEFAULTS = {
+  brightness: 0, contrast: 0, whiten: 0, threshold: 175,
+  mode: 'original', preset: 'original'
+};
+const SLOT_ADJUST_PRESETS = {
+  original:   {brightness:0,  contrast:0,  whiten:0,  threshold:175, mode:'original'},
+  scan:       {brightness:0,  contrast:0,  whiten:0,  threshold:175, mode:'scan'},
+  'scan-color':{brightness:0, contrast:12, whiten:0, threshold:175, mode:'scan-color'},
+  grayscale:  {brightness:0,  contrast:8,  whiten:0,  threshold:175, mode:'grayscale'},
+  bw:         {brightness:0,  contrast:30, whiten:15, threshold:175, mode:'bw'},
+  contrast:   {brightness:0,  contrast:45, whiten:0,  threshold:175, mode:'original'},
+  paper:      {brightness:18, contrast:20, whiten:75, threshold:175, mode:'original'},
+  soft:       {brightness:8,  contrast:-5, whiten:20, threshold:175, mode:'original'}
+};
+let slotAdjustmentTarget = null;
+let slotAdjustUndoActive = false;
+let slotAdjustRenderTokens = new Map();
+let slotAdjustRenderTimer = null;
+
+function slotAdjustmentFor(slot) {
+  return Object.assign({}, SLOT_ADJUST_DEFAULTS, slot?.adjust || {});
+}
+function openSlotAdjustments(pageId = null, slotIndex = null) {
+  let target = (pageId !== null && slotIndex !== null) ? {pageId, slotIndex} : resolveLastEditedSlot();
+  if (!target) { showToast('Add an image to this page first'); return; }
+  const page = state.pages.find(p => p.id === target.pageId);
+  const slot = page?.slots[target.slotIndex];
+  if (!slot?.imageId) { showToast('Select an image first'); return; }
+  slotAdjustmentTarget = target;
+  lastEditedSlotTarget = {pageId:target.pageId, slotIndex:target.slotIndex, imageId:slot.imageId};
+  const imageInfo = state.images.get(slot.imageId);
+  const name = imageInfo?.name || getSlotName(page,target.slotIndex) || 'Image';
+  const nameEl = document.getElementById('slotAdjustFileName');
+  if (nameEl) nameEl.textContent = name;
+  syncSlotAdjustmentInputs();
+  const panel = document.getElementById('slotAdjustPopover');
+  const button = document.getElementById('editTopbarBtn');
+  panel?.classList.add('open');
+  panel?.setAttribute('aria-hidden','false');
+  button?.classList.add('active');
+  button?.setAttribute('aria-expanded','true');
+}
+function closeSlotAdjustments() {
+  const panel = document.getElementById('slotAdjustPopover');
+  const button = document.getElementById('editTopbarBtn');
+  panel?.classList.remove('open');
+  panel?.setAttribute('aria-hidden','true');
+  button?.classList.remove('active');
+  button?.setAttribute('aria-expanded','false');
+  slotAdjustUndoActive = false;
+}
+function toggleSlotAdjustments() {
+  const panel = document.getElementById('slotAdjustPopover');
+  if (panel?.classList.contains('open')) closeSlotAdjustments();
+  else openSlotAdjustments();
+}
+function syncSlotAdjustmentInputs() {
+  if (!slotAdjustmentTarget) return;
+  const page = state.pages.find(p => p.id === slotAdjustmentTarget.pageId);
+  const slot = page?.slots[slotAdjustmentTarget.slotIndex];
+  if (!slot?.imageId) return;
+  const a = slotAdjustmentFor(slot);
+  const fields = {
+    brightness: ['slotAdjBrightness','slotAdjBrightnessOut'],
+    contrast: ['slotAdjContrast','slotAdjContrastOut'],
+    whiten: ['slotAdjWhiten','slotAdjWhitenOut'],
+    threshold: ['slotAdjThreshold','slotAdjThresholdOut']
+  };
+  Object.entries(fields).forEach(([key,[inputId,outId]]) => {
+    const input = document.getElementById(inputId), output = document.getElementById(outId);
+    if (input) input.value = String(a[key]);
+    if (output) output.textContent = key === 'whiten' ? `${a[key]}%` : String(a[key]);
+  });
+  document.querySelectorAll('[data-slot-preset]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.slotPreset === (a.preset || a.mode || 'original'));
+  });
+}
+function getSlotAdjustPreset(mode) {
+  const preset = SLOT_ADJUST_PRESETS[mode] || SLOT_ADJUST_PRESETS.original;
+  return {...SLOT_ADJUST_DEFAULTS, ...preset, preset: SLOT_ADJUST_PRESETS[mode] ? mode : 'original'};
+}
+function startSlotAdjustmentUndo() {
+  if (slotAdjustUndoActive) return;
+  pushUndo();
+  slotAdjustUndoActive = true;
+}
+function finishSlotAdjustmentEdit() {
+  slotAdjustUndoActive = false;
+}
+function applySlotAdjustmentPreset(mode) {
+  const target = slotAdjustmentTarget;
+  const page = target && state.pages.find(p => p.id === target.pageId);
+  const slot = page?.slots[target?.slotIndex];
+  if (!slot?.imageId) return;
+  pushUndo();
+  slot.adjust = getSlotAdjustPreset(mode);
+  syncSlotAdjustmentInputs();
+  renderSlotAdjustmentImage(target.pageId,target.slotIndex);
+  slotAdjustUndoActive = false;
+}
+function updateSlotAdjustment(key,value) {
+  if (!(key in SLOT_ADJUST_DEFAULTS) || key === 'mode' || key === 'preset') return;
+  const target = slotAdjustmentTarget;
+  const page = target && state.pages.find(p => p.id === target.pageId);
+  const slot = page?.slots[target?.slotIndex];
+  const input = document.getElementById(({brightness:'slotAdjBrightness',contrast:'slotAdjContrast',whiten:'slotAdjWhiten',threshold:'slotAdjThreshold'})[key]);
+  if (!slot?.imageId || !input || String(value).trim() === '') return;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return;
+  startSlotAdjustmentUndo();
+  const min = input.min === '' ? -Infinity : Number(input.min);
+  const max = input.max === '' ? Infinity : Number(input.max);
+  slot.adjust = slotAdjustmentFor(slot);
+  slot.adjust[key] = Math.min(max,Math.max(min,number));
+  slot.adjust.preset = 'custom';
+  const output = document.getElementById(({brightness:'slotAdjBrightnessOut',contrast:'slotAdjContrastOut',whiten:'slotAdjWhitenOut',threshold:'slotAdjThresholdOut'})[key]);
+  if (output) output.textContent = key === 'whiten' ? `${slot.adjust[key]}%` : String(slot.adjust[key]);
+  document.querySelectorAll('[data-slot-preset]').forEach(btn => btn.classList.remove('active'));
+  clearTimeout(slotAdjustRenderTimer);
+  slotAdjustRenderTimer = setTimeout(() => renderSlotAdjustmentImage(target.pageId,target.slotIndex), 55);
+}
+function resetSlotAdjustment(key) {
+  const target = slotAdjustmentTarget;
+  const page = target && state.pages.find(p => p.id === target.pageId);
+  const slot = page?.slots[target?.slotIndex];
+  if (!slot?.imageId || !(key in SLOT_ADJUST_DEFAULTS)) return;
+  pushUndo();
+  slot.adjust = slotAdjustmentFor(slot);
+  slot.adjust[key] = SLOT_ADJUST_DEFAULTS[key];
+  slot.adjust.preset = 'custom';
+  syncSlotAdjustmentInputs();
+  renderSlotAdjustmentImage(target.pageId,target.slotIndex);
+}
+function resetSlotAdjustments() {
+  const target = slotAdjustmentTarget;
+  const page = target && state.pages.find(p => p.id === target.pageId);
+  const slot = page?.slots[target?.slotIndex];
+  if (!slot?.imageId) return;
+  pushUndo();
+  slot.adjust = {...SLOT_ADJUST_DEFAULTS};
+  delete slot.adjustedSrc;
+  syncSlotAdjustmentInputs();
+  renderAll();
+  showToast('Image adjustments reset');
+}
+function renderSlotAdjustmentImage(pageId,slotIndex) {
+  const page = state.pages.find(p => p.id === pageId);
+  const slot = page?.slots[slotIndex];
+  const imageInfo = slot?.imageId && state.images.get(slot.imageId);
+  if (!slot || !imageInfo) return;
+  const adjustment = slotAdjustmentFor(slot);
+  const tokenKey = `${pageId}:${slotIndex}`;
+  const token = (slotAdjustRenderTokens.get(tokenKey) || 0) + 1;
+  slotAdjustRenderTokens.set(tokenKey,token);
+  const isOriginal = adjustment.mode === 'original' &&
+    adjustment.brightness === 0 && adjustment.contrast === 0 && adjustment.whiten === 0;
+  if (isOriginal) {
+    delete slot.adjustedSrc;
+    renderAll();
+    return;
+  }
+  const baseSrc = slot.crop?.croppedSrc || imageInfo.src;
+  const source = new Image();
+  source.onload = () => {
+    if (slotAdjustRenderTokens.get(tokenKey) !== token) return;
+    const maxSide = 3600;
+    const scale = Math.min(1,maxSide/Math.max(source.naturalWidth,source.naturalHeight));
+    const width = Math.max(1,Math.round(source.naturalWidth*scale));
+    const height = Math.max(1,Math.round(source.naturalHeight*scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    if (!ctx) { showToast('Unable to process this image'); return; }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    applySlotAdjustmentFilter(ctx,source,width,height,adjustment);
+    try {
+      slot.adjustedSrc = canvas.toDataURL('image/png');
+      renderAll();
+    } catch (error) {
+      console.error(error);
+      showToast('Image is too large to process. Try a smaller image.');
+    }
+  };
+  source.onerror = () => showToast('Could not process this image');
+  source.src = baseSrc;
+}
+function slotClamp(value,min,max) { return Math.min(max,Math.max(min,value)); }
+function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  const a=adjust||{},brightness=slotClamp(Number(a.brightness)||0,-100,100),contrast=slotClamp(Number(a.contrast)||0,-100,100),whiten=slotClamp(Number(a.whiten)||0,0,100)/100,threshold=slotClamp(Number(a.threshold)||175,0,255),mode=a.mode||'original',scanMode=mode==='scan',colorScanMode=mode==='scan-color',autoScanMode=scanMode||colorScanMode;
+  if(brightness===0&&contrast===0&&whiten===0&&mode==='original')return;
+  let scanBackground=null;
+  if(autoScanMode){
+    const bgW=slotClamp(Math.ceil(w/18),24,160),bgH=slotClamp(Math.ceil(h/18),24,220);
+    const bgCanvas=document.createElement('canvas');bgCanvas.width=bgW;bgCanvas.height=bgH;
+    const bgCtx=bgCanvas.getContext('2d',{willReadFrequently:true});
+    bgCtx.imageSmoothingEnabled=true;bgCtx.imageSmoothingQuality='high';
+    try{bgCtx.filter='blur(3px)';}catch(e){}
+    bgCtx.drawImage(img,0,0,bgW,bgH);bgCtx.filter='none';
+    const expanded=document.createElement('canvas');expanded.width=w;expanded.height=h;
+    const expandedCtx=expanded.getContext('2d',{willReadFrequently:true});
+    expandedCtx.imageSmoothingEnabled=true;expandedCtx.imageSmoothingQuality='high';
+    expandedCtx.drawImage(bgCanvas,0,0,w,h);
+    scanBackground=expandedCtx.getImageData(0,0,w,h).data;
+  }
+  const image=ctx.getImageData(0,0,w,h),data=image.data;
+  const factor=(259*(contrast+255))/(255*(259-contrast));
+  for(let i=0;i<data.length;i+=4){
+    let r=slotClamp(factor*(data[i]-128)+128+brightness*1.55,0,255);
+    let g=slotClamp(factor*(data[i+1]-128)+128+brightness*1.55,0,255);
+    let b=slotClamp(factor*(data[i+2]-128)+128+brightness*1.55,0,255);
+    let lum=.299*r+.587*g+.114*b;
+    if(scanMode){
+      const bgLum=.299*scanBackground[i]+.587*scanBackground[i+1]+.114*scanBackground[i+2];
+      const paperWeight=slotClamp((bgLum-112)/34,0,1);
+      if(paperWeight>0){
+        const relative=slotClamp((lum-43)/Math.max(85,bgLum-43),0,1);
+        const clean=Math.pow(relative,1.55)*255;
+        const scanned=lum+(clean-lum)*paperWeight;
+        r=g=b=scanned;lum=scanned;
+      }
+    }else if(colorScanMode){
+      const bgR=scanBackground[i],bgG=scanBackground[i+1],bgB=scanBackground[i+2];
+      const bgLum=.299*bgR+.587*bgG+.114*bgB,bgMean=(bgR+bgG+bgB)/3;
+      const gainR=slotClamp(bgMean/Math.max(85,bgR),.86,1.16),gainG=slotClamp(bgMean/Math.max(85,bgG),.86,1.16),gainB=slotClamp(bgMean/Math.max(85,bgB),.86,1.16);
+      const cr=slotClamp(r*gainR,0,255),cg=slotClamp(g*gainG,0,255),cb=slotClamp(b*gainB,0,255);
+      const correctedLum=.299*cr+.587*cg+.114*cb,paperConfidence=slotClamp((bgLum-96)/58,0,1),brightPaper=slotClamp((correctedLum-76)/148,0,1);
+      const high=Math.max(cr,cg,cb),low=Math.min(cr,cg,cb),saturation=(high-low)/Math.max(1,high),chroma=high-low;
+      const colorProtection=Math.max(slotClamp(saturation*2.15,0,1),slotClamp((chroma-12)/42,0,1));
+      const lift=paperConfidence*brightPaper*(1-colorProtection)*.82;
+      r=cr+(255-cr)*lift;g=cg+(255-cg)*lift;b=cb+(255-cb)*lift;lum=.299*r+.587*g+.114*b;
+    }
+    if(whiten>0){
+      const paperMask=Math.pow(slotClamp((lum-48)/190,0,1),1.35),lift=paperMask*whiten;
+      r+=((255-r)*lift);g+=((255-g)*lift);b+=((255-b)*lift);lum=.299*r+.587*g+.114*b;
+    }
+    if(mode==='grayscale'||mode==='bw'){r=g=b=lum}
+    if(mode==='bw'){const v=lum>=threshold?255:0;r=g=b=v}
+    data[i]=slotClamp(r,0,255);data[i+1]=slotClamp(g,0,255);data[i+2]=slotClamp(b,0,255);
+  }
+  ctx.putImageData(image,0,0);
+}
+
 function openEditModal(pageId, slotIndex, launchMode = 'edit') {
+  closeSlotAdjustments();
   const page = state.pages.find(p => p.id === pageId);
   if (!page) return;
   const slot = page.slots[slotIndex];
@@ -3025,7 +3382,7 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   editViewPanX = 0;
   editViewPanY = 0;
   editInteraction = null;
-  editOriginalSourceSrc = (slot.crop && slot.crop.croppedSrc) || img.src;
+  editOriginalSourceSrc = slot.adjustedSrc || (slot.crop && slot.crop.croppedSrc) || img.src;
   editBaseSourceSrc = editOriginalSourceSrc;
   editPerspectiveMode = false;
   editPerspectiveCount = 4;
@@ -3870,19 +4227,34 @@ function setupCanvasDrop() {
   });
 }
 
-function openLastEditedSlot(launchMode = 'edit') {
-  const activePage = getActivePage();
-  if (!activePage) return;
-  // Prefer the last-edited image on the current page, then use its first populated slot.
-  let slotIndex = -1;
-  if (lastEditedSlotTarget && lastEditedSlotTarget.pageId === activePage.id) {
-    slotIndex = activePage.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId);
+function resolveLastEditedSlot() {
+  if (lastEditedSlotTarget) {
+    const lastPage = state.pages.find(page => page.id === lastEditedSlotTarget.pageId);
+    const lastIndex = lastPage?.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId) ?? -1;
+    if (lastIndex >= 0) return { pageId: lastPage.id, slotIndex: lastIndex };
   }
-  if (slotIndex < 0) slotIndex = activePage.slots.findIndex(slot => slot.imageId);
-  if (slotIndex >= 0) {
-    openEditModal(activePage.id, slotIndex, launchMode);
+  const activePage = getActivePage();
+  if (!activePage) return null;
+  const slotIndex = activePage.slots.findIndex(slot => slot.imageId);
+  return slotIndex >= 0 ? { pageId: activePage.id, slotIndex } : null;
+}
+async function openLastEditedSlot(launchMode = 'edit') {
+  const target = resolveLastEditedSlot();
+  if (!target) { showToast('Add an image to this page first'); return; }
+  if (launchMode === 'crop') {
+    closeSlotAdjustments();
+    const key = `${target.pageId}:${target.slotIndex}`;
+    if (slotAdjustRenderTimer) {
+      clearTimeout(slotAdjustRenderTimer);
+      slotAdjustRenderTimer = null;
+      await renderSlotAdjustmentImage(target.pageId,target.slotIndex);
+    }
+    const pending = slotAdjustPendingPromises.get(key);
+    if (pending) await pending;
+    const page = state.pages.find(p => p.id === target.pageId);
+    if (page?.slots[target.slotIndex]?.imageId) openEditModal(target.pageId, target.slotIndex, 'crop');
   } else {
-    showToast('Add an image to this page first');
+    openSlotAdjustments(target.pageId, target.slotIndex);
   }
 }
 
@@ -3904,8 +4276,47 @@ function setupTopbarControls() {
   document.getElementById('zoomOutBtn')?.addEventListener('click', () => changeCanvasZoom(-1));
   document.getElementById('zoomInBtn')?.addEventListener('click', () => changeCanvasZoom(1));
   document.getElementById('fitCanvasBtn')?.addEventListener('click', fitCanvasToWorkspace);
-  document.getElementById('editTopbarBtn')?.addEventListener('click', () => openLastEditedSlot('edit'));
+  document.getElementById('editTopbarBtn')?.addEventListener('click', toggleSlotAdjustments);
   document.getElementById('cropTopbarBtn')?.addEventListener('click', () => openLastEditedSlot('crop'));
+  document.getElementById('closeSlotAdjustBtn')?.addEventListener('click', closeSlotAdjustments);
+  document.getElementById('resetSlotAdjustmentsBtn')?.addEventListener('click', resetSlotAdjustments);
+
+  document.querySelectorAll('[data-slot-preset]').forEach(button => {
+    button.addEventListener('click', () => applySlotAdjustmentPreset(button.dataset.slotPreset));
+  });
+  document.querySelectorAll('[data-slot-reset]').forEach(button => {
+    button.addEventListener('click', () => resetSlotAdjustment(button.dataset.slotReset));
+  });
+  document.querySelectorAll('#slotAdjustPopover input[type="range"]').forEach(input => {
+    input.addEventListener('pointerup', finishSlotAdjustmentEdit);
+    input.addEventListener('pointercancel', finishSlotAdjustmentEdit);
+    input.addEventListener('keyup', finishSlotAdjustmentEdit);
+  });
+
+  document.getElementById('slotAdjustPopover')?.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('pointerdown', e => {
+    const panel = document.getElementById('slotAdjustPopover');
+    if (panel?.classList.contains('open') && !e.target.closest('#slotEditAnchor')) closeSlotAdjustments();
+  });
+  document.querySelectorAll('#slotAdjustPopover details[id]').forEach(details => {
+    const key = 'valid_id_' + details.id;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === 'true') details.open = true;
+      else if (saved === 'false') details.open = false;
+    } catch (error) {}
+    details.addEventListener('toggle', () => {
+      try { localStorage.setItem(key, String(details.open)); } catch (error) {}
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('slotAdjustPopover')?.classList.contains('open')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeSlotAdjustments();
+    }
+  }, true);
+
   document.getElementById('shortcutsHelpBtn')?.addEventListener('click', openShortcutsModal);
   document.getElementById('closeShortcutsBtn')?.addEventListener('click', closeShortcutsModal);
   document.getElementById('shortcutsModal')?.addEventListener('click', e => {
@@ -3971,14 +4382,14 @@ function setupKeyboard() {
       if (e.key === '0') { e.preventDefault(); fitCanvasToWorkspace(); return; }
     }
 
-    // E opens normal image editing for the active page's last/first image.
+    // E opens the floating image-adjustment panel for the active page's last/first image.
     if (!mod && !e.altKey && !e.shiftKey && key === 'e' && !isTyping && !editModalOpen && !standardModalOpen) {
       e.preventDefault();
       openLastEditedSlot('edit');
       return;
     }
 
-    // C opens the image editor with the selected ID preset ratio ready to crop.
+    // C opens the full image editor with the selected ID preset ratio ready to crop.
     if (!mod && !e.altKey && !e.shiftKey && key === 'c' && !isTyping && !editModalOpen && !standardModalOpen) {
       e.preventDefault();
       openLastEditedSlot('crop');
