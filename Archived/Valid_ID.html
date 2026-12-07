@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valid ID | B2B</title>
+<link rel="icon" type="image/png" sizes="192x192" href="favicon_io/favicon_dark.ico">
+<style>
+:root {
+  --bg-workspace: #F3F4F6;
+  --bg-panel: #FFFFFF;
+  --text-main: #374151;
+  --text-muted: #6B7280;
+  --brand-blue: #2563EB;
+  --brand-green: #9FCC3A;
+  --brand-cyan: #00A5E2;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --border: #E5E7EB;
+  --hover-bg: #F9FAFB;
+  --input-bg: #FFFFFF;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+  --warning-text: #B45309;
+  --paper-width: 210mm;
+  --paper-height: 297mm;
+}
+[data-theme="dark"] {
+  --bg-workspace: #1E1E1E;
+  --bg-panel: #2C2C2C;
+  --text-main: #E5E7EB;
+  --text-muted: #A3A3A3;
+  --primary: #2563EB;
+  --primary-hover: #3B82F6;
+  --border: #444444;
+  --hover-bg: #3A3A3A;
+  --input-bg: #1E1E1E;
+  --danger: #FF8A80;
+  --danger-bg: #4A1C1C;
+  --danger-border: #6B2A2A;
+  --warning-text: #FBBF24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-workspace);
+  color: var(--text-main);
+  display: flex;
+  overflow: hidden;
+  transition: background-color .3s, color .3s;
+}
+.sidebar {
+  background: var(--bg-panel); display: flex; flex-direction: column;
+  z-index: 10; flex-shrink: 0; height: 100vh;
+  transition: background-color .3s, border-color .3s;
+}
+.sidebar-left { width: 280px; flex: 0 0 280px; border-right: 1px solid var(--border); }
+.sidebar-right { width: 300px; flex: 0 0 300px; border-left: 1px solid var(--border); }
+.header {
+  padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border); background: var(--bg-panel);
+  z-index: 30; flex-shrink: 0;
+}
+.header-left { display: flex; align-items: center; gap: 8px; }
+.back-btn {
+  background: transparent; border: none; cursor: pointer; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px; border-radius: 4px; transition: all .2s; text-decoration: none;
+}
+.back-btn:hover { background: var(--hover-bg); color: var(--text-main); }
+.logo-title h1 { font-size: .95rem; font-weight: 600; letter-spacing: -.02em; color: var(--text-main); }
+.theme-toggle {
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  padding: 4px; border-radius: 4px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; width: 26px; height: 26px;
+}
+.theme-toggle:hover { background: var(--hover-bg); color: var(--text-main); }
+.theme-toggle svg { width: 14px; height: 14px; }
+.sidebar-content {
+  padding: 16px; display: flex; flex-direction: column; gap: 20px;
+  overflow-y: auto; flex: 1; min-height: 0;
+}
+.sidebar-content::-webkit-scrollbar { width: 4px; }
+.sidebar-content::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
+[data-theme="dark"] .sidebar-content::-webkit-scrollbar-thumb { background: #555; }
+.sidebar-footer {
+  padding: 12px 16px; background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 20; flex-shrink: 0;
+}
+details { width: 100%; }
+details > summary {
+  list-style: none; display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; user-select: none; outline: none;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  transition: color .2s, border-color .2s;
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  color: var(--text-muted); letter-spacing: .05em;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: '▼'; font-size: 8px; transition: transform .2s; }
+details[open] > summary::after { transform: rotate(180deg); }
+details > summary:hover { color: var(--text-main); }
+.details-content { padding-top: 12px; padding-bottom: 4px; }
+.btn {
+  padding: 6px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg-panel); color: var(--text-main);
+  font-size: .75rem; font-weight: 600; cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.btn:hover { background: var(--hover-bg); }
+.btn svg { width: 12px; height: 12px; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.undo-action-btn { min-width: 82px; padding: 6px 10px; }
+.undo-action-btn svg { width: 14px; height: 14px; }
+.undo-action-btn:disabled { opacity: .38; cursor: not-allowed; }
+.input-group { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; }
+.input-group:last-child { margin-bottom: 0; }
+.static-label { font-size: .75rem; font-weight: 600; flex-grow: 1; user-select: none; display: flex; align-items: center; color: var(--text-main); }
+.input-wrapper { display: flex; align-items: center; gap: 8px; }
+.input-wrapper input {
+  width: 50px; height: 30px; padding: 4px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--input-bg); color: var(--text-main);
+  text-align: center; font-weight: 700; outline: none; font-size: .9rem;
+}
+.input-wrapper input:focus { border-color: var(--brand-blue); }
+.text-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-size: .68rem; font-weight: 600; transition: color .2s;
+  color: var(--text-muted); text-align: left;
+}
+.text-btn:hover:not(:disabled) { color: var(--text-main); text-decoration: underline; }
+.segmented-control {
+  display: flex; background: var(--bg-workspace);
+  border: 1px solid var(--border); border-radius: 4px; padding: 2px; gap: 2px;
+}
+.segmented-control button {
+  flex: 1; padding: 5px 0; border: none; background: transparent;
+  border-radius: 4px; cursor: pointer; font-size: .75rem; font-weight: 600;
+  color: var(--text-muted); transition: all .2s;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.segmented-control button:hover { color: var(--text-main); }
+.segmented-control button.active {
+  background: var(--primary) !important; color: #fff !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+.alignment-block { margin-bottom: 14px; }
+.alignment-block .setting-label { display: block; margin-bottom: 8px; }
+.alignment-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.alignment-group {
+  display: flex; background: var(--bg-workspace);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 2px; gap: 2px; height: 30px;
+}
+.alignment-group button {
+  flex: 1; min-width: 0; height: 100%;
+  border: none; background: transparent; border-radius: 4px;
+  cursor: pointer; color: var(--text-muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; transition: all .15s ease;
+}
+.alignment-group button:hover { color: var(--text-main); background: var(--hover-bg); }
+.alignment-group button.active {
+  background: var(--primary) !important; color: #fff !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.28);
+}
+.alignment-group button svg { width: 14px; height: 14px; display: block; }
+.toggle-label {
+  display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600;
+  background: var(--bg-workspace); padding: 8px; border-radius: 4px;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.auto-layout-divider { margin: 12px 0 10px; }
+.auto-layout-toggle {
+  margin: 0; padding: 2px 0 4px; border: 0; border-radius: 0;
+  background: transparent; color: var(--text-main);
+}
+.auto-layout-toggle:hover { background: transparent; color: var(--text-main); }
+.toggle-label input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border: 1px solid var(--border); border-radius: 3px;
+  background-color: var(--input-bg);
+  cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all .2s; flex-shrink: 0;
+}
+.toggle-label input[type="checkbox"]:checked { background-color: var(--brand-blue); border-color: var(--brand-blue); }
+.toggle-label input[type="checkbox"]:checked::after {
+  content: ''; width: 3px; height: 7px;
+  border: solid white; border-width: 0 2px 2px 0;
+  transform: rotate(45deg); position: absolute; top: 1px; left: 4px;
+}
+.divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.select-wrapper { position: relative; flex-shrink: 0; width: 70px; }
+.select-wrapper select {
+  width: 100%; padding: 6px 16px 6px 6px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background-color: var(--bg-panel); color: var(--text-main);
+  font-size: .75rem; font-weight: 600;
+  appearance: none; -webkit-appearance: none; cursor: pointer; outline: none;
+}
+.select-wrapper::after {
+  content: '▼'; font-size: 8px; color: var(--text-muted);
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); pointer-events: none;
+}
+.select-wrapper.full { width: 100%; }
+.select-wrapper.full select { padding: 8px 20px 8px 8px; font-size: .8rem; }
+.setting-row { margin-bottom: 16px; }
+.setting-label { font-size: .75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.compact-setting-row {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center; column-gap: 10px; min-height: 36px; margin-bottom: 14px;
+}
+.compact-setting-row:last-of-type { margin-bottom: 8px; }
+.compact-setting-row .setting-value-wrapper {
+  display: grid; grid-template-columns: minmax(0, 1fr) 15px;
+  align-items: center; column-gap: 4px; min-width: 0;
+}
+.compact-setting-row .setting-value-wrapper input {
+  width: 100%; min-width: 0; height: 30px;
+  padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--input-bg); color: var(--text-main);
+  text-align: center; font-weight: 700; outline: none; font-size: .8rem;
+  -moz-appearance: textfield;
+}
+.compact-setting-row .setting-value-wrapper input::-webkit-outer-spin-button,
+.compact-setting-row .setting-value-wrapper input::-webkit-inner-spin-button {
+  -webkit-appearance: none; margin: 0;
+}
+.compact-setting-row .setting-value-wrapper input:focus { border-color: var(--brand-blue); }
+.compact-setting-row .setting-value-wrapper span { text-align: left; font-size: .7rem; color: var(--text-muted); font-weight: 600; }
+.spacing-control-group {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center; column-gap: 8px; min-width: 0; width: 100%;
+}
+.icon-number-control {
+  display: grid; grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center; column-gap: 4px; min-width: 0;
+}
+.control-icon { width: 15px; height: 15px; color: var(--text-muted); justify-self: center; }
+.stroke-select-group {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px; width: 100%; min-width: 0;
+}
+.stroke-select-group .select-wrapper { min-width: 0; }
+.stroke-select-group .select-wrapper select { height: 30px; padding: 5px 18px 5px 7px; font-size: .72rem; }
+.fit-control-group { display: flex; width: 100%; min-width: 0; height: 30px; }
+.fit-control-group button { font-size: .72rem; }
+.border-color-group { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.border-color-group input[type="text"] {
+  flex: 1 1 auto; min-width: 0; width: auto;
+  height: 30px; padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--input-bg); color: var(--text-main);
+  text-align: center; font-weight: 600; outline: none;
+  font-size: .78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-transform: uppercase; transition: border-color .2s;
+}
+.border-color-group input[type="text"]:focus { border-color: var(--brand-blue); }
+.border-color-group input[type="color"] {
+  width: 30px; height: 30px; padding: 2px;
+  border: 1px solid var(--border); border-radius: 5px;
+  cursor: pointer; background: var(--input-bg); flex: 0 0 30px;
+}
+.printer-check {
+  display: flex; align-items: center; gap: 8px;
+  padding: 2px 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; color: var(--text-muted);
+  font-size: .72rem; font-weight: 500; cursor: pointer;
+}
+.printer-check:hover { background: transparent; color: var(--text-main); }
+.printer-check input[type="checkbox"] { width: 14px; height: 14px; }
+.printer-options-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 10px; align-items: end; margin-bottom: 12px;
+}
+.printer-option { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.printer-option .setting-label { display: block; }
+.printer-option .select-wrapper { width: 100%; min-width: 0; }
+.printer-option .select-wrapper select { width: 100%; min-width: 0; }
+.printer-option-wide { grid-column: 1 / -1; }
+.page-padding-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px; width: 100%;
+}
+.page-padding-control {
+  display: grid; grid-template-columns: 18px minmax(0,1fr); align-items: center;
+  gap: 6px; min-width: 0; padding: 0;
+}
+.page-padding-control .padding-icon {
+  width: 16px; height: 16px; display: block; color: var(--text-muted);
+  justify-self: center; pointer-events: none;
+}
+.page-padding-control input {
+  width: 100%; min-width: 0; height: 30px; padding: 2px 4px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--input-bg); color: var(--text-main);
+  text-align: center; font-size: .76rem; font-weight: 600; outline: none;
+}
+.page-padding-control input:focus { border-color: var(--brand-blue); }
+.page-padding-setting { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+#acc-adjust-layout .adjust-layout-fit-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center;
+  column-gap: 10px; width: 100%; margin: 0 0 14px !important;
+}
+#acc-adjust-layout .adjust-layout-fit-row .static-label { color: var(--text-main); }
+#acc-adjust-layout .adjust-layout-fit-row .fit-control-group { width: 100%; min-width: 0; height: 30px; }
+#acc-adjust-layout .adjust-layout-fit-row .fit-control-group button { height: 100%; }
+.auto-layout-preset-row, .auto-layout-dimension-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center;
+  column-gap: 10px; margin-bottom: 14px; min-width: 0;
+}
+.auto-layout-preset-row { margin-top: 14px; }
+.auto-layout-preset-row .setting-label, .auto-layout-dimension-row > .setting-label { color: var(--text-main); }
+.auto-layout-preset-row .select-wrapper { width: 100%; min-width: 0; }
+.auto-layout-preset-row select { width: 100%; height: 30px; color: var(--text-muted) !important; font-size: .7rem; }
+.auto-layout-dimension-fields { display: flex; align-items: center; gap: 5px; width: 150px; min-width: 0; }
+.auto-layout-dimension-fields label { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 0; }
+.auto-layout-dimension-fields label span { color: var(--text-muted); font-size: .68rem; font-weight: 700; }
+.auto-layout-dimension-fields input {
+  width: 100%; min-width: 0; height: 30px; padding: 2px 4px; text-align: center;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--input-bg);
+  color: var(--text-main); font-size: .75rem; font-weight: 600; outline: none;
+  -moz-appearance: textfield;
+}
+.auto-layout-dimension-fields input::-webkit-outer-spin-button,
+.auto-layout-dimension-fields input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.auto-layout-dimension-fields input:focus { border-color: var(--brand-blue); }
+.auto-layout-dimension-times { color: var(--text-muted); font-size: .72rem; font-weight: 700; }
+.auto-layout-flow-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center;
+  column-gap: 10px; margin: 0 0 14px; min-width: 0;
+}
+.auto-layout-flow-row > .setting-label { color: var(--text-main); }
+.flow-control-group { width: 100%; min-width: 0; height: 30px; }
+.flow-control-group button { height: 100%; padding: 0; }
+.flow-control-group button svg { width: 16px; height: 16px; display: block; }
+.flow-control-group button:disabled { opacity: .28; cursor: not-allowed; }
+.adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
+.drop-zone {
+  border: 2px dashed var(--border); border-radius: 7px;
+  padding: 16px 8px; min-height: 96px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: var(--hover-bg); color: var(--text-main);
+  cursor: pointer; text-align: center; transition: all .2s; margin-top: 10px;
+}
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--brand-blue); background: rgba(37,99,235,.08); }
+.drop-zone svg { width: 22px; height: 22px; color: var(--text-muted); }
+.drop-zone .main { font-size: .74rem; font-weight: 700; }
+.drop-zone .sub { font-size: .65rem; color: var(--text-muted); }
+.drop-zone .sub strong { color: var(--brand-blue); }
+.panel-kicker {
+  font-size: .65rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.pages-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.pages-title {
+  font-size: .65rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-muted);
+  display: flex; align-items: center; gap: 7px;
+}
+.pages-title span {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 10px; background: var(--bg-workspace);
+  color: var(--text-muted); font-size: .62rem;
+}
+.pages-list { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.page-group {}
+.page-header {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 6px; cursor: pointer; border-radius: 4px;
+  font-size: .72rem; font-weight: 700; color: var(--text-main);
+  transition: background .12s; user-select: none;
+}
+.page-header:hover { background: var(--hover-bg); }
+.page-header.active { background: rgba(37,99,235,.10); }
+.page-header .chevron {
+  font-size: 8px; color: var(--text-muted);
+  transition: transform .15s;
+  width: 12px; text-align: center; flex-shrink: 0;
+}
+.page-header.collapsed .chevron { transform: rotate(-90deg); }
+.page-header .page-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-header .page-layout-tag {
+  font-size: .6rem; color: var(--text-muted); font-weight: 600;
+  padding: 1px 6px; background: var(--bg-workspace);
+  border-radius: 8px; flex-shrink: 0;
+}
+.page-header .page-del-btn {
+  width: 20px; height: 20px; border: 0; background: transparent;
+  color: var(--text-muted); cursor: pointer; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+  opacity: 0; transition: opacity .15s, background .15s; flex-shrink: 0;
+}
+.page-header:hover .page-del-btn { opacity: 1; }
+.page-header .page-del-btn:hover { background: var(--danger); color: #fff; }
+.page-layers {
+  display: flex; flex-direction: column; gap: 1px;
+  padding-left: 22px; padding-bottom: 6px;
+  margin-left: 5px; border-left: 1px solid var(--border);
+}
+.page-layers.collapsed { display: none; }
+.layer-slot {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px; border-radius: 4px;
+  cursor: pointer; transition: background .12s;
+  border: 1px solid transparent;
+}
+.layer-slot:hover { background: var(--hover-bg); }
+/* Print Grid-style thumbnail: the edit action only appears over the image on hover/focus. */
+.layer-slot .layer-thumb {
+  width: 42px; height: 30px;
+  border-radius: 4px; overflow: hidden;
+  background: #fff; flex: 0 0 42px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.layer-slot .layer-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.layer-slot .layer-thumb-overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: rgba(15,23,42,.62); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; z-index: 2;
+  cursor: pointer; transition: opacity .15s, background .15s;
+}
+.layer-slot:hover .layer-thumb-overlay,
+.layer-slot:focus-within .layer-thumb-overlay { opacity: 1; pointer-events: auto; }
+.layer-slot .layer-thumb-overlay:hover { background: rgba(15,23,42,.82); color: #fff; }
+.layer-slot .layer-thumb-overlay:focus-visible { outline: 2px solid #fff; outline-offset: -3px; opacity: 1; pointer-events: auto; }
+.layer-slot .layer-thumb-overlay svg { width: 15px; height: 15px; display: block; }
+.layer-slot .layer-name {
+  flex: 1; min-width: 0;
+  font-size: .7rem; font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.layer-slot.is-hidden .layer-name { text-decoration: line-through; opacity: .5; }
+.layer-slot.is-hidden .layer-thumb img { opacity: .35; }
+.layer-slot .layer-actions {
+  display: flex; gap: 1px; flex-shrink: 0; align-items: center;
+}
+.layer-slot .layer-btn {
+  width: 22px; height: 22px; border: 0; background: transparent;
+  color: var(--text-muted); cursor: pointer; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.layer-slot .layer-btn:hover { background: var(--border); color: var(--text-main); }
+.layer-slot .layer-btn.delete-btn:hover { background: var(--danger); color: #fff; }
+.layer-slot .layer-btn svg { width: 13px; height: 13px; }
+/* Hide toggle appears on hover; trash always visible (Print Grid style) */
+.layer-slot .layer-btn.hide-btn { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.layer-slot:hover .layer-btn.hide-btn { opacity: 1; pointer-events: auto; }
+.page-empty-hint {
+  font-size: .65rem; color: var(--text-muted);
+  padding: 8px 6px; font-style: italic; text-align: center;
+}
+.add-page-btn {
+  margin-top: 8px; padding: 8px;
+  border: 1px dashed var(--border); border-radius: 6px;
+  background: transparent; color: var(--text-muted);
+  font-size: .72rem; font-weight: 600; cursor: pointer;
+  transition: all .15s; width: 100%;
+}
+.add-page-btn:hover {
+  border-color: var(--brand-blue); color: var(--brand-blue);
+  background: rgba(37,99,235,.06);
+}
+.workspace { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.canvas-scroll {
+  flex: 1; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 70px 30px 30px; position: relative;
+}
+.canvas-stage { transform-origin: center center; transition: transform .15s ease-out; }
+.layout-menu {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.03);
+  z-index: 100;
+}
+.layout-menu button {
+  padding: 7px 12px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--text-muted);
+  font-size: .72rem; font-weight: 700; cursor: pointer;
+  transition: all .15s ease; white-space: nowrap;
+  display: flex; align-items: center; gap: 5px;
+}
+.layout-menu button:hover { background: var(--hover-bg); color: var(--text-main); }
+.layout-menu button:disabled { opacity: .32; cursor: not-allowed; }
+.layout-menu button:disabled:hover { background: transparent; color: var(--text-muted); }
+.layout-menu button.active {
+  background: var(--primary); color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,.35);
+}
+.layout-menu .count-pill {
+  background: rgba(255,255,255,.22);
+  padding: 0 5px; border-radius: 5px;
+  font-size: .6rem; line-height: 1.5;
+}
+.layout-menu button:not(.active) .count-pill { background: var(--bg-workspace); }
+.paper-page {
+  width: var(--paper-width); height: var(--paper-height);
+  background: #fff; position: relative; overflow: hidden;
+  display: none; flex: 0 0 auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.1);
+  isolation: isolate;
+}
+.paper-page.active-page { display: block; }
+[data-theme="dark"] .paper-page {
+  box-shadow: 0 10px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+}
+.safe-zone-overlay {
+  position: absolute; top: 3mm; left: 3mm; right: 3mm; bottom: 3mm;
+  border: 1px dashed rgba(255,0,0,.4);
+  pointer-events: none; z-index: 100; display: none;
+}
+.show-safe-zone .safe-zone-overlay { display: block; }
+.empty-canvas {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: 60px 20px; color: var(--text-muted);
+  text-align: center; pointer-events: none;
+}
+.empty-canvas svg { width: 60px; height: 60px; opacity: .5; }
+.empty-canvas p { font-size: .9rem; }
+.slots-grid {
+  position: absolute; inset: 0;
+  display: grid; width: 100%; height: 100%; box-sizing: border-box;
+}
+.slot {
+  position: relative; box-sizing: border-box; background: #fff;
+  overflow: hidden; transition: outline-color .12s; cursor: grab;
+}
+.slot:active { cursor: grabbing; }
+.slot.filled .slot-image-inner { position: absolute; inset: 0; overflow: hidden; }
+.slot.filled img {
+  position: absolute; top: 50%; left: 50%;
+  width: 100%; height: 100%; object-fit: cover;
+  display: block; pointer-events: none;
+  transform-origin: center center; -webkit-user-drag: none;
+}
+.slot.filled.fit-contain img { object-fit: contain; }
+.slot.filled.dragover { outline: 3px solid var(--primary); outline-offset: -3px; }
+.slot.dragging { opacity: .35; }
+.slot.empty,
+.slot.hidden-slot {
+  border: 2px dashed #CBD5E1;
+  background: #F8FAFC;
+  display: flex; align-items: center; justify-content: center;
+  color: #94A3B8; transition: all .15s;
+}
+.slot.empty svg,
+.slot.hidden-slot svg { width: 24px; height: 24px; opacity: .7; }
+.slot.empty.dragover,
+.slot.hidden-slot.dragover {
+  border-color: var(--primary); background: rgba(37,99,235,.06); color: var(--primary);
+}
+.slot.hidden-slot { border-color: #E2E8F0; opacity: .55; }
+.toast {
+  position: absolute; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 16px;
+  font-size: .74rem; font-weight: 600; color: var(--text-main);
+  box-shadow: 0 6px 22px rgba(0,0,0,.2);
+  z-index: 300; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; white-space: nowrap;
+}
+.toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+.loading-overlay {
+  position: fixed; inset: 0; background: #050505;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 10000; opacity: 1; visibility: visible;
+  transition: opacity .5s ease, visibility .5s ease;
+}
+.loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loading-box {
+  display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative;
+}
+.loading-box::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 180px; height: 180px; transform: translate(-50%, -60%);
+  background: radial-gradient(circle, rgba(0,165,226,.25), rgba(159,204,58,.1) 50%, transparent 70%);
+  filter: blur(12px); pointer-events: none;
+  animation: rush-glow 2.4s ease-in-out infinite;
+}
+@keyframes rush-glow {
+  0%, 100% { opacity: .5; transform: translate(-50%,-60%) scale(.9); }
+  50%      { opacity: 1;  transform: translate(-50%,-60%) scale(1.1); }
+}
+.loading-logo {
+  width: 100px; height: auto; position: relative; z-index: 1;
+  margin-bottom: 8px; overflow: visible;
+}
+.logo-left  { animation: spin-hourglass 2.4s ease-in-out infinite, glow-blue 2.4s ease-in-out infinite;  transform-origin: 50px 30px; }
+.logo-right { animation: spin-hourglass 2.4s ease-in-out infinite, glow-green 2.4s ease-in-out infinite; transform-origin: 50px 30px; }
+@keyframes spin-hourglass {
+  0% { transform: rotate(0deg); } 35% { transform: rotate(180deg); }
+  50% { transform: rotate(180deg); } 85% { transform: rotate(360deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes glow-blue {
+  0%,100% { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 4px rgba(0,165,226,.5)); }
+  50%     { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(0,165,226,.9)); }
+}
+@keyframes glow-green {
+  0%,100% { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 4px rgba(159,204,58,.4)); }
+  50%     { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(159,204,58,.8)); }
+}
+.loading-brand { font-size: 1.4rem; font-weight: 700; letter-spacing: -.02em; color: #fff; z-index: 1; }
+.loading-progress {
+  width: 190px; height: 4px; margin-top: -6px;
+  background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden;
+  z-index: 1; box-shadow: inset 0 1px 2px rgba(0,0,0,.55);
+}
+.loading-progress-fill {
+  width: 0%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #00A5E2 0%, var(--brand-green) 100%);
+  box-shadow: 0 0 8px rgba(0,165,226,.75), 0 0 14px rgba(159,204,58,.45);
+  transition: width .25s ease-out;
+  position: relative; overflow: hidden;
+}
+.loading-progress-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+  transform: translateX(-100%);
+  animation: progress-sheen 1.1s linear infinite;
+}
+@keyframes progress-sheen { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.loading-text {
+  font-size: .8rem; font-weight: 600; color: #D1D5DB;
+  text-align: center; letter-spacing: .02em;
+  animation: rush-text-fade 1.6s ease-in-out infinite;
+  min-height: 1.2em; z-index: 1;
+}
+@keyframes rush-text-fade { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9500; opacity: 0; visibility: hidden;
+  transition: opacity .2s, visibility .2s; backdrop-filter: blur(2px);
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+.modal-box {
+  background: var(--bg-panel); color: var(--text-main);
+  border-radius: 8px; border: 1px solid var(--border);
+  padding: 20px; width: 90%; max-width: 340px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  transform: translateY(20px); transition: transform .2s;
+}
+.modal-overlay.active .modal-box { transform: translateY(0); }
+.modal-title { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
+.modal-msg { font-size: .82rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; white-space: pre-wrap; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-actions .btn { padding: 8px 14px; }
+
+/* =========================================================
+   EDIT MODAL — Print Grid visual language, adapted for Valid ID slots
+   ========================================================= */
+.edit-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9600; opacity: 0; visibility: hidden;
+  transition: opacity .2s, visibility .2s; backdrop-filter: blur(3px);
+}
+.edit-modal-overlay.active { opacity: 1; visibility: visible; }
+.edit-modal {
+  background: var(--bg-panel); color: var(--text-main);
+  border-radius: 14px; border: 1px solid var(--border);
+  box-shadow: 0 24px 72px rgba(0,0,0,.58);
+  width: min(98vw, 1360px); max-height: 97vh;
+  padding: 28px; display: flex; flex-direction: column; gap: 24px;
+  overflow: hidden; transform: translateY(20px); transition: transform .2s;
+}
+.edit-modal-overlay.active .edit-modal { transform: translateY(0); }
+.edit-modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-shrink: 0; min-height: 34px;
+}
+.edit-modal-head h3 { font-size: 1.02rem; font-weight: 650; margin: 0; letter-spacing: -.015em; }
+.edit-modal-sub { font-size: .72rem; color: var(--text-muted); margin-top: 6px; font-weight: 500; line-height: 1.45; }
+.edit-modal-close {
+  width: 32px; height: 32px; border: 0; background: transparent;
+  color: var(--text-muted); cursor: pointer; border-radius: 6px;
+  font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all .2s;
+}
+.edit-modal-close:hover { background: var(--hover-bg); color: var(--text-main); }
+.edit-modal-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px; min-height: 0; flex: 1 1 auto;
+}
+.edit-preview-wrap {
+  min-width: 0; min-height: 380px; height: min(65vh, 590px);
+  display: flex; justify-content: center; align-items: center;
+  background: #17191d; border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px 20px 68px; overflow: hidden;
+  cursor: default; touch-action: none; user-select: none;
+  position: relative;
+}
+.edit-view-zoom-toolbar {
+  position: absolute; left: 14px; bottom: 12px; z-index: 12;
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px; border-radius: 8px;
+  background: rgba(18,20,24,.94); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 4px 18px rgba(0,0,0,.32); backdrop-filter: blur(8px);
+}
+.edit-view-zoom-toolbar .icon-btn {
+  width: 28px; height: 28px; flex: 0 0 28px;
+  background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #F9FAFB;
+}
+.edit-view-zoom-toolbar .icon-btn:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); color: #fff; }
+.edit-view-zoom-toolbar .edit-slider { width: 116px; min-width: 74px; margin: 0; }
+.edit-view-zoom-toolbar .edit-control-value { min-width: 42px; color: #E5E7EB; }
+.edit-view-zoom-toolbar .reset-btn { color: #D1D5DB; }
+.edit-view-zoom-toolbar .reset-btn:hover { color: #fff; background: rgba(255,255,255,.12); }
+.edit-preview {
+  position: relative; flex: 0 0 auto; overflow: hidden;
+  background: #111827; border: 1px solid rgba(255,255,255,.72); border-radius: 3px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.42), 0 0 0 1px rgba(0,0,0,.55);
+  cursor: crosshair; touch-action: none; transform-origin: center center;
+  will-change: transform;
+}
+.edit-preview.view-pan-mode { cursor: grab; }
+.edit-preview.view-pan-mode:active { cursor: grabbing; }
+.edit-preview img {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  max-width: none; max-height: none; object-fit: fill;
+  pointer-events: none; -webkit-user-drag: none; user-select: none;
+}
+.edit-crop-frame {
+  position: absolute; z-index: 3; box-sizing: border-box;
+  border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.58);
+  cursor: move; touch-action: none;
+  background-image:
+    linear-gradient(to right, transparent calc(33.333% - .5px), rgba(255,255,255,.78) calc(33.333% - .5px), rgba(255,255,255,.78) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(to right, transparent calc(66.666% - .5px), rgba(255,255,255,.78) calc(66.666% - .5px), rgba(255,255,255,.78) calc(66.666% + .5px), transparent calc(66.666% + .5px)),
+    linear-gradient(to bottom, transparent calc(33.333% - .5px), rgba(255,255,255,.78) calc(33.333% - .5px), rgba(255,255,255,.78) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(to bottom, transparent calc(66.666% - .5px), rgba(255,255,255,.78) calc(66.666% - .5px), rgba(255,255,255,.78) calc(66.666% + .5px), transparent calc(66.666% + .5px));
+}
+.edit-crop-frame[data-mode="preset"] .edit-crop-handle.n,
+.edit-crop-frame[data-mode="preset"] .edit-crop-handle.e,
+.edit-crop-frame[data-mode="preset"] .edit-crop-handle.s,
+.edit-crop-frame[data-mode="preset"] .edit-crop-handle.w { display: none; }
+.edit-crop-handle {
+  position: absolute; z-index: 4; width: 12px; height: 12px;
+  background: #fff; border: 2px solid var(--brand-blue); border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.55); transform: translate(-50%,-50%);
+}
+.edit-crop-handle.nw { left: 0; top: 0; cursor: nwse-resize; }
+.edit-crop-handle.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.edit-crop-handle.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.edit-crop-handle.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.edit-crop-handle.n { left: 50%; top: 0; cursor: ns-resize; }
+.edit-crop-handle.e { left: 100%; top: 50%; cursor: ew-resize; }
+.edit-crop-handle.s { left: 50%; top: 100%; cursor: ns-resize; }
+.edit-crop-handle.w { left: 0; top: 50%; cursor: ew-resize; }
+.edit-preview.view-pan-mode .edit-crop-frame { pointer-events: none; }
+
+.edit-controls {
+  display: flex; flex-direction: column; gap: 14px;
+  min-width: 0; overflow-y: auto; max-height: min(65vh, 590px); padding: 2px 6px 8px 0;
+}
+.edit-mode-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.edit-mode-label-row .icon-btn { width: 30px; height: 30px; flex: 0 0 30px; }
+.edit-mode-label-row .icon-btn svg { width: 16px; height: 16px; }
+.edit-controls::-webkit-scrollbar { width: 4px; }
+.edit-controls::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
+[data-theme="dark"] .edit-controls::-webkit-scrollbar-thumb { background: #555; }
+.edit-control-group { display: flex; flex-direction: column; gap: 4px; }
+.edit-control-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.edit-control-label { display: block; font-size: .78rem; color: var(--text-muted); font-weight: 500; }
+.edit-control-value-group { display: flex; align-items: center; gap: 6px; }
+.edit-zoom-buttons { display: inline-flex; align-items: center; gap: 4px; }
+.edit-zoom-buttons .icon-btn { width: 25px; height: 25px; border-radius: 5px; }
+.edit-ratio-note { padding: 10px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-workspace); }
+.edit-ratio-note .edit-ratio-name { color: var(--text-main); font-size: .78rem; font-weight: 650; }
+.edit-ratio-note .edit-ratio-size { color: var(--text-muted); font-size: .69rem; margin-top: 3px; }
+.edit-control-value { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: .72rem; min-width: 42px; text-align: right; }
+.reset-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 23px; height: 23px; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--text-muted); cursor: pointer; flex: 0 0 auto;
+  transition: color .15s, background .15s;
+}
+.reset-btn:hover { color: var(--primary); background: var(--bg-workspace); }
+.reset-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.edit-slider {
+  --range-progress: 0%; width: 100%; height: 18px; margin: 8px 0 4px;
+  border-radius: 999px; appearance: none; -webkit-appearance: none;
+  background: transparent; outline: none; cursor: pointer; display: block;
+}
+.edit-slider::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(to right, var(--brand-blue) 0 var(--range-progress), #737987 var(--range-progress) 100%);
+}
+.edit-slider::-moz-range-track { height: 4px; border-radius: 999px; background: #737987; }
+.edit-slider::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--brand-blue); }
+.edit-slider::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 12px; height: 12px;
+  margin-top: -4px; border-radius: 50%; background: var(--brand-blue); border: 0; cursor: pointer;
+}
+.edit-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--brand-blue); border: 0; cursor: pointer;
+}
+.edit-select {
+  width: 100%; min-height: 36px; padding: 7px 30px 7px 9px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background-color: var(--bg-workspace); color: var(--text-main);
+  font-size: .78rem; font-weight: 500; outline: none;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000/svg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23A3A3A3%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8 0-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 10px auto;
+}
+.edit-select:focus { border-color: var(--primary); }
+.edit-transform-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  margin-top: 0; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.edit-transform-group { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.edit-control-label.transform-label { margin-bottom: 0; }
+.icon-btn-group { display: flex; gap: 6px; }
+.icon-btn {
+  width: 32px; height: 32px; border: 1px solid var(--border);
+  background: var(--bg-workspace); color: var(--text-main); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .15s;
+}
+.icon-btn:hover, .icon-btn.active { background: var(--hover-bg); border-color: var(--primary); color: var(--primary); }
+.icon-btn svg { width: 16px; height: 16px; }
+.edit-modal-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding-top: 18px; border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+.edit-modal-footer .btn { min-height: 42px; padding: 9px 16px; font-size: .82rem; }
+.edit-modal-footer .btn svg { width: 16px; height: 16px; }
+.edit-modal-footer .reset-footer-btn { width: 42px; height: 42px; border-radius: 7px; }
+.edit-modal-footer .reset-footer-btn svg { width: 17px; height: 17px; }
+.edit-modal-footer .undo-footer-btn { display: inline-flex; align-items: center; gap: 7px; }
+.edit-modal-footer .undo-footer-btn svg { width: 16px; height: 16px; }
+@media (max-width: 820px) {
+  .edit-modal { width: 96vw; max-height: 97vh; padding: 18px; gap: 18px; overflow: auto; }
+  .edit-modal-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .edit-preview-wrap { height: min(42vh, 440px); min-height: 230px; padding: 16px 16px 62px; }
+  .edit-view-zoom-toolbar { left: 10px; bottom: 9px; gap: 5px; padding: 5px 7px; }
+  .edit-view-zoom-toolbar .edit-slider { width: 84px; }
+  .edit-controls { max-height: 34vh; display: flex; gap: 16px; }
+}
+@media (max-width: 480px) {
+  .edit-modal { padding: 14px; }
+  .edit-modal-footer { justify-content: space-between; }
+  .footer-right { flex: 0 0 auto; }
+  .footer-right > .btn { flex: 0 0 auto; }
+  .edit-view-zoom-toolbar .edit-slider { width: 66px; min-width: 56px; }
+}
+@media print {
+  body { background: #fff; height: auto; overflow: visible; display: block; }
+  .sidebar, .layout-menu, .toast, .modal-overlay, .loading-overlay,
+  .edit-modal-overlay, .empty-canvas, .safe-zone-overlay { display: none !important; }
+  .workspace { display: block !important; overflow: visible !important; }
+  .canvas-scroll {
+    display: block !important; padding: 0 !important;
+    overflow: visible !important; height: auto !important;
+  }
+  .canvas-stage { transform: none !important; }
+  .paper-page {
+    display: block !important;
+    width: var(--paper-width) !important;
+    height: var(--paper-height) !important;
+    margin: 0 !important; box-shadow: none !important;
+    page-break-after: always; break-after: page;
+  }
+  .paper-page:last-child { page-break-after: auto; break-after: auto; }
+  .slot.empty, .slot.hidden-slot { visibility: hidden; }
+}
+@media (max-width: 960px) {
+  body { flex-direction: column; overflow-y: auto; height: auto; }
+  .sidebar-left, .sidebar-right {
+    width: 100%; flex: none; height: auto; max-height: 42vh;
+    border: none; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-right { border-bottom: none; border-top: 1px solid var(--border); }
+  .workspace { min-height: 55vh; }
+  .canvas-scroll { padding: 60px 16px 30px; }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-box">
+    <svg class="loading-logo" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+      <g class="logo-left">
+        <path fill-rule="evenodd" d="M 10 10 L 40 10 L 50 30 L 40 50 L 10 50 Z M 18 42 L 34 42 L 41 30 L 34 18 L 18 18 Z" fill="#00A5E2"/>
+      </g>
+      <g class="logo-right">
+        <path fill-rule="evenodd" d="M 60 10 L 90 10 L 90 50 L 60 50 L 50 30 Z M 66 42 L 82 42 L 82 18 L 66 18 L 59 30 Z" fill="#9FCC3A"/>
+      </g>
+    </svg>
+    <div class="loading-brand">Valid ID</div>
+    <div class="loading-progress"><div class="loading-progress-fill" id="loadingBarFill"></div></div>
+    <div class="loading-text" id="loadingText">Loading workspace...</div>
+  </div>
+</div>
+
+<aside class="sidebar sidebar-left">
+  <div class="header">
+    <div class="header-left">
+      <a class="back-btn" href="index.html" title="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </a>
+      <div class="logo-title"><h1>Valid ID | B2B</h1></div>
+    </div>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme"></button>
+  </div>
+  <div class="sidebar-content">
+    <div>
+      <div class="panel-kicker">Upload Image</div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+      <div class="drop-zone" id="uploadZone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+        <div class="main">Drag &amp; drop ID image here</div>
+        <div class="sub">or <strong>click to browse</strong></div>
+      </div>
+      <div class="pages-heading">
+        <div class="pages-title">Pages <span id="pageCountBadge">0</span></div>
+      </div>
+      <div class="pages-list" id="pagesList"></div>
+      <button class="add-page-btn" id="addPageBtn" onclick="addPage()" title="Add new page (F)" aria-keyshortcuts="F">+ Add Page</button>
+    </div>
+  </div>
+</aside>
+
+<main class="workspace">
+  <div class="layout-menu" id="layoutMenu">
+    <button data-layout="1img" onclick="changeLayout('1img')" title="1 image"><span>1 image</span></button>
+    <button data-layout="1" onclick="changeLayout('1')" title="1 ID — front + back"><span>1 ID</span><span class="count-pill">2</span></button>
+    <button data-layout="2" onclick="changeLayout('2')" title="2 IDs — front + back"><span>2 IDs</span><span class="count-pill">4</span></button>
+    <button data-layout="3" onclick="changeLayout('3')" title="3 IDs"><span>3 IDs</span><span class="count-pill">6</span></button>
+    <button data-layout="4" onclick="changeLayout('4')" title="4 IDs"><span>4 IDs</span><span class="count-pill">8</span></button>
+    <button data-layout="5" onclick="changeLayout('5')" title="5 IDs"><span>5 IDs</span><span class="count-pill">10</span></button>
+  </div>
+  <div class="canvas-scroll" id="canvasScroll">
+    <div class="canvas-stage" id="canvasStage">
+      <div id="pagesContainer"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</main>
+
+<aside class="sidebar sidebar-right">
+  <div class="header">
+    <button type="button" class="btn undo-action-btn" id="undoActionBtn" onclick="undoAction()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>
+      Undo
+    </button>
+    <button class="btn" onclick="triggerPrint()" style="border-radius:6px;padding:6px 12px;font-size:.8rem;" title="Print">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      Print
+    </button>
+  </div>
+
+  <div class="sidebar-content">
+    <details open id="acc-paper">
+      <summary>Printer</summary>
+      <div class="details-content">
+        <div class="printer-options-grid">
+          <div class="printer-option printer-option-wide">
+            <span class="setting-label">Paper Size</span>
+            <div class="select-wrapper full">
+              <select id="paperSelect" onchange="setPaperSize(this.value)">
+                <option value="A4">A4 · 8.27 × 11.69 in</option>
+                <option value="Letter">Letter · 8.5 × 11 in</option>
+                <option value="Legal">Legal · 8.5 × 13 in</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <label class="toggle-label printer-check">
+          <input type="checkbox" id="safeZoneToggle" onchange="toggleSafeZone()">
+          Show printer safe zone
+        </label>
+      </div>
+    </details>
+
+    <details open id="acc-spacing">
+      <summary>Spacing &amp; Border</summary>
+      <div class="details-content">
+        <div class="alignment-block">
+          <span class="setting-label">Alignment</span>
+          <div class="alignment-row">
+            <div class="alignment-group" role="group" aria-label="Horizontal alignment">
+              <button id="alignLeftBtn" type="button" onclick="setAlignH('left')" title="Align horizontal left" aria-label="Align horizontal left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="2.5" y1="2" x2="2.5" y2="14"></line>
+                  <rect x="4.5" y="4.5" width="8" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="4.5" y="8.5" width="5.5" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+              <button id="alignCenterHBtn" type="button" onclick="setAlignH('center')" title="Align horizontal center" aria-label="Align horizontal center">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="2" x2="8" y2="14"></line>
+                  <rect x="3.5" y="4.5" width="9" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="5" y="8.5" width="6" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+              <button id="alignRightBtn" type="button" onclick="setAlignH('right')" title="Align horizontal right" aria-label="Align horizontal right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="13.5" y1="2" x2="13.5" y2="14"></line>
+                  <rect x="3.5" y="4.5" width="8" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="6" y="8.5" width="5.5" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+            </div>
+            <div class="alignment-group" role="group" aria-label="Vertical alignment">
+              <button id="alignTopBtn" type="button" onclick="setAlignV('top')" title="Align vertical top" aria-label="Align vertical top">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="2" y1="2.5" x2="14" y2="2.5"></line>
+                  <rect x="4.5" y="4.5" width="3" height="8" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="8.5" y="4.5" width="3" height="5.5" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+              <button id="alignCenterBtn" type="button" onclick="setAlignV('center')" title="Align vertical center" aria-label="Align vertical center">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="2" y1="8" x2="14" y2="8"></line>
+                  <rect x="4.5" y="3.5" width="3" height="9" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="8.5" y="5" width="3" height="6" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+              <button id="alignBottomBtn" type="button" onclick="setAlignV('bottom')" title="Align vertical bottom" aria-label="Align vertical bottom">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="2" y1="13.5" x2="14" y2="13.5"></line>
+                  <rect x="4.5" y="3.5" width="3" height="8" rx="0.75" fill="currentColor" stroke="none"></rect>
+                  <rect x="8.5" y="6" width="3" height="5.5" rx="0.75" fill="currentColor" stroke="none"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="compact-setting-row">
+          <span class="setting-label">Spacing</span>
+          <div class="spacing-control-group" aria-label="Card spacing">
+            <div class="icon-number-control" title="Horizontal spacing">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
+              <div class="setting-value-wrapper">
+                <input type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing">
+                <span>px</span>
+              </div>
+            </div>
+            <div class="icon-number-control" title="Vertical spacing">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
+              <div class="setting-value-wrapper">
+                <input type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing">
+                <span>px</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="compact-setting-row">
+          <span class="setting-label">Border</span>
+          <div class="spacing-control-group" aria-label="Card border">
+            <div class="icon-number-control" title="Border width">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" stroke-width="1.5"/><line x1="4" y1="12" x2="20" y2="12" stroke-width="2.5"/><line x1="4" y1="18" x2="20" y2="18" stroke-width="3.5"/></svg>
+              <div class="setting-value-wrapper">
+                <input type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width">
+                <span>px</span>
+              </div>
+            </div>
+            <div class="icon-number-control" id="borderRadiusControl" title="Border radius">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V10a6 6 0 0 1 6-6h8"/></svg>
+              <div class="setting-value-wrapper">
+                <input type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius">
+                <span>px</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="compact-setting-row">
+          <span class="setting-label">Stroke</span>
+          <div class="stroke-select-group">
+            <div class="select-wrapper full">
+              <select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Stroke style" title="Stroke style">
+                <option value="solid">Line</option>
+                <option value="dotted">Dotted</option>
+              </select>
+            </div>
+            <div class="select-wrapper full">
+              <select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Stroke position" title="Stroke position">
+                <option value="inside">Inside</option>
+                <option value="outside">Outside</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="compact-setting-row">
+          <span class="setting-label">Border Color</span>
+          <div class="border-color-group">
+            <input type="text" id="hexBorderC" value="#E5E7EB" maxlength="7" spellcheck="false" autocomplete="off" oninput="onBorderHexInput(this.value)" onchange="onBorderHexBlur()" aria-label="Border color hex">
+            <input type="color" id="setBorderC" value="#E5E7EB" oninput="onBorderColorPicker(this.value)" onchange="onBorderColorPicker(this.value)" aria-label="Border color picker">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="text-btn" onclick="resetCurrentStyleOverride()" title="Use default spacing and border for this layer">Reset layer style</button>
+        </div>
+      </div>
+    </details>
+
+    <details open id="acc-adjust-layout">
+      <summary>Adjust Layout</summary>
+      <div class="details-content">
+        <div class="input-group adjust-layout-fit-row" style="margin-bottom:0;">
+          <div class="static-label">Image</div>
+          <div class="segmented-control fit-control-group">
+            <button id="fitCoverBtn" type="button" class="active" onclick="setFit('cover')" title="Fill the tile (may crop)">Fill</button>
+            <button id="fitContainBtn" type="button" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
+          </div>
+        </div>
+        <div class="auto-layout-preset-row">
+          <label class="setting-label" for="validIdDimensionPreset">Preset</label>
+          <div class="select-wrapper full">
+            <select id="validIdDimensionPreset" aria-label="ID dimension preset" onchange="onValidIdDimensionPresetChange(this.value)">
+              <option value="standard-landscape" selected>Standard ID – Landscape</option>
+              <option value="standard-portrait">Standard ID – Portrait</option>
+              <option value="large-landscape">Large ID – Landscape</option>
+              <option value="large-portrait">Large ID – Portrait</option>
+              <option value="custom-landscape">Custom ID – Landscape</option>
+              <option value="custom-portrait">Custom ID – Portrait</option>
+              <option value="custom">Custom (manual)</option>
+            </select>
+          </div>
+        </div>
+        <div class="auto-layout-dimension-row">
+          <span class="setting-label">Dimension (in)</span>
+          <div class="auto-layout-dimension-fields">
+            <label><span>W</span><input type="number" id="validIdCardWidth" min="0.39" max="8.66" step="0.01" value="3.37" oninput="onValidIdDimensionInput('w')" onchange="updateValidIdDimensions()" aria-label="ID width in inches"></label>
+            <span class="auto-layout-dimension-times">×</span>
+            <label><span>H</span><input type="number" id="validIdCardHeight" min="0.39" max="11.81" step="0.01" value="2.13" oninput="onValidIdDimensionInput('h')" onchange="updateValidIdDimensions()" aria-label="ID height in inches"></label>
+          </div>
+        </div>
+        <div class="auto-layout-flow-row">
+          <span class="setting-label">Flow</span>
+          <div class="segmented-control flow-control-group" role="group" aria-label="ID layout flow">
+            <button id="validIdFlowHorizontalBtn" type="button" onclick="setValidIdFlow('horizontal')" title="Horizontal flow (fronts on top, backs on bottom)" aria-label="Horizontal flow" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <polyline points="7 8 3 12 7 16"/>
+                <polyline points="17 8 21 12 17 16"/>
+              </svg>
+            </button>
+            <button id="validIdFlowVerticalBtn" type="button" onclick="setValidIdFlow('vertical')" title="Vertical flow (front and back side by side)" aria-label="Vertical flow" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="3" x2="12" y2="21"/>
+                <polyline points="8 7 12 3 16 7"/>
+                <polyline points="8 17 12 21 16 17"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <hr class="divider adjust-layout-divider">
+        <div class="page-padding-setting">
+          <span class="setting-label">Padding</span>
+          <div class="page-padding-grid" aria-label="Page padding in pixels">
+            <label class="page-padding-control" for="numPaddingT" title="Top padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 19V8m-4 4 4-4 4 4"/></svg>
+              <input type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingB" title="Bottom padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M12 5v11m-4-4 4 4 4-4"/></svg>
+              <input type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingL" title="Left padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 12H8m4-4-4 4 4 4"/></svg>
+              <input type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingR" title="Right padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg>
+              <input type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
+            </label>
+          </div>
+        </div>
+        <hr class="divider auto-layout-divider">
+        <label class="toggle-label auto-layout-toggle">
+          <input type="checkbox" id="autoLayoutToggle" checked onchange="toggleAutoLayout(this.checked)">
+          Auto layout
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="input-group" style="margin-bottom:0;align-items:stretch;">
+      <button class="btn" onclick="exportFile()" style="flex-grow:1;padding:8px;" title="Export (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Export
+      </button>
+      <div class="select-wrapper">
+        <select id="exportFormat">
+          <option value="pdf" selected>PDF</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+        </select>
+      </div>
+      <button class="btn" onclick="resetAll()" style="width:34px;padding:0;flex-shrink:0;" title="Reset everything">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div id="customModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Alert</div>
+    <div class="modal-msg" id="modalMsg">Message goes here.</div>
+    <div class="modal-actions">
+      <button id="modalCancelBtn" class="btn" onclick="closeModal(false)" style="display:none;">Cancel</button>
+      <button id="modalOkBtn" class="btn btn-primary" onclick="closeModal(true)">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- REFRESHED EDIT MODAL (Print Grid Style) -->
+<div id="editModal" class="edit-modal-overlay" aria-hidden="true">
+  <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="edit-modal-head">
+      <div>
+        <h3 id="editModalTitle">Edit Image</h3>
+      </div>
+      <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close">✕</button>
+    </div>
+    <div class="edit-modal-body">
+      <div class="edit-preview-wrap" id="editPreviewWrap">
+        <div class="edit-preview" id="editPreview" data-fit="contain" data-mode="free">
+          <img id="editPreviewImg" alt="Image editing preview" draggable="false">
+          <div class="edit-crop-frame" id="editCropFrame" data-mode="free" aria-label="Crop selection">
+            <span class="edit-crop-handle nw" data-handle="nw"></span>
+            <span class="edit-crop-handle ne" data-handle="ne"></span>
+            <span class="edit-crop-handle sw" data-handle="sw"></span>
+            <span class="edit-crop-handle se" data-handle="se"></span>
+            <span class="edit-crop-handle n" data-handle="n"></span>
+            <span class="edit-crop-handle e" data-handle="e"></span>
+            <span class="edit-crop-handle s" data-handle="s"></span>
+            <span class="edit-crop-handle w" data-handle="w"></span>
+          </div>
+        </div>
+        <div class="edit-view-zoom-toolbar" id="editViewZoomGroup" aria-label="Preview view zoom">
+          <button type="button" class="icon-btn" onclick="stepEditViewZoom(-0.1)" title="Zoom view out" aria-label="Zoom view out">−</button>
+          <input type="range" class="edit-slider" id="editViewZoom" min="1" max="4" step="0.05" value="1" oninput="onEditViewZoomChange()" aria-label="Preview zoom">
+          <span class="edit-control-value" id="editViewZoomValue">100%</span>
+          <button type="button" class="icon-btn" onclick="stepEditViewZoom(0.1)" title="Zoom view in" aria-label="Zoom view in">+</button>
+          <button type="button" class="reset-btn" onclick="resetEditViewZoom()" title="Reset preview view" aria-label="Reset preview view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button>
+        </div>
+      </div>
+      
+      <div class="edit-controls">
+        <div class="edit-control-group">
+          <div class="edit-mode-label-row">
+            <label class="edit-control-label" for="editCropMode">Crop mode</label>
+          </div>
+          <select class="edit-select" id="editCropMode" onchange="setEditCropMode(this.value)">
+            <option value="free" selected>Free Form</option>
+            <option value="preset">Selected ID preset ratio</option>
+          </select>
+        </div>
+
+        <div class="edit-control-group">
+          <div class="edit-control-label-row">
+            <span class="edit-control-label">Brightness</span>
+            <div class="edit-control-value-group">
+              <span class="edit-control-value" id="editBrightnessValue">100%</span>
+              <button type="button" class="reset-btn" onclick="resetEditProp('brightness')" title="Reset Brightness" aria-label="Reset Brightness"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button>
+            </div>
+          </div>
+          <input type="range" class="edit-slider" id="editBrightness" min="0" max="200" step="1" value="100" oninput="onEditSliderChange()">
+        </div>
+
+        <div class="edit-control-group">
+          <div class="edit-control-label-row">
+            <span class="edit-control-label">Contrast</span>
+            <div class="edit-control-value-group">
+              <span class="edit-control-value" id="editContrastValue">100%</span>
+              <button type="button" class="reset-btn" onclick="resetEditProp('contrast')" title="Reset Contrast" aria-label="Reset Contrast"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button>
+            </div>
+          </div>
+          <input type="range" class="edit-slider" id="editContrast" min="0" max="200" step="1" value="100" oninput="onEditSliderChange()">
+        </div>
+
+        <div class="edit-control-group">
+          <div class="edit-control-label-row">
+            <span class="edit-control-label">Hue</span>
+            <div class="edit-control-value-group">
+              <span class="edit-control-value" id="editHueValue">0°</span>
+              <button type="button" class="reset-btn" onclick="resetEditProp('hue')" title="Reset Hue" aria-label="Reset Hue"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button>
+            </div>
+          </div>
+          <input type="range" class="edit-slider" id="editHue" min="0" max="360" step="1" value="0" oninput="onEditSliderChange()">
+        </div>
+
+        <div class="edit-control-group">
+          <div class="edit-control-label-row">
+            <span class="edit-control-label">Saturation</span>
+            <div class="edit-control-value-group">
+              <span class="edit-control-value" id="editSaturationValue">100%</span>
+              <button type="button" class="reset-btn" onclick="resetEditProp('saturation')" title="Reset Saturation" aria-label="Reset Saturation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button>
+            </div>
+          </div>
+          <input type="range" class="edit-slider" id="editSaturation" min="0" max="200" step="1" value="100" oninput="onEditSliderChange()">
+        </div>
+
+        <div class="edit-transform-row" id="editTransformRow">
+          <div class="edit-transform-group">
+            <span class="edit-control-label">Rotate</span>
+            <div class="icon-btn-group">
+              <button class="icon-btn" onclick="rotateEdit(-90)" title="Rotate Left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </button>
+              <button class="icon-btn" onclick="rotateEdit(90)" title="Rotate Right">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="edit-transform-group">
+            <span class="edit-control-label">Flip</span>
+            <div class="icon-btn-group">
+              <button class="icon-btn" id="editFlipHBtn" onclick="flipEdit('h')" title="Flip Horizontal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18m-9-9l-6 6 6 6m0-12l6 6-6 6"/></svg>
+              </button>
+              <button class="icon-btn" id="editFlipVBtn" onclick="flipEdit('v')" title="Flip Vertical">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3v18m-9-9l6-6 6 6m-12 0l6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="edit-modal-footer">
+      <button type="button" class="btn undo-footer-btn" onclick="undoEditChanges()" title="Undo editing changes" aria-label="Undo editing changes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>
+        Undo
+      </button>
+      <div class="footer-right">
+        <button type="button" class="icon-btn reset-footer-btn" onclick="resetEditAll()" title="Reset all image adjustments" aria-label="Reset all image adjustments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="closeEditModal(true)">Apply Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* =========================================================
+   LOADING
+   ========================================================= */
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingTextEl = document.getElementById('loadingText');
+const loadingBarFill = document.getElementById('loadingBarFill');
+let progressValue = 0, creepTimer = null, hideTimer = null, explicitProgress = false;
+
+function setLoadingText(t) { if (loadingTextEl) loadingTextEl.innerText = t; }
+function paintProgress(p) {
+  progressValue = Math.min(100, Math.max(0, p));
+  if (loadingBarFill) loadingBarFill.style.width = progressValue.toFixed(1) + '%';
+}
+function stopCreep() { if (creepTimer) { clearInterval(creepTimer); creepTimer = null; } }
+function startCreep() {
+  stopCreep();
+  creepTimer = setInterval(() => {
+    if (explicitProgress) return;
+    const remaining = 90 - progressValue;
+    if (remaining <= 0.2) return;
+    paintProgress(progressValue + Math.max(0.4, remaining * 0.07));
+  }, 100);
+}
+function hideLoading() {
+  stopCreep(); explicitProgress = true; paintProgress(100);
+  if (hideTimer) clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { loadingOverlay.classList.add('hidden'); hideTimer = null; }, 320);
+}
+function showLoading(txt) {
+  if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+  if (txt) setLoadingText(txt);
+  progressValue = 0; explicitProgress = false;
+  loadingOverlay.classList.remove('hidden');
+  startCreep();
+}
+paintProgress(0); startCreep();
+
+let validIdStartupComplete = false;
+setTimeout(() => {
+  if (validIdStartupComplete) return;
+  stopCreep();
+  if (loadingOverlay) loadingOverlay.classList.add('hidden');
+}, 4500);
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+const PAPER = {
+  'A4':     { w: 210,   h: 297 },
+  'Letter': { w: 215.9, h: 279.4 },
+  'Legal':  { w: 215.9, h: 330.2 }
+};
+const IN_TO_MM = 25.4;
+const MM_TO_PX = 96 / 25.4;
+const MAX_SLOTS = 10;
+const PORTRAIT_MAX_IDS_PER_PAGE = 3;
+const PORTRAIT_MAX_SLOTS_PER_PAGE = PORTRAIT_MAX_IDS_PER_PAGE * 2;
+
+function isPortraitCardSize() {
+  return Number(state.config.cardHIn) > Number(state.config.cardWIn);
+}
+function getMaxSlotsPerPage() {
+  return isPortraitCardSize() ? PORTRAIT_MAX_SLOTS_PER_PAGE : MAX_SLOTS;
+}
+const LAYOUT_CAPACITY = { '1img': 1, '1': 2, '2': 4, '3': 6, '4': 8, '5': 10 };
+function layoutCapacity(l) { return Math.min(LAYOUT_CAPACITY[l] || 2, getMaxSlotsPerPage()); }
+
+const FORCED_VERTICAL_LAYOUTS = new Set(['3', '4', '5']);
+
+const CARD_PRESETS = {
+  'standard-landscape': { w: 3.37, h: 2.13, label: 'Standard ID – Landscape' },
+  'standard-portrait':  { w: 2.13, h: 3.37, label: 'Standard ID – Portrait' },
+  'large-landscape':    { w: 3.54, h: 2.36, label: 'Large ID – Landscape' },
+  'large-portrait':     { w: 2.36, h: 3.54, label: 'Large ID – Portrait' },
+  'custom-landscape':   { w: 3.50, h: 2.50, label: 'Custom ID – Landscape' },
+  'custom-portrait':    { w: 2.50, h: 3.50, label: 'Custom ID – Portrait' }
+};
+
+const PAGE_DEFAULTS = {
+  flow: 'horizontal',
+  gapH: 5,
+  gapV: 8,
+  padT: 10, padR: 10, padB: 10, padL: 10,
+  borderW: 0, borderR: 0, borderStyle: 'solid', borderColor: '#E5E7EB',
+  alignH: 'center',
+  alignV: 'center'
+};
+
+const AUTO_PRESETS = {
+  '1img': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 0, gapV: 0, borderR: 0, alignH: 'center', alignV: 'center' },
+  '1': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
+  '2': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
+  '3': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'center' },
+  '4': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 15, gapV: 15, borderR: 0, alignH: 'center', alignV: 'center' },
+  '5': { flow: 'vertical', padT: 10, padR: 10, padB: 10, padL: 10, gapH: 5, gapV: 5, borderR: 0, alignH: 'center', alignV: 'center' }
+};
+
+const CROP_DEFAULTS = {
+  rotation: 0, zoom: 1, brightness: 100, contrast: 100,
+  hue: 0, saturation: 100, offsetX: 0, offsetY: 0,
+  flipH: false, flipV: false
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  pages: [],
+  activePageId: null,
+  images: new Map(),
+  autoLayout: true,
+  config: {
+    paper: 'A4',
+    cardWIn: 3.37,
+    cardHIn: 2.13,
+    cardPreset: 'standard-landscape',
+    fit: 'cover',
+    safeZone: false,
+    borderPosition: 'inside'
+  }
+};
+
+let uidCounter = 0;
+function uid(prefix) {
+  uidCounter++;
+  return prefix + '_' + Date.now().toString(36) + uidCounter.toString(36);
+}
+
+/* =========================================================
+   UNDO
+   ========================================================= */
+let undoStack = [];
+const UNDO_LIMIT = 50;
+
+function captureSnapshot() {
+  return JSON.parse(JSON.stringify({
+    pages: state.pages,
+    activePageId: state.activePageId,
+    config: state.config,
+    autoLayout: state.autoLayout
+  }));
+}
+function pushUndo() {
+  undoStack.push(captureSnapshot());
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  updateUndoButton();
+}
+function undoAction() {
+  if (!undoStack.length) return;
+  const snap = undoStack.pop();
+  state.pages = snap.pages;
+  state.activePageId = snap.activePageId;
+  state.config = snap.config;
+  state.autoLayout = snap.autoLayout;
+  renderAll();
+  updateUndoButton();
+  showToast('Undone');
+}
+function updateUndoButton() {
+  const btn = document.getElementById('undoActionBtn');
+  if (btn) btn.disabled = undoStack.length === 0;
+}
+
+/* =========================================================
+   AUTO LAYOUT
+   ========================================================= */
+function getLayoutForCount(n) {
+  // Auto layout counts front/back image slots as one physical ID.
+  // One uploaded side should still select the 1 ID layout, not 1 image.
+  n = Math.min(Math.max(0, n), getMaxSlotsPerPage());
+  if (n <= 2) return '1';
+  if (n <= 4) return '2';
+  if (n <= 6) return '3';
+  if (n <= 8) return '4';
+  return '5';
+}
+
+function autoFitLayout(page) {
+  const filled = page.slots.filter(s => s.imageId).length;
+  page.layout = getLayoutForCount(filled);
+  if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) page.flow = 'vertical';
+}
+
+function compactSlots(page) {
+  const filled = page.slots.filter(s => s.imageId);
+  const empty = page.slots.filter(s => !s.imageId);
+  page.slots = filled.concat(empty).slice(0, MAX_SLOTS);
+}
+
+function enforcePortraitPageCapacity() {
+  if (!isPortraitCardSize()) return;
+  const slotLimit = PORTRAIT_MAX_SLOTS_PER_PAGE;
+  const items = state.pages.flatMap(page => page.slots.filter(slot => slot.imageId));
+  const requiredPages = Math.max(1, Math.ceil(items.length / slotLimit));
+  while (state.pages.length < requiredPages) state.pages.push(createPage('1'));
+
+  state.pages.forEach(page => {
+    page.slots = Array.from({ length: MAX_SLOTS }, () => ({ imageId: null, crop: null, hidden: false }));
+  });
+  items.forEach((slot, index) => {
+    const page = state.pages[Math.floor(index / slotLimit)];
+    if (page) page.slots[index % slotLimit] = slot;
+  });
+
+  state.pages.forEach(page => {
+    const filled = page.slots.slice(0, slotLimit).filter(slot => slot.imageId).length;
+    if (state.autoLayout || ['4', '5'].includes(page.layout) || layoutCapacity(page.layout) < filled) {
+      autoFitLayout(page);
+      if (state.autoLayout) applyLayoutPreset(page);
+    }
+    if (page.layout !== '1img') page.flow = 'vertical';
+  });
+}
+
+function applyLayoutPreset(page) {
+  const preset = AUTO_PRESETS[page.layout];
+  if (!preset) return;
+  page.gapH = preset.gapH;
+  page.gapV = preset.gapV;
+  page.padT = preset.padT;
+  page.padR = preset.padR;
+  page.padB = preset.padB;
+  page.padL = preset.padL;
+  page.borderR = preset.borderR;
+  page.alignH = preset.alignH;
+  page.alignV = preset.alignV;
+  if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
+    page.flow = 'vertical';
+  } else if (page.layout !== '1img') {
+    const isLandscape = state.config.cardWIn >= state.config.cardHIn;
+    page.flow = isLandscape ? 'horizontal' : 'vertical';
+  } else {
+    page.flow = preset.flow;
+  }
+}
+
+/* =========================================================
+   PAGE MODEL
+   ========================================================= */
+function createPage(layout = '1') {
+  const page = Object.assign({}, PAGE_DEFAULTS, {
+    id: uid('pg'),
+    layout,
+    expanded: true,
+    slots: Array.from({ length: MAX_SLOTS }, () => ({
+      imageId: null, crop: null, hidden: false
+    }))
+  });
+  if (state.autoLayout) applyLayoutPreset(page);
+  return page;
+}
+
+function getActivePage() {
+  return state.pages.find(p => p.id === state.activePageId) || null;
+}
+
+
+/* =========================================================
+   LAST-USED PREFERENCES (localStorage)
+   Uploaded images and page contents are intentionally not stored here.
+   Auto layout is intentionally excluded and always starts enabled.
+   ========================================================= */
+const PREFERENCES_STORAGE_KEY = 'validId.lastPreferences.v1';
+const ACCORDION_PREFERENCE_IDS = ['acc-paper', 'acc-spacing', 'acc-adjust-layout'];
+let restoredPagePreferences = null;
+
+function getAccordionPreferences() {
+  const preferences = {};
+  ACCORDION_PREFERENCE_IDS.forEach(id => {
+    const accordion = document.getElementById(id);
+    if (accordion) preferences[id] = accordion.open;
+  });
+  return preferences;
+}
+
+function applyAccordionPreferences(preferences) {
+  if (!preferences || typeof preferences !== 'object') return;
+  ACCORDION_PREFERENCE_IDS.forEach(id => {
+    const accordion = document.getElementById(id);
+    if (accordion && typeof preferences[id] === 'boolean') {
+      accordion.open = preferences[id];
+    }
+  });
+}
+
+function setupAccordionPreferenceSaving() {
+  ACCORDION_PREFERENCE_IDS.forEach(id => {
+    const accordion = document.getElementById(id);
+    if (accordion) accordion.addEventListener('toggle', savePreferences);
+  });
+}
+
+function getPagePreferenceSnapshot(page) {
+  if (!page) return null;
+  const keys = [
+    'layout', 'flow', 'gapH', 'gapV', 'padT', 'padR', 'padB', 'padL',
+    'borderW', 'borderR', 'borderStyle', 'borderColor', 'alignH', 'alignV'
+  ];
+  const snapshot = {};
+  keys.forEach(key => { snapshot[key] = page[key]; });
+  return snapshot;
+}
+
+function savePreferences() {
+  try {
+    const page = getActivePage();
+    if (!page) return;
+    const payload = {
+      config: {
+        paper: state.config.paper,
+        cardWIn: state.config.cardWIn,
+        cardHIn: state.config.cardHIn,
+        cardPreset: state.config.cardPreset,
+        fit: state.config.fit,
+        safeZone: state.config.safeZone,
+        borderPosition: state.config.borderPosition
+      },
+      page: getPagePreferenceSnapshot(page),
+      accordions: getAccordionPreferences(),
+      theme: document.body.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+    };
+    localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(payload));
+  } catch (error) {
+    // Storage may be unavailable in private or restricted browser contexts.
+    console.warn('Could not save Valid ID preferences:', error);
+  }
+}
+
+function loadPreferences() {
+  // Auto layout is always enabled on startup and is never restored from storage.
+  state.autoLayout = true;
+  restoredPagePreferences = null;
+  try {
+    const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+
+    applyAccordionPreferences(saved.accordions);
+
+    const cfg = saved.config && typeof saved.config === 'object' ? saved.config : {};
+    if (Object.prototype.hasOwnProperty.call(PAPER, cfg.paper)) state.config.paper = cfg.paper;
+    if (Number.isFinite(Number(cfg.cardWIn)) && Number(cfg.cardWIn) > 0 && Number(cfg.cardWIn) <= 12) state.config.cardWIn = Number(cfg.cardWIn);
+    if (Number.isFinite(Number(cfg.cardHIn)) && Number(cfg.cardHIn) > 0 && Number(cfg.cardHIn) <= 12) state.config.cardHIn = Number(cfg.cardHIn);
+    if (typeof cfg.cardPreset === 'string' && (cfg.cardPreset === 'custom' || Object.prototype.hasOwnProperty.call(CARD_PRESETS, cfg.cardPreset))) state.config.cardPreset = cfg.cardPreset;
+    if (cfg.fit === 'cover' || cfg.fit === 'contain') state.config.fit = cfg.fit;
+    if (typeof cfg.safeZone === 'boolean') state.config.safeZone = cfg.safeZone;
+    if (cfg.borderPosition === 'inside' || cfg.borderPosition === 'outside') state.config.borderPosition = cfg.borderPosition;
+
+    const page = saved.page && typeof saved.page === 'object' ? saved.page : null;
+    if (page) {
+      const validLayouts = ['1img', '1', '2', '3', '4', '5'];
+      const validFlows = ['horizontal', 'vertical'];
+      const validAlignH = ['left', 'center', 'right'];
+      const validAlignV = ['top', 'center', 'bottom'];
+      const clean = {};
+      if (validLayouts.includes(page.layout)) clean.layout = page.layout;
+      if (validFlows.includes(page.flow)) clean.flow = page.flow;
+      ['gapH','gapV','padT','padR','padB','padL','borderW','borderR'].forEach(key => {
+        if (Number.isFinite(Number(page[key]))) clean[key] = Math.max(0, Number(page[key]));
+      });
+      if (['solid','dashed','dotted','double'].includes(page.borderStyle)) clean.borderStyle = page.borderStyle;
+      if (typeof page.borderColor === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(page.borderColor)) clean.borderColor = page.borderColor;
+      if (validAlignH.includes(page.alignH)) clean.alignH = page.alignH;
+      if (validAlignV.includes(page.alignV)) clean.alignV = page.alignV;
+      restoredPagePreferences = clean;
+    }
+
+    if (saved.theme === 'light' || saved.theme === 'dark') {
+      document.body.setAttribute('data-theme', saved.theme);
+    }
+  } catch (error) {
+    console.warn('Could not load Valid ID preferences:', error);
+  }
+}
+
+function applyRestoredPagePreferences(page) {
+  if (!page || !restoredPagePreferences) return;
+  const saved = { ...restoredPagePreferences };
+  const requestedLayout = saved.layout;
+  delete saved.layout;
+  if (requestedLayout) page.layout = requestedLayout;
+  if (isPortraitCardSize() && ['4', '5'].includes(page.layout)) page.layout = '3';
+  Object.assign(page, saved);
+  if (FORCED_VERTICAL_LAYOUTS.has(page.layout) || (isPortraitCardSize() && page.layout !== '1img')) {
+    page.flow = 'vertical';
+  }
+  restoredPagePreferences = null;
+}
+
+function addPage() {
+  pushUndo();
+  const page = createPage('1');
+  state.pages.push(page);
+  state.activePageId = page.id;
+  renderAll();
+  showToast('Page added');
+}
+
+function deletePage(id) {
+  if (state.pages.length <= 1) { showToast('Cannot delete the last page'); return; }
+  const page = state.pages.find(p => p.id === id);
+  if (!page) return;
+  const filled = page.slots.filter(s => s.imageId).length;
+  showConfirm('Delete page', filled > 0
+    ? `Delete page with ${filled} image${filled > 1 ? 's' : ''}?`
+    : 'Delete this page?'
+  ).then(ok => {
+    if (!ok) return;
+    pushUndo();
+    state.pages = state.pages.filter(p => p.id !== id);
+    if (state.activePageId === id) state.activePageId = state.pages[0].id;
+    renderAll();
+    showToast('Page deleted');
+  });
+}
+
+function setActivePage(id) {
+  if (state.activePageId === id) return;
+  state.activePageId = id;
+  renderAll();
+}
+
+function togglePageExpanded(id) {
+  const page = state.pages.find(p => p.id === id);
+  if (!page) return;
+  page.expanded = !page.expanded;
+  renderPagesList();
+}
+
+function changeLayout(layout) {
+  if (isPortraitCardSize() && ['4', '5'].includes(layout)) {
+    showToast('Portrait ID layouts support up to 3 IDs per page');
+    return;
+  }
+  const page = getActivePage();
+  if (!page || page.layout === layout) return;
+  pushUndo();
+  page.layout = layout;
+  if (FORCED_VERTICAL_LAYOUTS.has(layout)) page.flow = 'vertical';
+  if (state.autoLayout) applyLayoutPreset(page);
+  renderAll();
+  showToast(`Layout: ${getLayoutLabel(layout)}`);
+}
+
+function getLayoutLabel(layout) {
+  if (layout === '1img') return '1 image';
+  return layout + ' ID' + (layout === '1' ? '' : 's');
+}
+
+function getSlotName(page, index) {
+  if (page.layout === '1img') return 'Image';
+  const pairIdx = Math.floor(index / 2) + 1;
+  const face = index % 2 === 0 ? 'Front' : 'Back';
+  const totalPairs = Math.ceil(layoutCapacity(page.layout) / 2);
+  if (totalPairs === 1) return face;
+  return `ID ${pairIdx} ${face}`;
+}
+
+/* =========================================================
+   GRID SPEC
+   ========================================================= */
+function getGridSpec(page) {
+  const cap = layoutCapacity(page.layout);
+  if (page.layout === '1img') return { cols: 1, rows: 1, order: [0] };
+
+  const pairs = cap / 2;
+  const paper = PAPER[state.config.paper];
+  const pageWpx = paper.w * MM_TO_PX;
+  const cardWpx = state.config.cardWIn * 96;
+  const availW = pageWpx - page.padL - page.padR;
+  const maxCols = Math.max(1, Math.floor((availW + page.gapH) / (cardWpx + page.gapH)));
+
+  const forcedVertical = FORCED_VERTICAL_LAYOUTS.has(page.layout);
+  let useHorizontal = !forcedVertical && page.flow === 'horizontal';
+  if (useHorizontal && pairs > maxCols) useHorizontal = false;
+
+  if (useHorizontal) {
+    const cols = Math.min(pairs, maxCols);
+    const order = [];
+    for (let i = 0; i < cap; i += 2) order.push(i);
+    for (let i = 1; i < cap; i += 2) order.push(i);
+    const rows = Math.ceil(cap / cols);
+    return { cols, rows, order };
+  } else {
+    const cols = Math.min(2, maxCols);
+    const order = [];
+    for (let i = 0; i < cap; i++) order.push(i);
+    const rows = Math.ceil(cap / cols);
+    return { cols, rows, order };
+  }
+}
+
+/* =========================================================
+   IMAGE HANDLING
+   ========================================================= */
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) { reject(new Error('Not an image')); return; }
+    const r = new FileReader();
+    r.onload = () => resolve({ id: uid('img'), src: r.result, name: file.name || 'image' });
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+let pendingUploadTarget = null;
+
+function openFilePicker(pageId = null, slotIndex = null) {
+  pendingUploadTarget = (pageId !== null && slotIndex !== null) ? { pageId, slotIndex } : null;
+  document.getElementById('fileInput').click();
+}
+
+async function handleFiles(files, targetPageId = null, targetSlotIndex = null) {
+  const imgs = Array.from(files).filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  pushUndo();
+
+  const loaded = [];
+  for (const f of imgs) {
+    try {
+      const img = await loadImageFile(f);
+      state.images.set(img.id, img);
+      loaded.push(img);
+    } catch (e) {}
+  }
+  if (!loaded.length) return;
+
+  if (targetPageId !== null && targetSlotIndex !== null) {
+    const page = state.pages.find(p => p.id === targetPageId);
+    if (page && page.slots[targetSlotIndex] && targetSlotIndex < getMaxSlotsPerPage()) {
+      page.slots[targetSlotIndex].imageId = loaded[0].id;
+      page.slots[targetSlotIndex].crop = null;
+      page.slots[targetSlotIndex].hidden = false;
+      autoFitLayout(page);
+      if (state.autoLayout) applyLayoutPreset(page);
+    } else {
+      autoPlace(loaded[0].id);
+    }
+    for (let i = 1; i < loaded.length; i++) autoPlace(loaded[i].id);
+  } else {
+    loaded.forEach(img => autoPlace(img.id));
+  }
+  renderAll();
+}
+
+function autoPlace(imageId) {
+  const slotLimit = getMaxSlotsPerPage();
+  const active = getActivePage();
+  if (active) {
+    const idx = active.slots.findIndex((slot, index) => index < slotLimit && !slot.imageId);
+    if (idx >= 0) {
+      active.slots[idx].imageId = imageId;
+      active.slots[idx].crop = null;
+      active.slots[idx].hidden = false;
+      autoFitLayout(active);
+      if (state.autoLayout) applyLayoutPreset(active);
+      return;
+    }
+  }
+  for (const p of state.pages) {
+    if (p.id === state.activePageId) continue;
+    const idx = p.slots.findIndex((slot, index) => index < slotLimit && !slot.imageId);
+    if (idx >= 0) {
+      p.slots[idx].imageId = imageId;
+      p.slots[idx].crop = null;
+      p.slots[idx].hidden = false;
+      autoFitLayout(p);
+      if (state.autoLayout) applyLayoutPreset(p);
+      return;
+    }
+  }
+  const page = createPage('1');
+  page.slots[0].imageId = imageId;
+  state.pages.push(page);
+  state.activePageId = page.id;
+}
+
+function removeImage(pageId, slotIndex) {
+  const page = state.pages.find(p => p.id === pageId);
+  if (!page || !page.slots[slotIndex]) return;
+  pushUndo();
+  page.slots[slotIndex].imageId = null;
+  page.slots[slotIndex].crop = null;
+  page.slots[slotIndex].hidden = false;
+  compactSlots(page);
+  autoFitLayout(page);
+  if (state.autoLayout) applyLayoutPreset(page);
+  renderAll();
+  showToast('Image removed');
+}
+
+function toggleHideImage(pageId, slotIndex) {
+  const page = state.pages.find(p => p.id === pageId);
+  if (!page || !page.slots[slotIndex]) return;
+  pushUndo();
+  page.slots[slotIndex].hidden = !page.slots[slotIndex].hidden;
+  renderAll();
+}
+
+function moveImage(srcPageId, srcSlotIdx, tgtPageId, tgtSlotIdx) {
+  const sp = state.pages.find(p => p.id === srcPageId);
+  const tp = state.pages.find(p => p.id === tgtPageId);
+  if (!sp || !tp) return;
+  if (srcPageId === tgtPageId && srcSlotIdx === tgtSlotIdx) return;
+  const ss = sp.slots[srcSlotIdx], ts = tp.slots[tgtSlotIdx];
+  if (!ss || !ts) return;
+  pushUndo();
+  const tmpImg = ts.imageId, tmpCrop = ts.crop, tmpHidden = ts.hidden;
+  ts.imageId = ss.imageId; ts.crop = ss.crop; ts.hidden = ss.hidden;
+  ss.imageId = tmpImg; ss.crop = tmpCrop; ss.hidden = tmpHidden;
+  renderAll();
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function renderAll() {
+  renderPagesList();
+  renderCanvas();
+  renderLayoutMenu();
+  syncSettingsUI();
+  document.getElementById('pageCountBadge').textContent = state.pages.length;
+  updateUndoButton();
+  requestAnimationFrame(updatePreviewScale);
+  savePreferences();
+}
+
+function renderLayoutMenu() {
+  const page = getActivePage();
+  const cur = page ? page.layout : null;
+  const portrait = isPortraitCardSize();
+  document.querySelectorAll('#layoutMenu button').forEach(b => {
+    const disallowed = portrait && ['4', '5'].includes(b.dataset.layout);
+    b.disabled = disallowed;
+    b.setAttribute('aria-disabled', disallowed ? 'true' : 'false');
+    if (!b.dataset.defaultTitle) b.dataset.defaultTitle = b.title;
+    b.title = disallowed ? 'Portrait ID layouts support up to 3 IDs per page' : b.dataset.defaultTitle;
+    b.classList.toggle('active', b.dataset.layout === cur);
+  });
+}
+
+function renderPagesList() {
+  const list = document.getElementById('pagesList');
+  list.innerHTML = '';
+
+  state.pages.forEach((page, idx) => {
+    const group = document.createElement('div');
+    group.className = 'page-group';
+
+    const header = document.createElement('div');
+    header.className = 'page-header' + (page.id === state.activePageId ? ' active' : '') + (page.expanded ? '' : ' collapsed');
+    header.innerHTML = `
+      <span class="chevron">▼</span>
+      <span class="page-label">Page ${idx + 1}</span>
+      <span class="page-layout-tag">${getLayoutLabel(page.layout)}</span>
+      <button class="page-del-btn" title="Delete page">×</button>
+    `;
+    header.querySelector('.chevron').addEventListener('click', e => {
+      e.stopPropagation(); togglePageExpanded(page.id);
+    });
+    header.addEventListener('click', e => {
+      if (e.target.closest('.page-del-btn') || e.target.closest('.chevron')) return;
+      setActivePage(page.id);
+    });
+    header.querySelector('.page-del-btn').addEventListener('click', e => {
+      e.stopPropagation(); deletePage(page.id);
+    });
+    group.appendChild(header);
+
+    const layers = document.createElement('div');
+    layers.className = 'page-layers' + (page.expanded ? '' : ' collapsed');
+
+    const cap = layoutCapacity(page.layout);
+    const visibleSlots = page.slots.slice(0, cap).map((s, i) => ({ slot: s, i })).filter(x => x.slot.imageId);
+
+    if (visibleSlots.length === 0) {
+      const hint = document.createElement('div');
+      hint.className = 'page-empty-hint';
+      hint.textContent = 'No images yet';
+      layers.appendChild(hint);
+    } else {
+      visibleSlots.forEach(({ slot, i }) => {
+        const layerEl = document.createElement('div');
+        layerEl.className = 'layer-slot' + (slot.hidden ? ' is-hidden' : '');
+        const img = state.images.get(slot.imageId);
+        layerEl.innerHTML = `
+          <div class="layer-thumb">
+            ${img ? `<img src="${slot.crop?.croppedSrc || img.src}" alt="">` : ''}
+            <button type="button" class="layer-thumb-overlay" title="Edit image (E)" aria-label="Edit image" aria-keyshortcuts="E">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+          <div class="layer-name">${getSlotName(page, i)}</div>
+          <div class="layer-actions">
+            <button class="layer-btn hide-btn" title="${slot.hidden ? 'Show' : 'Hide'}">
+              ${slot.hidden
+                ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+              }
+            </button>
+            <button class="layer-btn delete-btn" title="Remove image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </button>
+          </div>
+        `;
+        layerEl.querySelector('.layer-thumb-overlay').addEventListener('click', e => {
+          e.stopPropagation(); openEditModal(page.id, i);
+        });
+        layerEl.querySelector('.hide-btn').addEventListener('click', e => {
+          e.stopPropagation(); toggleHideImage(page.id, i);
+        });
+        layerEl.querySelector('.delete-btn').addEventListener('click', e => {
+          e.stopPropagation(); removeImage(page.id, i);
+        });
+        layerEl.addEventListener('click', e => {
+          if (e.target.closest('.layer-btn') || e.target.closest('.layer-thumb-overlay')) return;
+          openEditModal(page.id, i);
+        });
+        layers.appendChild(layerEl);
+      });
+    }
+
+    group.appendChild(layers);
+    list.appendChild(group);
+  });
+}
+
+function renderCanvas() {
+  const container = document.getElementById('pagesContainer');
+  container.innerHTML = '';
+
+  if (state.pages.length === 0) {
+    container.innerHTML = `<div class="empty-canvas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="9" cy="8.5" r="1.5"/></svg>
+      <p>Upload an ID image to get started</p>
+    </div>`;
+    return;
+  }
+
+  const paper = PAPER[state.config.paper];
+  document.documentElement.style.setProperty('--paper-width', paper.w + 'mm');
+  document.documentElement.style.setProperty('--paper-height', paper.h + 'mm');
+
+  state.pages.forEach(page => {
+    const sheet = document.createElement('div');
+    sheet.className = 'paper-page' + (page.id === state.activePageId ? ' active-page' : '');
+    sheet.dataset.pageId = page.id;
+    if (state.config.safeZone) sheet.classList.add('show-safe-zone');
+
+    const sz = document.createElement('div');
+    sz.className = 'safe-zone-overlay';
+    sheet.appendChild(sz);
+
+    const spec = getGridSpec(page);
+    const grid = document.createElement('div');
+    grid.className = 'slots-grid';
+    grid.style.gridTemplateColumns = `repeat(${spec.cols}, auto)`;
+    grid.style.gridTemplateRows = `repeat(${spec.rows}, auto)`;
+    grid.style.gap = `${page.gapV}px ${page.gapH}px`;
+    grid.style.padding = `${page.padT}px ${page.padR}px ${page.padB}px ${page.padL}px`;
+    grid.style.justifyContent = page.alignH === 'left' ? 'start' : (page.alignH === 'right' ? 'end' : 'center');
+    grid.style.alignContent = page.alignV === 'top' ? 'start' : (page.alignV === 'bottom' ? 'end' : 'center');
+
+    spec.order.forEach(slotIndex => {
+      const slot = page.slots[slotIndex];
+      if (!slot) return;
+      grid.appendChild(createSlotEl(page, slotIndex, slot));
+    });
+
+    sheet.appendChild(grid);
+    container.appendChild(sheet);
+  });
+}
+
+function createSlotEl(page, index, slot) {
+  const el = document.createElement('div');
+  const isEmpty = !slot.imageId;
+  const isHidden = slot.hidden;
+  el.className = 'slot ' + (isEmpty ? 'empty' : (isHidden ? 'hidden-slot' : 'filled'));
+  el.dataset.pageId = page.id;
+  el.dataset.slotIndex = index;
+  el.style.width = (state.config.cardWIn * IN_TO_MM).toFixed(3) + 'mm';
+  el.style.height = (state.config.cardHIn * IN_TO_MM).toFixed(3) + 'mm';
+  el.style.borderRadius = page.borderR + 'px';
+
+  if (!isEmpty && !isHidden) {
+    if (page.borderW > 0) {
+      if (state.config.borderPosition === 'outside') {
+        el.style.boxShadow = `0 0 0 ${page.borderW}px ${page.borderColor}`;
+      } else {
+        el.style.outline = `${page.borderW}px ${page.borderStyle} ${page.borderColor}`;
+        el.style.outlineOffset = `-${page.borderW}px`;
+      }
+    }
+    const inner = document.createElement('div');
+    inner.className = 'slot-image-inner';
+    el.appendChild(inner);
+    const img = state.images.get(slot.imageId);
+    if (img) {
+      const imgEl = document.createElement('img');
+      imgEl.src = slot.crop?.croppedSrc || img.src;
+      imgEl.alt = img.name || '';
+      applyCropStyle(imgEl, slot.crop);
+      if (slot.crop?.mode === 'free') imgEl.style.objectFit = 'fill';
+      else if (state.config.fit === 'contain') el.classList.add('fit-contain');
+      inner.appendChild(imgEl);
+    }
+    el.draggable = true;
+    el.addEventListener('dragstart', e => {
+      el.classList.add('dragging');
+      e.dataTransfer.setData('application/x-slot', JSON.stringify({ pageId: page.id, slotIndex: index }));
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    el.addEventListener('dblclick', e => {
+      e.preventDefault();
+      openEditModal(page.id, index);
+    });
+  } else {
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="9" cy="8.5" r="1.5"/></svg>`;
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      openFilePicker(page.id, index);
+    });
+  }
+
+  el.addEventListener('dragover', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.add('dragover');
+    e.dataTransfer.dropEffect = e.dataTransfer.types.includes('Files') ? 'copy' : 'move';
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+  el.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(e.dataTransfer.files, page.id, index);
+      return;
+    }
+    const raw = e.dataTransfer.getData('application/x-slot');
+    if (!raw) return;
+    try {
+      const src = JSON.parse(raw);
+      moveImage(src.pageId, src.slotIndex, page.id, index);
+    } catch (err) {}
+  });
+
+  el.addEventListener('contextmenu', e => {
+    if (!slot.imageId) return;
+    e.preventDefault();
+    removeImage(page.id, index);
+  });
+
+  return el;
+}
+
+function applyCropStyle(imgEl, crop) {
+  const c = Object.assign({}, CROP_DEFAULTS, crop || {});
+  const rotScale = (c.rotation === 90 || c.rotation === 270) ? 1.5 : 1.0;
+  const totalScale = rotScale * c.zoom;
+  const flipX = c.flipH ? -1 : 1;
+  const flipY = c.flipV ? -1 : 1;
+  imgEl.style.transform =
+    `translate(calc(-50% + ${c.offsetX}%), calc(-50% + ${c.offsetY}%)) ` +
+    `rotate(${c.rotation}deg) scale(${totalScale}) scale(${flipX}, ${flipY})`;
+  imgEl.style.filter = `brightness(${c.brightness}%) contrast(${c.contrast}%) hue-rotate(${c.hue}deg) saturate(${c.saturation}%)`;
+}
+
+/* =========================================================
+   SCALE TO FIT
+   ========================================================= */
+function updatePreviewScale() {
+  const scroll = document.getElementById('canvasScroll');
+  const stage = document.getElementById('canvasStage');
+  const sheet = document.querySelector('.paper-page.active-page');
+  if (!scroll || !stage || !sheet) return;
+  const w = sheet.offsetWidth, h = sheet.offsetHeight;
+  if (!w || !h) return;
+  const cs = getComputedStyle(scroll);
+  const availW = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = scroll.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const scale = Math.min(availW / w, availH / h, 1);
+  stage.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', () => {
+  clearTimeout(window._scaleRaf);
+  window._scaleRaf = setTimeout(updatePreviewScale, 100);
+});
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function syncSettingsUI() {
+  const page = getActivePage();
+  const cfg = state.config;
+  document.getElementById('paperSelect').value = cfg.paper;
+  document.getElementById('safeZoneToggle').checked = cfg.safeZone;
+  document.getElementById('fitCoverBtn').classList.toggle('active', cfg.fit === 'cover');
+  document.getElementById('fitContainBtn').classList.toggle('active', cfg.fit === 'contain');
+  document.getElementById('validIdCardWidth').value = cfg.cardWIn;
+  document.getElementById('validIdCardHeight').value = cfg.cardHIn;
+  document.getElementById('validIdDimensionPreset').value = cfg.cardPreset || 'custom';
+  document.getElementById('borderPositionSelect').value = cfg.borderPosition;
+  document.getElementById('autoLayoutToggle').checked = state.autoLayout;
+
+  if (page) {
+    document.getElementById('alignLeftBtn').classList.toggle('active', page.alignH === 'left');
+    document.getElementById('alignCenterHBtn').classList.toggle('active', page.alignH === 'center');
+    document.getElementById('alignRightBtn').classList.toggle('active', page.alignH === 'right');
+    document.getElementById('alignTopBtn').classList.toggle('active', page.alignV === 'top');
+    document.getElementById('alignCenterBtn').classList.toggle('active', page.alignV === 'center');
+    document.getElementById('alignBottomBtn').classList.toggle('active', page.alignV === 'bottom');
+
+    document.getElementById('numGapH').value = page.gapH;
+    document.getElementById('numGapV').value = page.gapV;
+    document.getElementById('numBorderW').value = page.borderW;
+    document.getElementById('numBorderR').value = page.borderR;
+    document.getElementById('numPaddingT').value = page.padT;
+    document.getElementById('numPaddingB').value = page.padB;
+    document.getElementById('numPaddingL').value = page.padL;
+    document.getElementById('numPaddingR').value = page.padR;
+
+    document.getElementById('borderStyleSelect').value = page.borderStyle;
+    document.getElementById('hexBorderC').value = (page.borderColor || '#E5E7EB').toUpperCase();
+    document.getElementById('setBorderC').value = page.borderColor || '#E5E7EB';
+
+    const isHorizontal = page.flow === 'horizontal';
+    document.getElementById('validIdFlowHorizontalBtn').classList.toggle('active', isHorizontal);
+    document.getElementById('validIdFlowVerticalBtn').classList.toggle('active', !isHorizontal);
+    document.getElementById('validIdFlowHorizontalBtn').setAttribute('aria-pressed', isHorizontal);
+    document.getElementById('validIdFlowVerticalBtn').setAttribute('aria-pressed', !isHorizontal);
+
+    const horizBtn = document.getElementById('validIdFlowHorizontalBtn');
+    const vertBtn = document.getElementById('validIdFlowVerticalBtn');
+    horizBtn.disabled = page.layout === '1img' || FORCED_VERTICAL_LAYOUTS.has(page.layout);
+    vertBtn.disabled = page.layout === '1img';
+    if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
+      horizBtn.title = 'Horizontal flow is disabled for 3+ IDs to prevent overflow';
+    } else {
+      horizBtn.title = 'Horizontal flow (fronts on top, backs on bottom)';
+    }
+  }
+}
+
+function setPaperSize(v) { pushUndo(); state.config.paper = v; renderAll(); }
+function toggleSafeZone() { state.config.safeZone = document.getElementById('safeZoneToggle').checked; renderAll(); }
+function setAlignH(dir) { const p = getActivePage(); if (!p) return; p.alignH = dir; renderAll(); }
+function setAlignV(dir) { const p = getActivePage(); if (!p) return; p.alignV = dir; renderAll(); }
+
+function toggleAutoLayout(checked) {
+  state.autoLayout = checked;
+  if (checked) {
+    const page = getActivePage();
+    if (page) {
+      pushUndo();
+      applyLayoutPreset(page);
+      renderAll();
+      showToast('Auto layout enabled');
+      return;
+    }
+  }
+  showToast('Auto layout disabled');
+  // Auto layout is deliberately not saved; it always starts enabled.
+  savePreferences();
+}
+
+function updateSettings() {
+  const p = getActivePage(); if (!p) return;
+  p.gapH = Math.max(0, parseInt(document.getElementById('numGapH').value) || 0);
+  p.gapV = Math.max(0, parseInt(document.getElementById('numGapV').value) || 0);
+  p.borderW = Math.max(0, parseInt(document.getElementById('numBorderW').value) || 0);
+  p.padT = Math.max(0, parseInt(document.getElementById('numPaddingT').value) || 0);
+  p.padB = Math.max(0, parseInt(document.getElementById('numPaddingB').value) || 0);
+  p.padL = Math.max(0, parseInt(document.getElementById('numPaddingL').value) || 0);
+  p.padR = Math.max(0, parseInt(document.getElementById('numPaddingR').value) || 0);
+  renderCanvas();
+  savePreferences();
+}
+function updateGroupBorderRadius(v) { const p = getActivePage(); if (!p) return; p.borderR = Math.max(0, parseInt(v) || 0); renderCanvas(); savePreferences(); }
+function setBorderStyle(v) { const p = getActivePage(); if (!p) return; p.borderStyle = v; renderCanvas(); savePreferences(); }
+function setBorderPosition(v) { state.config.borderPosition = v; renderAll(); }
+function onBorderHexInput(v) {
+  if (/^#[0-9A-Fa-f]{6}$/.test(v) || /^#[0-9A-Fa-f]{3}$/.test(v)) {
+    const p = getActivePage(); if (!p) return;
+    p.borderColor = v;
+    document.getElementById('setBorderC').value = v;
+    renderCanvas();
+    savePreferences();
+  }
+}
+function onBorderHexBlur() {
+  const v = document.getElementById('hexBorderC').value;
+  if (!/^#[0-9A-Fa-f]{6}$/.test(v) && !/^#[0-9A-Fa-f]{3}$/.test(v)) {
+    const p = getActivePage();
+    if (p) document.getElementById('hexBorderC').value = (p.borderColor || '#E5E7EB').toUpperCase();
+  }
+}
+function onBorderColorPicker(v) {
+  const p = getActivePage(); if (!p) return;
+  p.borderColor = v;
+  document.getElementById('hexBorderC').value = v.toUpperCase();
+  renderCanvas();
+  savePreferences();
+}
+function resetCurrentStyleOverride() {
+  const p = getActivePage(); if (!p) return;
+  pushUndo();
+  if (state.autoLayout) {
+    applyLayoutPreset(p);
+  } else {
+    Object.assign(p, {
+      gapH: PAGE_DEFAULTS.gapH, gapV: PAGE_DEFAULTS.gapV,
+      padT: PAGE_DEFAULTS.padT, padR: PAGE_DEFAULTS.padR,
+      padB: PAGE_DEFAULTS.padB, padL: PAGE_DEFAULTS.padL,
+      borderW: PAGE_DEFAULTS.borderW, borderR: PAGE_DEFAULTS.borderR,
+      borderStyle: PAGE_DEFAULTS.borderStyle, borderColor: PAGE_DEFAULTS.borderColor,
+      alignH: PAGE_DEFAULTS.alignH, alignV: PAGE_DEFAULTS.alignV
+    });
+  }
+  renderAll();
+  showToast('Page style reset');
+}
+function setFit(v) { state.config.fit = v; renderAll(); }
+
+function onValidIdDimensionPresetChange(v) {
+  if (v === 'custom') { state.config.cardPreset = 'custom'; savePreferences(); return; }
+  const preset = CARD_PRESETS[v];
+  if (!preset) return;
+  state.config.cardPreset = v;
+  state.config.cardWIn = preset.w;
+  state.config.cardHIn = preset.h;
+  if (isPortraitCardSize()) enforcePortraitPageCapacity();
+
+  if (state.autoLayout) {
+    state.pages.forEach(p => applyLayoutPreset(p));
+  } else {
+    const isLandscape = preset.w >= preset.h;
+    state.pages.forEach(p => {
+      if (p.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(p.layout)) {
+        p.flow = isLandscape ? 'horizontal' : 'vertical';
+      }
+    });
+  }
+
+  renderAll();
+  showToast(`${preset.label} · ${preset.w} × ${preset.h} in`);
+}
+function markValidIdDimensionCustom() {
+  state.config.cardPreset = 'custom';
+  const sel = document.getElementById('validIdDimensionPreset');
+  if (sel) sel.value = 'custom';
+  savePreferences();
+}
+
+// Custom landscape/portrait dimensions scale proportionally, like resizing a
+// Figma frame from a corner. The ratio comes from the selected custom orientation.
+function onValidIdDimensionInput(axis) {
+  const presetSelect = document.getElementById('validIdDimensionPreset');
+  const presetKey = presetSelect ? presetSelect.value : state.config.cardPreset;
+  const ratioPreset = (presetKey === 'custom-landscape' || presetKey === 'custom-portrait')
+    ? CARD_PRESETS[presetKey]
+    : null;
+
+  if (!ratioPreset) {
+    markValidIdDimensionCustom();
+    return;
+  }
+
+  const widthInput = document.getElementById('validIdCardWidth');
+  const heightInput = document.getElementById('validIdCardHeight');
+  const ratio = ratioPreset.w / ratioPreset.h;
+  const minW = Number(widthInput.min) || 0.39;
+  const maxW = Number(widthInput.max) || 8.66;
+  const minH = Number(heightInput.min) || 0.39;
+  const maxH = Number(heightInput.max) || 11.81;
+  const round2 = value => Math.round(value * 100) / 100;
+  // Keep both dimensions inside their input limits without ever breaking the ratio.
+  const minRatioWidth = Math.max(minW, minH * ratio);
+  const maxRatioWidth = Math.min(maxW, maxH * ratio);
+  const minRatioHeight = Math.max(minH, minW / ratio);
+  const maxRatioHeight = Math.min(maxH, maxW / ratio);
+
+  if (axis === 'w') {
+    const typedWidth = parseFloat(widthInput.value);
+    if (!Number.isFinite(typedWidth) || typedWidth <= 0) return;
+    const width = round2(Math.min(maxRatioWidth, Math.max(minRatioWidth, typedWidth)));
+    const height = round2(width / ratio);
+    widthInput.value = width.toFixed(2);
+    heightInput.value = height.toFixed(2);
+  } else {
+    const typedHeight = parseFloat(heightInput.value);
+    if (!Number.isFinite(typedHeight) || typedHeight <= 0) return;
+    const height = round2(Math.min(maxRatioHeight, Math.max(minRatioHeight, typedHeight)));
+    const width = round2(height * ratio);
+    heightInput.value = height.toFixed(2);
+    widthInput.value = width.toFixed(2);
+  }
+
+  // Keep the custom orientation selected so subsequent edits use the same ratio.
+  state.config.cardPreset = presetKey;
+  state.config.cardWIn = parseFloat(widthInput.value);
+  state.config.cardHIn = parseFloat(heightInput.value);
+  savePreferences();
+}
+
+function updateValidIdDimensions() {
+  const w = parseFloat(document.getElementById('validIdCardWidth').value);
+  const h = parseFloat(document.getElementById('validIdCardHeight').value);
+  if (isFinite(w) && w > 0) state.config.cardWIn = w;
+  if (isFinite(h) && h > 0) state.config.cardHIn = h;
+  if (isPortraitCardSize()) enforcePortraitPageCapacity();
+
+  const isLandscape = state.config.cardWIn >= state.config.cardHIn;
+  state.pages.forEach(p => {
+    if (p.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(p.layout)) {
+      p.flow = isLandscape ? 'horizontal' : 'vertical';
+    }
+  });
+
+  renderAll();
+}
+function setValidIdFlow(flow) {
+  const p = getActivePage(); if (!p || p.flow === flow) return;
+  if (p.layout === '1img') return;
+  if (FORCED_VERTICAL_LAYOUTS.has(p.layout) && flow === 'horizontal') return;
+  pushUndo();
+  p.flow = flow;
+  renderAll();
+}
+
+/* =========================================================
+   EDIT MODAL — free-form or selected-preset crop + view-only zoom
+   ========================================================= */
+let editState = { pageId: null, slotIndex: null };
+let lastEditedSlotTarget = null;
+let editCrop = Object.assign({}, CROP_DEFAULTS);
+let originalEditCrop = Object.assign({}, CROP_DEFAULTS);
+let editOriginalSourceSrc = '';
+let editCurrentSourceSrc = '';
+let editNaturalWidth = 0;
+let editNaturalHeight = 0;
+let editCropMode = 'free';
+let editCropBox = null;             // crop rectangle in unscaled preview pixels
+let originalEditCropBox = null;
+let originalEditCropMode = 'free';
+let editViewZoom = 1;               // magnifies the editor view only; never affects crop output
+let editViewPanX = 0;
+let editViewPanY = 0;
+let editInteraction = null;
+let editSpacePan = false;
+
+function getEditRatio() {
+  return Math.max(.1, state.config.cardWIn) / Math.max(.1, state.config.cardHIn);
+}
+
+function getEditOutputSize(sourceW, sourceH) {
+  const ratio = getEditRatio();
+  const maxW = Math.max(1, Math.floor(sourceW));
+  const maxH = Math.max(1, Math.floor(sourceH));
+  let best = null;
+  const searchSpan = Math.min(1800, Math.max(80, Math.floor(maxW * .55)));
+  const minW = Math.max(1, maxW - searchSpan);
+  for (let width = maxW; width >= minW; width--) {
+    const idealHeight = width / ratio;
+    for (const height of new Set([Math.floor(idealHeight), Math.round(idealHeight), Math.ceil(idealHeight)])) {
+      if (height < 1 || height > maxH) continue;
+      const ratioError = Math.abs((width / height) - ratio) / ratio;
+      if (ratioError > .0001) continue;
+      const area = width * height;
+      if (!best || area > best.area) best = { width, height, area };
+    }
+  }
+  if (best) return { width: best.width, height: best.height };
+  const width = Math.min(maxW, Math.max(1, Math.floor(maxH * ratio)));
+  const height = Math.min(maxH, Math.max(1, Math.round(width / ratio)));
+  return { width, height };
+}
+
+function updateEditRatioLabel() {
+  const preset = CARD_PRESETS[state.config.cardPreset];
+  const ratioName = document.getElementById('editRatioName');
+  const ratioSize = document.getElementById('editRatioSize');
+  if (ratioName) ratioName.textContent = preset ? preset.label : 'Custom ID size';
+  if (ratioSize) ratioSize.textContent = `${state.config.cardWIn.toFixed(2)} × ${state.config.cardHIn.toFixed(2)} in · ${getEditRatio().toFixed(3)}:1`;
+}
+
+function getEditStageSize() {
+  const preview = document.getElementById('editPreview');
+  if (!preview) return { width: 0, height: 0 };
+  const style = getComputedStyle(preview);
+  return {
+    // clientWidth/clientHeight are untransformed layout dimensions, so preview
+    // zoom never changes the crop's source-pixel coordinates.
+    width: Math.max(1, preview.clientWidth),
+    height: Math.max(1, preview.clientHeight)
+  };
+}
+
+function initializeEditCropBox() {
+  const { width, height } = getEditStageSize();
+  if (!width || !height) return;
+  if (editCropMode === 'preset') {
+    const ratio = getEditRatio();
+    let w = Math.min(width * .88, height * .88 * ratio);
+    let h = w / ratio;
+    if (h > height * .88) { h = height * .88; w = h * ratio; }
+    editCropBox = { x: (width - w) / 2, y: (height - h) / 2, w, h };
+  } else {
+    const w = width * .84, h = height * .84;
+    editCropBox = { x: (width - w) / 2, y: (height - h) / 2, w, h };
+  }
+  updateEditCropBoxUI();
+}
+
+function setEditSource(src, afterLoad) {
+  const image = document.getElementById('editPreviewImg');
+  if (!image) return;
+  editCurrentSourceSrc = src || editOriginalSourceSrc;
+  image.onload = () => {
+    editNaturalWidth = image.naturalWidth || 1;
+    editNaturalHeight = image.naturalHeight || 1;
+    sizeEditPreview();
+    if (!editCropBox) initializeEditCropBox();
+    updateEditPreview();
+    if (typeof afterLoad === 'function') afterLoad();
+  };
+  image.onerror = () => {
+    editNaturalWidth = 1;
+    editNaturalHeight = 1;
+    sizeEditPreview();
+    if (!editCropBox) initializeEditCropBox();
+    updateEditPreview();
+  };
+  image.src = editCurrentSourceSrc;
+  if (image.complete && image.naturalWidth) {
+    editNaturalWidth = image.naturalWidth;
+    editNaturalHeight = image.naturalHeight;
+    sizeEditPreview();
+    if (!editCropBox) initializeEditCropBox();
+    updateEditPreview();
+    if (typeof afterLoad === 'function') afterLoad();
+  }
+}
+
+function openEditModal(pageId, slotIndex) {
+  const page = state.pages.find(p => p.id === pageId);
+  if (!page) return;
+  const slot = page.slots[slotIndex];
+  if (!slot || !slot.imageId) return;
+  const img = state.images.get(slot.imageId);
+  if (!img) return;
+
+  editState = { pageId, slotIndex };
+  lastEditedSlotTarget = { pageId, slotIndex, imageId: slot.imageId };
+  editCrop = Object.assign({}, CROP_DEFAULTS);
+  originalEditCrop = Object.assign({}, editCrop);
+  editCropMode = 'free';
+  editCropBox = null;
+  originalEditCropBox = null;
+  originalEditCropMode = 'free';
+  editViewZoom = 1;
+  editViewPanX = 0;
+  editViewPanY = 0;
+  editInteraction = null;
+  editOriginalSourceSrc = (slot.crop && slot.crop.croppedSrc) || img.src;
+  document.getElementById('editCropMode').value = 'free';
+  updateEditRatioLabel();
+  applyEditViewTransform();
+
+  const modal = document.getElementById('editModal');
+  modal.classList.add('active');
+  modal.setAttribute('aria-hidden', 'false');
+  syncEditInputs();
+  setEditSource(editOriginalSourceSrc, () => {
+    originalEditCropBox = editCropBox ? { ...editCropBox } : null;
+  });
+}
+
+function closeEditModal(save) {
+  if (save) {
+    const page = state.pages.find(p => p.id === editState.pageId);
+    const slot = page && page.slots[editState.slotIndex];
+    const preview = document.getElementById('editPreview');
+    const image = document.getElementById('editPreviewImg');
+    if (slot && preview && image && image.complete && image.naturalWidth && editCropBox) {
+      const { width: stageW, height: stageH } = getEditStageSize();
+      const sx = Math.max(0, Math.min(editNaturalWidth - 1, (editCropBox.x / stageW) * editNaturalWidth));
+      const sy = Math.max(0, Math.min(editNaturalHeight - 1, (editCropBox.y / stageH) * editNaturalHeight));
+      const sw = Math.max(1, Math.min(editNaturalWidth - sx, (editCropBox.w / stageW) * editNaturalWidth));
+      const sh = Math.max(1, Math.min(editNaturalHeight - sy, (editCropBox.h / stageH) * editNaturalHeight));
+      const outputSize = editCropMode === 'preset'
+        ? getEditOutputSize(sw, sh)
+        : { width: Math.max(1, Math.round(sw)), height: Math.max(1, Math.round(sh)) };
+      const canvas = document.createElement('canvas');
+      canvas.width = outputSize.width;
+      canvas.height = outputSize.height;
+      const ctx = canvas.getContext('2d');
+      ctx.filter = `brightness(${editCrop.brightness}%) contrast(${editCrop.contrast}%) hue-rotate(${editCrop.hue}deg) saturate(${editCrop.saturation}%)`;
+      ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
+
+      pushUndo();
+      slot.crop = Object.assign({}, CROP_DEFAULTS, {
+        croppedSrc: canvas.toDataURL('image/png'),
+        mode: editCropMode
+      });
+    }
+  }
+  const modal = document.getElementById('editModal');
+  modal.classList.remove('active');
+  modal.setAttribute('aria-hidden', 'true');
+  editState = { pageId: null, slotIndex: null };
+  editInteraction = null;
+  editSpacePan = false;
+  if (save) renderAll();
+}
+
+function sizeEditPreview() {
+  const modal = document.getElementById('editModal');
+  if (!modal || !modal.classList.contains('active')) return;
+  const wrap = document.getElementById('editPreviewWrap');
+  const preview = document.getElementById('editPreview');
+  if (!wrap || !preview || !editNaturalWidth || !editNaturalHeight) return;
+  const oldSize = getEditStageSize();
+  const availableW = Math.max(100, wrap.clientWidth - 44);
+  const availableH = Math.max(100, wrap.clientHeight - 100);
+  const ratio = editNaturalWidth / editNaturalHeight;
+  let w = availableW;
+  let h = w / ratio;
+  if (h > availableH) { h = availableH; w = h * ratio; }
+  w = Math.max(80, Math.round(w));
+  h = Math.max(80, Math.round(h));
+  preview.style.width = `${w}px`;
+  preview.style.height = `${h}px`;
+  if (editCropBox && oldSize.width && oldSize.height) {
+    const next = getEditStageSize();
+    const sx = w / oldSize.width, sy = h / oldSize.height;
+    editCropBox = { x: editCropBox.x * sx, y: editCropBox.y * sy, w: editCropBox.w * sx, h: editCropBox.h * sy };
+  }
+  updateEditRatioLabel();
+  updateEditPreview();
+}
+
+function updateEditModeControls() {
+  // Crop mode is communicated by the selection handles and fixed/free frame behavior.
+  // Keep the editor free of persistent helper text so the controls have more room.
+}
+
+function setEditCropMode(mode) {
+  editCropMode = mode === 'preset' ? 'preset' : 'free';
+  const select = document.getElementById('editCropMode');
+  if (select) select.value = editCropMode;
+  const { width, height } = getEditStageSize();
+  if (!width || !height) return;
+  if (!editCropBox) { initializeEditCropBox(); return; }
+  if (editCropMode === 'preset') {
+    const ratio = getEditRatio();
+    const cx = editCropBox.x + editCropBox.w / 2;
+    const cy = editCropBox.y + editCropBox.h / 2;
+    let w = Math.min(width * .94, height * .94 * ratio);
+    let h = w / ratio;
+    if (h > height * .94) { h = height * .94; w = h * ratio; }
+    editCropBox = {
+      x: Math.max(0, Math.min(width - w, cx - w / 2)),
+      y: Math.max(0, Math.min(height - h, cy - h / 2)), w, h
+    };
+  }
+  updateEditPreview();
+}
+
+function getEditStagePoint(clientX, clientY) {
+  const preview = document.getElementById('editPreview');
+  const rect = preview.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(getEditStageSize().width, (clientX - rect.left) / editViewZoom)),
+    y: Math.max(0, Math.min(getEditStageSize().height, (clientY - rect.top) / editViewZoom))
+  };
+}
+
+function updateEditCropBoxUI() {
+  const frame = document.getElementById('editCropFrame');
+  if (!frame || !editCropBox) return;
+  frame.style.left = `${editCropBox.x}px`;
+  frame.style.top = `${editCropBox.y}px`;
+  frame.style.width = `${editCropBox.w}px`;
+  frame.style.height = `${editCropBox.h}px`;
+  frame.dataset.mode = editCropMode;
+}
+
+function clampCropRect(rect) {
+  const { width, height } = getEditStageSize();
+  const minSize = 18;
+  rect.w = Math.max(minSize, Math.min(width, rect.w));
+  rect.h = Math.max(minSize, Math.min(height, rect.h));
+  rect.x = Math.max(0, Math.min(width - rect.w, rect.x));
+  rect.y = Math.max(0, Math.min(height - rect.h, rect.y));
+  return rect;
+}
+
+function updateCropRectDuringInteraction(point) {
+  if (!editInteraction) return;
+  const drag = editInteraction;
+  const dx = (point.x - drag.startPoint.x);
+  const dy = (point.y - drag.startPoint.y);
+  const { width: stageW, height: stageH } = getEditStageSize();
+  const minSize = 18;
+  let next = { ...drag.startRect };
+
+  if (drag.mode === 'move') {
+    next.x = Math.max(0, Math.min(stageW - next.w, drag.startRect.x + dx));
+    next.y = Math.max(0, Math.min(stageH - next.h, drag.startRect.y + dy));
+  } else if (drag.mode === 'draw') {
+    let x2 = Math.max(0, Math.min(stageW, drag.startPoint.x + dx));
+    let y2 = Math.max(0, Math.min(stageH, drag.startPoint.y + dy));
+    let x1 = drag.startPoint.x, y1 = drag.startPoint.y;
+    if (editCropMode === 'preset') {
+      const ratio = getEditRatio();
+      const signX = x2 >= x1 ? 1 : -1;
+      const signY = y2 >= y1 ? 1 : -1;
+      const rawW = Math.abs(x2 - x1), rawH = Math.abs(y2 - y1);
+      const w = Math.max(minSize, Math.min(rawW, rawH * ratio));
+      const h = w / ratio;
+      x2 = x1 + signX * w; y2 = y1 + signY * h;
+    }
+    next = { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
+  } else {
+    const handle = drag.handle;
+    let left = drag.startRect.x, right = left + drag.startRect.w;
+    let top = drag.startRect.y, bottom = top + drag.startRect.h;
+    if (editCropMode === 'free') {
+      if (handle.includes('w')) left = Math.max(0, Math.min(right - minSize, left + dx));
+      if (handle.includes('e')) right = Math.min(stageW, Math.max(left + minSize, right + dx));
+      if (handle.includes('n')) top = Math.max(0, Math.min(bottom - minSize, top + dy));
+      if (handle.includes('s')) bottom = Math.min(stageH, Math.max(top + minSize, bottom + dy));
+    } else {
+      const ratio = getEditRatio();
+      const isLeft = handle.includes('w'), isRight = handle.includes('e');
+      const isTop = handle.includes('n'), isBottom = handle.includes('s');
+      let newW = drag.startRect.w;
+      if (isLeft || isRight) {
+        const candidateW = drag.startRect.w + (isLeft ? -dx : dx);
+        newW = candidateW;
+      }
+      if (isTop || isBottom) {
+        const candidateW = (drag.startRect.h + (isTop ? -dy : dy)) * ratio;
+        if (!isLeft && !isRight || Math.abs(candidateW - drag.startRect.w) > Math.abs(newW - drag.startRect.w)) newW = candidateW;
+      }
+      const maxW = isLeft ? right : (isRight ? stageW - left : Math.min(stageW - left, right));
+      const maxH = isTop ? bottom : (isBottom ? stageH - top : Math.min(stageH - top, bottom));
+      newW = Math.max(minSize, Math.min(newW, maxW, maxH * ratio));
+      const newH = newW / ratio;
+      if (isLeft) left = right - newW; else if (isRight) right = left + newW;
+      else { const cx = (left + right) / 2; left = cx - newW / 2; right = cx + newW / 2; }
+      if (isTop) top = bottom - newH; else if (isBottom) bottom = top + newH;
+      else { const cy = (top + bottom) / 2; top = cy - newH / 2; bottom = cy + newH / 2; }
+      left = Math.max(0, left); top = Math.max(0, top);
+      right = Math.min(stageW, right); bottom = Math.min(stageH, bottom);
+    }
+    next = { x: left, y: top, w: right - left, h: bottom - top };
+  }
+  if (next.w >= minSize && next.h >= minSize) {
+    editCropBox = clampCropRect(next);
+    updateEditCropBoxUI();
+  }
+}
+
+function applyEditViewTransform() {
+  const preview = document.getElementById('editPreview');
+  const slider = document.getElementById('editViewZoom');
+  const value = document.getElementById('editViewZoomValue');
+  if (preview) preview.style.transform = `translate(${editViewPanX}px, ${editViewPanY}px) scale(${editViewZoom})`;
+  if (slider) slider.value = editViewZoom;
+  if (value) value.textContent = `${Math.round(editViewZoom * 100)}%`;
+  updateEditRangeProgress(slider);
+}
+
+function stepEditViewZoom(delta) {
+  editViewZoom = Math.max(1, Math.min(4, Math.round((editViewZoom + delta) * 100) / 100));
+  applyEditViewTransform();
+}
+function onEditViewZoomChange() {
+  editViewZoom = Math.max(1, Math.min(4, parseFloat(document.getElementById('editViewZoom').value) || 1));
+  applyEditViewTransform();
+}
+function resetEditViewZoom() {
+  editViewZoom = 1; editViewPanX = 0; editViewPanY = 0;
+  applyEditViewTransform();
+}
+
+function updateEditPreview() {
+  const preview = document.getElementById('editPreview');
+  const previewImg = document.getElementById('editPreviewImg');
+  if (!preview || !previewImg || !editNaturalWidth || !editNaturalHeight) return;
+  preview.dataset.mode = editCropMode;
+  previewImg.style.left = '0px';
+  previewImg.style.top = '0px';
+  previewImg.style.width = '100%';
+  previewImg.style.height = '100%';
+  previewImg.style.objectFit = 'fill';
+  previewImg.style.filter = `brightness(${editCrop.brightness}%) contrast(${editCrop.contrast}%) hue-rotate(${editCrop.hue}deg) saturate(${editCrop.saturation}%)`;
+  document.getElementById('editBrightnessValue').textContent = editCrop.brightness + '%';
+  document.getElementById('editContrastValue').textContent = editCrop.contrast + '%';
+  document.getElementById('editHueValue').textContent = editCrop.hue + '°';
+  document.getElementById('editSaturationValue').textContent = editCrop.saturation + '%';
+  ['editBrightness', 'editContrast', 'editHue', 'editSaturation'].forEach(id => updateEditRangeProgress(document.getElementById(id)));
+  updateEditCropBoxUI();
+  updateEditModeControls();
+  applyEditViewTransform();
+}
+
+function rotateEdit(deg) {
+  editCrop.rotation = (editCrop.rotation + deg + 360) % 360;
+  editCropBox = null;
+  rebuildEditTransformedSource();
+}
+
+function flipEdit(axis) {
+  if (axis === 'h') editCrop.flipH = !editCrop.flipH;
+  else editCrop.flipV = !editCrop.flipV;
+  updateEditFlipButtons();
+  editCropBox = null;
+  rebuildEditTransformedSource();
+}
+
+function rebuildEditTransformedSource() {
+  const source = new Image();
+  source.onload = () => {
+    const rotation = ((editCrop.rotation % 360) + 360) % 360;
+    const rotated = rotation === 90 || rotation === 270;
+    const canvas = document.createElement('canvas');
+    canvas.width = rotated ? source.naturalHeight : source.naturalWidth;
+    canvas.height = rotated ? source.naturalWidth : source.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.scale(editCrop.flipH ? -1 : 1, editCrop.flipV ? -1 : 1);
+    ctx.drawImage(source, -source.naturalWidth / 2, -source.naturalHeight / 2);
+    setEditSource(canvas.toDataURL('image/png'));
+  };
+  source.onerror = () => setEditSource(editOriginalSourceSrc);
+  source.src = editOriginalSourceSrc;
+}
+
+function resetEditProp(prop) {
+  if (!(prop in CROP_DEFAULTS)) return;
+  editCrop[prop] = CROP_DEFAULTS[prop];
+  const inputIds = { brightness: 'editBrightness', contrast: 'editContrast', hue: 'editHue', saturation: 'editSaturation' };
+  if (inputIds[prop]) document.getElementById(inputIds[prop]).value = CROP_DEFAULTS[prop];
+  updateEditPreview();
+}
+
+function onEditSliderChange() {
+  editCrop.brightness = parseInt(document.getElementById('editBrightness').value, 10);
+  editCrop.contrast = parseInt(document.getElementById('editContrast').value, 10);
+  editCrop.hue = parseInt(document.getElementById('editHue').value, 10);
+  editCrop.saturation = parseInt(document.getElementById('editSaturation').value, 10);
+  updateEditPreview();
+}
+
+function updateEditRangeProgress(input) {
+  if (!input) return;
+  const min = parseFloat(input.min) || 0;
+  const max = parseFloat(input.max) || 100;
+  const val = parseFloat(input.value) || 0;
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  input.style.setProperty('--range-progress', `${Math.max(0, Math.min(100, pct))}%`);
+}
+
+function updateEditFlipButtons() {
+  const h = document.getElementById('editFlipHBtn');
+  const v = document.getElementById('editFlipVBtn');
+  if (h) h.classList.toggle('active', !!editCrop.flipH);
+  if (v) v.classList.toggle('active', !!editCrop.flipV);
+}
+
+function syncEditInputs() {
+  document.getElementById('editBrightness').value = editCrop.brightness;
+  document.getElementById('editContrast').value = editCrop.contrast;
+  document.getElementById('editHue').value = editCrop.hue;
+  document.getElementById('editSaturation').value = editCrop.saturation;
+  updateEditRatioLabel();
+  updateEditPreview();
+  updateEditFlipButtons();
+}
+
+function undoEditChanges() {
+  editCrop = Object.assign({}, originalEditCrop);
+  editCropMode = originalEditCropMode;
+  editCropBox = null;
+  document.getElementById('editCropMode').value = editCropMode;
+  resetEditViewZoom();
+  syncEditInputs();
+  rebuildEditTransformedSource();
+}
+
+function resetEditAll() {
+  editCrop = Object.assign({}, CROP_DEFAULTS);
+  editCropMode = 'free';
+  editCropBox = null;
+  document.getElementById('editCropMode').value = 'free';
+  resetEditViewZoom();
+  syncEditInputs();
+  setEditSource(editOriginalSourceSrc);
+}
+
+function setupEditModalDrag() {
+  const preview = document.getElementById('editPreview');
+  const modal = document.getElementById('editModal');
+  if (!preview || !modal) return;
+
+  preview.addEventListener('pointerdown', e => {
+    if (!editState.pageId || (e.button !== 0 && e.button !== 1)) return;
+    const point = getEditStagePoint(e.clientX, e.clientY);
+    if (e.button === 1 || editSpacePan) {
+      editInteraction = { mode: 'view-pan', startClientX: e.clientX, startClientY: e.clientY, panX: editViewPanX, panY: editViewPanY };
+    } else {
+      const handle = e.target.closest('.edit-crop-handle');
+      const frame = e.target.closest('.edit-crop-frame');
+      if (handle) {
+        editInteraction = { mode: 'resize', handle: handle.dataset.handle, startPoint: point, startRect: { ...editCropBox } };
+      } else if (frame) {
+        editInteraction = { mode: 'move', startPoint: point, startRect: { ...editCropBox } };
+      } else {
+        editInteraction = { mode: 'draw', startPoint: point, startRect: { ...editCropBox } };
+        editCropBox = { x: point.x, y: point.y, w: 1, h: 1 };
+        updateEditCropBoxUI();
+      }
+    }
+    preview.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  preview.addEventListener('pointermove', e => {
+    if (!editInteraction) return;
+    if (editInteraction.mode === 'view-pan') {
+      editViewPanX = editInteraction.panX + (e.clientX - editInteraction.startClientX);
+      editViewPanY = editInteraction.panY + (e.clientY - editInteraction.startClientY);
+      applyEditViewTransform();
+      return;
+    }
+    updateCropRectDuringInteraction(getEditStagePoint(e.clientX, e.clientY));
+  });
+
+  const endDrag = () => { editInteraction = null; };
+  preview.addEventListener('pointerup', endDrag);
+  preview.addEventListener('pointercancel', endDrag);
+  preview.addEventListener('lostpointercapture', endDrag);
+
+  preview.addEventListener('wheel', e => {
+    if (!editState.pageId) return;
+    e.preventDefault();
+    stepEditViewZoom(e.deltaY > 0 ? -.1 : .1);
+  }, { passive: false });
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeEditModal(false);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && editState.pageId && !e.repeat && !e.target.closest('input,select,textarea,button')) {
+      editSpacePan = true;
+      preview.classList.add('view-pan-mode');
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space') {
+      editSpacePan = false;
+      preview.classList.remove('view-pan-mode');
+    }
+  });
+  window.addEventListener('blur', () => {
+    editSpacePan = false;
+    preview.classList.remove('view-pan-mode');
+  });
+  window.addEventListener('resize', sizeEditPreview);
+}
+
+/* =========================================================
+   PRINT & EXPORT
+   ========================================================= */
+function pageHasVisibleImages(page) {
+  return !!page && page.slots.some(slot =>
+    slot.imageId && !slot.hidden && state.images.has(slot.imageId)
+  );
+}
+
+function triggerPrint() {
+  if (!state.pages.some(pageHasVisibleImages)) {
+    showToast('Add images before printing'); return;
+  }
+  window.print();
+}
+
+function generateFilename(ext) {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getDate())}${pad(now.getMonth() + 1)}${now.getFullYear()}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `IDB2B_${stamp}_${rand}.${ext}`;
+}
+
+async function exportFile() {
+  const format = document.getElementById('exportFormat').value;
+  const filename = generateFilename(format === 'jpg' ? 'jpg' : format);
+  const exportablePages = state.pages.filter(pageHasVisibleImages);
+  if (!exportablePages.length) {
+    showToast('Nothing to export'); return;
+  }
+
+  // PNG/JPG export the currently selected page only. Do not create a blank image
+  // when the selected page is empty but another page contains placed images.
+  if (format !== 'pdf' && !pageHasVisibleImages(getActivePage())) {
+    showToast('Active page is empty'); return;
+  }
+
+  showLoading('Rendering…');
+  paintProgress(20);
+
+  try {
+    const stage = document.getElementById('canvasStage');
+    const prevTransform = stage.style.transform;
+    stage.style.transform = 'none';
+
+    const hideExtrasInClone = (clonedDoc) => {
+      clonedDoc.querySelectorAll('.safe-zone-overlay').forEach(el => el.remove());
+    };
+
+    if (format === 'pdf') {
+      const { jsPDF } = window.jspdf;
+      const paper = PAPER[state.config.paper];
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [paper.w, paper.h] });
+      const sheetsByPageId = new Map(
+        Array.from(document.querySelectorAll('.paper-page'), sheet => [sheet.dataset.pageId, sheet])
+      );
+      const sheets = exportablePages.map(page => sheetsByPageId.get(page.id)).filter(Boolean);
+      if (!sheets.length) {
+        stage.style.transform = prevTransform;
+        hideLoading();
+        showToast('Nothing to export');
+        return;
+      }
+
+      let first = true;
+      for (let i = 0; i < sheets.length; i++) {
+        const sheet = sheets[i];
+        const wasActive = sheet.classList.contains('active-page');
+        if (!wasActive) sheet.style.display = 'block';
+        const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: hideExtrasInClone });
+        if (!wasActive) sheet.style.display = '';
+        if (!first) pdf.addPage();
+        first = false;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, paper.w, paper.h);
+        paintProgress(20 + Math.round(((i + 1) / sheets.length) * 70));
+      }
+      pdf.save(filename);
+    } else {
+      const activeSheet = document.querySelector('.paper-page.active-page');
+      if (!activeSheet) { showToast('No active page'); return; }
+      const canvas = await html2canvas(activeSheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: hideExtrasInClone });
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL(format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95);
+      link.click();
+    }
+    stage.style.transform = prevTransform;
+    hideLoading();
+    showToast('Exported');
+  } catch (e) {
+    console.error(e);
+    hideLoading();
+    showToast('Export failed');
+  }
+}
+
+function resetAll() {
+  showConfirm('Reset everything', 'This will clear all pages and uploaded images. Continue?').then(ok => {
+    if (!ok) return;
+    pushUndo();
+    state.autoLayout = true;
+    state.pages = [createPage('1')];
+    state.activePageId = state.pages[0].id;
+    state.images.clear();
+    state.config = {
+      paper: 'A4', cardWIn: 3.37, cardHIn: 2.13, cardPreset: 'standard-landscape',
+      fit: 'cover', safeZone: false, borderPosition: 'inside'
+    };
+    renderAll();
+    showToast('Reset');
+  });
+}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function toggleTheme() {
+  const body = document.body;
+  body.setAttribute('data-theme', body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  updateThemeIcon();
+  savePreferences();
+}
+function updateThemeIcon() {
+  const dark = document.body.getAttribute('data-theme') === 'dark';
+  document.getElementById('themeBtn').innerHTML = dark
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+}
+
+/* =========================================================
+   TOAST / MODAL
+   ========================================================= */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 2400);
+}
+
+let modalResolver = null;
+function showConfirm(title, msg) {
+  return new Promise(resolve => {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMsg').textContent = msg;
+    document.getElementById('modalCancelBtn').style.display = 'block';
+    document.getElementById('modalOkBtn').textContent = 'Confirm';
+    document.getElementById('customModal').classList.add('active');
+    modalResolver = resolve;
+  });
+}
+function closeModal(ok) {
+  document.getElementById('customModal').classList.remove('active');
+  if (modalResolver) { modalResolver(ok); modalResolver = null; }
+}
+
+/* =========================================================
+   SETUP
+   ========================================================= */
+function setupUploadZone() {
+  const zone = document.getElementById('uploadZone');
+  const input = document.getElementById('fileInput');
+  zone.addEventListener('click', () => openFilePicker());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', e => {
+    if (e.target.files.length) {
+      if (pendingUploadTarget) {
+        handleFiles(e.target.files, pendingUploadTarget.pageId, pendingUploadTarget.slotIndex);
+      } else {
+        handleFiles(e.target.files);
+      }
+      pendingUploadTarget = null;
+      e.target.value = '';
+    }
+  });
+}
+
+function setupCanvasDrop() {
+  const scroll = document.getElementById('canvasScroll');
+  scroll.addEventListener('dragover', e => {
+    if (e.dataTransfer.types.includes('Files')) {
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    }
+  });
+  scroll.addEventListener('drop', e => {
+    if (!e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    if (e.target.closest('.slot')) return;
+    e.preventDefault();
+    handleFiles(e.dataTransfer.files);
+  });
+}
+
+function openLastEditedSlot() {
+  // Prefer the image most recently edited, but validate it in case the layer
+  // was moved or deleted since the modal was last used.
+  if (lastEditedSlotTarget) {
+    const page = state.pages.find(p => p.id === lastEditedSlotTarget.pageId);
+    const slotIndex = page
+      ? page.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId)
+      : -1;
+    if (page && slotIndex >= 0) {
+      openEditModal(page.id, slotIndex);
+      return;
+    }
+    lastEditedSlotTarget = null;
+  }
+
+  // On first use, E edits the first populated slot on the active page.
+  const activePage = getActivePage();
+  if (activePage) {
+    const slotIndex = activePage.slots.findIndex(slot => slot.imageId);
+    if (slotIndex >= 0) openEditModal(activePage.id, slotIndex);
+  }
+}
+
+function setupKeyboard() {
+  document.addEventListener('keydown', e => {
+    const target = e.target;
+    const isTyping = !!target?.closest?.('input, textarea, select, [contenteditable="true"]');
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    const editModalOpen = document.getElementById('editModal').classList.contains('active');
+    const standardModalOpen = !!document.querySelector('.modal-overlay.active');
+
+    // Ctrl/Cmd + S exports even when a numeric setting field has focus.
+    if (mod && !e.altKey && !e.shiftKey && key === 's') {
+      e.preventDefault();
+      exportFile();
+      return;
+    }
+
+    // Shift + Up/Down changes numeric fields by ten normal increments,
+    // matching the accelerated numeric-input behavior common in design tools.
+    const numberInput = target?.matches?.('input[type="number"]') ? target : null;
+    if (numberInput && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const current = Number(numberInput.value || 0);
+      const rawStep = numberInput.getAttribute('step');
+      const step = rawStep && rawStep !== 'any' ? Math.abs(Number(rawStep)) : 1;
+      const multiplier = e.key === 'ArrowUp' ? 10 : -10;
+      const min = numberInput.min !== '' ? Number(numberInput.min) : -Infinity;
+      const max = numberInput.max !== '' ? Number(numberInput.max) : Infinity;
+      const decimals = Math.min(6, (String(step).split('.')[1] || '').length);
+      const next = Math.min(max, Math.max(min, current + step * multiplier));
+      numberInput.value = Number(next.toFixed(decimals)).toString();
+      numberInput.dispatchEvent(new Event('input', { bubbles: true }));
+      numberInput.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (editModalOpen) closeEditModal(false);
+      else closeModal(false);
+      return;
+    }
+
+    // E edits the last edited layer (or the first populated slot on the
+    // active page). It does not fire while typing or while a modal is open.
+    if (!mod && !e.altKey && !e.shiftKey && key === 'e' && !isTyping && !editModalOpen) {
+      e.preventDefault();
+      openLastEditedSlot();
+      return;
+    }
+
+    // F adds a new page. Ignore repeats, typing, and open modals.
+    if (!mod && !e.altKey && !e.shiftKey && key === 'f' && !e.repeat &&
+        !isTyping && !editModalOpen && !standardModalOpen) {
+      e.preventDefault();
+      addPage();
+      return;
+    }
+
+    // G deletes the active page through the existing confirmation flow.
+    // Ignore repeats, typing, and open modals to prevent accidental deletion.
+    if (!mod && !e.altKey && !e.shiftKey && key === 'g' && !e.repeat &&
+        !isTyping && !editModalOpen && !standardModalOpen) {
+      e.preventDefault();
+      const activePage = getActivePage();
+      if (activePage) deletePage(activePage.id);
+      return;
+    }
+
+    if (isTyping) return;
+    if (mod && key === 'z') { e.preventDefault(); undoAction(); }
+    if (mod && key === 'p') { e.preventDefault(); triggerPrint(); }
+    if (!mod && !e.altKey) {
+      if (e.key === '1') changeLayout('1img');
+      if (e.key === '2') changeLayout('1');
+      if (e.key === '3') changeLayout('2');
+      if (e.key === '4') changeLayout('3');
+      if (e.key === '5') changeLayout('4');
+      if (e.key === '6') changeLayout('5');
+    }
+  });
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+function boot() {
+  loadPreferences();
+  setupAccordionPreferenceSaving();
+  updateThemeIcon();
+  const initialLayout = restoredPagePreferences?.layout || '1';
+  const initial = createPage(initialLayout);
+  applyRestoredPagePreferences(initial);
+  state.pages.push(initial);
+  state.activePageId = initial.id;
+  setupUploadZone();
+  setupCanvasDrop();
+  setupKeyboard();
+  setupEditModalDrag();
+  setLoadingText('Loading workspace…');
+  paintProgress(50);
+  renderAll();
+  setTimeout(() => {
+    validIdStartupComplete = true;
+    hideLoading();
+  }, 400);
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

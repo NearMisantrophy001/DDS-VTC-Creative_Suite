@@ -23,6 +23,8 @@
   --danger-bg: #FEF2F2;
   --danger-border: #FECACA;
   --warning-text: #B45309;
+  --scrollbar-thumb: #C4C9D2;
+  --scrollbar-track: #EEF0F3;
   --paper-width: 210mm;
   --paper-height: 297mm;
 }
@@ -40,6 +42,8 @@
   --danger-bg: #4A1C1C;
   --danger-border: #6B2A2A;
   --warning-text: #FBBF24;
+  --scrollbar-thumb: #555B66;
+  --scrollbar-track: #292D33;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { color-scheme: light; }
@@ -61,7 +65,8 @@ body {
 .sidebar-left { width: 280px; flex: 0 0 280px; border-right: 1px solid var(--border); }
 .sidebar-right { width: 300px; flex: 0 0 300px; border-left: 1px solid var(--border); }
 .header {
-  padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+  height: 54px; min-height: 54px; flex: 0 0 54px; box-sizing: border-box;
+  padding: 0 16px; display: flex; justify-content: space-between; align-items: center;
   border-bottom: 1px solid var(--border); background: var(--bg-panel);
   z-index: 30; flex-shrink: 0;
 }
@@ -85,9 +90,17 @@ body {
   padding: 16px; display: flex; flex-direction: column; gap: 20px;
   overflow-y: auto; flex: 1; min-height: 0;
 }
-.sidebar-content::-webkit-scrollbar { width: 4px; }
-.sidebar-content::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
-[data-theme="dark"] .sidebar-content::-webkit-scrollbar-thumb { background: #555; }
+.sidebar-content, .edit-controls, .canvas-scroll, .floating-settings-popover, .shortcuts-modal {
+  scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+.sidebar-content::-webkit-scrollbar, .edit-controls::-webkit-scrollbar, .canvas-scroll::-webkit-scrollbar,
+.floating-settings-popover::-webkit-scrollbar, .shortcuts-modal::-webkit-scrollbar { width: 7px; height: 7px; }
+.sidebar-content::-webkit-scrollbar-track, .edit-controls::-webkit-scrollbar-track, .canvas-scroll::-webkit-scrollbar-track,
+.floating-settings-popover::-webkit-scrollbar-track, .shortcuts-modal::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 8px; }
+.sidebar-content::-webkit-scrollbar-thumb, .edit-controls::-webkit-scrollbar-thumb, .canvas-scroll::-webkit-scrollbar-thumb,
+.floating-settings-popover::-webkit-scrollbar-thumb, .shortcuts-modal::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 1px solid var(--scrollbar-track); border-radius: 8px; }
+.sidebar-content::-webkit-scrollbar-thumb:hover, .edit-controls::-webkit-scrollbar-thumb:hover, .canvas-scroll::-webkit-scrollbar-thumb:hover,
+.floating-settings-popover::-webkit-scrollbar-thumb:hover, .shortcuts-modal::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 .sidebar-footer {
   padding: 12px 16px; background: var(--bg-panel);
   border-top: 1px solid var(--border);
@@ -483,42 +496,136 @@ details > summary:hover { color: var(--text-main); }
   border-color: var(--brand-blue); color: var(--brand-blue);
   background: rgba(37,99,235,.06);
 }
-.workspace { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.workspace { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.workspace-topbar {
+  height: 54px; min-height: 54px; flex: 0 0 54px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 0 16px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+  position: relative; z-index: 120;
+}
+.topbar-left, .topbar-actions { display: flex; align-items: center; min-width: 0; }
+.topbar-left { flex: 1 1 auto; gap: 12px; }
+.topbar-actions { flex: 0 0 auto; justify-content: flex-end; gap: 6px; }
+.topbar-layout-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; cursor: default; }
+.topbar-preset-wrap { gap: 7px; }
+.topbar-layout-label { color: var(--text-muted); font-size: .68rem; font-weight: 700; letter-spacing: .02em; }
+.topbar-select-shell { position: relative; display: block; width: 156px; min-width: 0; flex: 0 1 auto; }
+.topbar-layout-shell { width: 142px; }
+.topbar-preset-shell { width: 184px; }
+.topbar-select-shell::after {
+  content: '▼'; position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 8px; pointer-events: none;
+}
+.topbar-select-shell select {
+  width: 100%; height: 32px; appearance: none; border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 26px 5px 9px; color: var(--text-main); background: var(--bg-workspace);
+  font-size: .72rem; font-weight: 650; outline: none; cursor: pointer;
+}
+.topbar-select-shell select:focus { border-color: var(--primary); }
+.topbar-zoom-group { height: 32px; display: flex; align-items: center; gap: 3px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-workspace); }
+.topbar-icon-btn {
+  width: 27px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: var(--text-main); font-size: 1.05rem; font-weight: 650; cursor: pointer;
+}
+.topbar-icon-btn:hover { background: var(--hover-bg); color: var(--primary); }
+.topbar-icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+.topbar-zoom-readout { min-width: 42px; color: var(--text-muted); font-size: .66rem; font-variant-numeric: tabular-nums; text-align: center; }
+.topbar-button, .topbar-help-btn {
+  height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg-panel);
+  color: var(--text-main); font-size: .7rem; font-weight: 650; cursor: pointer; white-space: nowrap;
+}
+.topbar-button:hover, .topbar-help-btn:hover { background: var(--hover-bg); border-color: var(--primary); color: var(--primary); }
+.topbar-button:disabled { opacity: .38; cursor: not-allowed; }
+.topbar-button:disabled:hover { background: var(--bg-panel); border-color: var(--border); color: var(--text-main); }
+.topbar-button svg { width: 14px; height: 14px; }
+.topbar-help-btn { width: 32px; padding: 0; color: var(--text-muted); }
+.topbar-help-btn svg { width: 16px; height: 16px; }
+.topbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; flex: 0 0 1px; }
 .canvas-scroll {
-  flex: 1; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  padding: 70px 30px 30px; position: relative;
+  flex: 1; min-height: 0; overflow: auto; display: flex;
+  align-items: safe center; justify-content: safe center;
+  padding: 24px 30px; position: relative; scrollbar-width: thin;
 }
-.canvas-stage { transform-origin: center center; transition: transform .15s ease-out; }
-.layout-menu {
-  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-  display: flex; gap: 2px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 4px;
-  box-shadow: 0 6px 24px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.03);
-  z-index: 100;
+.canvas-stage { flex: 0 0 auto; transform-origin: center center; transition: zoom .15s ease-out; }
+/* Floating settings panels used by Spacing and Border. */
+.floating-settings-row .spacing-control-group { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 30px; gap: 6px; }
+.floating-settings-trigger {
+  width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0;
+  border-radius: 5px; background: transparent; color: var(--text-muted); cursor: pointer;
 }
-.layout-menu button {
-  padding: 7px 12px; border: 0; border-radius: 7px;
-  background: transparent; color: var(--text-muted);
-  font-size: .72rem; font-weight: 700; cursor: pointer;
-  transition: all .15s ease; white-space: nowrap;
-  display: flex; align-items: center; gap: 5px;
+.floating-settings-trigger:hover, .floating-settings-trigger[aria-expanded="true"] { background: var(--hover-bg); color: var(--text-main); }
+.floating-settings-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.floating-settings-trigger svg { width: 17px; height: 17px; }
+.floating-settings-popover {
+  position: fixed; z-index: 2000; top: 12px; left: 12px; width: 270px; max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px); overflow: auto; padding: 12px; border: 1px solid var(--border);
+  border-radius: 9px; background: var(--bg-panel); color: var(--text-main);
+  box-shadow: 0 14px 34px rgba(0,0,0,.38); display: grid; gap: 11px;
 }
-.layout-menu button:hover { background: var(--hover-bg); color: var(--text-main); }
-.layout-menu button:disabled { opacity: .32; cursor: not-allowed; }
-.layout-menu button:disabled:hover { background: transparent; color: var(--text-muted); }
-.layout-menu button.active {
-  background: var(--primary); color: #fff;
-  box-shadow: 0 2px 8px rgba(37,99,235,.35);
+.floating-settings-popover[hidden] { display: none !important; }
+.floating-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.floating-popover-head strong { font-size: .73rem; font-weight: 700; }
+.floating-popover-close { width: 25px; height: 25px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 19px; line-height: 1; cursor: pointer; }
+.floating-popover-close:hover { background: var(--hover-bg); color: var(--text-main); }
+.spacing-increment-row { display: grid; grid-template-columns: minmax(0,1fr) 84px; align-items: center; gap: 10px; }
+.spacing-increment-row label { color: var(--text-main); font-size: .72rem; font-weight: 650; }
+.spacing-increment-row input {
+  width: 100%; height: 30px; min-width: 0; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--input-bg); color: var(--text-main); text-align: center; font-size: .76rem; font-weight: 700; outline: none;
 }
-.layout-menu .count-pill {
-  background: rgba(255,255,255,.22);
-  padding: 0 5px; border-radius: 5px;
-  font-size: .6rem; line-height: 1.5;
+.spacing-increment-row input:focus { border-color: var(--primary); }
+.spacing-increment-note { color: var(--text-muted); font-size: .65rem; line-height: 1.45; margin-top: -2px; }
+.floating-border-color { display: grid; grid-template-columns: minmax(0,1fr) 36px; gap: 8px; align-items: center; }
+.floating-border-color input[type="text"] {
+  width: 100%; min-width: 0; height: 30px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--input-bg); color: var(--text-main); font: 600 .72rem ui-monospace, monospace; text-transform: uppercase;
 }
-.layout-menu button:not(.active) .count-pill { background: var(--bg-workspace); }
+.floating-border-color input[type="color"] { width: 36px; height: 30px; padding: 2px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); cursor: pointer; }
+.border-popover-select-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.popover-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--text-muted); font-size: .64rem; font-weight: 650; }
+.popover-field .select-wrapper, .popover-field select { width: 100%; min-width: 0; }
+.popover-field select { height: 30px; padding: 4px 22px 4px 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); color: var(--text-main); font-size: .68rem; }
+.floating-popover-footer { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); }
+/* Spacing and Border labels sit above their matching input controls. */
+.stacked-setting-row { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin-bottom: 13px; }
+.stacked-setting-row > .setting-label { display: block; color: var(--text-muted); line-height: 1.2; }
+.stacked-setting-row .spacing-control-group { width: 100%; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 30px; gap: 7px; }
+.stacked-setting-row .icon-number-control { grid-template-columns: 15px minmax(0,1fr); }
+.header-right-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.header-shortcuts-btn { width: 32px; height: 32px; min-width: 32px; padding: 0; color: var(--text-muted); }
+.header-shortcuts-btn svg { width: 16px; height: 16px; }
+.floating-popover-reset { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-workspace); color: var(--text-muted); font-size: .67rem; font-weight: 650; cursor: pointer; }
+.floating-popover-reset:hover { border-color: var(--primary); background: var(--hover-bg); color: var(--text-main); }
+
+/* Figma-style numeric scrubbing; Shift applies the configured spacing increment. */
+.scrub-input { cursor: ew-resize !important; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
+.scrub-input:focus { cursor: text !important; user-select: text; -webkit-user-select: text; }
+.scrub-input::-webkit-inner-spin-button, .scrub-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.scrub-input { -moz-appearance: textfield; }
+.scrub-input.is-scrubbing { border-color: var(--primary) !important; }
+
+/* Keyboard shortcuts helper. */
+.shortcuts-backdrop { position: fixed; inset: 0; z-index: 11000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.62); backdrop-filter: blur(2px); }
+.shortcuts-backdrop.open { display: flex; animation: shortcuts-fade-in .14s ease-out; }
+@keyframes shortcuts-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.shortcuts-modal { width: min(650px,96vw); max-height: min(82vh,760px); overflow: auto; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-panel); color: var(--text-main); box-shadow: 0 22px 65px rgba(0,0,0,.48); }
+.shortcuts-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.shortcuts-head h2 { font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; }
+.shortcuts-head p { margin-top: 5px; color: var(--text-muted); font-size: .76rem; line-height: 1.45; }
+.shortcuts-close { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 23px; line-height: 1; cursor: pointer; }
+.shortcuts-close:hover { background: var(--hover-bg); color: var(--text-main); }
+.shortcuts-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding-top: 16px; }
+.shortcut-group { min-width: 0; padding: 13px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-workspace); }
+.shortcut-group h3 { margin: 0 0 5px; color: var(--text-muted); font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.shortcut-row { display: grid; grid-template-columns: minmax(112px,auto) minmax(0,1fr); align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .72rem; line-height: 1.4; }
+.shortcut-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.shortcut-keys { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; color: var(--text-muted); font-size: .64rem; }
+.shortcut-keys kbd, .shortcuts-footnote kbd { min-width: 22px; padding: 3px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-panel); color: var(--text-main); font-family: inherit; font-size: .65rem; font-weight: 650; line-height: 1.2; text-align: center; }
+.shortcut-row > span:last-child { color: var(--text-main); }
+.shortcuts-footnote { margin: 14px 2px 0; color: var(--text-muted); font-size: .67rem; line-height: 1.5; }
+@media (max-width: 560px) { .shortcuts-groups { grid-template-columns: minmax(0,1fr); } }
+
 .paper-page {
   width: var(--paper-width); height: var(--paper-height);
   background: #fff; position: relative; overflow: hidden;
@@ -776,6 +883,21 @@ details > summary:hover { color: var(--text-main); }
 .edit-crop-handle.s { left: 50%; top: 100%; cursor: ns-resize; }
 .edit-crop-handle.w { left: 0; top: 50%; cursor: ew-resize; }
 .edit-preview.view-pan-mode .edit-crop-frame { pointer-events: none; }
+.edit-preview.perspective-mode { cursor: default; }
+.edit-preview.perspective-mode .edit-crop-frame { display: none !important; }
+.edit-perspective-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 4; pointer-events: none; display: none; }
+.edit-preview.perspective-mode .edit-perspective-svg { display: block; }
+.edit-perspective-svg polygon { fill: rgba(37,99,235,.12); stroke: #60A5FA; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.edit-perspective-handle { position: absolute; z-index: 5; display: none; width: 17px; height: 17px; padding: 0; transform: translate(-50%,-50%); border: 2px solid #fff; border-radius: 50%; background: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,.9), 0 2px 8px rgba(0,0,0,.65); cursor: grab; touch-action: none; }
+.edit-perspective-handle.visible { display: block; }
+.edit-perspective-handle:hover { transform: translate(-50%,-50%) scale(1.12); box-shadow: 0 0 0 3px rgba(37,99,235,.32), 0 2px 9px rgba(0,0,0,.7); }
+.edit-perspective-handle:active { cursor: grabbing; transform: translate(-50%,-50%) scale(1.16); }
+.edit-perspective-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 7px; align-items: center; }
+.edit-perspective-row .edit-select { min-width: 0; height: 32px; min-height: 32px; }
+.edit-perspective-action { min-height: 32px; padding: 0 10px; white-space: nowrap; }
+.edit-perspective-action.active { border-color: var(--primary); color: var(--primary); background: rgba(37,99,235,.10); }
+.edit-perspective-action[hidden] { display: none !important; }
+.edit-perspective-hint { color: var(--text-muted); font-size: .65rem; line-height: 1.4; }
 
 .edit-controls {
   display: flex; flex-direction: column; gap: 14px;
@@ -784,9 +906,6 @@ details > summary:hover { color: var(--text-main); }
 .edit-mode-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .edit-mode-label-row .icon-btn { width: 30px; height: 30px; flex: 0 0 30px; }
 .edit-mode-label-row .icon-btn svg { width: 16px; height: 16px; }
-.edit-controls::-webkit-scrollbar { width: 4px; }
-.edit-controls::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
-[data-theme="dark"] .edit-controls::-webkit-scrollbar-thumb { background: #555; }
 .edit-control-group { display: flex; flex-direction: column; gap: 4px; }
 .edit-control-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .edit-control-label { display: block; font-size: .78rem; color: var(--text-muted); font-weight: 500; }
@@ -876,14 +995,14 @@ details > summary:hover { color: var(--text-main); }
 }
 @media print {
   body { background: #fff; height: auto; overflow: visible; display: block; }
-  .sidebar, .layout-menu, .toast, .modal-overlay, .loading-overlay,
-  .edit-modal-overlay, .empty-canvas, .safe-zone-overlay { display: none !important; }
+  .sidebar, .workspace-topbar, .layout-menu, .toast, .modal-overlay, .loading-overlay,
+  .edit-modal-overlay, .shortcuts-backdrop, .floating-settings-popover, .empty-canvas, .safe-zone-overlay { display: none !important; }
   .workspace { display: block !important; overflow: visible !important; }
   .canvas-scroll {
     display: block !important; padding: 0 !important;
     overflow: visible !important; height: auto !important;
   }
-  .canvas-stage { transform: none !important; }
+  .canvas-stage { transform: none !important; zoom: 1 !important; }
   .paper-page {
     display: block !important;
     width: var(--paper-width) !important;
@@ -902,7 +1021,30 @@ details > summary:hover { color: var(--text-main); }
   }
   .sidebar-right { border-bottom: none; border-top: 1px solid var(--border); }
   .workspace { min-height: 55vh; }
-  .canvas-scroll { padding: 60px 16px 30px; }
+  .workspace-topbar { padding: 0 12px; }
+  .sidebar .header { padding: 0 12px; }
+  .canvas-scroll { padding: 22px 16px; }
+}
+@media (max-width: 680px) {
+  .workspace-topbar { gap: 6px; padding: 0 8px; }
+  .sidebar .header { padding: 0 8px; }
+  .topbar-left { gap: 7px; }
+  .topbar-actions { gap: 4px; }
+  .topbar-layout-wrap { gap: 5px; }
+  .topbar-layout-shell { width: 120px; }
+  .topbar-preset-shell { width: 154px; }
+  .topbar-button { padding: 0 7px; }
+  .topbar-divider { margin: 0; }
+  .topbar-help-btn { width: 30px; }
+}
+@media (max-width: 500px) {
+  .topbar-layout-label { display: none; }
+  .topbar-layout-shell { width: 104px; }
+  .topbar-preset-shell { width: 132px; }
+  .topbar-button { width: 32px; padding: 0; font-size: 0; gap: 0; }
+  .topbar-button#fitCanvasBtn { width: auto; padding: 0 7px; font-size: .68rem; }
+  .topbar-button svg { width: 16px; height: 16px; }
+  .topbar-zoom-readout { min-width: 36px; }
 }
 </style>
 </head>
@@ -953,13 +1095,53 @@ details > summary:hover { color: var(--text-main); }
 </aside>
 
 <main class="workspace">
-  <div class="layout-menu" id="layoutMenu">
-    <button data-layout="1img" onclick="changeLayout('1img')" title="1 image"><span>1 image</span></button>
-    <button data-layout="1" onclick="changeLayout('1')" title="1 ID — front + back"><span>1 ID</span><span class="count-pill">2</span></button>
-    <button data-layout="2" onclick="changeLayout('2')" title="2 IDs — front + back"><span>2 IDs</span><span class="count-pill">4</span></button>
-    <button data-layout="3" onclick="changeLayout('3')" title="3 IDs"><span>3 IDs</span><span class="count-pill">6</span></button>
-    <button data-layout="4" onclick="changeLayout('4')" title="4 IDs"><span>4 IDs</span><span class="count-pill">8</span></button>
-    <button data-layout="5" onclick="changeLayout('5')" title="5 IDs"><span>5 IDs</span><span class="count-pill">10</span></button>
+  <div class="workspace-topbar" role="toolbar" aria-label="Valid ID workspace tools">
+    <div class="topbar-left">
+      <label class="topbar-layout-wrap" for="layoutSelect">
+        <span class="topbar-layout-label">Layout</span>
+        <span class="topbar-select-shell topbar-layout-shell">
+          <select id="layoutSelect" aria-label="ID layout" onchange="changeLayout(this.value)">
+            <option value="1img">1 Image</option>
+            <option value="1" selected>1 ID · 2 sides</option>
+            <option value="2">2 IDs · 4 sides</option>
+            <option value="3">3 IDs · 6 sides</option>
+            <option value="4">4 IDs · 8 sides</option>
+            <option value="5">5 IDs · 10 sides</option>
+          </select>
+        </span>
+      </label>
+      <label class="topbar-layout-wrap topbar-preset-wrap" for="validIdDimensionPreset">
+        <span class="topbar-layout-label">Preset</span>
+        <span class="topbar-select-shell topbar-preset-shell">
+          <select id="validIdDimensionPreset" aria-label="ID dimension preset" onchange="onValidIdDimensionPresetChange(this.value)">
+            <option value="standard-landscape" selected>Standard ID – Landscape</option>
+            <option value="standard-portrait">Standard ID – Portrait</option>
+            <option value="large-landscape">Large ID – Landscape</option>
+            <option value="large-portrait">Large ID – Portrait</option>
+            <option value="custom-landscape">Custom ID – Landscape</option>
+            <option value="custom-portrait">Custom ID – Portrait</option>
+            <option value="custom">Custom (manual)</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
+        <button type="button" class="topbar-icon-btn" id="zoomOutBtn" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <output class="topbar-zoom-readout" id="canvasZoomReadout" aria-live="polite">100%</output>
+        <button type="button" class="topbar-icon-btn" id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      </div>
+      <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)"><span>Fit</span></button>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <button type="button" class="topbar-button" id="editTopbarBtn" title="Edit last or first image on this page (E)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+        Edit
+      </button>
+      <button type="button" class="topbar-button" id="cropTopbarBtn" title="Crop using the selected ID ratio (C)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg>
+        Crop
+      </button>
+    </div>
   </div>
   <div class="canvas-scroll" id="canvasScroll">
     <div class="canvas-stage" id="canvasStage">
@@ -975,10 +1157,15 @@ details > summary:hover { color: var(--text-main); }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>
       Undo
     </button>
-    <button class="btn" onclick="triggerPrint()" style="border-radius:6px;padding:6px 12px;font-size:.8rem;" title="Print">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-      Print
-    </button>
+    <div class="header-right-actions">
+      <button class="btn" onclick="triggerPrint()" style="border-radius:6px;padding:6px 12px;font-size:.8rem;" title="Print">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Print
+      </button>
+      <button type="button" class="btn header-shortcuts-btn" id="shortcutsHelpBtn" title="Keyboard shortcuts (H)" aria-label="Show keyboard shortcuts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
+      </button>
+    </div>
   </div>
 
   <div class="sidebar-content">
@@ -1058,67 +1245,71 @@ details > summary:hover { color: var(--text-main); }
             </div>
           </div>
         </div>
-        <div class="compact-setting-row">
+        <div class="compact-setting-row floating-settings-row stacked-setting-row spacing-setting-row">
           <span class="setting-label">Spacing</span>
           <div class="spacing-control-group" aria-label="Card spacing">
             <div class="icon-number-control" title="Horizontal spacing">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
               <div class="setting-value-wrapper">
-                <input type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing">
+                <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
                 <span>px</span>
               </div>
             </div>
             <div class="icon-number-control" title="Vertical spacing">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
               <div class="setting-value-wrapper">
-                <input type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing">
+                <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
                 <span>px</span>
               </div>
             </div>
+            <button type="button" class="floating-settings-trigger" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
           </div>
         </div>
-        <div class="compact-setting-row">
+        <div class="floating-settings-popover" id="spacingPopover" hidden>
+          <div class="floating-popover-head">
+            <strong>Spacing Settings</strong>
+            <button type="button" class="floating-popover-close" id="spacingPopoverClose" aria-label="Close spacing settings">×</button>
+          </div>
+          <div class="spacing-increment-row">
+            <label for="spacingShiftIncrement">Shift increment</label>
+            <input type="number" id="spacingShiftIncrement" min="1" max="100" step="1" value="10" inputmode="numeric">
+          </div>
+          <p class="spacing-increment-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</p>
+        </div>
+        <div class="compact-setting-row floating-settings-row stacked-setting-row border-setting-row">
           <span class="setting-label">Border</span>
           <div class="spacing-control-group" aria-label="Card border">
             <div class="icon-number-control" title="Border width">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" stroke-width="1.5"/><line x1="4" y1="12" x2="20" y2="12" stroke-width="2.5"/><line x1="4" y1="18" x2="20" y2="18" stroke-width="3.5"/></svg>
               <div class="setting-value-wrapper">
-                <input type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width">
+                <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
                 <span>px</span>
               </div>
             </div>
             <div class="icon-number-control" id="borderRadiusControl" title="Border radius">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V10a6 6 0 0 1 6-6h8"/></svg>
               <div class="setting-value-wrapper">
-                <input type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius">
+                <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
                 <span>px</span>
               </div>
             </div>
+            <button type="button" class="floating-settings-trigger" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
           </div>
         </div>
-        <div class="compact-setting-row">
-          <span class="setting-label">Stroke</span>
-          <div class="stroke-select-group">
-            <div class="select-wrapper full">
-              <select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Stroke style" title="Stroke style">
-                <option value="solid">Line</option>
-                <option value="dotted">Dotted</option>
-              </select>
-            </div>
-            <div class="select-wrapper full">
-              <select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Stroke position" title="Stroke position">
-                <option value="inside">Inside</option>
-                <option value="outside">Outside</option>
-              </select>
-            </div>
+        <div class="floating-settings-popover" id="borderPopover" hidden>
+          <div class="floating-popover-head">
+            <strong>Border Settings</strong>
+            <button type="button" class="floating-popover-close" id="borderPopoverClose" aria-label="Close border settings">×</button>
           </div>
-        </div>
-        <div class="compact-setting-row">
-          <span class="setting-label">Border Color</span>
-          <div class="border-color-group">
+          <div class="border-color-group floating-border-color">
             <input type="text" id="hexBorderC" value="#E5E7EB" maxlength="7" spellcheck="false" autocomplete="off" oninput="onBorderHexInput(this.value)" onchange="onBorderHexBlur()" aria-label="Border color hex">
             <input type="color" id="setBorderC" value="#E5E7EB" oninput="onBorderColorPicker(this.value)" onchange="onBorderColorPicker(this.value)" aria-label="Border color picker">
           </div>
+          <div class="border-popover-select-grid">
+            <label class="popover-field"><span>Stroke style</span><div class="select-wrapper full"><select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Stroke style"><option value="solid">Line</option><option value="dotted">Dotted</option></select></div></label>
+            <label class="popover-field"><span>Stroke position</span><div class="select-wrapper full"><select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Stroke position"><option value="inside">Inside</option><option value="outside">Outside</option></select></div></label>
+          </div>
+          <div class="floating-popover-footer"><button type="button" class="floating-popover-reset" id="resetBorderBtn">Reset</button></div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:4px;">
           <button type="button" class="text-btn" onclick="resetCurrentStyleOverride()" title="Use default spacing and border for this layer">Reset layer style</button>
@@ -1136,26 +1327,12 @@ details > summary:hover { color: var(--text-main); }
             <button id="fitContainBtn" type="button" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
           </div>
         </div>
-        <div class="auto-layout-preset-row">
-          <label class="setting-label" for="validIdDimensionPreset">Preset</label>
-          <div class="select-wrapper full">
-            <select id="validIdDimensionPreset" aria-label="ID dimension preset" onchange="onValidIdDimensionPresetChange(this.value)">
-              <option value="standard-landscape" selected>Standard ID – Landscape</option>
-              <option value="standard-portrait">Standard ID – Portrait</option>
-              <option value="large-landscape">Large ID – Landscape</option>
-              <option value="large-portrait">Large ID – Portrait</option>
-              <option value="custom-landscape">Custom ID – Landscape</option>
-              <option value="custom-portrait">Custom ID – Portrait</option>
-              <option value="custom">Custom (manual)</option>
-            </select>
-          </div>
-        </div>
         <div class="auto-layout-dimension-row">
           <span class="setting-label">Dimension (in)</span>
           <div class="auto-layout-dimension-fields">
-            <label><span>W</span><input type="number" id="validIdCardWidth" min="0.39" max="8.66" step="0.01" value="3.37" oninput="onValidIdDimensionInput('w')" onchange="updateValidIdDimensions()" aria-label="ID width in inches"></label>
+            <label><span>W</span><input class="scrub-input" type="number" id="validIdCardWidth" min="0.39" max="8.66" step="0.01" value="3.37" oninput="onValidIdDimensionInput('w')" onchange="updateValidIdDimensions()" aria-label="ID width in inches"></label>
             <span class="auto-layout-dimension-times">×</span>
-            <label><span>H</span><input type="number" id="validIdCardHeight" min="0.39" max="11.81" step="0.01" value="2.13" oninput="onValidIdDimensionInput('h')" onchange="updateValidIdDimensions()" aria-label="ID height in inches"></label>
+            <label><span>H</span><input class="scrub-input" type="number" id="validIdCardHeight" min="0.39" max="11.81" step="0.01" value="2.13" oninput="onValidIdDimensionInput('h')" onchange="updateValidIdDimensions()" aria-label="ID height in inches"></label>
           </div>
         </div>
         <div class="auto-layout-flow-row">
@@ -1183,19 +1360,19 @@ details > summary:hover { color: var(--text-main); }
           <div class="page-padding-grid" aria-label="Page padding in pixels">
             <label class="page-padding-control" for="numPaddingT" title="Top padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 19V8m-4 4 4-4 4 4"/></svg>
-              <input type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingB" title="Bottom padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M12 5v11m-4-4 4 4 4-4"/></svg>
-              <input type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingL" title="Left padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 12H8m4-4-4 4 4 4"/></svg>
-              <input type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingR" title="Right padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg>
-              <input type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
             </label>
           </div>
         </div>
@@ -1239,6 +1416,45 @@ details > summary:hover { color: var(--text-main); }
   </div>
 </div>
 
+<div class="shortcuts-backdrop" id="shortcutsModal" aria-hidden="true">
+  <section class="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" aria-describedby="shortcutsDescription">
+    <div class="shortcuts-head">
+      <div>
+        <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+        <p id="shortcutsDescription">Quick actions for the Valid ID workspace.</p>
+      </div>
+      <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
+    </div>
+    <div class="shortcuts-groups">
+      <section class="shortcut-group">
+        <h3>Workspace</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>1</kbd>–<kbd>6</kbd></span><span>Change layout</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd></span><span>Zoom in</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>−</kbd></span><span>Zoom out</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit page to workspace</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
+      </section>
+      <section class="shortcut-group">
+        <h3>Editing</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit for the active page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Open Crop using the selected ID ratio</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Adjust numeric values by the shift increment</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Drag</kbd></span><span>Scrub numeric values faster</span></div>
+      </section>
+      <section class="shortcut-group">
+        <h3>History &amp; export</h3>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span><span>Undo</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd></span><span>Export</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>P</kbd></span><span>Print</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close Edit or this dialog</span></div>
+      </section>
+    </div>
+    <p class="shortcuts-footnote">Shortcuts are disabled while typing in an input or selecting an option.</p>
+  </section>
+</div>
+
 <!-- REFRESHED EDIT MODAL (Print Grid Style) -->
 <div id="editModal" class="edit-modal-overlay" aria-hidden="true">
   <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
@@ -1262,6 +1478,13 @@ details > summary:hover { color: var(--text-main); }
             <span class="edit-crop-handle s" data-handle="s"></span>
             <span class="edit-crop-handle w" data-handle="w"></span>
           </div>
+          <svg class="edit-perspective-svg" id="editPerspectiveSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon id="editPerspectivePolygon" points=""></polygon></svg>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="0" aria-label="Move top-left perspective point"></button>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="1" aria-label="Move top-right perspective point"></button>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="2" aria-label="Move right-center perspective point"></button>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="3" aria-label="Move bottom-right perspective point"></button>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="4" aria-label="Move bottom-left perspective point"></button>
+          <button type="button" class="edit-perspective-handle" data-perspective-index="5" aria-label="Move left-center perspective point"></button>
         </div>
         <div class="edit-view-zoom-toolbar" id="editViewZoomGroup" aria-label="Preview view zoom">
           <button type="button" class="icon-btn" onclick="stepEditViewZoom(-0.1)" title="Zoom view out" aria-label="Zoom view out">−</button>
@@ -1273,6 +1496,17 @@ details > summary:hover { color: var(--text-main); }
       </div>
       
       <div class="edit-controls">
+        <div class="edit-control-group edit-perspective-control-group">
+          <div class="edit-control-label-row"><span class="edit-control-label">Perspective</span></div>
+          <div class="edit-perspective-row">
+            <select class="edit-select" id="editPerspectivePointCount" aria-label="Perspective point count" title="Perspective point count" onchange="changeEditPerspectivePointCount(this.value)">
+              <option value="4" selected>4 Points</option><option value="6">6 Points</option>
+            </select>
+            <button type="button" class="btn edit-perspective-action" id="editPerspectiveToggleBtn" onclick="toggleEditPerspective()">Adjust</button>
+            <button type="button" class="btn btn-primary edit-perspective-action" id="applyEditPerspectiveBtn" onclick="applyEditPerspective()" hidden>Apply</button>
+          </div>
+          <p class="edit-perspective-hint" id="editPerspectiveHint" hidden>Drag the points around the image edges to correct its perspective.</p>
+        </div>
         <div class="edit-control-group">
           <div class="edit-mode-label-row">
             <label class="edit-control-label" for="editCropMode">Crop mode</label>
@@ -1477,6 +1711,10 @@ const CROP_DEFAULTS = {
 /* =========================================================
    STATE
    ========================================================= */
+let canvasZoomMultiplier = 1;
+let spacingShiftIncrement = 10;
+let activeNumberScrub = null;
+
 const state = {
   pages: [],
   activePageId: null,
@@ -1666,7 +1904,7 @@ function setupAccordionPreferenceSaving() {
 function getPagePreferenceSnapshot(page) {
   if (!page) return null;
   const keys = [
-    'layout', 'flow', 'gapH', 'gapV', 'padT', 'padR', 'padB', 'padL',
+    'flow', 'gapH', 'gapV', 'padT', 'padR', 'padB', 'padL',
     'borderW', 'borderR', 'borderStyle', 'borderColor', 'alignH', 'alignV'
   ];
   const snapshot = {};
@@ -1722,12 +1960,11 @@ function loadPreferences() {
 
     const page = saved.page && typeof saved.page === 'object' ? saved.page : null;
     if (page) {
-      const validLayouts = ['1img', '1', '2', '3', '4', '5'];
       const validFlows = ['horizontal', 'vertical'];
       const validAlignH = ['left', 'center', 'right'];
       const validAlignV = ['top', 'center', 'bottom'];
       const clean = {};
-      if (validLayouts.includes(page.layout)) clean.layout = page.layout;
+      // Layout always starts at 1 ID on a new workspace; do not restore a prior layout.
       if (validFlows.includes(page.flow)) clean.flow = page.flow;
       ['gapH','gapV','padT','padR','padB','padL','borderW','borderR'].forEach(key => {
         if (Number.isFinite(Number(page[key]))) clean[key] = Math.max(0, Number(page[key]));
@@ -1750,10 +1987,8 @@ function loadPreferences() {
 function applyRestoredPagePreferences(page) {
   if (!page || !restoredPagePreferences) return;
   const saved = { ...restoredPagePreferences };
-  const requestedLayout = saved.layout;
-  delete saved.layout;
-  if (requestedLayout) page.layout = requestedLayout;
-  if (isPortraitCardSize() && ['4', '5'].includes(page.layout)) page.layout = '3';
+  // Keep the fresh-page default at 1 ID (front/back) regardless of the last session.
+  page.layout = '1';
   Object.assign(page, saved);
   if (FORCED_VERTICAL_LAYOUTS.has(page.layout) || (isPortraitCardSize() && page.layout !== '1img')) {
     page.flow = 'vertical';
@@ -2001,16 +2236,21 @@ function renderAll() {
 
 function renderLayoutMenu() {
   const page = getActivePage();
-  const cur = page ? page.layout : null;
+  const select = document.getElementById('layoutSelect');
+  if (!select) return;
+  const cur = page ? page.layout : '1';
   const portrait = isPortraitCardSize();
-  document.querySelectorAll('#layoutMenu button').forEach(b => {
-    const disallowed = portrait && ['4', '5'].includes(b.dataset.layout);
-    b.disabled = disallowed;
-    b.setAttribute('aria-disabled', disallowed ? 'true' : 'false');
-    if (!b.dataset.defaultTitle) b.dataset.defaultTitle = b.title;
-    b.title = disallowed ? 'Portrait ID layouts support up to 3 IDs per page' : b.dataset.defaultTitle;
-    b.classList.toggle('active', b.dataset.layout === cur);
+  select.value = cur;
+  Array.from(select.options).forEach(option => {
+    const disallowed = portrait && ['4', '5'].includes(option.value);
+    option.disabled = disallowed;
+    option.title = disallowed ? 'Portrait ID layouts support up to 3 IDs per page' : '';
   });
+  const editBtn = document.getElementById('editTopbarBtn');
+  const cropBtn = document.getElementById('cropTopbarBtn');
+  const hasImage = !!page && page.slots.some(slot => !!slot.imageId);
+  if (editBtn) editBtn.disabled = !hasImage;
+  if (cropBtn) cropBtn.disabled = !hasImage;
 }
 
 function renderPagesList() {
@@ -2241,7 +2481,7 @@ function applyCropStyle(imgEl, crop) {
 }
 
 /* =========================================================
-   SCALE TO FIT
+   SCALE, ZOOM & TOPBAR
    ========================================================= */
 function updatePreviewScale() {
   const scroll = document.getElementById('canvasScroll');
@@ -2251,10 +2491,28 @@ function updatePreviewScale() {
   const w = sheet.offsetWidth, h = sheet.offsetHeight;
   if (!w || !h) return;
   const cs = getComputedStyle(scroll);
-  const availW = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const availH = scroll.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const scale = Math.min(availW / w, availH / h, 1);
-  stage.style.transform = `scale(${scale})`;
+  const availW = Math.max(1, scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  const availH = Math.max(1, scroll.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+  const fitScale = Math.min(availW / w, availH / h, 1);
+  const scale = Math.max(.08, Math.min(3, fitScale * canvasZoomMultiplier));
+  stage.style.transform = 'none';
+  stage.style.zoom = String(scale);
+  const readout = document.getElementById('canvasZoomReadout');
+  if (readout) readout.textContent = `${Math.round(scale * 100)}%`;
+  const zoomOut = document.getElementById('zoomOutBtn');
+  const zoomIn = document.getElementById('zoomInBtn');
+  if (zoomOut) zoomOut.disabled = canvasZoomMultiplier <= .25;
+  if (zoomIn) zoomIn.disabled = canvasZoomMultiplier >= 3;
+}
+function changeCanvasZoom(direction) {
+  canvasZoomMultiplier = Math.max(.25, Math.min(3, Math.round((canvasZoomMultiplier + direction * .15) * 100) / 100));
+  updatePreviewScale();
+}
+function fitCanvasToWorkspace() {
+  canvasZoomMultiplier = 1;
+  updatePreviewScale();
+  const scroll = document.getElementById('canvasScroll');
+  if (scroll) { scroll.scrollLeft = 0; scroll.scrollTop = 0; }
 }
 window.addEventListener('resize', () => {
   clearTimeout(window._scaleRaf);
@@ -2336,6 +2594,129 @@ function toggleAutoLayout(checked) {
   showToast('Auto layout disabled');
   // Auto layout is deliberately not saved; it always starts enabled.
   savePreferences();
+}
+
+function positionFloatingSettingsPopover(popoverId, triggerId) {
+  const pop = document.getElementById(popoverId);
+  const trigger = document.getElementById(triggerId);
+  const sidebar = document.querySelector('.sidebar-right');
+  if (!pop || pop.hidden || !trigger || !sidebar) return;
+  const triggerRect = trigger.getBoundingClientRect();
+  const panelRect = sidebar.getBoundingClientRect();
+  const pad = 12, gap = 10;
+  const width = Math.min(270, Math.max(190, window.innerWidth - pad * 2));
+  pop.style.width = `${width}px`;
+  const popHeight = pop.offsetHeight || 190;
+  let left = panelRect.left - gap - width;
+  if (left < pad) left = Math.max(pad, Math.min(triggerRect.left, window.innerWidth - width - pad));
+  let top = triggerRect.top - 6;
+  top = Math.max(pad, Math.min(top, window.innerHeight - popHeight - pad));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+function closeFloatingSettingsPopovers() {
+  [['spacingPopover','spacingSettingsTrigger'], ['borderPopover','borderPopoverTrigger']].forEach(([popId, triggerId]) => {
+    const pop = document.getElementById(popId);
+    const trigger = document.getElementById(triggerId);
+    if (pop) pop.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  });
+}
+function toggleFloatingSettingsPopover(popoverId, triggerId) {
+  const pop = document.getElementById(popoverId);
+  const trigger = document.getElementById(triggerId);
+  if (!pop || !trigger) return;
+  const shouldOpen = pop.hidden;
+  closeFloatingSettingsPopovers();
+  if (!shouldOpen) return;
+  pop.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => positionFloatingSettingsPopover(popoverId, triggerId));
+}
+function setupFloatingSettingsPopovers() {
+  document.getElementById('spacingSettingsTrigger')?.addEventListener('click', () => toggleFloatingSettingsPopover('spacingPopover', 'spacingSettingsTrigger'));
+  document.getElementById('borderPopoverTrigger')?.addEventListener('click', () => toggleFloatingSettingsPopover('borderPopover', 'borderPopoverTrigger'));
+  document.getElementById('spacingPopoverClose')?.addEventListener('click', closeFloatingSettingsPopovers);
+  document.getElementById('borderPopoverClose')?.addEventListener('click', closeFloatingSettingsPopovers);
+  document.getElementById('resetBorderBtn')?.addEventListener('click', resetBorderSettings);
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('.floating-settings-popover') || e.target.closest('.floating-settings-trigger')) return;
+    closeFloatingSettingsPopovers();
+  });
+  window.addEventListener('resize', () => {
+    positionFloatingSettingsPopover('spacingPopover', 'spacingSettingsTrigger');
+    positionFloatingSettingsPopover('borderPopover', 'borderPopoverTrigger');
+  });
+  window.addEventListener('scroll', () => {
+    positionFloatingSettingsPopover('spacingPopover', 'spacingSettingsTrigger');
+    positionFloatingSettingsPopover('borderPopover', 'borderPopoverTrigger');
+  }, true);
+  const incrementInput = document.getElementById('spacingShiftIncrement');
+  if (incrementInput) {
+    incrementInput.addEventListener('input', () => {
+      if (incrementInput.value === '') return;
+      spacingShiftIncrement = Math.max(1, Math.min(100, Math.round(Number(incrementInput.value) || 10)));
+    });
+    incrementInput.addEventListener('change', () => {
+      spacingShiftIncrement = Math.max(1, Math.min(100, Math.round(Number(incrementInput.value) || 10)));
+      incrementInput.value = String(spacingShiftIncrement);
+    });
+  }
+}
+function resetBorderSettings() {
+  const page = getActivePage();
+  if (!page) return;
+  pushUndo();
+  page.borderW = 0;
+  page.borderR = 0;
+  page.borderStyle = 'solid';
+  page.borderColor = '#E5E7EB';
+  state.config.borderPosition = 'inside';
+  renderAll();
+  closeFloatingSettingsPopovers();
+  showToast('Border reset');
+}
+function setupNumericScrubbing() {
+  document.addEventListener('pointerdown', e => {
+    const input = e.target.closest?.('.scrub-input');
+    if (!input || e.button !== 0 || e.pointerType === 'touch' || !e.shiftKey) return;
+    activeNumberScrub = {
+      input, pointerId: e.pointerId, startX: e.clientX,
+      startValue: Number(input.value) || 0,
+      step: Number(input.dataset.scrubStep) || Number(input.step) || 1,
+      changed: false
+    };
+    input.classList.add('is-scrubbing');
+    try { input.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }, true);
+  document.addEventListener('pointermove', e => {
+    const drag = activeNumberScrub;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) < 1) return;
+    const input = drag.input;
+    const multiplier = spacingShiftIncrement;
+    const min = input.min === '' ? -Infinity : Number(input.min);
+    const max = input.max === '' ? Infinity : Number(input.max);
+    const raw = drag.startValue + (dx / 3) * drag.step * multiplier;
+    const decimals = Math.min(5, (String(drag.step).split('.')[1] || '').length);
+    const factor = 10 ** decimals;
+    const next = Math.max(min, Math.min(max, Math.round(raw * factor) / factor));
+    input.value = String(next);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    drag.changed = true;
+    e.preventDefault();
+  }, true);
+  const finish = e => {
+    if (!activeNumberScrub || e.pointerId !== activeNumberScrub.pointerId) return;
+    const input = activeNumberScrub.input;
+    input.classList.remove('is-scrubbing');
+    if (activeNumberScrub.changed) input.dispatchEvent(new Event('change', { bubbles: true }));
+    activeNumberScrub = null;
+  };
+  document.addEventListener('pointerup', finish, true);
+  document.addEventListener('pointercancel', finish, true);
 }
 
 function updateSettings() {
@@ -2510,7 +2891,11 @@ let lastEditedSlotTarget = null;
 let editCrop = Object.assign({}, CROP_DEFAULTS);
 let originalEditCrop = Object.assign({}, CROP_DEFAULTS);
 let editOriginalSourceSrc = '';
+let editBaseSourceSrc = '';
 let editCurrentSourceSrc = '';
+let editPerspectiveMode = false;
+let editPerspectiveCount = 4;
+let editPerspectivePoints = null;
 let editNaturalWidth = 0;
 let editNaturalHeight = 0;
 let editCropMode = 'free';
@@ -2616,7 +3001,7 @@ function setEditSource(src, afterLoad) {
   }
 }
 
-function openEditModal(pageId, slotIndex) {
+function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   const page = state.pages.find(p => p.id === pageId);
   if (!page) return;
   const slot = page.slots[slotIndex];
@@ -2628,16 +3013,23 @@ function openEditModal(pageId, slotIndex) {
   lastEditedSlotTarget = { pageId, slotIndex, imageId: slot.imageId };
   editCrop = Object.assign({}, CROP_DEFAULTS);
   originalEditCrop = Object.assign({}, editCrop);
-  editCropMode = 'free';
+  editCropMode = launchMode === 'crop' ? 'preset' : 'free';
   editCropBox = null;
   originalEditCropBox = null;
-  originalEditCropMode = 'free';
+  originalEditCropMode = editCropMode;
   editViewZoom = 1;
   editViewPanX = 0;
   editViewPanY = 0;
   editInteraction = null;
   editOriginalSourceSrc = (slot.crop && slot.crop.croppedSrc) || img.src;
-  document.getElementById('editCropMode').value = 'free';
+  editBaseSourceSrc = editOriginalSourceSrc;
+  editPerspectiveMode = false;
+  editPerspectiveCount = 4;
+  editPerspectivePoints = null;
+  const perspectiveCountSelect = document.getElementById('editPerspectivePointCount');
+  if (perspectiveCountSelect) perspectiveCountSelect.value = '4';
+  document.getElementById('editCropMode').value = editCropMode;
+  document.getElementById('editModalTitle').textContent = launchMode === 'crop' ? 'Crop Image' : 'Edit Image';
   updateEditRatioLabel();
   applyEditViewTransform();
 
@@ -2685,6 +3077,9 @@ function closeEditModal(save) {
   editState = { pageId: null, slotIndex: null };
   editInteraction = null;
   editSpacePan = false;
+  editPerspectiveMode = false;
+  editPerspectivePoints = null;
+  document.getElementById('editPreview')?.classList.remove('perspective-mode');
   if (save) renderAll();
 }
 
@@ -2837,6 +3232,197 @@ function updateCropRectDuringInteraction(point) {
   }
 }
 
+function makeEditPerspectivePoints(count) {
+  const a = .015, b = .985, mid = .5;
+  if (count === 6) return [
+    { x: a, y: a }, { x: b, y: a }, { x: b, y: mid },
+    { x: b, y: b }, { x: a, y: b }, { x: a, y: mid }
+  ];
+  return [
+    { x: a, y: a }, { x: b, y: a },
+    { x: b, y: b }, { x: a, y: b }
+  ];
+}
+
+function updateEditPerspectiveUI() {
+  const preview = document.getElementById('editPreview');
+  const polygon = document.getElementById('editPerspectivePolygon');
+  const toggle = document.getElementById('editPerspectiveToggleBtn');
+  const apply = document.getElementById('applyEditPerspectiveBtn');
+  const select = document.getElementById('editPerspectivePointCount');
+  const hint = document.getElementById('editPerspectiveHint');
+  if (!preview) return;
+  preview.classList.toggle('perspective-mode', !!editPerspectiveMode);
+  if (toggle) {
+    toggle.textContent = editPerspectiveMode ? 'Cancel' : 'Adjust';
+    toggle.classList.toggle('active', !!editPerspectiveMode);
+    toggle.setAttribute('aria-pressed', String(!!editPerspectiveMode));
+  }
+  if (apply) apply.hidden = !editPerspectiveMode;
+  if (select) select.value = String(editPerspectiveCount);
+  if (hint) hint.hidden = !editPerspectiveMode;
+  const { width, height } = getEditStageSize();
+  const points = editPerspectivePoints || [];
+  if (polygon) polygon.setAttribute('points', points.map(p => `${p.x * 1000},${p.y * 1000}`).join(' '));
+  document.querySelectorAll('#editPreview .edit-perspective-handle').forEach(handle => {
+    const index = Number(handle.dataset.perspectiveIndex);
+    const point = points[index];
+    const visible = !!editPerspectiveMode && !!point && index < points.length;
+    handle.classList.toggle('visible', visible);
+    if (visible) {
+      handle.style.left = `${point.x * width}px`;
+      handle.style.top = `${point.y * height}px`;
+    } else {
+      handle.style.left = ''; handle.style.top = '';
+    }
+  });
+}
+
+function toggleEditPerspective() {
+  if (!editState.pageId) return;
+  if (editPerspectiveMode) {
+    editPerspectiveMode = false;
+    editPerspectivePoints = null;
+  } else {
+    editPerspectiveMode = true;
+    editPerspectivePoints = makeEditPerspectivePoints(editPerspectiveCount);
+  }
+  editInteraction = null;
+  updateEditPreview();
+}
+
+function changeEditPerspectivePointCount(value) {
+  editPerspectiveCount = Number(value) === 6 ? 6 : 4;
+  if (editPerspectiveMode) editPerspectivePoints = makeEditPerspectivePoints(editPerspectiveCount);
+  updateEditPerspectiveUI();
+}
+
+function solveEditLinearSystem(A, b) {
+  const n = b.length, matrix = A.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let row = col + 1; row < n; row++) if (Math.abs(matrix[row][col]) > Math.abs(matrix[pivot][col])) pivot = row;
+    if (Math.abs(matrix[pivot][col]) < 1e-10) throw new Error('The selected corners are too close or crossed.');
+    [matrix[col], matrix[pivot]] = [matrix[pivot], matrix[col]];
+    const divisor = matrix[col][col];
+    for (let c = col; c <= n; c++) matrix[col][c] /= divisor;
+    for (let row = 0; row < n; row++) {
+      if (row === col) continue;
+      const factor = matrix[row][col];
+      for (let c = col; c <= n; c++) matrix[row][c] -= factor * matrix[col][c];
+    }
+  }
+  return matrix.map(row => row[n]);
+}
+
+function editPointDistance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function editLimitCanvasSize(width, height) {
+  const maxPixels = 12000000, area = width * height;
+  if (area <= maxPixels) return [width, height];
+  const scale = Math.sqrt(maxPixels / area);
+  return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+}
+
+function transformEditFourPoint(points, source) {
+  const cross = (a, b, c) => (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+  const turns = [cross(points[0], points[1], points[2]), cross(points[1], points[2], points[3]), cross(points[2], points[3], points[0]), cross(points[3], points[0], points[1])];
+  if (turns.some(v => Math.abs(v) < 1) || !(turns.every(v => v > 0) || turns.every(v => v < 0))) {
+    throw new Error('Keep the four perspective points in clockwise order without crossing them.');
+  }
+  let outW = Math.max(1, Math.round((editPointDistance(points[0], points[1]) + editPointDistance(points[3], points[2])) / 2));
+  let outH = Math.max(1, Math.round((editPointDistance(points[0], points[3]) + editPointDistance(points[1], points[2])) / 2));
+  [outW, outH] = editLimitCanvasSize(outW, outH);
+  const dest = [{ x: 0, y: 0 }, { x: outW - 1, y: 0 }, { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }];
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = dest[i], { x: xs, y: ys } = points[i];
+    A.push([x, y, 1, 0, 0, 0, -xs * x, -xs * y]); B.push(xs);
+    A.push([0, 0, 0, x, y, 1, -ys * x, -ys * y]); B.push(ys);
+  }
+  const [a, b, c, d, e, f, g, h] = solveEditLinearSystem(A, B);
+  const srcData = source.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, source.width, source.height).data;
+  const output = document.createElement('canvas'); output.width = outW; output.height = outH;
+  const outCtx = output.getContext('2d', { willReadFrequently: true });
+  const imageData = outCtx.createImageData(outW, outH), data = imageData.data;
+  for (let y = 0; y < outH; y++) for (let x = 0; x < outW; x++) {
+    const denominator = g * x + h * y + 1; if (Math.abs(denominator) < 1e-10) continue;
+    const sx = Math.max(0, Math.min(source.width - 1.001, (a * x + b * y + c) / denominator));
+    const sy = Math.max(0, Math.min(source.height - 1.001, (d * x + e * y + f) / denominator));
+    const x0 = Math.floor(sx), y0 = Math.floor(sy), x1 = Math.min(source.width - 1, x0 + 1), y1 = Math.min(source.height - 1, y0 + 1);
+    const fx = sx - x0, fy = sy - y0;
+    const i00 = (y0 * source.width + x0) * 4, i10 = (y0 * source.width + x1) * 4;
+    const i01 = (y1 * source.width + x0) * 4, i11 = (y1 * source.width + x1) * 4, oi = (y * outW + x) * 4;
+    for (let channel = 0; channel < 3; channel++) {
+      const top = srcData[i00 + channel] * (1 - fx) + srcData[i10 + channel] * fx;
+      const bottom = srcData[i01 + channel] * (1 - fx) + srcData[i11 + channel] * fx;
+      data[oi + channel] = top * (1 - fy) + bottom * fy;
+    }
+    data[oi + 3] = 255;
+  }
+  outCtx.putImageData(imageData, 0, 0); return output;
+}
+
+function editAffineFromTriangle(src, dst) {
+  const [p0, p1, p2] = src, [q0, q1, q2] = dst;
+  const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y, dx2 = p2.x - p0.x, dy2 = p2.y - p0.y;
+  const determinant = dx1 * dy2 - dx2 * dy1;
+  if (Math.abs(determinant) < 1e-7) throw new Error('The six points create a collapsed area. Move the points farther apart.');
+  const qx1 = q1.x - q0.x, qx2 = q2.x - q0.x, qy1 = q1.y - q0.y, qy2 = q2.y - q0.y;
+  const a = (qx1 * dy2 - qx2 * dy1) / determinant, c = (dx1 * qx2 - dx2 * qx1) / determinant;
+  const b = (qy1 * dy2 - qy2 * dy1) / determinant, d = (dx1 * qy2 - dx2 * qy1) / determinant;
+  return [a, b, c, d, q0.x - a * p0.x - c * p0.y, q0.y - b * p0.x - d * p0.y];
+}
+
+function transformEditSixPoint(points, source) {
+  // Boundary order: top-left, top-right, right-fold, bottom-right, bottom-left, left-fold.
+  const center = { x: (points[2].x + points[5].x) / 2, y: (points[2].y + points[5].y) / 2 };
+  const signs = [];
+  for (let i = 0; i < 6; i++) {
+    const p = points[i], q = points[(i + 1) % 6];
+    const area = (p.x - center.x) * (q.y - center.y) - (p.y - center.y) * (q.x - center.x);
+    if (Math.abs(area) < 1) throw new Error('The six points are too close together. Spread them around the image edge.');
+    signs.push(Math.sign(area));
+  }
+  if (!signs.every(v => v === signs[0])) throw new Error('Keep the six points in order around the image. Do not cross the center fold line.');
+  const top = editPointDistance(points[0], points[1]), bottom = editPointDistance(points[3], points[4]);
+  const left = editPointDistance(points[0], points[5]) + editPointDistance(points[5], points[4]);
+  const right = editPointDistance(points[1], points[2]) + editPointDistance(points[2], points[3]);
+  let outW = Math.max(1, Math.round((top + bottom) / 2)), outH = Math.max(1, Math.round((left + right) / 2));
+  [outW, outH] = editLimitCanvasSize(outW, outH);
+  const dest = [{ x: 0, y: 0 }, { x: outW - 1, y: 0 }, { x: outW - 1, y: (outH - 1) / 2 }, { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }, { x: 0, y: (outH - 1) / 2 }];
+  const destCenter = { x: (outW - 1) / 2, y: (outH - 1) / 2 };
+  const output = document.createElement('canvas'); output.width = outW; output.height = outH;
+  const ctx = output.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, outW, outH); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6, srcTri = [center, points[i], points[j]], dstTri = [destCenter, dest[i], dest[j]];
+    const matrix = editAffineFromTriangle(srcTri, dstTri);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(dstTri[0].x, dstTri[0].y); ctx.lineTo(dstTri[1].x, dstTri[1].y); ctx.lineTo(dstTri[2].x, dstTri[2].y); ctx.closePath(); ctx.clip();
+    ctx.setTransform(...matrix); ctx.drawImage(source, 0, 0); ctx.restore();
+  }
+  return output;
+}
+
+async function applyEditPerspective() {
+  const image = document.getElementById('editPreviewImg');
+  if (!editPerspectiveMode || !editPerspectivePoints || !image?.complete || !image.naturalWidth) return;
+  try {
+    const source = document.createElement('canvas'); source.width = image.naturalWidth; source.height = image.naturalHeight;
+    source.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0);
+    const points = editPerspectivePoints.map(point => ({ x: point.x * source.width, y: point.y * source.height }));
+    const output = editPerspectiveCount === 6 ? transformEditSixPoint(points, source) : transformEditFourPoint(points, source);
+    editBaseSourceSrc = output.toDataURL('image/png');
+    // The current image now becomes the new transform base; avoid applying prior rotate/flip a second time.
+    editCrop.rotation = 0; editCrop.flipH = false; editCrop.flipV = false;
+    editCropBox = null; editPerspectiveMode = false; editPerspectivePoints = null; editInteraction = null;
+    updateEditFlipButtons();
+    setEditSource(editBaseSourceSrc);
+  } catch (error) {
+    console.error(error);
+    if (typeof showToast === 'function') showToast(error.message || 'Perspective correction failed. Adjust the points and try again.');
+    else console.warn(error.message);
+  }
+}
+
 function applyEditViewTransform() {
   const preview = document.getElementById('editPreview');
   const slider = document.getElementById('editViewZoom');
@@ -2877,6 +3463,7 @@ function updateEditPreview() {
   document.getElementById('editSaturationValue').textContent = editCrop.saturation + '%';
   ['editBrightness', 'editContrast', 'editHue', 'editSaturation'].forEach(id => updateEditRangeProgress(document.getElementById(id)));
   updateEditCropBoxUI();
+  updateEditPerspectiveUI();
   updateEditModeControls();
   applyEditViewTransform();
 }
@@ -2910,8 +3497,8 @@ function rebuildEditTransformedSource() {
     ctx.drawImage(source, -source.naturalWidth / 2, -source.naturalHeight / 2);
     setEditSource(canvas.toDataURL('image/png'));
   };
-  source.onerror = () => setEditSource(editOriginalSourceSrc);
-  source.src = editOriginalSourceSrc;
+  source.onerror = () => setEditSource(editBaseSourceSrc || editOriginalSourceSrc);
+  source.src = editBaseSourceSrc || editOriginalSourceSrc;
 }
 
 function resetEditProp(prop) {
@@ -2959,6 +3546,9 @@ function syncEditInputs() {
 function undoEditChanges() {
   editCrop = Object.assign({}, originalEditCrop);
   editCropMode = originalEditCropMode;
+  editBaseSourceSrc = editOriginalSourceSrc;
+  editPerspectiveMode = false;
+  editPerspectivePoints = null;
   editCropBox = null;
   document.getElementById('editCropMode').value = editCropMode;
   resetEditViewZoom();
@@ -2969,6 +3559,9 @@ function undoEditChanges() {
 function resetEditAll() {
   editCrop = Object.assign({}, CROP_DEFAULTS);
   editCropMode = 'free';
+  editBaseSourceSrc = editOriginalSourceSrc;
+  editPerspectiveMode = false;
+  editPerspectivePoints = null;
   editCropBox = null;
   document.getElementById('editCropMode').value = 'free';
   resetEditViewZoom();
@@ -2983,6 +3576,17 @@ function setupEditModalDrag() {
 
   preview.addEventListener('pointerdown', e => {
     if (!editState.pageId || (e.button !== 0 && e.button !== 1)) return;
+    if (editPerspectiveMode) {
+      if (e.button === 0) {
+        const handle = e.target.closest('.edit-perspective-handle.visible');
+        if (handle) {
+          editInteraction = { mode: 'perspective-point', index: Number(handle.dataset.perspectiveIndex) };
+          preview.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        }
+      }
+      return;
+    }
     const point = getEditStagePoint(e.clientX, e.clientY);
     if (e.button === 1 || editSpacePan) {
       editInteraction = { mode: 'view-pan', startClientX: e.clientX, startClientY: e.clientY, panX: editViewPanX, panY: editViewPanY };
@@ -3005,6 +3609,18 @@ function setupEditModalDrag() {
 
   preview.addEventListener('pointermove', e => {
     if (!editInteraction) return;
+    if (editInteraction.mode === 'perspective-point') {
+      const point = getEditStagePoint(e.clientX, e.clientY);
+      const { width, height } = getEditStageSize();
+      if (editPerspectivePoints && editPerspectivePoints[editInteraction.index]) {
+        editPerspectivePoints[editInteraction.index] = {
+          x: Math.max(0, Math.min(1, point.x / Math.max(1, width))),
+          y: Math.max(0, Math.min(1, point.y / Math.max(1, height)))
+        };
+        updateEditPerspectiveUI();
+      }
+      return;
+    }
     if (editInteraction.mode === 'view-pan') {
       editViewPanX = editInteraction.panX + (e.clientX - editInteraction.startClientX);
       editViewPanY = editInteraction.panY + (e.clientY - editInteraction.startClientY);
@@ -3089,10 +3705,12 @@ async function exportFile() {
   showLoading('Rendering…');
   paintProgress(20);
 
+  const stage = document.getElementById('canvasStage');
+  const prevTransform = stage.style.transform;
+  const prevZoom = stage.style.zoom;
   try {
-    const stage = document.getElementById('canvasStage');
-    const prevTransform = stage.style.transform;
     stage.style.transform = 'none';
+    stage.style.zoom = '1';
 
     const hideExtrasInClone = (clonedDoc) => {
       clonedDoc.querySelectorAll('.safe-zone-overlay').forEach(el => el.remove());
@@ -3107,7 +3725,6 @@ async function exportFile() {
       );
       const sheets = exportablePages.map(page => sheetsByPageId.get(page.id)).filter(Boolean);
       if (!sheets.length) {
-        stage.style.transform = prevTransform;
         hideLoading();
         showToast('Nothing to export');
         return;
@@ -3135,13 +3752,15 @@ async function exportFile() {
       link.href = canvas.toDataURL(format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95);
       link.click();
     }
-    stage.style.transform = prevTransform;
     hideLoading();
     showToast('Exported');
   } catch (e) {
     console.error(e);
     hideLoading();
     showToast('Export failed');
+  } finally {
+    stage.style.transform = prevTransform;
+    stage.style.zoom = prevZoom;
   }
 }
 
@@ -3247,27 +3866,47 @@ function setupCanvasDrop() {
   });
 }
 
-function openLastEditedSlot() {
-  // Prefer the image most recently edited, but validate it in case the layer
-  // was moved or deleted since the modal was last used.
-  if (lastEditedSlotTarget) {
-    const page = state.pages.find(p => p.id === lastEditedSlotTarget.pageId);
-    const slotIndex = page
-      ? page.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId)
-      : -1;
-    if (page && slotIndex >= 0) {
-      openEditModal(page.id, slotIndex);
-      return;
-    }
-    lastEditedSlotTarget = null;
-  }
-
-  // On first use, E edits the first populated slot on the active page.
+function openLastEditedSlot(launchMode = 'edit') {
   const activePage = getActivePage();
-  if (activePage) {
-    const slotIndex = activePage.slots.findIndex(slot => slot.imageId);
-    if (slotIndex >= 0) openEditModal(activePage.id, slotIndex);
+  if (!activePage) return;
+  // Prefer the last-edited image on the current page, then use its first populated slot.
+  let slotIndex = -1;
+  if (lastEditedSlotTarget && lastEditedSlotTarget.pageId === activePage.id) {
+    slotIndex = activePage.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId);
   }
+  if (slotIndex < 0) slotIndex = activePage.slots.findIndex(slot => slot.imageId);
+  if (slotIndex >= 0) {
+    openEditModal(activePage.id, slotIndex, launchMode);
+  } else {
+    showToast('Add an image to this page first');
+  }
+}
+
+function openShortcutsModal() {
+  const modal = document.getElementById('shortcutsModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('closeShortcutsBtn')?.focus();
+}
+function closeShortcutsModal() {
+  const modal = document.getElementById('shortcutsModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.getElementById('shortcutsHelpBtn')?.focus();
+}
+function setupTopbarControls() {
+  document.getElementById('zoomOutBtn')?.addEventListener('click', () => changeCanvasZoom(-1));
+  document.getElementById('zoomInBtn')?.addEventListener('click', () => changeCanvasZoom(1));
+  document.getElementById('fitCanvasBtn')?.addEventListener('click', fitCanvasToWorkspace);
+  document.getElementById('editTopbarBtn')?.addEventListener('click', () => openLastEditedSlot('edit'));
+  document.getElementById('cropTopbarBtn')?.addEventListener('click', () => openLastEditedSlot('crop'));
+  document.getElementById('shortcutsHelpBtn')?.addEventListener('click', openShortcutsModal);
+  document.getElementById('closeShortcutsBtn')?.addEventListener('click', closeShortcutsModal);
+  document.getElementById('shortcutsModal')?.addEventListener('click', e => {
+    if (e.target === document.getElementById('shortcutsModal')) closeShortcutsModal();
+  });
 }
 
 function setupKeyboard() {
@@ -3277,7 +3916,8 @@ function setupKeyboard() {
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
     const editModalOpen = document.getElementById('editModal').classList.contains('active');
-    const standardModalOpen = !!document.querySelector('.modal-overlay.active');
+    const standardModalOpen = !!document.querySelector('.modal-overlay.active') ||
+      !!document.getElementById('shortcutsModal')?.classList.contains('open');
 
     // Ctrl/Cmd + S exports even when a numeric setting field has focus.
     if (mod && !e.altKey && !e.shiftKey && key === 's') {
@@ -3295,7 +3935,7 @@ function setupKeyboard() {
       const current = Number(numberInput.value || 0);
       const rawStep = numberInput.getAttribute('step');
       const step = rawStep && rawStep !== 'any' ? Math.abs(Number(rawStep)) : 1;
-      const multiplier = e.key === 'ArrowUp' ? 10 : -10;
+      const multiplier = e.key === 'ArrowUp' ? spacingShiftIncrement : -spacingShiftIncrement;
       const min = numberInput.min !== '' ? Number(numberInput.min) : -Infinity;
       const max = numberInput.max !== '' ? Number(numberInput.max) : Infinity;
       const decimals = Math.min(6, (String(step).split('.')[1] || '').length);
@@ -3307,16 +3947,37 @@ function setupKeyboard() {
     }
 
     if (e.key === 'Escape') {
-      if (editModalOpen) closeEditModal(false);
+      const shortcutsOpen = document.getElementById('shortcutsModal')?.classList.contains('open');
+      if (shortcutsOpen) closeShortcutsModal();
+      else if (editModalOpen) closeEditModal(false);
       else closeModal(false);
       return;
     }
 
-    // E edits the last edited layer (or the first populated slot on the
-    // active page). It does not fire while typing or while a modal is open.
-    if (!mod && !e.altKey && !e.shiftKey && key === 'e' && !isTyping && !editModalOpen) {
+    if (!isTyping && !mod && !e.altKey && !e.repeat && key === 'h') {
       e.preventDefault();
-      openLastEditedSlot();
+      const shortcutsOpen = document.getElementById('shortcutsModal')?.classList.contains('open');
+      if (shortcutsOpen) closeShortcutsModal(); else openShortcutsModal();
+      return;
+    }
+
+    if (!isTyping && !editModalOpen && !standardModalOpen && !mod && !e.altKey) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); changeCanvasZoom(1); return; }
+      if (e.key === '-') { e.preventDefault(); changeCanvasZoom(-1); return; }
+      if (e.key === '0') { e.preventDefault(); fitCanvasToWorkspace(); return; }
+    }
+
+    // E opens normal image editing for the active page's last/first image.
+    if (!mod && !e.altKey && !e.shiftKey && key === 'e' && !isTyping && !editModalOpen && !standardModalOpen) {
+      e.preventDefault();
+      openLastEditedSlot('edit');
+      return;
+    }
+
+    // C opens the image editor with the selected ID preset ratio ready to crop.
+    if (!mod && !e.altKey && !e.shiftKey && key === 'c' && !isTyping && !editModalOpen && !standardModalOpen) {
+      e.preventDefault();
+      openLastEditedSlot('crop');
       return;
     }
 
@@ -3341,6 +4002,7 @@ function setupKeyboard() {
     if (isTyping) return;
     if (mod && key === 'z') { e.preventDefault(); undoAction(); }
     if (mod && key === 'p') { e.preventDefault(); triggerPrint(); }
+    if (standardModalOpen) return;
     if (!mod && !e.altKey) {
       if (e.key === '1') changeLayout('1img');
       if (e.key === '2') changeLayout('1');
@@ -3358,8 +4020,11 @@ function setupKeyboard() {
 function boot() {
   loadPreferences();
   setupAccordionPreferenceSaving();
+  setupTopbarControls();
+  setupFloatingSettingsPopovers();
+  setupNumericScrubbing();
   updateThemeIcon();
-  const initialLayout = restoredPagePreferences?.layout || '1';
+  const initialLayout = '1';
   const initial = createPage(initialLayout);
   applyRestoredPagePreferences(initial);
   state.pages.push(initial);
