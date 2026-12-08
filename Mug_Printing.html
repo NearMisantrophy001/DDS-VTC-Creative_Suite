@@ -2071,7 +2071,8 @@
       if(image.decode)await image.decode();else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;});
       const canvas=document.createElement('canvas');canvas.width=image.naturalWidth||image.width;canvas.height=image.naturalHeight||image.height;
       const context=canvas.getContext('2d');context.filter=imageFilterString(values);context.drawImage(image,0,0,canvas.width,canvas.height);
-      return canvas.toDataURL('image/jpeg',.94);
+      // Keep adjusted pixels lossless so repeated edits do not accumulate JPEG artifacts.
+      return canvas.toDataURL('image/png');
     }
     function closeEditPopover(){
       const session=imageEditSession;
@@ -2139,7 +2140,7 @@
     function resetCrop(){if(!crop)return;beginCropUndo();crop.zoom=1;crop.panX=0;crop.panY=0;crop.box={x:crop.stageW*.1,y:crop.stageH*.1,w:crop.stageW*.8,h:crop.stageH*.8};document.getElementById('cropZoomSlider').value=1;layoutCrop();updateCropAdjustments(false);}
     function closeCrop(){document.getElementById('cropModal').classList.remove('active');crop=null;cropUndoHistory=[];pendingCropUndoSnapshot=null;if(cropUndoCaptureTimer)clearTimeout(cropUndoCaptureTimer);cropUndoCaptureTimer=null;cropUndoPointerActive=false;updateCropUndoButton();}
     function getCropFractions(){if(crop.aspectMode==='free')return {x:crop.box.x/crop.stageW,y:crop.box.y/crop.stageH,w:crop.box.w/crop.stageW,h:crop.box.h/crop.stageH};const img=document.getElementById('cropImg'),left=parseFloat(img.style.left)||0,top=parseFloat(img.style.top)||0,w=parseFloat(img.style.width)||crop.stageW,h=parseFloat(img.style.height)||crop.stageH;return {x:(0-left)/w,y:(0-top)/h,w:crop.stageW/w,h:crop.stageH/h};}
-    async function makeEditedImage(src,fractions,filters){const source=new Image();source.src=src;if(source.decode)await source.decode();else await new Promise((res,rej)=>{source.onload=res;source.onerror=rej;});const sx=clamp(fractions.x,0,1)*source.naturalWidth,sy=clamp(fractions.y,0,1)*source.naturalHeight,sw=Math.max(1,Math.min(source.naturalWidth-sx, fractions.w*source.naturalWidth)),sh=Math.max(1,Math.min(source.naturalHeight-sy,fractions.h*source.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw));canvas.height=Math.max(1,Math.round(sh));const ctx=canvas.getContext('2d');ctx.filter=`brightness(${filters.brightness}%) contrast(${filters.contrast}%) hue-rotate(${filters.hue}deg) saturate(${filters.saturation}%)`;ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.94);}
+    async function makeEditedImage(src,fractions,filters){const source=new Image();source.src=src;if(source.decode)await source.decode();else await new Promise((res,rej)=>{source.onload=res;source.onerror=rej;});const sx=clamp(fractions.x,0,1)*source.naturalWidth,sy=clamp(fractions.y,0,1)*source.naturalHeight,sw=Math.max(1,Math.min(source.naturalWidth-sx, fractions.w*source.naturalWidth)),sh=Math.max(1,Math.min(source.naturalHeight-sy,fractions.h*source.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw));canvas.height=Math.max(1,Math.round(sh));const ctx=canvas.getContext('2d');ctx.filter=`brightness(${filters.brightness}%) contrast(${filters.contrast}%) hue-rotate(${filters.hue}deg) saturate(${filters.saturation}%)`;ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/png');}
     async function applyCrop(){if(!crop)return;finishCropUndo();const fractions=getCropFractions(),filters={brightness:100,contrast:100,hue:0,saturation:100};let targetIds=crop.targetIds.filter(id=>layers.some(layer=>layer.id===id));if(!targetIds.length)targetIds=[crop.layerId];const targets=layers.filter(l=>targetIds.includes(l.id));if(!targets.length){closeCrop();return;}undoPointerActive=true;beginUndoCapture(250);try{const edited=await Promise.all(targets.map(async layer=>({id:layer.id,src:await makeEditedImage(layer.imgSrc,fractions,filters)})));edited.forEach(item=>{const target=layers.find(l=>l.id===item.id);if(target)target.imgSrc=item.src;});closeCrop();renderLayerList();renderCanvas();undoPointerActive=false;finalizeUndoCapture();}catch(err){undoPointerActive=false;finalizeUndoCapture();console.error(err);showAlert('Edit Failed','One or more images could not be processed. Please try again.');}}
     const cropStageEl=document.getElementById('cropStage'),cropBoxRectEl=document.getElementById('cropBoxRect');
     cropStageEl.addEventListener('pointerdown',e=>{if(!crop||e.button!==0)return;beginCropUndo(500);cropUndoPointerActive=true;if(crop.aspectMode==='free'){const handle=e.target.dataset?.handle||null;if(!handle&&!(e.target===cropBoxRectEl||cropBoxRectEl.contains(e.target)))return;crop.drag={mode:handle?'resize':'move',handle,startX:e.clientX,startY:e.clientY,origin:{...crop.box}};}else crop.drag={mode:'pan',startX:e.clientX,startY:e.clientY,origX:crop.panX,origY:crop.panY};cropStageEl.setPointerCapture(e.pointerId);e.preventDefault();});
@@ -2473,30 +2474,10 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
-    function compressImage(src, maxDim, callback) {
-        const img = new Image();
-        img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            
-            if (w > maxDim || h > maxDim) {
-                if (w > h) {
-                    h = Math.round(h * maxDim / w);
-                    w = maxDim;
-                } else {
-                    w = Math.round(w * maxDim / h);
-                    h = maxDim;
-                }
-            }
-            
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL('image/jpeg', 0.9));
-        };
-        img.src = src;
+    // Preserve the uploaded file's original dimensions and encoding. Resizing every
+    // upload to 2400 px and re-encoding it as JPEG was degrading HD artwork before export.
+    function preserveImageSource(src, callback) {
+        if (typeof callback === 'function') callback(src);
     }
 
     function handleFiles(files) {
@@ -2511,12 +2492,12 @@
         valid.forEach(file => {
             const reader = new FileReader();
             reader.onload = (ev) => {
-                compressImage(ev.target.result, 2400, (compressedSrc) => {
+                preserveImageSource(ev.target.result, (originalSrc) => {
                     const cleanName = (file.name.replace(/\.[^.]+$/, '') || 'Mug').slice(0, 22);
                     const layer = {
                         id: 'L' + (++idCounter),
                         name: cleanName,
-                        imgSrc: compressedSrc,
+                        imgSrc: originalSrc,
                         visible: true,
                         wIn: settings.frameW,
                         hIn: settings.frameH,
@@ -3283,23 +3264,30 @@
         hideLoading();
     }
 
-    // Prepare a clean export clone. html2canvas can flatten replaced <img> elements
-    // without consistently honoring object-fit, which makes artwork look stretched.
-    // Recreate each image as a clipped background layer so cover/contain keep the
-    // same proportions as the live canvas in both raster and PDF exports.
+    // Export clone cleanup: remove editor-only selection visuals explicitly.
+    // The user-configured frame stroke (.mug-frame-stroke) remains part of the artwork.
     function cleanExportClone(clonedDoc) {
         if (!clonedDoc) return;
         clonedDoc.documentElement.classList.add('export-clean');
-        clonedDoc.querySelectorAll('.mug-frame.is-selected').forEach(el => {
-            el.classList.remove('is-selected');
-        });
+        const exportStyle = clonedDoc.createElement('style');
+        exportStyle.textContent = `
+            .mug-frame.is-selected::before,
+            .mug-frame.is-selected::after,
+            .mug-frame::before,
+            .mug-frame::after { content:none !important; display:none !important; }
+            .mug-frame { outline:none !important; }
+        `;
+        clonedDoc.head.appendChild(exportStyle);
 
         clonedDoc.querySelectorAll('.mug-frame').forEach(frame => {
+            frame.classList.remove('is-selected');
+            frame.style.outline = 'none';
+            frame.style.boxShadow = 'none';
+
             const img = frame.querySelector('.mug-frame-viewport img');
             const viewport = img?.parentElement;
             if (!img || !viewport) return;
 
-            const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
             const visual = clonedDoc.createElement('div');
             visual.className = 'mug-export-image';
             visual.setAttribute('aria-hidden', 'true');
@@ -3310,7 +3298,7 @@
             visual.style.backgroundImage = `url("${img.getAttribute('src') || img.src}")`;
             visual.style.backgroundRepeat = 'no-repeat';
             visual.style.backgroundPosition = 'center center';
-            visual.style.backgroundSize = (layer?.fit || img.style.objectFit || 'cover');
+            visual.style.backgroundSize = img.style.objectFit || 'cover';
             visual.style.transform = img.style.transform || 'none';
             visual.style.transformOrigin = img.style.transformOrigin || 'center center';
             if (img.style.filter) visual.style.filter = img.style.filter;
@@ -3318,6 +3306,75 @@
             img.style.display = 'none';
             viewport.appendChild(visual);
         });
+    }
+
+    // The HTML layout is used only to measure the exact page/frame positions.
+    // PDF artwork itself is embedded from each layer's original image data, not
+    // from a screenshot of the page.
+    function createExportContainer() {
+        const container = document.createElement('div');
+        container.style.position = 'fixed';
+        container.style.left = '-12000px';
+        container.style.top = '0';
+        container.style.zIndex = '0';
+        container.style.pointerEvents = 'none';
+        container.style.background = '#fff';
+        document.body.appendChild(container);
+        return container;
+    }
+
+    function buildExportPage(pageLayers, paper) {
+        const pageEl = document.createElement('div');
+        pageEl.className = 'paper-page';
+        pageEl.style.width = paper.widthMm + 'mm';
+        pageEl.style.height = paper.heightMm + 'mm';
+        pageEl.style.boxShadow = 'none';
+        pageEl.style.margin = '0';
+        pageEl.style.paddingLeft = `calc(3mm + ${settings.gapH}mm)`;
+        pageEl.style.paddingRight = `calc(3mm + ${settings.gapH}mm)`;
+        pageEl.style.alignItems = settings.spacePreset === 'between' ? 'stretch' : (settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center'));
+        pageEl.style.justifyContent = settings.spacePreset === 'between' ? 'flex-start' : (settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start'));
+
+        const stack = document.createElement('div');
+        stack.className = 'mug-stack';
+        stack.style.gap = settings.gapV + 'mm';
+        stack.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
+        if (settings.spacePreset === 'between') {
+            stack.style.flex = '1 1 auto';
+            stack.style.width = '100%';
+            stack.style.justifyContent = 'space-between';
+        }
+        pageLayers.forEach(layer => {
+            if (layer.visible) stack.appendChild(buildFrame(layer, false));
+        });
+        pageEl.appendChild(stack);
+        return pageEl;
+    }
+
+    async function waitForExportImages(root) {
+        const images = Array.from(root.querySelectorAll('img'));
+        await Promise.all(images.map(async img => {
+            if (img.complete && img.naturalWidth > 0) return;
+            if (img.decode) {
+                try { await img.decode(); return; } catch (_) {}
+            }
+            await new Promise((resolve, reject) => {
+                img.addEventListener('load', resolve, { once: true });
+                img.addEventListener('error', reject, { once: true });
+            });
+        }));
+    }
+
+    // Raster PNG/JPG is flattened by definition, so render the physical page at
+    // print resolution. Keep the safety cap to avoid browser canvas memory crashes.
+    function getExportScale(element) {
+        const width = Math.max(1, element?.offsetWidth || 1);
+        const height = Math.max(1, element?.offsetHeight || 1);
+        const targetScale = 600 / 96;
+        const maxDimension = 16000;
+        const maxPixels = 64000000;
+        const pixelLimitScale = Math.sqrt(maxPixels / (width * height));
+        return Math.max(1, Math.min(targetScale, maxDimension / width, maxDimension / height, pixelLimitScale));
     }
 
     function generateFilename(ext) {
@@ -3328,10 +3385,131 @@
         return `MugPrint_${stamp}_${rand}.${ext}`;
     }
 
+    function getPdfImagePayload(layer, imgEl) {
+        const src = layer.imgSrc || imgEl.src;
+        const mime = (src.match(/^data:(image\/[a-z0-9.+-]+)[;,]/i) || [])[1]?.toLowerCase() || '';
+        if (mime === 'image/jpeg' || mime === 'image/jpg') return { data: src, format: 'JPEG' };
+        if (mime === 'image/png') return { data: src, format: 'PNG' };
+        if (mime === 'image/webp') return { data: src, format: 'WEBP' };
+
+        // Formats not natively supported by jsPDF are converted at their native
+        // decoded pixel dimensions. This does not downscale the source artwork.
+        const canvas = document.createElement('canvas');
+        canvas.width = imgEl.naturalWidth;
+        canvas.height = imgEl.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Could not prepare original image for PDF export.');
+        ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+        return { data: canvas.toDataURL('image/png'), format: 'PNG' };
+    }
+
+    function getImagePlacement(frame, imgEl, layer) {
+        const boxW = frame.getBoundingClientRect().width;
+        const boxH = frame.getBoundingClientRect().height;
+        const imageW = imgEl.naturalWidth;
+        const imageH = imgEl.naturalHeight;
+        if (!boxW || !boxH || !imageW || !imageH) return null;
+
+        const fit = layer.fit || imgEl.style.objectFit || 'cover';
+        let fitScale;
+        if (fit === 'contain') fitScale = Math.min(boxW / imageW, boxH / imageH);
+        else if (fit === 'fill') fitScale = null;
+        else fitScale = Math.max(boxW / imageW, boxH / imageH);
+
+        let drawW, drawH, drawX, drawY;
+        if (fit === 'fill') {
+            drawW = boxW;
+            drawH = boxH;
+            drawX = 0;
+            drawY = 0;
+        } else {
+            drawW = imageW * fitScale;
+            drawH = imageH * fitScale;
+            drawX = (boxW - drawW) / 2;
+            drawY = (boxH - drawH) / 2;
+        }
+
+        const zoom = Math.max(0.0001, Number(layer.zoom) || 1);
+        const offsetX = (Number(layer.ox) || 0) * boxW / 100;
+        const offsetY = (Number(layer.oy) || 0) * boxH / 100;
+        drawX = boxW / 2 + (drawX - boxW / 2) * zoom + offsetX;
+        drawY = boxH / 2 + (drawY - boxH / 2) * zoom + offsetY;
+        drawW *= zoom;
+        drawH *= zoom;
+        return { x: drawX, y: drawY, width: drawW, height: drawH, boxW, boxH };
+    }
+
+    function parsePdfColor(color) {
+        const value = String(color || '#9CA3AF').trim();
+        let match = value.match(/^#([0-9a-f]{3})$/i);
+        if (match) return match[1].split('').map(ch => parseInt(ch + ch, 16));
+        match = value.match(/^#([0-9a-f]{6})$/i);
+        if (match) return [parseInt(match[1].slice(0, 2), 16), parseInt(match[1].slice(2, 4), 16), parseInt(match[1].slice(4, 6), 16)];
+        match = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (match) return [Number(match[1]), Number(match[2]), Number(match[3])];
+        return [156, 163, 175];
+    }
+
+    function addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm) {
+        const imgEl = frame.querySelector('.mug-frame-viewport img');
+        if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+        const pageRect = pageEl.getBoundingClientRect();
+        const frameRect = frame.getBoundingClientRect();
+        const frameX = (frameRect.left - pageRect.left) * pxToMm;
+        const frameY = (frameRect.top - pageRect.top) * pxToMm;
+        const frameW = frameRect.width * pxToMm;
+        const frameH = frameRect.height * pxToMm;
+        const placement = getImagePlacement(frame, imgEl, layer);
+        if (!placement) return;
+        const payload = getPdfImagePayload(layer, imgEl);
+        const imageX = frameX + placement.x * pxToMm;
+        const imageY = frameY + placement.y * pxToMm;
+        const imageW = placement.width * pxToMm;
+        const imageH = placement.height * pxToMm;
+        const radiusPx = Math.max(0, parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0);
+        const radiusMm = Math.min(radiusPx * pxToMm, frameW / 2, frameH / 2);
+
+        // Clip to the frame viewport while embedding the original image data.
+        // No full-page screenshot or intermediate downscaled bitmap is involved.
+        pdf.saveGraphicsState();
+        if (radiusMm > 0) pdf.roundedRect(frameX, frameY, frameW, frameH, radiusMm, radiusMm, null);
+        else pdf.rect(frameX, frameY, frameW, frameH, null);
+        pdf.clip();
+        pdf.discardPath();
+        pdf.addImage(payload.data, payload.format, imageX, imageY, imageW, imageH, `layer_${layer.id}`, 'NONE');
+        pdf.restoreGraphicsState();
+
+        // The configured frame border is intentional artwork. The dark selection
+        // highlight is an editor overlay and is never built into export pages.
+        const stroke = frame.querySelector('.mug-frame-stroke');
+        if (stroke) {
+            const r = stroke.getBoundingClientRect();
+            const style = getComputedStyle(stroke);
+            const lineWidthPx = Math.max(0, parseFloat(style.borderTopWidth) || 0);
+            if (lineWidthPx > 0) {
+                const lineWidth = lineWidthPx * pxToMm;
+                const x = (r.left - pageRect.left) * pxToMm + lineWidth / 2;
+                const y = (r.top - pageRect.top) * pxToMm + lineWidth / 2;
+                const w = Math.max(0, r.width * pxToMm - lineWidth);
+                const h = Math.max(0, r.height * pxToMm - lineWidth);
+                const strokeRadiusPx = Math.max(0, parseFloat(style.borderTopLeftRadius) || 0);
+                const strokeRadius = Math.max(0, strokeRadiusPx * pxToMm - lineWidth / 2);
+                const [cr, cg, cb] = parsePdfColor(style.borderTopColor);
+                pdf.setDrawColor(cr, cg, cb);
+                pdf.setLineWidth(lineWidth);
+                if (style.borderTopStyle === 'dashed') pdf.setLineDashPattern([lineWidth * 3, lineWidth * 2], 0);
+                else if (style.borderTopStyle === 'dotted') pdf.setLineDashPattern([Math.max(lineWidth, 0.12), Math.max(lineWidth, 0.12)], 0);
+                else pdf.setLineDashPattern([], 0);
+                if (strokeRadius > 0) pdf.roundedRect(x, y, w, h, Math.min(strokeRadius, w / 2, h / 2), Math.min(strokeRadius, w / 2, h / 2), 'S');
+                else pdf.rect(x, y, w, h, 'S');
+                pdf.setLineDashPattern([], 0);
+            }
+        }
+    }
+
     async function exportFile() {
-        if(imageEditSession) await closeEditPopover(); else await imageEditCommitPromise;
+        if (imageEditSession) await closeEditPopover(); else await imageEditCommitPromise;
         const format = document.getElementById('exportFormat').value;
-        
         if (layers.length === 0) {
             showAlert('Empty Canvas', 'Please add at least one layer before exporting.');
             return;
@@ -3341,96 +3519,59 @@
         const originalBtnHTML = exportBtn.innerHTML;
         exportBtn.innerHTML = 'Exporting...';
         exportBtn.disabled = true;
-
         showLoading(format === 'pdf' ? 'Generating PDF...' : 'Saving image...');
 
+        let exportContainer = null;
         try {
             const activePages = getActivePages();
             const totalPages = activePages.length;
-
             if (totalPages === 0) {
-                hideLoading();
                 showAlert('Empty Canvas', 'All pages are hidden. Nothing to export.');
                 return;
             }
 
+            const paper = getPaperSize();
+            const pxToMm = 25.4 / 96;
+            exportContainer = createExportContainer();
+
             if (format === 'pdf') {
                 const { jsPDF } = window.jspdf;
-                const paper = getPaperSize();
                 const pdf = new jsPDF('p', 'mm', [paper.widthMm, paper.heightMm]);
-
-                const exportContainer = document.createElement('div');
-                exportContainer.style.position = 'absolute';
-                exportContainer.style.left = '-9999px';
-                exportContainer.style.top = '0';
-                exportContainer.style.zIndex = '0';
-                exportContainer.style.pointerEvents = 'none';
-                document.body.appendChild(exportContainer);
-
                 for (let i = 0; i < totalPages; i++) {
-                    setLoadingText(`Rendering page ${i + 1} of ${totalPages}...`);
+                    setLoadingText(`Placing original images on page ${i + 1} of ${totalPages}...`);
                     setLoadingProgress((i / totalPages) * 100);
-                    const pageLayers = activePages[i];
-                    
-                    const pageEl = document.createElement('div');
-                    pageEl.className = 'paper-page';
-                    pageEl.style.width = paper.widthMm + 'mm';
-                    pageEl.style.height = paper.heightMm + 'mm';
-                    pageEl.style.boxShadow = 'none';
-                    pageEl.style.margin = '0';
-                    pageEl.style.paddingLeft = `calc(3mm + ${settings.gapH}mm)`;
-                    pageEl.style.paddingRight = `calc(3mm + ${settings.gapH}mm)`;
-                    pageEl.style.alignItems = settings.spacePreset === 'between' ? 'stretch' : (settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center'));
-                    pageEl.style.justifyContent = settings.spacePreset === 'between' ? 'flex-start' : (settings.alignV === 'center' ? 'center' : (settings.alignV === 'bottom' ? 'flex-end' : 'flex-start'));
-                    
-                    const stack = document.createElement('div');
-                    stack.className = 'mug-stack';
-                    stack.style.gap = settings.gapV + 'mm';
-                    stack.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
-                    if (settings.spacePreset === 'between') { stack.style.flex = '1 1 auto'; stack.style.width = '100%'; stack.style.justifyContent = 'space-between'; }
-
-                    pageLayers.forEach(layer => {
-                        if (layer.visible) {
-                            // PDF artwork is built without editor selection state.
-                            stack.appendChild(buildFrame(layer, false));
-                        }
-                    });
-                    pageEl.appendChild(stack);
+                    const pageEl = buildExportPage(activePages[i], paper);
                     exportContainer.appendChild(pageEl);
+                    await waitForExportImages(pageEl);
 
-                    await new Promise(r => setTimeout(r, 100));
-
-                    const canvas = await html2canvas(pageEl, {
-                        scale: 4,
-                        useCORS: true,
-                        backgroundColor: '#ffffff',
-                        onclone: (clonedDoc) => {
-                            cleanExportClone(clonedDoc);
-                        }
-                    });
-
-                    const imgData = canvas.toDataURL('image/jpeg', 1.0);
-                    
                     if (i > 0) pdf.addPage();
-                    pdf.addImage(imgData, 'JPEG', 0, 0, paper.widthMm, paper.heightMm);
-                }
+                    pdf.setFillColor(255, 255, 255);
+                    pdf.rect(0, 0, paper.widthMm, paper.heightMm, 'F');
 
-                document.body.removeChild(exportContainer);
-                setLoadingText('Saving PDF...');
-                await new Promise(r => setTimeout(r, 40));
+                    const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
+                    for (const frame of frames) {
+                        const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
+                        if (layer) addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm);
+                    }
+                    pageEl.remove();
+                }
+                setLoadingText('Saving original-resolution PDF...');
+                await new Promise(resolve => setTimeout(resolve, 40));
                 pdf.save(generateFilename('pdf'));
 
             } else {
-                const captureArea = document.getElementById('captureArea');
-                const prevScale = document.documentElement.style.getPropertyValue('--preview-scale');
-                document.documentElement.style.setProperty('--preview-scale', 1);
-                await new Promise(r => setTimeout(r, 100));
+                // PNG/JPG are single-page raster formats. Render a dedicated clean
+                // export page with no selected-layer state or editor-only overlays.
+                const pageIndex = Math.max(0, Math.min(currentPageIndex, totalPages - 1));
+                const pageEl = buildExportPage(activePages[pageIndex], paper);
+                exportContainer.appendChild(pageEl);
+                await waitForExportImages(pageEl);
 
-                const canvas = await html2canvas(captureArea, {
-                    scale: 4,
+                const canvas = await html2canvas(pageEl, {
+                    scale: getExportScale(pageEl),
                     useCORS: true,
                     backgroundColor: '#ffffff',
-                    onclone: (clonedDoc) => {
+                    onclone: clonedDoc => {
                         cleanExportClone(clonedDoc);
                         clonedDoc.querySelectorAll('.safe-zone-overlay, .paper-label, .empty-state').forEach(el => {
                             el.style.display = 'none';
@@ -3440,24 +3581,21 @@
                     }
                 });
 
-                document.documentElement.style.setProperty('--preview-scale', prevScale);
-                fitToViewport();
-
-                setLoadingText('Saving image...');
-                await new Promise(r => setTimeout(r, 40));
-
-                const fileName = generateFilename(format === 'jpeg' ? 'jpg' : format);
+                setLoadingText('Saving high-resolution image...');
+                await new Promise(resolve => setTimeout(resolve, 40));
+                const extension = format === 'jpeg' ? 'jpg' : format;
                 const link = document.createElement('a');
-                link.download = fileName;
+                link.download = generateFilename(extension);
                 link.href = canvas.toDataURL('image/' + format, 1.0);
                 link.click();
+                pageEl.remove();
             }
 
         } catch (err) {
-            hideLoading();
             console.error('Export failed:', err);
-            showAlert('Export Failed', 'Failed to export the file. Please try again.');
+            showAlert('Export Failed', 'The file could not be exported. Please try again.');
         } finally {
+            if (exportContainer?.parentNode) exportContainer.parentNode.removeChild(exportContainer);
             hideLoading();
             exportBtn.innerHTML = originalBtnHTML;
             exportBtn.disabled = false;
