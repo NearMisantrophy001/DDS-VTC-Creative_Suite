@@ -330,6 +330,7 @@ details > summary:hover { color: var(--text-main); }
 }
 .page-padding-control input:focus { border-color: var(--brand-blue); }
 .page-padding-setting { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.spacing-popover-padding { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); }
 #acc-adjust-layout .adjust-layout-fit-row {
   display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center;
   column-gap: 10px; width: 100%; margin: 0 0 14px !important;
@@ -1438,6 +1439,27 @@ details > summary:hover { color: var(--text-main); }
             <input type="number" id="spacingShiftIncrement" min="1" max="100" step="1" value="10" inputmode="numeric">
           </div>
           <p class="spacing-increment-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</p>
+        <div class="page-padding-setting spacing-popover-padding">
+          <span class="setting-label">Padding</span>
+          <div class="page-padding-grid" aria-label="Page padding in pixels">
+            <label class="page-padding-control" for="numPaddingT" title="Top padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 19V8m-4 4 4-4 4 4"/></svg>
+              <input class="scrub-input" type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingB" title="Bottom padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M12 5v11m-4-4 4 4 4-4"/></svg>
+              <input class="scrub-input" type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingL" title="Left padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 12H8m4-4-4 4 4 4"/></svg>
+              <input class="scrub-input" type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
+            </label>
+            <label class="page-padding-control" for="numPaddingR" title="Right padding">
+              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg>
+              <input class="scrub-input" type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
+            </label>
+          </div>
+        </div>
         </div>
         <div class="compact-setting-row floating-settings-row stacked-setting-row border-setting-row">
           <span class="setting-label">Border</span>
@@ -1512,28 +1534,6 @@ details > summary:hover { color: var(--text-main); }
                 <polyline points="8 17 12 21 16 17"/>
               </svg>
             </button>
-          </div>
-        </div>
-        <hr class="divider adjust-layout-divider">
-        <div class="page-padding-setting">
-          <span class="setting-label">Padding</span>
-          <div class="page-padding-grid" aria-label="Page padding in pixels">
-            <label class="page-padding-control" for="numPaddingT" title="Top padding">
-              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 19V8m-4 4 4-4 4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
-            </label>
-            <label class="page-padding-control" for="numPaddingB" title="Bottom padding">
-              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M12 5v11m-4-4 4 4 4-4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
-            </label>
-            <label class="page-padding-control" for="numPaddingL" title="Left padding">
-              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 12H8m4-4-4 4 4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
-            </label>
-            <label class="page-padding-control" for="numPaddingR" title="Right padding">
-              <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
-            </label>
           </div>
         </div>
         <hr class="divider auto-layout-divider">
@@ -2598,8 +2598,11 @@ function createSlotEl(page, index, slot) {
       imgEl.src = slot.adjustedSrc || slot.crop?.croppedSrc || img.src;
       imgEl.alt = img.name || '';
       applyCropStyle(imgEl, slot.crop);
-      if (slot.crop?.mode === 'free') imgEl.style.objectFit = 'fill';
-      else if (state.config.fit === 'contain') el.classList.add('fit-contain');
+      // Always preserve the source aspect ratio in the card slot. Fill crops
+      // overflow to the card bounds; Fit shows the complete image with letterboxing.
+      imgEl.style.objectFit = state.config.fit === 'contain' ? 'contain' : 'cover';
+      imgEl.style.objectPosition = '50% 50%';
+      if (state.config.fit === 'contain') el.classList.add('fit-contain');
       inner.appendChild(imgEl);
     }
     el.draggable = true;
@@ -4141,6 +4144,89 @@ function generateFilename(ext) {
   return `IDB2B_${stamp}_${rand}.${ext}`;
 }
 
+function createSlotExportRaster(sourceImg, crop, slotWidth, slotHeight, fitMode) {
+  if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth || !sourceImg.naturalHeight) return null;
+  const width = Math.max(1, slotWidth);
+  const height = Math.max(1, slotHeight);
+  const pixelRatio = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(width * pixelRatio));
+  canvas.height = Math.max(1, Math.ceil(height * pixelRatio));
+  canvas.style.cssText = `position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.beginPath();
+  ctx.rect(0, 0, width, height);
+  ctx.clip();
+
+  const sourceWidth = sourceImg.naturalWidth;
+  const sourceHeight = sourceImg.naturalHeight;
+  const fitScale = fitMode === 'contain'
+    ? Math.min(width / sourceWidth, height / sourceHeight)
+    : Math.max(width / sourceWidth, height / sourceHeight);
+  const drawWidth = sourceWidth * fitScale;
+  const drawHeight = sourceHeight * fitScale;
+  const c = Object.assign({}, CROP_DEFAULTS, crop || {});
+  const rotation = (Number(c.rotation) || 0) * Math.PI / 180;
+  const rotationScale = (c.rotation === 90 || c.rotation === 270) ? 1.5 : 1;
+  const zoomValue = Number(c.zoom);
+  const totalScale = rotationScale * (Number.isFinite(zoomValue) ? zoomValue : 1);
+  const flipX = c.flipH ? -1 : 1;
+  const flipY = c.flipV ? -1 : 1;
+
+  ctx.save();
+  // Match the live slot image transform: center it, apply its percentage offset,
+  // then rotate/zoom/flip around the image center while the slot clips overflow.
+  ctx.translate(width / 2 + (Number(c.offsetX) || 0) * width / 100,
+                height / 2 + (Number(c.offsetY) || 0) * height / 100);
+  ctx.rotate(rotation);
+  ctx.scale(totalScale * flipX, totalScale * flipY);
+  const brightness = Number.isFinite(Number(c.brightness)) ? Number(c.brightness) : 100;
+  const contrast = Number.isFinite(Number(c.contrast)) ? Number(c.contrast) : 100;
+  const hue = Number.isFinite(Number(c.hue)) ? Number(c.hue) : 0;
+  const saturation = Number.isFinite(Number(c.saturation)) ? Number(c.saturation) : 100;
+  ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) hue-rotate(${hue}deg) saturate(${saturation}%)`;
+  ctx.drawImage(sourceImg, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+  ctx.restore();
+  return canvas;
+}
+
+function makeExportCloneHandler(originalSheet) {
+  return clonedDoc => {
+    clonedDoc.querySelectorAll('.safe-zone-overlay').forEach(el => el.remove());
+    const pageId = originalSheet?.dataset.pageId;
+    if (!pageId) return;
+    const clonedSheet = Array.from(clonedDoc.querySelectorAll('.paper-page'))
+      .find(sheet => sheet.dataset.pageId === pageId);
+    if (!clonedSheet) return;
+
+    const originalSlots = new Map(
+      Array.from(originalSheet.querySelectorAll('.slot.filled'), slot => [slot.dataset.slotIndex, slot])
+    );
+    clonedSheet.querySelectorAll('.slot.filled').forEach(clonedSlot => {
+      const slotIndex = clonedSlot.dataset.slotIndex;
+      const originalSlotEl = originalSlots.get(slotIndex);
+      const originalImg = originalSlotEl?.querySelector('.slot-image-inner img');
+      const page = state.pages.find(item => item.id === pageId);
+      const slot = page?.slots[Number(slotIndex)];
+      if (!originalImg || !slot || !originalImg.complete || !originalImg.naturalWidth) return;
+
+      const clonedRect = clonedSlot.getBoundingClientRect();
+      const originalRect = originalSlotEl.getBoundingClientRect();
+      const slotWidth = clonedRect.width || originalRect.width;
+      const slotHeight = clonedRect.height || originalRect.height;
+      const raster = createSlotExportRaster(originalImg, slot.crop, slotWidth, slotHeight, state.config.fit);
+      if (!raster) return;
+      const inner = clonedSlot.querySelector('.slot-image-inner');
+      if (!inner) return;
+      inner.replaceChildren(raster);
+    });
+  };
+}
+
 async function exportFile() {
   const format = document.getElementById('exportFormat').value;
   const filename = generateFilename(format === 'jpg' ? 'jpg' : format);
@@ -4165,10 +4251,6 @@ async function exportFile() {
     stage.style.transform = 'none';
     stage.style.zoom = '1';
 
-    const hideExtrasInClone = (clonedDoc) => {
-      clonedDoc.querySelectorAll('.safe-zone-overlay').forEach(el => el.remove());
-    };
-
     if (format === 'pdf') {
       const { jsPDF } = window.jspdf;
       const paper = PAPER[state.config.paper];
@@ -4188,7 +4270,7 @@ async function exportFile() {
         const sheet = sheets[i];
         const wasActive = sheet.classList.contains('active-page');
         if (!wasActive) sheet.style.display = 'block';
-        const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: hideExtrasInClone });
+        const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: makeExportCloneHandler(sheet) });
         if (!wasActive) sheet.style.display = '';
         if (!first) pdf.addPage();
         first = false;
@@ -4199,7 +4281,7 @@ async function exportFile() {
     } else {
       const activeSheet = document.querySelector('.paper-page.active-page');
       if (!activeSheet) { showToast('No active page'); return; }
-      const canvas = await html2canvas(activeSheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: hideExtrasInClone });
+      const canvas = await html2canvas(activeSheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: makeExportCloneHandler(activeSheet) });
       const link = document.createElement('a');
       link.download = filename;
       link.href = canvas.toDataURL(format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95);
