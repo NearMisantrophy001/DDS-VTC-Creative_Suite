@@ -1785,6 +1785,93 @@ details > summary:hover { color: var(--text-main); }
   .edit-controls { max-height: 25vh; }
 }
 
+
+
+/* v21: larger Previous/Next layer navigation, anchored at the modal bottom-left. */
+.edit-modal-head-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.edit-modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px;
+  width: 100%;
+}
+.edit-modal-footer .footer-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.edit-modal-footer .edit-layer-pager {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.edit-modal-footer .edit-layer-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  min-width: 112px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-workspace);
+  color: var(--text-main);
+  font-size: .76rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.edit-modal-footer .edit-layer-nav-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+.edit-modal-footer .edit-layer-nav-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--hover-bg);
+  color: var(--primary);
+}
+.edit-modal-footer .edit-layer-nav-btn:disabled {
+  opacity: .36;
+  cursor: not-allowed;
+  background: var(--bg-panel);
+}
+.edit-modal-footer .edit-layer-pager-count {
+  min-width: 54px;
+  padding: 0 3px;
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.edit-modal-footer .footer-right {
+  width: auto !important;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+@media (max-width: 720px) {
+  .edit-modal-footer { align-items: flex-start !important; flex-wrap: wrap; }
+  .edit-modal-footer .footer-left { flex: 1 1 100%; }
+  .edit-modal-footer .edit-layer-pager { width: 100%; }
+  .edit-modal-footer .edit-layer-nav-btn { min-width: 108px; height: 40px; }
+  .edit-modal-footer .footer-right { width: 100% !important; }
+}
+@media (max-width: 420px) {
+  .edit-modal-footer .edit-layer-nav-btn { min-width: 0; flex: 1 1 0; padding: 0 10px; }
+  .edit-modal-footer .edit-layer-pager-count { min-width: 42px; }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2277,15 +2364,6 @@ details > summary:hover { color: var(--text-main); }
     <div class="edit-modal-head">
       <div><h3 id="editModalTitle">Edit Image</h3></div>
       <div class="edit-modal-head-actions">
-        <div class="edit-layer-pager" role="group" aria-label="Navigate image layers">
-          <button type="button" class="edit-layer-nav-btn" id="editPreviousLayerBtn" onclick="editNavigateLayer(-1)" title="Previous image layer" aria-label="Previous image layer" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <output class="edit-layer-pager-count" id="editLayerPagerCount" aria-live="polite">1 / 1</output>
-          <button type="button" class="edit-layer-nav-btn" id="editNextLayerBtn" onclick="editNavigateLayer(1)" title="Next image layer" aria-label="Next image layer" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
         <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close" aria-label="Close image editor">✕</button>
       </div>
     </div>
@@ -2400,6 +2478,19 @@ details > summary:hover { color: var(--text-main); }
     </div>
 
     <div class="edit-modal-footer">
+      <div class="footer-left">
+        <div class="edit-layer-pager" role="group" aria-label="Navigate image layers">
+          <button type="button" class="edit-layer-nav-btn" id="editPreviousLayerBtn" onclick="editNavigateLayer(-1)" title="Previous image layer" aria-label="Previous image layer" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Previous</span>
+          </button>
+          <output class="edit-layer-pager-count" id="editLayerPagerCount" aria-live="polite">1 / 1</output>
+          <button type="button" class="edit-layer-nav-btn" id="editNextLayerBtn" onclick="editNavigateLayer(1)" title="Next image layer" aria-label="Next image layer" disabled>
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
       <div class="footer-right">
         <button type="button" class="btn undo-footer-btn" onclick="undoEditChanges()" title="Undo editing changes" aria-label="Undo editing changes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>Undo
@@ -4206,24 +4297,44 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
     if(mode==='bw'){const v=lum>=threshold?255:0;r=g=b=v}
     data[i]=slotClamp(r,0,255);data[i+1]=slotClamp(g,0,255);data[i+2]=slotClamp(b,0,255);
   }
-  // Unsharp-mask style sharpening is applied after tone and scan adjustments.
-  // The control remains subtle at the low end and avoids changing alpha.
-  if(sharpen>0){
-    const sourceData=new Uint8ClampedArray(data);
-    const amount=sharpen*1.35;
-    for(let y=0;y<h;y++){
-      const yUp=Math.max(0,y-1),yDown=Math.min(h-1,y+1);
-      for(let x=0;x<w;x++){
-        const xLeft=Math.max(0,x-1),xRight=Math.min(w-1,x+1);
-        const i=(y*w+x)*4,il=(y*w+xLeft)*4,ir=(y*w+xRight)*4,it=(yUp*w+x)*4,ib=(yDown*w+x)*4;
-        for(let c=0;c<3;c++){
-          const center=sourceData[i+c];
-          const blurred=(center*4+sourceData[il+c]+sourceData[ir+c]+sourceData[it+c]+sourceData[ib+c])/8;
-          data[i+c]=slotClamp(center+(center-blurred)*amount,0,255);
-        }
+  // Unsharp-mask sharpening: blur the adjusted image at a visible radius,
+  // then push local edge contrast away from that blur. This is more noticeable
+  // at normal preview sizes than a one-pixel four-neighbour difference mask.
+  // Alpha is preserved so transparent PNG edges stay clean.
+  if (sharpen > 0) {
+    // Put tone/scan adjustments onto the working canvas before building the blur.
+    ctx.putImageData(image, 0, 0);
+
+    const blurCanvas = document.createElement('canvas');
+    blurCanvas.width = w;
+    blurCanvas.height = h;
+    const blurCtx = blurCanvas.getContext('2d', { willReadFrequently: true });
+    if (!blurCtx) throw new Error('Could not prepare the sharpening pass.');
+
+    const radius = 0.8 + sharpen * 1.7;       // 0.8px–2.5px
+    const amount = 0.25 + sharpen * 2.65;     // gentle at low values, clear at high values
+    blurCtx.clearRect(0, 0, w, h);
+    blurCtx.filter = `blur(${radius.toFixed(2)}px)`;
+    blurCtx.drawImage(ctx.canvas, 0, 0, w, h);
+    blurCtx.filter = 'none';
+
+    const blurred = blurCtx.getImageData(0, 0, w, h).data;
+    const sharpened = ctx.getImageData(0, 0, w, h);
+    const sharpenedData = sharpened.data;
+    for (let i = 0; i < sharpenedData.length; i += 4) {
+      for (let channel = 0; channel < 3; channel++) {
+        const original = sharpenedData[i + channel];
+        const detail = original - blurred[i + channel];
+        // Ignore extremely small differences to avoid amplifying sensor noise.
+        const cleanDetail = Math.abs(detail) < 0.6 ? 0 : detail;
+        sharpenedData[i + channel] = slotClamp(original + cleanDetail * amount, 0, 255);
       }
+      // Keep the source alpha channel untouched.
     }
+    ctx.putImageData(sharpened, 0, 0);
+    return;
   }
+
   ctx.putImageData(image,0,0);
 }
 
