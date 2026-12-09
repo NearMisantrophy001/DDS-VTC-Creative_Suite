@@ -1608,12 +1608,31 @@ details > summary:hover { color: var(--text-main); }
 .layer-slot.is-selected .layer-name { color: var(--primary); font-weight: 700; }
 .layer-slot:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
-/* Next-layer navigation stays compact beside the modal close control. */
-.edit-modal-head-actions { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
-.edit-next-layer-btn { min-height:32px; padding:0 11px; gap:7px; font-size:.72rem; }
-.edit-next-layer-btn svg { width:15px; height:15px; }
-.edit-next-layer-btn:disabled { opacity:.38; cursor:not-allowed; }
-.edit-next-layer-btn:disabled:hover { background:var(--bg-panel); border-color:var(--border); color:var(--text-main); }
+/* Compact layer pagination sits beside the modal close control. */
+.edit-modal-head-actions { display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+.edit-layer-pager {
+  display:inline-flex; align-items:center; gap:4px; height:34px; padding:2px 4px;
+  border:1px solid var(--border); border-radius:7px; background:var(--bg-workspace);
+  color:var(--text-main); font-variant-numeric:tabular-nums;
+}
+.edit-layer-nav-btn {
+  width:28px; height:28px; display:grid; place-items:center; padding:0;
+  border:0; border-radius:5px; background:transparent; color:var(--text-main);
+  cursor:pointer; transition:background .14s,color .14s;
+}
+.edit-layer-nav-btn svg { width:16px; height:16px; display:block; }
+.edit-layer-nav-btn:hover:not(:disabled) { background:var(--bg-panel); color:var(--primary); }
+.edit-layer-nav-btn:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.edit-layer-nav-btn:disabled { opacity:.3; cursor:not-allowed; }
+.edit-layer-pager-count {
+  min-width:48px; padding:0 4px; color:var(--text-muted);
+  font-size:.69rem; font-weight:700; text-align:center; white-space:nowrap;
+}
+@media(max-width:720px) {
+  .edit-modal-head-actions { gap:6px; }
+  .edit-layer-pager { height:32px; }
+  .edit-layer-nav-btn { width:26px; height:26px; }
+}
 
 /* An actual hover/focus tooltip explains Apply to all. */
 .slot-adjust-help { position:relative; }
@@ -1631,12 +1650,15 @@ details > summary:hover { color: var(--text-main); }
   opacity:1; visibility:visible; transform:translateY(0);
 }
 
-@media(max-width:720px) {
-  .edit-modal-head-actions { gap:5px; }
-  .edit-next-layer-btn { min-height:30px; padding:0 9px; }
+
+
+
+/* Keep layer navigation comfortably tappable in narrower editor headers. */
+@media (max-width:560px) {
+  .edit-modal-head { gap:8px; }
+  .edit-modal-head-actions { gap:4px; }
+  .edit-layer-pager-count { min-width:42px; font-size:.65rem; }
 }
-
-
 
 /* v19: vertical editor category sidebar — tabs retain the same tool switching behavior. */
 .edit-modal {
@@ -1906,6 +1928,10 @@ details > summary:hover { color: var(--text-main); }
                 <div class="slot-adjust-range">
                   <div class="slot-adjust-range-head"><label for="slotAdjWhiten">Paper whitening</label><div class="slot-adjust-value-tools"><output id="slotAdjWhitenOut">0%</output><button type="button" class="slot-adjust-reset" data-slot-reset="whiten" title="Reset paper whitening" aria-label="Reset paper whitening"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
                   <input id="slotAdjWhiten" type="range" min="0" max="100" value="0" oninput="updateSlotAdjustment('whiten',this.value)" onchange="finishSlotAdjustmentEdit()">
+                </div>
+                <div class="slot-adjust-range">
+                  <div class="slot-adjust-range-head"><label for="slotAdjSharpen">Sharpen</label><div class="slot-adjust-value-tools"><output id="slotAdjSharpenOut">0%</output><button type="button" class="slot-adjust-reset" data-slot-reset="sharpen" title="Reset sharpening" aria-label="Reset sharpening"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
+                  <input id="slotAdjSharpen" type="range" min="0" max="100" step="1" value="0" oninput="updateSlotAdjustment('sharpen',this.value)" onchange="finishSlotAdjustmentEdit()">
                 </div>
                 <div class="slot-adjust-range">
                   <div class="slot-adjust-range-head"><label for="slotAdjThreshold">B&amp;W threshold</label><div class="slot-adjust-value-tools"><output id="slotAdjThresholdOut">175</output><button type="button" class="slot-adjust-reset" data-slot-reset="threshold" title="Reset B&amp;W threshold" aria-label="Reset B&amp;W threshold"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
@@ -2251,10 +2277,15 @@ details > summary:hover { color: var(--text-main); }
     <div class="edit-modal-head">
       <div><h3 id="editModalTitle">Edit Image</h3></div>
       <div class="edit-modal-head-actions">
-        <button type="button" class="btn edit-next-layer-btn" id="editNextLayerBtn" onclick="editNextLayer()" title="Save this image and edit the next layer" aria-label="Save and edit next layer">
-          Next
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
+        <div class="edit-layer-pager" role="group" aria-label="Navigate image layers">
+          <button type="button" class="edit-layer-nav-btn" id="editPreviousLayerBtn" onclick="editNavigateLayer(-1)" title="Previous image layer" aria-label="Previous image layer" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <output class="edit-layer-pager-count" id="editLayerPagerCount" aria-live="polite">1 / 1</output>
+          <button type="button" class="edit-layer-nav-btn" id="editNextLayerBtn" onclick="editNavigateLayer(1)" title="Next image layer" aria-label="Next image layer" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
         <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close" aria-label="Close image editor">✕</button>
       </div>
     </div>
@@ -3746,6 +3777,8 @@ let editCropMode = 'free';
 let editForceContain = false;
 let originalEditForceContain = false;
 let editCropBox = null;             // crop rectangle in unscaled preview pixels
+let editCropPending = false;         // true only while a crop selection has not yet been committed
+let editCropApplying = false;        // guards repeated clicks while the crop raster is loading
 let originalEditCropBox = null;
 let originalEditCropMode = 'free';
 let editViewZoom = 1;               // magnifies the editor view only; never affects crop output
@@ -3816,6 +3849,10 @@ function initializeEditCropBox() {
     // Free Form is ready immediately with the full image selected.
     editCropBox = { x: 0, y: 0, w: width, h: height };
   }
+  editCropPending = true;
+  editCropApplying = false;
+  const applyCropButton = document.getElementById('applyEditCropBtn');
+  if (applyCropButton) applyCropButton.disabled = false;
   updateEditCropBoxUI();
 }
 
@@ -3855,7 +3892,7 @@ function setEditSource(src, afterLoad) {
     editNaturalWidth = image.naturalWidth;
     editNaturalHeight = image.naturalHeight;
     sizeEditPreview();
-    if (!editCropBox) initializeEditCropBox();
+    if (!editCropBox && editToolMode === 'crop') initializeEditCropBox();
     updateEditPreview();
     focusEditPreviewForKeyboard();
     if (typeof afterLoad === 'function') afterLoad();
@@ -3867,7 +3904,7 @@ function setEditSource(src, afterLoad) {
    FLOATING IMAGE ADJUSTMENTS — Document Cleanup preset behavior
    ========================================================= */
 const SLOT_ADJUST_DEFAULTS = {
-  brightness: 0, contrast: 0, whiten: 0, threshold: 175,
+  brightness: 0, contrast: 0, whiten: 0, sharpen: 0, threshold: 175,
   mode: 'original', preset: 'original'
 };
 const SLOT_ADJUST_PRESETS = {
@@ -3970,12 +4007,13 @@ function syncSlotAdjustmentInputs() {
     brightness: ['slotAdjBrightness','slotAdjBrightnessOut'],
     contrast: ['slotAdjContrast','slotAdjContrastOut'],
     whiten: ['slotAdjWhiten','slotAdjWhitenOut'],
+    sharpen: ['slotAdjSharpen','slotAdjSharpenOut'],
     threshold: ['slotAdjThreshold','slotAdjThresholdOut']
   };
   Object.entries(fields).forEach(([key,[inputId,outId]]) => {
     const input = document.getElementById(inputId), output = document.getElementById(outId);
     if (input) input.value = String(a[key]);
-    if (output) output.textContent = key === 'whiten' ? `${a[key]}%` : String(a[key]);
+    if (output) output.textContent = (key === 'whiten' || key === 'sharpen') ? `${a[key]}%` : String(a[key]);
   });
   document.querySelectorAll('[data-slot-preset]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.slotPreset === (a.preset || a.mode || 'original'));
@@ -4007,7 +4045,7 @@ function updateSlotAdjustment(key,value) {
   if (!(key in SLOT_ADJUST_DEFAULTS) || key === 'mode' || key === 'preset') return;
   const target = slotAdjustmentTarget;
   const { page, targets } = getSlotAdjustmentTargets();
-  const input = document.getElementById(({brightness:'slotAdjBrightness',contrast:'slotAdjContrast',whiten:'slotAdjWhiten',threshold:'slotAdjThreshold'})[key]);
+  const input = document.getElementById(({brightness:'slotAdjBrightness',contrast:'slotAdjContrast',whiten:'slotAdjWhiten',sharpen:'slotAdjSharpen',threshold:'slotAdjThreshold'})[key]);
   if (!target || !page || !targets.length || !input || String(value).trim() === '') return;
   const number = Number(value);
   if (!Number.isFinite(number)) return;
@@ -4021,8 +4059,8 @@ function updateSlotAdjustment(key,value) {
     slot.adjust.preset = 'custom';
     delete slot.adjustedSrc;
   });
-  const output = document.getElementById(({brightness:'slotAdjBrightnessOut',contrast:'slotAdjContrastOut',whiten:'slotAdjWhitenOut',threshold:'slotAdjThresholdOut'})[key]);
-  if (output) output.textContent = key === 'whiten' ? `${clamped}%` : String(clamped);
+  const output = document.getElementById(({brightness:'slotAdjBrightnessOut',contrast:'slotAdjContrastOut',whiten:'slotAdjWhitenOut',sharpen:'slotAdjSharpenOut',threshold:'slotAdjThresholdOut'})[key]);
+  if (output) output.textContent = (key === 'whiten' || key === 'sharpen') ? `${clamped}%` : String(clamped);
   document.querySelectorAll('[data-slot-preset]').forEach(btn => btn.classList.remove('active'));
   clearTimeout(slotAdjustRenderTimer);
   const pageId = page.id;
@@ -4071,7 +4109,8 @@ function renderSlotAdjustmentImage(pageId,slotIndex) {
   const token = (slotAdjustRenderTokens.get(tokenKey) || 0) + 1;
   slotAdjustRenderTokens.set(tokenKey,token);
   const isOriginal = adjustment.mode === 'original' &&
-    adjustment.brightness === 0 && adjustment.contrast === 0 && adjustment.whiten === 0;
+    adjustment.brightness === 0 && adjustment.contrast === 0 && adjustment.whiten === 0 &&
+    (Number(adjustment.sharpen) || 0) === 0;
   if (isOriginal) {
     delete slot.adjustedSrc;
     renderAll();
@@ -4116,8 +4155,8 @@ function slotClamp(value,min,max) { return Math.min(max,Math.max(min,value)); }
 function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
   ctx.clearRect(0,0,w,h);
   ctx.drawImage(img,0,0,w,h);
-  const a=adjust||{},brightness=slotClamp(Number(a.brightness)||0,-100,100),contrast=slotClamp(Number(a.contrast)||0,-100,100),whiten=slotClamp(Number(a.whiten)||0,0,100)/100,threshold=slotClamp(Number(a.threshold)||175,0,255),mode=a.mode||'original',scanMode=mode==='scan',colorScanMode=mode==='scan-color',autoScanMode=scanMode||colorScanMode;
-  if(brightness===0&&contrast===0&&whiten===0&&mode==='original')return;
+  const a=adjust||{},brightness=slotClamp(Number(a.brightness)||0,-100,100),contrast=slotClamp(Number(a.contrast)||0,-100,100),whiten=slotClamp(Number(a.whiten)||0,0,100)/100,sharpen=slotClamp(Number(a.sharpen)||0,0,100)/100,threshold=slotClamp(Number(a.threshold)||175,0,255),mode=a.mode||'original',scanMode=mode==='scan',colorScanMode=mode==='scan-color',autoScanMode=scanMode||colorScanMode;
+  if(brightness===0&&contrast===0&&whiten===0&&sharpen===0&&mode==='original')return;
   let scanBackground=null;
   if(autoScanMode){
     const bgW=slotClamp(Math.ceil(w/18),24,160),bgH=slotClamp(Math.ceil(h/18),24,220);
@@ -4167,6 +4206,24 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
     if(mode==='bw'){const v=lum>=threshold?255:0;r=g=b=v}
     data[i]=slotClamp(r,0,255);data[i+1]=slotClamp(g,0,255);data[i+2]=slotClamp(b,0,255);
   }
+  // Unsharp-mask style sharpening is applied after tone and scan adjustments.
+  // The control remains subtle at the low end and avoids changing alpha.
+  if(sharpen>0){
+    const sourceData=new Uint8ClampedArray(data);
+    const amount=sharpen*1.35;
+    for(let y=0;y<h;y++){
+      const yUp=Math.max(0,y-1),yDown=Math.min(h-1,y+1);
+      for(let x=0;x<w;x++){
+        const xLeft=Math.max(0,x-1),xRight=Math.min(w-1,x+1);
+        const i=(y*w+x)*4,il=(y*w+xLeft)*4,ir=(y*w+xRight)*4,it=(yUp*w+x)*4,ib=(yDown*w+x)*4;
+        for(let c=0;c<3;c++){
+          const center=sourceData[i+c];
+          const blurred=(center*4+sourceData[il+c]+sourceData[ir+c]+sourceData[it+c]+sourceData[ib+c])/8;
+          data[i+c]=slotClamp(center+(center-blurred)*amount,0,255);
+        }
+      }
+    }
+  }
   ctx.putImageData(image,0,0);
 }
 
@@ -4191,6 +4248,8 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   originalEditCrop = Object.assign({}, editCrop);
   editCropMode = 'free';
   editCropBox = null;
+  editCropPending = false;
+  editCropApplying = false;
   originalEditCropBox = null;
   originalEditCropMode = editCropMode;
   editViewZoom = 1;
@@ -4208,6 +4267,10 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   document.getElementById('editModalTitle').textContent = 'Edit Image';
   // Always open with a ready-to-use crop frame; no draw-to-create step is needed.
   editToolMode = 'crop';
+  editCropPending = false;
+  editCropApplying = false;
+  const cropApplyButton = document.getElementById('applyEditCropBtn');
+  if (cropApplyButton) cropApplyButton.disabled = false;
   editNaturalWidth = 0;
   editNaturalHeight = 0;
   updateEditRatioLabel();
@@ -4219,7 +4282,7 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   modal.setAttribute('aria-hidden', 'false');
   setEditToolMode(editToolMode);
   syncEditInputs();
-  syncEditNextLayerButton();
+  syncEditLayerPager();
   const editPreviewFocusTarget = document.getElementById('editPreview');
   if (editPreviewFocusTarget) {
     editPreviewFocusTarget.tabIndex = -1;
@@ -4262,15 +4325,25 @@ function commitEditRaster(canvas, message, options = {}) {
   editCrop.rotation = 0;
   editCrop.flipH = false;
   editCrop.flipV = false;
-  if (options.resetCropBox) editCropBox = null;
+  if (options.resetCropBox) {
+    editCropBox = null;
+    editCropPending = false;
+  }
   setEditSource(dataUrl, () => {
     syncEditToolControls();
     updateEditPreview();
     if (options.fullFrameAfterLoad) {
       const size = getEditStageSize();
       editCropBox = { x: 0, y: 0, w: size.width, h: size.height };
+      editCropPending = true;
       updateEditCropBoxUI();
       updateEditPreview();
+    }
+    if (options.exitCropMode) {
+      editCropBox = null;
+      editCropPending = false;
+      editCropApplying = false;
+      setEditToolMode('none');
     }
     if (message && typeof showToast === 'function') showToast(message);
   });
@@ -4303,9 +4376,12 @@ function applyEditRotation() {
 }
 
 function applyEditCrop() {
-  editForceContain = false;
+  if (editCropApplying || !editCropPending || !editCropBox) return;
   const image = document.getElementById('editPreviewImg');
-  if (!editCropBox || !image?.complete || !image.naturalWidth) return;
+  if (!image?.complete || !image.naturalWidth) return;
+  editCropApplying = true;
+  const applyButton = document.getElementById('applyEditCropBtn');
+  if (applyButton) applyButton.disabled = true;
   try {
     const { width: stageW, height: stageH } = getEditStageSize();
     const stageCanvas = renderEditStageCanvas(false);
@@ -4324,8 +4400,16 @@ function applyEditCrop() {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
-    commitEditRaster(output, 'Crop applied', { resetCropBox: true, fullFrameAfterLoad: true });
+    // The crop is committed to the editor's working source exactly once.
+    // Exit Crop and clear the pending selection so Done/Next cannot crop it again.
+    editCropPending = false;
+    editCropBox = null;
+    editInteraction = null;
+    commitEditRaster(output, 'Crop applied', { resetCropBox: true, exitCropMode: true });
   } catch (error) {
+    editCropApplying = false;
+    editCropPending = true;
+    if (applyButton) applyButton.disabled = false;
     console.error(error);
     if (typeof showToast === 'function') showToast(error.message || 'Could not apply crop.');
   }
@@ -4345,7 +4429,7 @@ function saveEditModalChanges() {
     const stageCanvas = renderEditStageCanvas();
     let resultCanvas = stageCanvas;
     let cropModeForSave = 'free';
-    if (editCropBox && stageW > 0 && stageH > 0) {
+    if (editCropPending && editCropBox && stageW > 0 && stageH > 0) {
       const sx = Math.max(0, Math.min(stageCanvas.width - 1, (editCropBox.x / stageW) * stageCanvas.width));
       const sy = Math.max(0, Math.min(stageCanvas.height - 1, (editCropBox.y / stageH) * stageCanvas.height));
       const sw = Math.max(1, Math.min(stageCanvas.width - sx, (editCropBox.w / stageW) * stageCanvas.width));
@@ -4373,6 +4457,9 @@ function saveEditModalChanges() {
     else delete slot.crop.fit;
     delete slot.adjustedSrc;
     slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
+    editCropPending = false;
+    editCropBox = null;
+    editInteraction = null;
     selectedLayerTarget = { pageId: page.id, slotIndex: editState.slotIndex, imageId: slot.imageId };
     lastEditedSlotTarget = { ...selectedLayerTarget };
     return true;
@@ -4383,38 +4470,56 @@ function saveEditModalChanges() {
   }
 }
 
-function getNextEditableLayerTarget() {
-  const page = state.pages.find(p => p.id === editState.pageId);
-  if (!page) return null;
-  const cap = layoutCapacity(page.layout);
-  for (let index = editState.slotIndex + 1; index < cap; index++) {
-    if (page.slots[index]?.imageId) return { pageId: page.id, slotIndex: index };
-  }
-  return null;
+function getEditableLayerTargets(pageId = editState.pageId) {
+  const page = state.pages.find(p => p.id === pageId);
+  if (!page) return [];
+  // Navigate the same ordered set shown in the current page's layer list,
+  // skipping empty slots while retaining the original slot indices.
+  return page.slots
+    .map((slot, slotIndex) => slot?.imageId ? { pageId: page.id, slotIndex, imageId: slot.imageId } : null)
+    .filter(Boolean);
 }
 
-function syncEditNextLayerButton() {
-  const button = document.getElementById('editNextLayerBtn');
-  if (!button) return;
-  const next = getNextEditableLayerTarget();
-  button.disabled = !next || (editToolMode === 'perspective' && editPerspectiveMode);
-  button.title = editToolMode === 'perspective' && editPerspectiveMode
-    ? 'Apply Perspective before moving to the next layer'
-    : next ? 'Save this image and edit the next layer' : 'No more image layers on this page';
+function getEditLayerPagerState() {
+  const targets = getEditableLayerTargets();
+  const currentIndex = targets.findIndex(target => target.slotIndex === editState.slotIndex);
+  return { targets, currentIndex, total: targets.length };
 }
 
-function editNextLayer() {
+function syncEditLayerPager() {
+  const previous = document.getElementById('editPreviousLayerBtn');
+  const next = document.getElementById('editNextLayerBtn');
+  const count = document.getElementById('editLayerPagerCount');
+  if (!previous || !next || !count) return;
+  const { currentIndex, total } = getEditLayerPagerState();
+  const hasCurrent = currentIndex >= 0;
+  const perspectiveNeedsApply = editToolMode === 'perspective' && editPerspectiveMode;
+  count.textContent = hasCurrent && total ? `${currentIndex + 1} / ${total}` : `0 / ${total}`;
+  previous.disabled = !hasCurrent || currentIndex <= 0 || perspectiveNeedsApply;
+  next.disabled = !hasCurrent || currentIndex < 0 || currentIndex >= total - 1 || perspectiveNeedsApply;
+  previous.title = perspectiveNeedsApply
+    ? 'Apply Perspective before changing layers'
+    : currentIndex > 0 ? 'Save and open previous image layer' : 'This is the first image layer';
+  next.title = perspectiveNeedsApply
+    ? 'Apply Perspective before changing layers'
+    : currentIndex >= 0 && currentIndex < total - 1 ? 'Save and open next image layer' : 'This is the last image layer';
+}
+
+function editNavigateLayer(direction) {
   if (!editState.pageId) return;
   if (editToolMode === 'perspective' && editPerspectiveMode) {
-    showToast('Apply Perspective before moving to the next layer.');
+    showToast('Apply Perspective before changing layers.');
     return;
   }
-  const next = getNextEditableLayerTarget();
-  if (!next) return;
+  const { targets, currentIndex } = getEditLayerPagerState();
+  const targetIndex = currentIndex + (Number(direction) < 0 ? -1 : 1);
+  const target = targets[targetIndex];
+  if (!target) return;
+  // Commit the current layer before loading another so no pending edit is lost.
   if (!saveEditModalChanges()) return;
   renderPagesList();
   renderCanvas();
-  openEditModal(next.pageId, next.slotIndex, 'crop');
+  openEditModal(target.pageId, target.slotIndex, 'crop');
 }
 
 function closeEditModal(save) {
@@ -4430,6 +4535,9 @@ function closeEditModal(save) {
   editPerspectivePoints = null;
   editForceContain = false;
   originalEditForceContain = false;
+  editCropPending = false;
+  editCropApplying = false;
+  editCropBox = null;
   document.getElementById('editPreview')?.classList.remove('perspective-mode', 'crop-tool-active');
   editToolMode = 'crop';
   if (save) renderAll();
@@ -4495,10 +4603,13 @@ function setEditToolMode(mode) {
     preview.classList.toggle('perspective-mode', mode === 'perspective' && editPerspectiveMode);
   }
   if (mode === 'crop' && !editCropBox && editNaturalWidth && editNaturalHeight) initializeEditCropBox();
+  if (mode === 'crop' && editCropBox && !editCropPending) editCropPending = true;
+  const applyCropButton = document.getElementById('applyEditCropBtn');
+  if (applyCropButton) applyCropButton.disabled = editCropApplying || !editCropPending;
   if (mode === 'crop') clampEditImageToCrop();
   updateEditPerspectiveUI();
   syncEditToolControls();
-  syncEditNextLayerButton();
+  syncEditLayerPager();
   updateEditPreview();
 }
 
@@ -4573,6 +4684,7 @@ function cancelEditCrop() {
   // prevents Done from applying a selection the user explicitly cancelled.
   editInteraction = null;
   editCropBox = null;
+  editCropPending = false;
   setEditToolMode('none');
 }
 
@@ -4774,7 +4886,7 @@ function updateEditPerspectiveUI() {
   preview.classList.toggle('perspective-mode', !!editPerspectiveMode);
   if (apply) apply.hidden = !editPerspectiveMode;
   if (close) close.hidden = !editPerspectiveMode;
-  syncEditNextLayerButton();
+  syncEditLayerPager();
   if (select) select.value = String(editPerspectiveCount);
   const { width, height } = getEditStageSize();
   const points = editPerspectivePoints || [];
@@ -4935,8 +5047,8 @@ async function applyEditPerspective() {
     editPerspectivePoints = null;
     editInteraction = null;
     editForceContain = true;
-    setEditToolMode('crop');
-    commitEditRaster(output, 'Perspective applied', { resetCropBox: true });
+    setEditToolMode('none');
+    commitEditRaster(output, 'Perspective applied', { resetCropBox: true, exitCropMode: true });
   } catch (error) {
     console.error(error);
     if (typeof showToast === 'function') showToast(error.message || 'Perspective correction failed. Adjust the points and try again.');
