@@ -2224,7 +2224,7 @@ details > summary:hover { color: var(--text-main); }
           <div class="slot-adjust-footer">
             <div class="slot-adjust-apply-all-wrap">
               <label class="slot-adjust-apply-all" for="slotAdjustApplyAll">
-                <input type="checkbox" id="slotAdjustApplyAll">
+                <input type="checkbox" id="slotAdjustApplyAll" checked>
                 <span>Apply to all</span>
               </label>
               <button type="button" class="slot-adjust-help" data-tooltip="When enabled, every adjustment preset and slider change is applied to all image layers on this page, not just the selected layer." title="When enabled, every adjustment preset and slider change is applied to all image layers on this page, not just the selected layer." aria-label="Help: Apply to all applies every adjustment change to all image layers on this page">
@@ -2564,7 +2564,7 @@ details > summary:hover { color: var(--text-main); }
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span><span>Undo the last workspace action.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd></span><span>Export the current document.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>P</kbd></span><span>Print the document.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close Edit Image or dismiss the open dialog.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Save edits and close Edit Image (same as Done). Closes the shortcut helper or other open dialogs when they are active.</span></div>
         </section>
         <p class="shortcuts-footnote">Letter shortcuts are ignored while typing in a text field or using a selector.</p>
       </div>
@@ -2712,7 +2712,7 @@ details > summary:hover { color: var(--text-main); }
         <button type="button" class="icon-btn reset-footer-btn" onclick="resetEditAll()" title="Reset all edits" aria-label="Reset all edits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
-        <button type="button" class="btn btn-primary btn-done" onclick="closeEditModal(true)" title="Save edits and close">
+        <button type="button" class="btn btn-primary btn-done" onclick="closeEditModal(true)" title="Save edits and close (Esc)" aria-keyshortcuts="Escape">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Done
         </button>
       </div>
@@ -4269,9 +4269,12 @@ function openSlotAdjustments(pageId = null, slotIndex = null) {
   const page = state.pages.find(p => p.id === target.pageId);
   const slot = page?.slots[target.slotIndex];
   if (!slot?.imageId) { showToast('Select an image first'); return; }
+  // Apply to all is enabled by default. Keep the user's manual on/off choice
+  // when opening another layer or page instead of silently resetting it.
   const applyAllCheckbox = document.getElementById('slotAdjustApplyAll');
-  if (!slotAdjustmentTarget || slotAdjustmentTarget.pageId !== target.pageId) {
-    if (applyAllCheckbox) applyAllCheckbox.checked = false;
+  if (applyAllCheckbox && applyAllCheckbox.dataset.initialized !== 'true') {
+    applyAllCheckbox.checked = true;
+    applyAllCheckbox.dataset.initialized = 'true';
   }
   slotAdjustmentTarget = target;
   selectedLayerTarget = {pageId:target.pageId, slotIndex:target.slotIndex, imageId:slot.imageId};
@@ -6175,7 +6178,7 @@ function setupKeyboard() {
     if (e.key === 'Escape') {
       const shortcutsOpen = document.getElementById('shortcutsModal')?.classList.contains('open');
       if (shortcutsOpen) closeShortcutsModal();
-      else if (editModalOpen) closeEditModal(false);
+      else if (editModalOpen) closeEditModal(true);
       else closeModal(false);
       return;
     }
