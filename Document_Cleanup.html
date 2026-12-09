@@ -916,6 +916,7 @@ const PAPER_SIZES={a4:[210,297],letter:[215.9,279.4],legal:[215.9,330.2]};
 const DEFAULT_PAGE_MARGIN_MM=3; // Shared default for the page margin and printer safe-zone guide.
 const state={pages:[],selected:0,zoom:1,rotateMode:false,rotateDraft:0,transformMode:false,cropMode:false,perspectiveMode:false,perspectivePoints:null,perspectiveDrag:-1,perspectiveCount:4,cropAspect:'free',cropStart:null,cropRect:null,cropDrag:null,cropImage:{x:0,y:0,scale:1},alignX:'center',alignY:'center',theme:'dark',settings:{settingsVersion:5,paperSize:'a4',orientation:'portrait',safeZone:true,fitMode:'fit',alignX:'center',alignY:'center',borderWidth:0,borderRadius:0,borderStyle:'solid',borderPosition:'inside',borderColor:'#9CA3AF',outputDpi:300}};
 let toastTimer=null;
+let isApplyingTool=false;
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 function activePage(){return state.pages[state.selected]||null}
 function getPageTransform(page){const t=page?.transform||{};const mode=['scale','stretch','free'].includes(t.mode)?t.mode:'scale';return {mode,scale:clamp(Number(t.scale)||100,10,1000),width:clamp(Number(t.width)||100,10,1000),height:clamp(Number(t.height)||100,10,1000),offsetX:clamp(Number(t.offsetX)||0,-10000,10000),offsetY:clamp(Number(t.offsetY)||0,-10000,10000)}}
@@ -1149,7 +1150,8 @@ function updateToolOptionsBar(){
   $('toolApplyBtn').textContent=crop?'Apply Crop':perspective?`Apply ${state.perspectiveCount}-Point`:transform?'Apply Transform':'Apply';$('toolApplyBtn').title='Apply changes (Enter)';
   $('toolApplyBtn').hidden=rotate;
   $('toolOptionsActionDivider').hidden=rotate;
-  $('toolApplyBtn').disabled=crop?!(state.cropRect&&state.cropRect.w>.005&&state.cropRect.h>.005):perspective?!state.perspectivePoints:false;
+  $('toolApplyBtn').disabled=isApplyingTool||(crop?!(state.cropRect&&state.cropRect.w>.005&&state.cropRect.h>.005):perspective?!state.perspectivePoints:false);
+  $('toolCancelBtn').disabled=isApplyingTool;
   $('toolCancelBtn').textContent=rotate?'Done':'Cancel';
   $('toolCancelBtn').title=rotate?'Finish rotation (Enter)':'Cancel active tool';
   // Showing the toolbar now reserves a real footer row below the scrollable canvas.
@@ -1394,6 +1396,7 @@ $('cropOverlay').addEventListener('pointerup',endPointerEdit);
 $('cropOverlay').addEventListener('pointercancel',endPointerEdit);
 $('cropOverlay').addEventListener('lostpointercapture',endPointerEdit);
 async function applyCrop(){
+  if(isApplyingTool)return;
   const page=activePage(),rect=state.cropRect;
   if(!page||!rect||rect.w<=.005||rect.h<=.005){toast('Select a crop area first.');return}
   const sourceW=page.img.naturalWidth,sourceH=page.img.naturalHeight;
@@ -1405,14 +1408,20 @@ async function applyCrop(){
   const bottom=clamp(Math.round((((rect.y+rect.h)-image.y)/scale)*sourceH),top+1,sourceH);
   const width=right-left,height=bottom-top;
   if(width<4||height<4){toast('Select a larger crop area.');return}
+  isApplyingTool=true;
+  $('toolApplyBtn').textContent='Applying…';
+  updateToolOptionsBar();
   try{
+    await waitForPaint();
     snapshot(page);
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(page.img,left,top,width,height,0,0,width,height);
     page.dataUrl=canvas.toDataURL('image/png');page.img=await loadImage(page.dataUrl);
+    isApplyingTool=false;
     clearCrop();renderAll();toast('Crop applied');
   }catch(err){console.error(err);toast('Crop could not be applied. Try a larger selection.')}
+  finally{isApplyingTool=false;updateToolOptionsBar()}
 }
 function solveLinearSystem(A,b){
   const n=b.length,m=A.map((row,i)=>[...row,b[i]]);
@@ -1514,13 +1523,19 @@ function transformEightPoint(src,source){
   return output;
 }
 async function applyPerspective(){
+  if(isApplyingTool)return;
   const p=activePage(),points=state.perspectivePoints;if(!p||!points)return;
   const src=points.map(q=>({x:q.x*p.img.naturalWidth,y:q.y*p.img.naturalHeight}));
+  isApplyingTool=true;
+  $('toolApplyBtn').textContent='Applying…';
+  updateToolOptionsBar();
   try{
+    await waitForPaint();
     const source=document.createElement('canvas');source.width=p.img.naturalWidth;source.height=p.img.naturalHeight;
     source.getContext('2d',{willReadFrequently:true}).drawImage(p.img,0,0);
     const output=points.length===8?transformEightPoint(src,source):points.length===6?transformSixPoint(src,source):transformFourPoint(src,source);
     snapshot(p);p.dataUrl=output.toDataURL('image/png');p.img=await loadImage(p.dataUrl);
+    isApplyingTool=false;
     clearCrop();renderAll();toast(points.length===8?'8-point perspective corrected':points.length===6?'6-point fold correction applied':'4-point perspective corrected');
     const editBtn=$('editToggleBtn');
     if(editBtn){
@@ -1529,6 +1544,7 @@ async function applyPerspective(){
       editBtn.classList.add('prompt-glow');
     }
   }catch(err){console.error(err);toast(err.message||'Perspective correction failed. Adjust the points and try again.');}
+  finally{isApplyingTool=false;updateToolOptionsBar()}
 }
 function normalizeRotateAngle(value){
   const n=Number(value);
@@ -1959,40 +1975,20 @@ function initScrubInputs(){
 }
 function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
 function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('shortcutsHelpBtn')?.focus()}
-function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))commitRotateAngle(n);else{state.rotateDraft=0;e.target.value='0';renderPreview()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('themeToggle').onclick=toggleTheme;$('printBtn').onclick=printAll;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;
- document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let checkpoint=false;const input=$(k);input.addEventListener('input',e=>{const p=activePage();if(!p||e.target.value==='')return;if(!checkpoint){snapshot(p);checkpoint=true}updateAdjustment(k,e.target.value)});input.addEventListener('change',e=>{if(e.target.value!==''){const min=Number(input.min),max=Number(input.max),v=clamp(Number(e.target.value),min,max);input.value=String(v);updateAdjustment(k,v)}checkpoint=false});input.addEventListener('blur',()=>{checkpoint=false})});$('resetCleanupBtn')?.addEventListener('click',resetCleanup);document.querySelectorAll('[data-reset-adjust]').forEach(b=>b.addEventListener('click',()=>resetAdjustment(b.dataset.resetAdjust)));
- ['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','borderColor','outputDpi'].forEach(id=>{$(id).addEventListener('change',()=>{updateSettingsFromControls()});$(id).addEventListener('input',()=>{if(['borderWidth','borderRadius'].includes(id))updateSettingsFromControls()})});$('borderHex').addEventListener('change',()=>{const v=$('borderHex').value.trim();if(/^#[0-9a-f]{6}$/i.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}else $('borderHex').value=state.settings.borderColor.toUpperCase()});$('borderColorPicker').addEventListener('input',()=>{$('borderColor').value=$('borderColorPicker').value;$('borderHex').value=$('borderColorPicker').value.toUpperCase();updateSettingsFromControls()});$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;document.addEventListener('pointerdown',e=>{if(!e.target.closest('.border-controls')&&!e.target.closest('#borderPopover'))closeBorderPopover()});window.addEventListener('resize',positionBorderPopover);window.addEventListener('scroll',positionBorderPopover,true);['borderWidth','borderRadius'].forEach(id=>{const input=$(id);input.addEventListener('keydown',e=>{if(!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const min=input.min===''?-Infinity:Number(input.min),max=input.max===''?Infinity:Number(input.max),current=Number(input.value)||0,next=clamp(current+(e.key==='ArrowUp'?10:-10),min,max);input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))})});$('resetBorderBtn').onclick=resetBorderSettings;document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>{setAlignment('x',b.dataset.alignX);syncControls()});document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>{setAlignment('y',b.dataset.alignY);syncControls()});$('modalCancel').onclick=()=>$('confirmModal').classList.remove('open');$('closeEditorBtn').onclick=closeEditor;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('editToggleBtn').addEventListener('animationend',e=>{if(e.animationName==='edit-prompt-glow')e.currentTarget.classList.remove('prompt-glow')});$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').onchange=e=>setTransformMode(e.target.value);$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformScale(e.target.value)});$('transformWidthInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformDimension('width',e.target.value)});$('transformHeightInput').addEventListener('change',e=>{e.target.value=String(clamp(Number(e.target.value)||100,10,1000));setTransformDimension('height',e.target.value)});document.querySelectorAll('[data-transform-step]').forEach(b=>b.onclick=()=>stepTransformDimension(b.dataset.transformStep,Number(b.dataset.step)||0));$('resetTransformBtn').onclick=resetPageTransform;const documentLayer=$('documentWrap');documentLayer.addEventListener('pointerdown',beginTransformMoveDrag);documentLayer.addEventListener('pointermove',moveTransformMoveDrag);documentLayer.addEventListener('pointerup',endTransformMoveDrag);documentLayer.addEventListener('pointercancel',endTransformMoveDrag);const transformLayer=$('transformResizeOverlay');transformLayer.addEventListener('pointerdown',beginTransformHandleDrag);transformLayer.addEventListener('pointermove',moveTransformHandleDrag);transformLayer.addEventListener('pointerup',endTransformHandleDrag);transformLayer.addEventListener('pointercancel',endTransformHandleDrag);document.addEventListener('pointerdown',e=>{if($('editorModal').classList.contains('open')&&!e.target.closest('#editMenuAnchor'))closeEditor()});window.addEventListener('resize',()=>{fitPaper();renderPreview()});document.querySelectorAll('details[id]').forEach(d=>{const key='document_cleanup_'+d.id;try{const savedOpenState=localStorage.getItem(key);if(savedOpenState==='true')d.open=true;else if(savedOpenState==='false')d.open=false;/* No saved choice: retain the markup default (the Edit accordions start collapsed). */}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem(key,String(d.open))}catch(e){}})});document.addEventListener('keydown',e=>{
-  const tag=(e.target.tagName||'').toLowerCase();
-  const type=(e.target.type||'').toLowerCase();
-  const isTextEntry=e.target.isContentEditable||tag==='textarea'||(tag==='input'&&!['range','checkbox','color','file','button','submit'].includes(type));
-  const isFormControl=['input','textarea','select'].includes(tag)||e.target.isContentEditable;
-  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
-  const editorOpen=$('editorModal').classList.contains('open');
-  const pageRow=e.target.closest?.('.page-item');
-  const pageOrderContext=!!pageRow||e.target===document.body||!!e.target.closest?.('.workspace-canvas');
-
-  // H toggles the shortcuts dialog even while its close button has focus.
-  if(!isTextEntry&&tag!=='select'&&!mod&&!e.altKey&&!e.repeat&&key==='h'){
-    e.preventDefault();
-    if($('shortcutsModal').classList.contains('open'))closeShortcutsModal();else openShortcutsModal();
-    return;
-  }
-
-  if($('shortcutsModal').classList.contains('open')){if(e.key==='Escape'){e.preventDefault();closeShortcutsModal();return}if(e.key==='Tab'){e.preventDefault();$('closeShortcutsBtn').focus()}return}
-
-  if(mod&&key==='s'){e.preventDefault();exportFile();return}
-  if(mod&&key==='z'&&!isTextEntry){e.preventDefault();undo();return}
-  if(mod&&key==='y'&&!isTextEntry){e.preventDefault();redoAction();return}
-
+function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))commitRotateAngle(n);else{state.rotateDraft=0;e.target.value='0';renderPreview()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=printAll;$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>$(id).addEventListener('input',updateSettingsFromControls));$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
   if(e.key==='Escape'){
-    if(state.transformMode){e.preventDefault();cancelTransform();return}
-    if(editorOpen){e.preventDefault();closeEditor();return}
-    if(state.cropMode||state.perspectiveMode||state.rotateMode||state.transformMode){e.preventDefault();if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)cancelRotate();else cancelTransform();return}
+    if(shortcutsOpen){closeShortcutsModal();return}
+    if(!$('borderPopover').hidden){closeBorderPopover();return}
+    if(editorOpen){closeEditor();return}
+    if(state.transformMode){cancelTransform();return}
+    if(state.cropMode||state.perspectiveMode){clearCrop();renderPreview();return}
+    if(state.rotateMode){cancelRotate();return}
   }
-
+  if(mod&&key==='s'){e.preventDefault();exportFile();return}
   // Enter commits the active document operation. Filter adjustments are live in
   // the editor preview, so Enter is the same as choosing Done.
   if(e.key==='Enter'&&!mod&&!e.altKey&&!e.shiftKey&&!e.repeat&&e.target.id!=='toolCancelBtn'){
+    if(isApplyingTool){e.preventDefault();return}
     if(state.cropMode){e.preventDefault();const cropSelect=$('cropAspectSelect');if(cropSelect.value!==state.cropAspect)cropSelect.dispatchEvent(new Event('change',{bubbles:true}));applyCrop();return}
     if(state.perspectiveMode){e.preventDefault();if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective();return}
     if(state.transformMode){e.preventDefault();commitTransformInputs();applyTransform();return}
@@ -2001,82 +1997,42 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
       e.preventDefault();closeEditor();toast('Edits applied');return;
     }
   }
-
-  // Tool shortcuts must work even when a toolbar button still has keyboard focus.
-  // Keep typing controls exempt so letters entered into fields are never intercepted.
-  if(!isTextEntry&&tag!=='select'&&!mod&&!e.altKey&&!e.repeat){
-    if(key==='r'){e.preventDefault();beginRotate();return}
-    if(key==='c'){e.preventDefault();beginCrop();return}
-    if(key==='g'&&!editorOpen){e.preventDefault();beginPerspective();return}
-    if(key==='t'&&!editorOpen){e.preventDefault();beginTransform();return}
-    // Duplicate is deliberately handled before the form/button focus guard,
-    // because page rows and toolbar actions can leave a button focused.
-    if(key==='d'&&!editorOpen&&!state.cropMode&&!state.perspectiveMode&&!state.rotateMode&&!state.transformMode){e.preventDefault();duplicatePage();return}
-  }
-
-  if(isFormControl||tag==='button'||tag==='a')return;
-  if(!mod&&!e.altKey&&!e.repeat&&key==='e'){e.preventDefault();if(editorOpen)closeEditor();else openEditor();return}
-  if(!isFormControl&&tag!=='button'&&tag!=='a'&&!mod&&!e.altKey&&!e.repeat&&e.key==='Delete'){e.preventDefault();deletePage(pageRow?Number(pageRow.dataset.index):state.selected);return}
-  if(!mod&&!e.altKey&&!editorOpen&&!state.cropMode&&!state.perspectiveMode&&!state.transformMode&&!state.rotateMode&&state.pages.length>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
-    e.preventDefault();
-    const next=clamp(state.selected+(e.key==='ArrowLeft'?-1:1),0,state.pages.length-1);
-    if(next!==state.selected){state.selected=next;renderAll();focusSelectedPageRow()}
-    return;
-  }
-  if(!mod&&!e.altKey&&pageOrderContext&&state.pages.length&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!editorOpen&&!state.cropMode&&!state.perspectiveMode&&!state.transformMode){e.preventDefault();movePage(e.key==='ArrowUp'?-1:1);return}
-});updatePaper();clearCrop();renderAll()}
+  if(['input','select','textarea'].includes(tag))return;
+  if(!mod&&!e.altKey&&key==='h'&&!e.repeat){e.preventDefault();shortcutsOpen?closeShortcutsModal():openShortcutsModal();return}
+  if(shortcutsOpen)return;
+  if(mod&&key==='z'&&!e.shiftKey){e.preventDefault();undo()}
+  else if(mod&&(key==='y'||(key==='z'&&e.shiftKey))){e.preventDefault();redoAction()}
+  else if(!mod&&!e.altKey&&e.key==='Delete'&&!e.repeat){if(state.pages.length){e.preventDefault();deletePage()}}
+  else if(!mod&&!e.altKey&&key==='d'&&!e.repeat){e.preventDefault();duplicatePage()}
+  else if(!mod&&!e.altKey&&key==='t'&&!e.repeat){e.preventDefault();beginTransform()}
+  else if(!mod&&!e.altKey&&key==='e'&&!e.repeat){e.preventDefault();editorOpen?closeEditor():openEditor()}
+  else if(!mod&&!e.altKey&&key==='r'&&!e.repeat){e.preventDefault();beginRotate()}
+  else if(!mod&&!e.altKey&&key==='c'&&!e.repeat){e.preventDefault();beginCrop()}
+  else if(!mod&&!e.altKey&&key==='g'&&!e.repeat){e.preventDefault();beginPerspective()}
+  else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowLeft'){e.preventDefault();closeTransformMenu();state.selected=(state.selected-1+state.pages.length)%state.pages.length;clearCrop();renderAll();focusSelectedPageRow()}
+  else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowRight'){e.preventDefault();closeTransformMenu();state.selected=(state.selected+1)%state.pages.length;clearCrop();renderAll();focusSelectedPageRow()}
+  else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowUp'){e.preventDefault();movePage(-1)}
+  else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowDown'){e.preventDefault();movePage(1)}
+});document.addEventListener('pointerdown',e=>{if(!$('borderPopover').hidden&&!e.target.closest?.('#borderPopover')&&!e.target.closest?.('#borderPopoverTrigger'))closeBorderPopover();if($('editorModal').classList.contains('open')&&!e.target.closest?.('#editMenuAnchor')&&!e.target.closest?.('.thumb-edit-overlay'))closeEditor()});window.addEventListener('resize',()=>{fitPaper();positionBorderPopover()});document.body.dataset.theme=state.theme;renderAll();initStartupLoader();}
+function initStartupLoader(){
+  const overlay=$('loadingOverlay'),fill=$('loadingBarFill'),label=$('loadingText');
+  if(!overlay)return;
+  const finish=()=>{
+    if(fill)fill.style.width='100%';
+    if(label)label.textContent='Workspace ready';
+    setTimeout(()=>overlay.classList.add('hidden'),180);
+  };
+  let progress=18;
+  if(fill)fill.style.width='18%';
+  const timer=setInterval(()=>{
+    progress=Math.min(88,progress+22);
+    if(fill)fill.style.width=`${progress}%`;
+    if(progress>=88)clearInterval(timer);
+  },90);
+  if(document.readyState==='complete'){clearInterval(timer);finish()}
+  else window.addEventListener('load',()=>{clearInterval(timer);finish()},{once:true});
+}
 init();
 </script>
-
-<script>
-(() => {
-    const overlay = document.getElementById('loadingOverlay');
-    const fill = document.getElementById('loadingBarFill');
-    const label = document.getElementById('loadingText');
-    if (!overlay || !fill || !label) return;
-
-    const startedAt = performance.now();
-    const minimumVisibleMs = 1200;
-    let progress = 0;
-    let creepTimer = null;
-    let finished = false;
-
-    const paint = (value) => {
-        progress = Math.max(0, Math.min(100, value));
-        fill.style.width = progress.toFixed(1) + '%';
-    };
-
-    // Match Mug Printing's progress behavior: keep moving, but don't show
-    // completion until the browser has finished loading the workspace.
-    creepTimer = window.setInterval(() => {
-        if (finished || progress >= 90) return;
-        const remaining = 90 - progress;
-        paint(progress + Math.max(0.4, remaining * 0.07));
-    }, 100);
-
-    const finishLoading = () => {
-        if (finished) return;
-        finished = true;
-        if (creepTimer !== null) window.clearInterval(creepTimer);
-        label.textContent = 'Workspace ready';
-        paint(100);
-
-        const elapsed = performance.now() - startedAt;
-        const remainingVisible = Math.max(0, minimumVisibleMs - elapsed);
-        window.setTimeout(() => {
-            overlay.classList.add('hidden');
-            // Remove the overlay after its fade to leave no invisible layer.
-            window.setTimeout(() => overlay.remove(), 600);
-        }, remainingVisible + 280);
-    };
-
-    if (document.readyState === 'complete') {
-        window.requestAnimationFrame(finishLoading);
-    } else {
-        window.addEventListener('load', finishLoading, { once: true });
-    }
-})();
-</script>
-
 </body>
 </html>
