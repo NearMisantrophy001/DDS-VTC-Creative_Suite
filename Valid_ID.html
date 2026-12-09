@@ -2544,7 +2544,7 @@ details > summary:hover { color: var(--text-main); }
         </section>
         <section class="shortcuts-panel" id="shortcutPanelEditing" role="tabpanel" aria-labelledby="shortcutTabEditing" data-shortcut-panel="editing" hidden>
           <div class="shortcuts-panel-head"><h3>Image editing</h3><p>Open the image editor and switch between its tools.</p></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page, starting in Perspective.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment for the selected layer.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate and rotate the image 90° clockwise.</span></div>
@@ -4065,7 +4065,7 @@ function setValidIdFlow(flow) {
    ========================================================= */
 let editState = { pageId: null, slotIndex: null };
 let editLaunchMode = 'edit'; // Tracks whether the full-screen editor was opened from Edit or Crop.
-let editToolMode = 'crop';
+let editToolMode = 'perspective';
 let lastEditedSlotTarget = null;
 let selectedLayerTarget = null;
 let editCrop = Object.assign({}, CROP_DEFAULTS);
@@ -4590,8 +4590,8 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   if (perspectiveCountSelect) perspectiveCountSelect.value = '4';
   document.getElementById('editCropMode').value = editCropMode;
   document.getElementById('editModalTitle').textContent = 'Edit Image';
-  // Always open with a ready-to-use crop frame; no draw-to-create step is needed.
-  editToolMode = 'crop';
+  // Open the editor in Perspective by default; Crop remains available from the sidebar.
+  editToolMode = 'perspective';
   editCropPending = false;
   editCropApplying = false;
   const cropApplyButton = document.getElementById('applyEditCropBtn');
@@ -4811,6 +4811,16 @@ function getEditLayerPagerState() {
   return { targets, currentIndex, total: targets.length };
 }
 
+function isEditPerspectiveDirty() {
+  if (!editPerspectiveMode || !Array.isArray(editPerspectivePoints)) return false;
+  const baseline = makeEditPerspectivePoints(editPerspectiveCount);
+  if (editPerspectivePoints.length !== baseline.length) return true;
+  return editPerspectivePoints.some((point, index) => {
+    const initial = baseline[index];
+    return !initial || Math.abs(point.x - initial.x) > 0.0005 || Math.abs(point.y - initial.y) > 0.0005;
+  });
+}
+
 function syncEditLayerPager() {
   const previous = document.getElementById('editPreviousLayerBtn');
   const next = document.getElementById('editNextLayerBtn');
@@ -4818,7 +4828,7 @@ function syncEditLayerPager() {
   if (!previous || !next || !count) return;
   const { currentIndex, total } = getEditLayerPagerState();
   const hasCurrent = currentIndex >= 0;
-  const perspectiveNeedsApply = editToolMode === 'perspective' && editPerspectiveMode;
+  const perspectiveNeedsApply = editToolMode === 'perspective' && isEditPerspectiveDirty();
   count.textContent = hasCurrent && total ? `${currentIndex + 1} / ${total}` : `0 / ${total}`;
   previous.disabled = !hasCurrent || currentIndex <= 0 || perspectiveNeedsApply;
   next.disabled = !hasCurrent || currentIndex < 0 || currentIndex >= total - 1 || perspectiveNeedsApply;
@@ -4832,7 +4842,7 @@ function syncEditLayerPager() {
 
 function editNavigateLayer(direction) {
   if (!editState.pageId) return;
-  if (editToolMode === 'perspective' && editPerspectiveMode) {
+  if (editToolMode === 'perspective' && isEditPerspectiveDirty()) {
     showToast('Apply Perspective before changing layers.');
     return;
   }
@@ -4864,7 +4874,7 @@ function closeEditModal(save) {
   editCropApplying = false;
   editCropBox = null;
   document.getElementById('editPreview')?.classList.remove('perspective-mode', 'crop-tool-active');
-  editToolMode = 'crop';
+  editToolMode = 'perspective';
   if (save) renderAll();
 }
 function sizeEditPreview() {
