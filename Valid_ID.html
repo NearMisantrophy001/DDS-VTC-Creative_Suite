@@ -1872,6 +1872,73 @@ details > summary:hover { color: var(--text-main); }
   .edit-modal-footer .edit-layer-pager-count { min-width: 42px; }
 }
 
+
+/* Keyboard shortcut helper: category sidebar with tabbed detail panels. */
+.shortcuts-modal {
+  width: min(780px, 96vw);
+  max-height: min(84vh, 780px);
+  padding: 22px;
+  overflow: hidden;
+}
+.shortcuts-head { padding-bottom: 15px; }
+.shortcuts-browser {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 18px;
+  min-height: 330px;
+  max-height: min(62vh, 560px);
+  padding-top: 16px;
+}
+.shortcuts-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 12px;
+  border-right: 1px solid var(--border);
+}
+.shortcuts-category {
+  width: 100%;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+  font-family: inherit;
+  font-size: .73rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.shortcuts-category svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.shortcuts-category:hover { background: var(--hover-bg); color: var(--text-main); }
+.shortcuts-category.active { background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.32); color: var(--primary-hover); }
+[data-theme="dark"] .shortcuts-category.active { color: #93B4FF; }
+.shortcuts-category:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.shortcuts-content { min-width: 0; overflow: auto; padding: 0 3px 3px 0; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+.shortcuts-panel { display: block; }
+.shortcuts-panel[hidden] { display: none !important; }
+.shortcuts-panel-head { padding: 1px 0 10px; margin-bottom: 2px; border-bottom: 1px solid var(--border); }
+.shortcuts-panel-head h3 { margin: 0; color: var(--text-main); font-size: .88rem; font-weight: 750; }
+.shortcuts-panel-head p { margin-top: 5px; color: var(--text-muted); font-size: .7rem; line-height: 1.45; }
+.shortcuts-panel .shortcut-row { grid-template-columns: minmax(130px, auto) minmax(0,1fr); gap: 14px; padding: 11px 0; font-size: .73rem; }
+.shortcuts-panel .shortcut-keys { font-size: .67rem; }
+.shortcut-note { margin-top: 12px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 7px; color: var(--text-muted); background: var(--bg-workspace); font-size: .69rem; line-height: 1.5; }
+.shortcut-note kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-panel); color: var(--text-main); font: 650 .63rem inherit; text-align: center; }
+.shortcuts-browser .shortcuts-footnote { margin: 13px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+@media (max-width: 620px) {
+  .shortcuts-modal { padding: 16px; }
+  .shortcuts-browser { grid-template-columns: minmax(0,1fr); gap: 12px; max-height: min(70vh, 640px); }
+  .shortcuts-sidebar { flex-direction: row; flex-wrap: wrap; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .shortcuts-category { width: auto; min-height: 34px; flex: 1 1 calc(50% - 5px); padding: 0 8px; font-size: .68rem; }
+  .shortcuts-content { max-height: 50vh; }
+  .shortcuts-panel .shortcut-row { grid-template-columns: minmax(112px, auto) minmax(0,1fr); gap: 10px; }
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -2324,37 +2391,57 @@ details > summary:hover { color: var(--text-main); }
       </div>
       <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
     </div>
-    <div class="shortcuts-groups">
-      <section class="shortcut-group">
-        <h3>Workspace</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>1</kbd>–<kbd>6</kbd></span><span>Change layout</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd></span><span>Zoom in</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>−</kbd></span><span>Zoom out</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit page to workspace</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
-      </section>
-      <section class="shortcut-group">
-        <h3>Editing</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment for the selected layer</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to the Crop tool in Edit Image</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to the Rotate tool in Edit Image</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to the Perspective tool in Edit Image</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop or Perspective, depending on the active tool</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page (when Edit Image is closed)</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Adjust numeric values by the shift increment</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Drag</kbd></span><span>Scrub numeric values faster</span></div>
-      </section>
-      <section class="shortcut-group">
-        <h3>History &amp; export</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span><span>Undo</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd></span><span>Export</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>P</kbd></span><span>Print</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close Edit or this dialog</span></div>
-      </section>
+    <div class="shortcuts-browser">
+      <nav class="shortcuts-sidebar" role="tablist" aria-label="Shortcut categories" aria-orientation="vertical">
+        <button type="button" class="shortcuts-category active" id="shortcutTabWorkspace" role="tab" aria-selected="true" aria-controls="shortcutPanelWorkspace" tabindex="0" data-shortcut-category="workspace" onclick="setShortcutsCategory('workspace')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Workspace</span>
+        </button>
+        <button type="button" class="shortcuts-category" id="shortcutTabEditing" role="tab" aria-selected="false" aria-controls="shortcutPanelEditing" tabindex="-1" data-shortcut-category="editing" onclick="setShortcutsCategory('editing')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="M13 6 18 11"/></svg><span>Image editing</span>
+        </button>
+        <button type="button" class="shortcuts-category" id="shortcutTabPages" role="tab" aria-selected="false" aria-controls="shortcutPanelPages" tabindex="-1" data-shortcut-category="pages" onclick="setShortcutsCategory('pages')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 7h5M8 11h5M8 15h3M17 7h3v14H7v-1"/></svg><span>Pages &amp; layers</span>
+        </button>
+        <button type="button" class="shortcuts-category" id="shortcutTabHistory" role="tab" aria-selected="false" aria-controls="shortcutPanelHistory" tabindex="-1" data-shortcut-category="history" onclick="setShortcutsCategory('history')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>History &amp; export</span>
+        </button>
+      </nav>
+      <div class="shortcuts-content">
+        <section class="shortcuts-panel active" id="shortcutPanelWorkspace" role="tabpanel" aria-labelledby="shortcutTabWorkspace" data-shortcut-panel="workspace">
+          <div class="shortcuts-panel-head"><h3>Workspace</h3><p>Navigate and control the main canvas.</p></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>1</kbd>–<kbd>6</kbd></span><span>Change the active page layout.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd></span><span>Zoom in on the canvas.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>−</kbd></span><span>Zoom out of the canvas.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit the page to the workspace.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Open or close this keyboard shortcut helper.</span></div>
+        </section>
+        <section class="shortcuts-panel" id="shortcutPanelEditing" role="tabpanel" aria-labelledby="shortcutTabEditing" data-shortcut-panel="editing" hidden>
+          <div class="shortcuts-panel-head"><h3>Image editing</h3><p>Open the image editor and switch between its tools.</p></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment for the selected layer.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate and rotate the image 90° clockwise.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to Perspective inside Edit Image.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop or Perspective when that tool is active.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused numeric values by the larger shift increment.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Drag</kbd></span><span>Scrub numeric values faster.</span></div>
+        </section>
+        <section class="shortcuts-panel" id="shortcutPanelPages" role="tabpanel" aria-labelledby="shortcutTabPages" data-shortcut-panel="pages" hidden>
+          <div class="shortcuts-panel-head"><h3>Pages &amp; layers</h3><p>Create pages and manage the active page and its image layers.</p></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a new page.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page when Edit Image is closed.</span></div>
+          <div class="shortcut-note">Inside Edit Image, <kbd>G</kbd> switches to Perspective instead. Layer navigation is available through the Previous and Next buttons in the editor footer.</div>
+        </section>
+        <section class="shortcuts-panel" id="shortcutPanelHistory" role="tabpanel" aria-labelledby="shortcutTabHistory" data-shortcut-panel="history" hidden>
+          <div class="shortcuts-panel-head"><h3>History &amp; export</h3><p>Undo changes, export your work, or close the current dialog.</p></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span><span>Undo the last workspace action.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd></span><span>Export the current document.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>P</kbd></span><span>Print the document.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close Edit Image or dismiss the open dialog.</span></div>
+        </section>
+        <p class="shortcuts-footnote">Letter shortcuts are ignored while typing in a text field or using a selector.</p>
+      </div>
     </div>
-    <p class="shortcuts-footnote">Letter shortcuts are disabled while typing in a text field or using a selector.</p>
   </section>
 </div>
 
@@ -5213,7 +5300,11 @@ function updateEditPreview() {
 
 function rotateEdit(deg) {
   const current = Number(editCrop.rotation) || 0;
-  setEditRotationAngle(current + Number(deg || 0));
+  const increment = Number(deg || 0);
+  // Rotate in 90-degree steps indefinitely; normalize instead of stopping at
+  // the numeric angle field's +/-360 display limit.
+  const next = ((current + increment) % 360 + 360) % 360;
+  setEditRotationAngle(next);
 }
 
 function rebuildEditTransformedSource(afterLoad) {
@@ -5776,7 +5867,45 @@ async function openLastEditedSlot(launchMode = 'edit') {
   }
 }
 
+function setShortcutsCategory(category) {
+  const valid = ['workspace', 'editing', 'pages', 'history'];
+  const active = valid.includes(category) ? category : 'workspace';
+  document.querySelectorAll('[data-shortcut-category]').forEach(tab => {
+    const selected = tab.dataset.shortcutCategory === active;
+    tab.classList.toggle('active', selected);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  document.querySelectorAll('[data-shortcut-panel]').forEach(panel => {
+    const selected = panel.dataset.shortcutPanel === active;
+    panel.classList.toggle('active', selected);
+    panel.hidden = !selected;
+  });
+}
+
+function setupShortcutsCategoryNavigation() {
+  const sidebar = document.querySelector('.shortcuts-sidebar');
+  if (!sidebar || sidebar.dataset.keyboardReady === 'true') return;
+  sidebar.dataset.keyboardReady = 'true';
+  sidebar.addEventListener('keydown', event => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const tabs = Array.from(sidebar.querySelectorAll('[data-shortcut-category]'));
+    if (!tabs.length) return;
+    const current = Math.max(0, tabs.indexOf(document.activeElement));
+    let next = current;
+    if (event.key === 'ArrowDown') next = (current + 1) % tabs.length;
+    if (event.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    event.preventDefault();
+    tabs[next].focus();
+    setShortcutsCategory(tabs[next].dataset.shortcutCategory);
+  });
+}
+
 function openShortcutsModal() {
+  setupShortcutsCategoryNavigation();
   const modal = document.getElementById('shortcutsModal');
   if (!modal) return;
   modal.classList.add('open');
@@ -5943,14 +6072,23 @@ function setupKeyboard() {
       return;
     }
 
-    // Inside Edit Image, C/R/G switch the crop, rotate, and perspective tools.
-    if (editModalOpen && !isTextEntry && !isSelect && !mod && !e.altKey && !e.shiftKey) {
-      const toolByKey = { r: 'rotate', c: 'crop', g: 'perspective' };
+    // Inside Edit Image, C and G switch tools. R also performs a 90-degree
+    // clockwise rotation each time it is pressed, using the same action as the
+    // Rotate panel button rather than merely opening the Rotate category.
+    if (editModalOpen && !isTextEntry && !isSelect && !mod && !e.altKey && !e.shiftKey && !e.repeat) {
+      if (key === 'r') {
+        e.preventDefault();
+        if (editToolMode !== 'rotate') setEditToolMode('rotate');
+        rotateEdit(90);
+        document.activeElement?.blur?.();
+        return;
+      }
+      const toolByKey = { c: 'crop', g: 'perspective' };
       if (toolByKey[key]) {
         e.preventDefault();
         setEditToolMode(toolByKey[key]);
-        // Clear focus left on a modal action (such as Next) so Enter applies
-        // the newly selected tool instead of re-triggering the old button.
+        // Clear focus left on a modal action (such as Previous/Next) so Enter
+        // applies the newly selected tool instead of re-triggering that button.
         document.activeElement?.blur?.();
         return;
       }
