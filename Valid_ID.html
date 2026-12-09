@@ -1401,6 +1401,368 @@ details > summary:hover { color: var(--text-main); }
 .edit-panel-actions { width: 100%; justify-content: flex-end !important; }
 .edit-panel-actions .btn-edit-apply { margin-left: auto !important; }
 
+/* v15: stable Figma-like crop frame, deliberate edge resizing, and compact perspective actions. */
+.edit-preview.crop-tool-active { cursor: default !important; }
+.edit-preview.crop-tool-active .edit-crop-frame {
+  display: block !important;
+  border: 1.5px solid rgba(255,255,255,.96) !important;
+  outline: 1px solid rgba(14,165,233,.8) !important;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,.40) !important;
+  background-image:
+    linear-gradient(to right, transparent calc(33.333% - .5px), rgba(255,255,255,.68) calc(33.333% - .5px), rgba(255,255,255,.68) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(to right, transparent calc(66.666% - .5px), rgba(255,255,255,.68) calc(66.666% - .5px), rgba(255,255,255,.68) calc(66.666% + .5px), transparent calc(66.666% + .5px)),
+    linear-gradient(to bottom, transparent calc(33.333% - .5px), rgba(255,255,255,.68) calc(33.333% - .5px), rgba(255,255,255,.68) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(to bottom, transparent calc(66.666% - .5px), rgba(255,255,255,.68) calc(66.666% - .5px), rgba(255,255,255,.68) calc(66.666% + .5px), transparent calc(66.666% + .5px)) !important;
+  cursor: grab !important;
+  touch-action: none;
+  pointer-events: auto !important;
+}
+.edit-preview.crop-tool-active .edit-crop-frame:active { cursor: grabbing !important; }
+.edit-crop-handle { display: none !important; pointer-events: none !important; }
+.edit-perspective-actions { display: grid !important; grid-template-columns: minmax(0,1fr) 38px; gap: 8px; align-items: stretch; }
+.edit-perspective-actions .edit-panel-apply { width: 100%; min-height: 36px; margin: 0 !important; }
+.edit-perspective-close { width: 38px; min-width: 38px; height: 36px; padding: 0; border-radius: 6px; }
+.edit-perspective-close svg { width: 16px; height: 16px; }
+.edit-perspective-actions [hidden] { display: none !important; }
+
+
+/* v16: visible crop grips, aligned crop actions, and secondary Done styling. */
+.edit-preview.crop-tool-active .edit-crop-frame { overflow: visible !important; }
+.edit-preview.crop-tool-active .edit-crop-frame .edit-crop-handle {
+  display: block !important;
+  position: absolute !important;
+  box-sizing: border-box !important;
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+  padding: 0 !important;
+  border: 2px solid #fff !important;
+  border-radius: 3px !important;
+  background: #1687e8 !important;
+  box-shadow: 0 0 0 1px #075ca8, 0 1px 4px rgba(0,0,0,.45) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+  z-index: 42 !important;
+}
+.edit-preview.crop-tool-active .edit-crop-handle.nw { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; transform: translate(-50%,-50%) !important; cursor: nwse-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.ne { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; transform: translate(50%,-50%) !important; cursor: nesw-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.sw { left: 0 !important; right: auto !important; top: auto !important; bottom: 0 !important; transform: translate(-50%,50%) !important; cursor: nesw-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.se { left: auto !important; right: 0 !important; top: auto !important; bottom: 0 !important; transform: translate(50%,50%) !important; cursor: nwse-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.n { left: 50% !important; top: 0 !important; right: auto !important; bottom: auto !important; transform: translate(-50%,-50%) !important; cursor: ns-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.s { left: 50% !important; top: auto !important; right: auto !important; bottom: 0 !important; transform: translate(-50%,50%) !important; cursor: ns-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.e { left: auto !important; right: 0 !important; top: 50% !important; bottom: auto !important; transform: translate(50%,-50%) !important; cursor: ew-resize; }
+.edit-preview.crop-tool-active .edit-crop-handle.w { left: 0 !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translate(-50%,-50%) !important; cursor: ew-resize; }
+.edit-preview.crop-tool-active .edit-crop-frame[data-mode="preset"] .edit-crop-handle.n,
+.edit-preview.crop-tool-active .edit-crop-frame[data-mode="preset"] .edit-crop-handle.e,
+.edit-preview.crop-tool-active .edit-crop-frame[data-mode="preset"] .edit-crop-handle.s,
+.edit-preview.crop-tool-active .edit-crop-frame[data-mode="preset"] .edit-crop-handle.w { display: none !important; }
+.edit-preview.crop-tool-active .edit-crop-handle:hover {
+  background: #fff !important;
+  box-shadow: 0 0 0 2px #0284c7, 0 2px 7px rgba(0,0,0,.5) !important;
+}
+.edit-crop-actions { display: grid !important; grid-template-columns: minmax(0,1fr) 38px; gap: 8px; align-items: stretch; }
+.edit-crop-actions .btn-apply-crop { width: 100%; min-height: 36px; margin: 0 !important; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: #0f9f77 !important; border-color: #0f9f77 !important; color: #fff !important; }
+.edit-crop-actions .btn-apply-crop:hover { background: #0b8061 !important; border-color: #0b8061 !important; }
+.edit-crop-actions .btn-apply-crop svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.edit-crop-close { width: 38px; min-width: 38px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-main); }
+.edit-crop-close svg { width: 16px; height: 16px; }
+.edit-crop-close:hover { border-color: var(--primary); color: var(--primary); background: var(--hover-bg); }
+.edit-modal-footer .btn-done { background: transparent !important; border: 1px solid rgba(255,255,255,.82) !important; color: #fff !important; box-shadow: none !important; }
+.edit-modal-footer .btn-done:hover { background: rgba(255,255,255,.09) !important; border-color: #fff !important; color: #fff !important; }
+[data-theme="light"] .edit-modal-footer .btn-done { border-color: #9CA3AF !important; color: var(--text-main) !important; }
+[data-theme="light"] .edit-modal-footer .btn-done:hover { background: var(--hover-bg) !important; border-color: var(--text-main) !important; color: var(--text-main) !important; }
+
+
+
+/* v17: restore real crop grips (with resilient markup + explicit visible styling). */
+#editPreview.crop-tool-active { overflow: visible !important; }
+#editPreview.crop-tool-active #editCropFrame {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  z-index: 31 !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute !important;
+  z-index: 80 !important;
+  box-sizing: border-box !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #fff !important;
+  border-radius: 3px !important;
+  background: #1687e8 !important;
+  box-shadow: 0 0 0 1.5px #075ca8, 0 2px 5px rgba(0,0,0,.55) !important;
+  pointer-events: none !important;
+  transform: translate(-50%,-50%) !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.nw { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; cursor: nwse-resize; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.n  { left: 50% !important; top: 0 !important; right: auto !important; bottom: auto !important; width: 22px !important; height: 8px !important; min-width: 22px !important; min-height: 8px !important; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.ne { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; cursor: nesw-resize; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.e  { left: 100% !important; top: 50% !important; right: auto !important; bottom: auto !important; width: 8px !important; height: 22px !important; min-width: 8px !important; min-height: 22px !important; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.se { left: auto !important; right: 0 !important; top: auto !important; bottom: 0 !important; cursor: nwse-resize; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.s  { left: 50% !important; top: auto !important; right: auto !important; bottom: 0 !important; width: 22px !important; height: 8px !important; min-width: 22px !important; min-height: 8px !important; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.sw { left: 0 !important; top: auto !important; right: auto !important; bottom: 0 !important; cursor: nesw-resize; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.w  { left: 0 !important; top: 50% !important; right: auto !important; bottom: auto !important; width: 8px !important; height: 22px !important; min-width: 8px !important; min-height: 22px !important; }
+/* Ratio Crop keeps four corner grips only. */
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.n,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.e,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.s,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.w { display: none !important; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle:hover {
+  background: #fff !important;
+  box-shadow: 0 0 0 2px #075ca8, 0 2px 6px rgba(0,0,0,.6) !important;
+}
+
+
+
+/* v18: correctly centered, directly draggable crop grips. */
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute !important;
+  box-sizing: border-box !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #fff !important;
+  border-radius: 3px !important;
+  background: #1687e8 !important;
+  box-shadow: 0 0 0 1px #075ca8, 0 1px 4px rgba(0,0,0,.5) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+  z-index: 90 !important;
+  transform: none !important;
+}
+/* Corner grips are centered on the crop-frame border, not offset inward. */
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.nw {
+  left: -.75px !important; top: -.75px !important; right: auto !important; bottom: auto !important;
+  transform: translate(-50%,-50%) !important; cursor: nwse-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.ne {
+  left: auto !important; right: -.75px !important; top: -.75px !important; bottom: auto !important;
+  transform: translate(50%,-50%) !important; cursor: nesw-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.sw {
+  left: -.75px !important; right: auto !important; top: auto !important; bottom: -.75px !important;
+  transform: translate(-50%,50%) !important; cursor: nesw-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.se {
+  left: auto !important; right: -.75px !important; top: auto !important; bottom: -.75px !important;
+  transform: translate(50%,50%) !important; cursor: nwse-resize !important;
+}
+/* Small centered bars indicate the four free-form edge grips. */
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.n,
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.s {
+  width: 24px !important; min-width: 24px !important; height: 8px !important; min-height: 8px !important;
+  border-radius: 4px !important;
+  transform: translate(-50%,-50%) !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.n {
+  left: 50% !important; top: -.75px !important; right: auto !important; bottom: auto !important; cursor: ns-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.s {
+  left: 50% !important; top: auto !important; right: auto !important; bottom: -.75px !important;
+  transform: translate(-50%,50%) !important; cursor: ns-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.e,
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.w {
+  width: 8px !important; min-width: 8px !important; height: 24px !important; min-height: 24px !important;
+  border-radius: 4px !important; transform: translate(-50%,-50%) !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.e {
+  left: auto !important; right: -.75px !important; top: 50% !important; bottom: auto !important;
+  transform: translate(50%,-50%) !important; cursor: ew-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle.w {
+  left: -.75px !important; right: auto !important; top: 50% !important; bottom: auto !important; cursor: ew-resize !important;
+}
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.n,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.e,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.s,
+#editPreview.crop-tool-active #editCropFrame[data-mode="preset"] .edit-crop-handle.w { display: none !important; }
+#editPreview.crop-tool-active #editCropFrame .edit-crop-handle:hover {
+  background: #fff !important;
+  box-shadow: 0 0 0 2px #075ca8, 0 2px 6px rgba(0,0,0,.58) !important;
+}
+
+/* Layer selection is separate from opening the layer editor. */
+.layer-slot.is-selected {
+  background: rgba(37,99,235,.11);
+  border-color: rgba(37,99,235,.48);
+}
+.layer-slot.is-selected .layer-name { color: var(--primary); font-weight: 700; }
+.layer-slot:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Next-layer navigation stays compact beside the modal close control. */
+.edit-modal-head-actions { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.edit-next-layer-btn { min-height:32px; padding:0 11px; gap:7px; font-size:.72rem; }
+.edit-next-layer-btn svg { width:15px; height:15px; }
+.edit-next-layer-btn:disabled { opacity:.38; cursor:not-allowed; }
+.edit-next-layer-btn:disabled:hover { background:var(--bg-panel); border-color:var(--border); color:var(--text-main); }
+
+/* An actual hover/focus tooltip explains Apply to all. */
+.slot-adjust-help { position:relative; }
+.slot-adjust-help::after {
+  content:attr(data-tooltip); position:absolute; left:0; bottom:calc(100% + 8px);
+  width:min(250px,calc(100vw - 44px)); padding:9px 10px;
+  border:1px solid rgba(255,255,255,.16); border-radius:7px;
+  background:#20242b; color:#f9fafb; font-size:.66rem; font-weight:500;
+  line-height:1.45; text-align:left; white-space:normal;
+  box-shadow:0 8px 22px rgba(0,0,0,.32); z-index:1400;
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateY(3px);
+  transition:opacity .14s,transform .14s,visibility .14s;
+}
+.slot-adjust-help:hover::after, .slot-adjust-help:focus-visible::after {
+  opacity:1; visibility:visible; transform:translateY(0);
+}
+
+@media(max-width:720px) {
+  .edit-modal-head-actions { gap:5px; }
+  .edit-next-layer-btn { min-height:30px; padding:0 9px; }
+}
+
+
+
+/* v19: vertical editor category sidebar — tabs retain the same tool switching behavior. */
+.edit-modal {
+  width: min(98vw, 1560px);
+  max-width: 1560px;
+  gap: 14px;
+}
+.edit-modal-body {
+  display: grid !important;
+  grid-template-columns: 154px minmax(0, 1fr) 282px !important;
+  align-items: stretch;
+  gap: 16px !important;
+  min-width: 0;
+  min-height: 0;
+}
+.edit-tool-menu {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 3px 12px 8px 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.edit-tool-menu-heading {
+  padding: 0 8px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.edit-tool-tab {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: stretch;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+}
+.edit-tool-tab svg { width: 17px; height: 17px; }
+.edit-tool-tab .edit-tool-tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.edit-tool-tab kbd {
+  min-width: 18px;
+  padding: 2px 4px;
+  border-color: var(--border);
+  background: var(--bg-panel);
+  font-size: .58rem;
+}
+.edit-tool-tab:hover {
+  background: var(--hover-bg);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+.edit-tool-tab.active {
+  background: rgba(37,99,235,.12);
+  border-color: rgba(37,99,235,.28);
+  color: var(--primary);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+.edit-tool-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.edit-preview-wrap {
+  width: 100%;
+  min-width: 0;
+  height: min(69vh, 660px);
+  min-height: 320px;
+}
+.edit-controls {
+  width: 100%;
+  min-width: 0;
+  max-height: min(69vh, 660px);
+}
+@media (max-width: 1050px) {
+  .edit-modal { width: 98vw; padding: 16px; }
+  .edit-modal-body { grid-template-columns: 132px minmax(0, 1fr) 238px !important; gap: 12px !important; }
+  .edit-tool-menu { padding-right: 9px; }
+  .edit-tool-tab { padding: 0 7px; gap: 6px; }
+  .edit-tool-tab kbd { display: none; }
+}
+@media (max-width: 720px) {
+  .edit-modal-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(220px, 1fr) auto;
+    gap: 10px !important;
+  }
+  .edit-tool-menu {
+    flex-direction: row;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    padding: 0 0 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .edit-tool-menu-heading { display: none; }
+  .edit-tool-tab {
+    display: inline-flex;
+    justify-content: center;
+    width: auto;
+    min-width: 110px;
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+  .edit-tool-tab .edit-tool-tab-label { text-align: center; }
+  .edit-tool-tab kbd { display: inline-block; }
+  .edit-preview-wrap { height: min(43vh, 390px); min-height: 220px; }
+  .edit-controls { max-height: 25vh; }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -1452,9 +1814,9 @@ details > summary:hover { color: var(--text-main); }
 <main class="workspace">
   <div class="workspace-topbar" role="toolbar" aria-label="Valid ID workspace tools">
     <div class="topbar-left">
-      <button type="button" class="topbar-button" id="cropTopbarBtn" title="Toggle crop modal (C)" aria-keyshortcuts="C" disabled>
+      <button type="button" class="topbar-button" id="cropTopbarBtn" title="Open Edit Image (E)" aria-keyshortcuts="E" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg>
-        Crop
+        Edit
       </button>
       <label class="topbar-layout-wrap" for="layoutSelect">
         <span class="topbar-layout-label">Layout</span>
@@ -1473,12 +1835,16 @@ details > summary:hover { color: var(--text-main); }
         <span class="topbar-layout-label">Preset</span>
         <span class="topbar-select-shell topbar-preset-shell">
           <select id="validIdDimensionPreset" aria-label="ID dimension preset" onchange="onValidIdDimensionPresetChange(this.value)">
-            <option value="standard-landscape" selected>Standard ID – Landscape</option>
-            <option value="standard-portrait">Standard ID – Portrait</option>
-            <option value="large-landscape">Large ID – Landscape</option>
-            <option value="large-portrait">Large ID – Portrait</option>
-            <option value="custom-landscape">Custom ID – Landscape</option>
-            <option value="custom-portrait">Custom ID – Portrait</option>
+            <optgroup label="Landscape">
+              <option value="standard-landscape" selected>Standard ID</option>
+              <option value="large-landscape">Large ID</option>
+              <option value="custom-landscape">Custom ID</option>
+            </optgroup>
+            <optgroup label="Portrait">
+              <option value="standard-portrait">Standard ID</option>
+              <option value="large-portrait">Large ID</option>
+              <option value="custom-portrait">Custom ID</option>
+            </optgroup>
             <option value="custom">Custom (manual)</option>
           </select>
         </span>
@@ -1493,14 +1859,14 @@ details > summary:hover { color: var(--text-main); }
       <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)"><span>Fit</span></button>
       <span class="topbar-divider" aria-hidden="true"></span>
       <div class="slot-edit-anchor" id="slotEditAnchor">
-        <button type="button" class="topbar-button" id="editTopbarBtn" title="Edit image adjustments (E)" aria-keyshortcuts="E" aria-haspopup="dialog" aria-expanded="false" aria-controls="slotAdjustPopover" disabled>
+        <button type="button" class="topbar-button" id="editTopbarBtn" title="Open Adjustment (A)" aria-keyshortcuts="A" aria-haspopup="dialog" aria-expanded="false" aria-controls="slotAdjustPopover" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-          Edit
+          Adjust
         </button>
-        <section class="slot-adjust-popover" id="slotAdjustPopover" role="dialog" aria-modal="false" aria-label="Image adjustments" aria-hidden="true">
+        <section class="slot-adjust-popover" id="slotAdjustPopover" role="dialog" aria-modal="false" aria-label="Adjustment" aria-hidden="true">
           <div class="slot-adjust-head">
-            <div><strong>Edit Image</strong><span class="slot-adjust-file" id="slotAdjustFileName"></span></div>
-            <button type="button" class="slot-adjust-close" id="closeSlotAdjustBtn" aria-label="Close edit adjustments" title="Close">×</button>
+            <div><strong>Adjustment</strong><span class="slot-adjust-file" id="slotAdjustFileName"></span></div>
+            <button type="button" class="slot-adjust-close" id="closeSlotAdjustBtn" aria-label="Close Adjustment panel" title="Close">×</button>
           </div>
           <div class="slot-adjust-settings">
             <details id="slot-adjust-presets" class="slot-adjust-accordion">
@@ -1554,7 +1920,7 @@ details > summary:hover { color: var(--text-main); }
                 <input type="checkbox" id="slotAdjustApplyAll">
                 <span>Apply to all</span>
               </label>
-              <button type="button" class="slot-adjust-help" title="When enabled, presets and adjustment changes are applied to every image layer on this page." aria-label="Help: Apply to all affects every image layer on the current page">
+              <button type="button" class="slot-adjust-help" data-tooltip="When enabled, every adjustment preset and slider change is applied to all image layers on this page, not just the selected layer." title="When enabled, every adjustment preset and slider change is applied to all image layers on this page, not just the selected layer." aria-label="Help: Apply to all applies every adjustment change to all image layers on this page">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01"/></svg>
               </button>
             </div>
@@ -1856,10 +2222,14 @@ details > summary:hover { color: var(--text-main); }
       </section>
       <section class="shortcut-group">
         <h3>Editing</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Toggle image adjustments for the active page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Toggle the image crop modal with the selected ID ratio</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment for the selected layer</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to the Crop tool in Edit Image</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to the Rotate tool in Edit Image</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to the Perspective tool in Edit Image</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop or Perspective, depending on the active tool</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page</span></div>
+        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page (when Edit Image is closed)</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Adjust numeric values by the shift increment</span></div>
         <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Drag</kbd></span><span>Scrub numeric values faster</span></div>
       </section>
@@ -1880,41 +2250,45 @@ details > summary:hover { color: var(--text-main); }
   <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="edit-modal-head">
       <div><h3 id="editModalTitle">Edit Image</h3></div>
-      <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close" aria-label="Close image editor">✕</button>
+      <div class="edit-modal-head-actions">
+        <button type="button" class="btn edit-next-layer-btn" id="editNextLayerBtn" onclick="editNextLayer()" title="Save this image and edit the next layer" aria-label="Save and edit next layer">
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close" aria-label="Close image editor">✕</button>
+      </div>
     </div>
 
-    <nav class="edit-tool-menu" role="toolbar" aria-label="Image editing tools">
-      <button type="button" class="edit-tool-tab" data-edit-tool="transform" onclick="setEditToolMode('transform')" title="Transform image (T)" aria-keyshortcuts="T">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1"/><path d="M2.5 7V2.5H7M17 2.5h4.5V7M21.5 17v4.5H17M7 21.5H2.5V17"/></svg>
-        <span>Transform</span><kbd>T</kbd>
-      </button>
-      <button type="button" class="edit-tool-tab" data-edit-tool="rotate" onclick="setEditToolMode('rotate')" title="Rotate image (R)" aria-keyshortcuts="R">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V3m0 0h5M4.5 3.5A9 9 0 1 1 3 13"/><path d="M12 7v5l3 2"/></svg>
-        <span>Rotate</span><kbd>R</kbd>
-      </button>
-      <button type="button" class="edit-tool-tab" data-edit-tool="crop" onclick="toggleEditCropTool()" title="Crop image (C)" aria-keyshortcuts="C">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg>
-        <span>Crop</span><kbd>C</kbd>
-      </button>
-      <button type="button" class="edit-tool-tab" data-edit-tool="perspective" onclick="setEditToolMode('perspective')" title="Correct perspective (G)" aria-keyshortcuts="G">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 14 3-2 13-13-3Z"/><circle cx="5" cy="4" r="1.5" fill="currentColor"/><circle cx="19" cy="7" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/><circle cx="4" cy="17" r="1.5" fill="currentColor"/></svg>
-        <span>Perspective</span><kbd>G</kbd>
-      </button>
-    </nav>
+
 
     <div class="edit-modal-body">
+    <nav class="edit-tool-menu" role="tablist" aria-orientation="vertical" aria-label="Image editing categories">
+      <div class="edit-tool-menu-heading">TOOLS</div>
+      <button type="button" class="edit-tool-tab" id="editPanelTabRotate" data-edit-tool="rotate" role="tab" aria-selected="false" aria-controls="editPanelRotate" tabindex="-1" onclick="setEditToolMode('rotate')" title="Rotate image (R)" aria-keyshortcuts="R">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V3m0 0h5M4.5 3.5A9 9 0 1 1 3 13"/><path d="M12 7v5l3 2"/></svg>
+        <span class="edit-tool-tab-label">Rotate</span><kbd>R</kbd>
+      </button>
+      <button type="button" class="edit-tool-tab" id="editPanelTabCrop" data-edit-tool="crop" role="tab" aria-selected="false" aria-controls="editPanelCrop" tabindex="-1" onclick="toggleEditCropTool()" title="Crop image (C)" aria-keyshortcuts="C">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg>
+        <span class="edit-tool-tab-label">Crop</span><kbd>C</kbd>
+      </button>
+      <button type="button" class="edit-tool-tab" id="editPanelTabPerspective" data-edit-tool="perspective" role="tab" aria-selected="false" aria-controls="editPanelPerspective" tabindex="-1" onclick="setEditToolMode('perspective')" title="Correct perspective (G)" aria-keyshortcuts="G">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 14 3-2 13-13-3Z"/><circle cx="5" cy="4" r="1.5" fill="currentColor"/><circle cx="19" cy="7" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/><circle cx="4" cy="17" r="1.5" fill="currentColor"/></svg>
+        <span class="edit-tool-tab-label">Perspective</span><kbd>G</kbd>
+      </button>
+    </nav>
       <div class="edit-preview-wrap" id="editPreviewWrap">
         <div class="edit-preview" id="editPreview" data-fit="contain" data-mode="free">
           <img id="editPreviewImg" alt="Image editing preview" draggable="false">
-          <div class="edit-crop-frame" id="editCropFrame" data-mode="free" aria-label="Crop selection">
-            <span class="edit-crop-handle nw" data-handle="nw"></span>
-            <span class="edit-crop-handle ne" data-handle="ne"></span>
-            <span class="edit-crop-handle sw" data-handle="sw"></span>
-            <span class="edit-crop-handle se" data-handle="se"></span>
-            <span class="edit-crop-handle n" data-handle="n"></span>
-            <span class="edit-crop-handle e" data-handle="e"></span>
-            <span class="edit-crop-handle s" data-handle="s"></span>
-            <span class="edit-crop-handle w" data-handle="w"></span>
+          <div class="edit-crop-frame" id="editCropFrame" data-mode="free" role="group" aria-label="Crop selection">
+            <span class="edit-crop-handle nw" data-handle="nw" aria-hidden="true"></span>
+            <span class="edit-crop-handle n" data-handle="n" aria-hidden="true"></span>
+            <span class="edit-crop-handle ne" data-handle="ne" aria-hidden="true"></span>
+            <span class="edit-crop-handle e" data-handle="e" aria-hidden="true"></span>
+            <span class="edit-crop-handle se" data-handle="se" aria-hidden="true"></span>
+            <span class="edit-crop-handle s" data-handle="s" aria-hidden="true"></span>
+            <span class="edit-crop-handle sw" data-handle="sw" aria-hidden="true"></span>
+            <span class="edit-crop-handle w" data-handle="w" aria-hidden="true"></span>
           </div>
           <svg class="edit-perspective-svg" id="editPerspectiveSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon id="editPerspectivePolygon" points=""></polygon></svg>
           <button type="button" class="edit-perspective-handle" data-perspective-index="0" aria-label="Move top-left perspective point"></button>
@@ -1934,38 +2308,7 @@ details > summary:hover { color: var(--text-main); }
       </div>
 
       <aside class="edit-controls" id="editControlsPanel" aria-label="Selected image tool settings">
-        <section class="edit-tool-panel" id="editPanelTransform" data-edit-panel="transform">
-          <div class="edit-panel-title">Transform</div>
-          <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editTransformScaleInput">Scale</label></div>
-            <div class="edit-transform-stepper" role="group" aria-label="Image scale">
-              <button type="button" class="icon-btn edit-transform-step" onclick="stepEditTransformScale(-1)" title="Decrease scale by 5%" aria-label="Decrease scale">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-              </button>
-              <input type="number" id="editTransformScaleInput" min="50" max="400" step="1" value="100" inputmode="numeric" aria-label="Scale percentage" title="Use the Up and Down arrow keys to adjust scale by 1%" oninput="setEditTransform('zoom',Number(this.value)/100)">
-              <span class="edit-transform-percent">%</span>
-              <button type="button" class="icon-btn edit-transform-step" onclick="stepEditTransformScale(1)" title="Increase scale by 5%" aria-label="Increase scale">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editTransformX">Horizontal position</label><output class="edit-control-value" id="editTransformXValue">0%</output></div>
-            <input type="range" class="edit-slider" id="editTransformX" min="-50" max="50" step="1" value="0" oninput="setEditTransform('offsetX',this.value)">
-          </div>
-          <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editTransformY">Vertical position</label><output class="edit-control-value" id="editTransformYValue">0%</output></div>
-            <input type="range" class="edit-slider" id="editTransformY" min="-50" max="50" step="1" value="0" oninput="setEditTransform('offsetY',this.value)">
-          </div>
-          <div class="edit-panel-actions">
-            <button type="button" class="btn" onclick="resetEditTransform()">Reset Transform</button>
-            <button type="button" class="btn btn-edit-apply" id="applyEditTransformBtn" onclick="applyEditTransform()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Apply Transform
-            </button>
-          </div>
-        </section>
-
-        <section class="edit-tool-panel" id="editPanelRotate" data-edit-panel="rotate" hidden>
+        <section class="edit-tool-panel" id="editPanelRotate" data-edit-panel="rotate" role="tabpanel" aria-labelledby="editPanelTabRotate" hidden>
           <div class="edit-panel-title">Rotate</div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editRotateAngle">Rotation</label>
@@ -1981,13 +2324,13 @@ details > summary:hover { color: var(--text-main); }
           </div>
         </section>
 
-        <section class="edit-tool-panel" id="editPanelCrop" data-edit-panel="crop" hidden>
+        <section class="edit-tool-panel" id="editPanelCrop" data-edit-panel="crop" role="tabpanel" aria-labelledby="editPanelTabCrop" hidden>
           <div class="edit-panel-title">Crop</div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editCropMode">Crop mode</label>
             <select class="edit-select" id="editCropMode" onchange="setEditCropMode(this.value)">
               <option value="free" selected>Free Form</option>
-              <option value="preset">Selected ID preset ratio</option>
+              <option value="preset">Ratio Crop</option>
             </select>
           </div>
           <div class="edit-ratio-note"><div class="edit-ratio-name" id="editRatioName">Selected ID size</div><div class="edit-ratio-size" id="editRatioSize">Card ratio</div></div>
@@ -1995,14 +2338,17 @@ details > summary:hover { color: var(--text-main); }
             <div class="edit-control-label-row"><label class="edit-control-label" for="editCropZoomInput">Image zoom</label><output class="edit-control-value" id="editCropZoomValue">100%</output></div>
             <input type="range" class="edit-slider" id="editCropZoomInput" min="50" max="400" step="1" value="100" oninput="setEditTransform('zoom',Number(this.value)/100)" aria-label="Zoom image inside crop frame">
           </div>
-          <div class="edit-panel-actions">
-            <button type="button" class="btn btn-edit-apply" id="applyEditCropBtn" onclick="applyEditCrop()">
+          <div class="edit-panel-actions edit-crop-actions">
+            <button type="button" class="btn btn-apply-crop edit-panel-apply" id="applyEditCropBtn" onclick="applyEditCrop()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Apply Crop
+            </button>
+            <button type="button" class="icon-btn edit-crop-close" id="editCropCloseBtn" onclick="cancelEditCrop()" title="Cancel crop" aria-label="Cancel crop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           </div>
         </section>
 
-        <section class="edit-tool-panel" id="editPanelPerspective" data-edit-panel="perspective" hidden>
+        <section class="edit-tool-panel" id="editPanelPerspective" data-edit-panel="perspective" role="tabpanel" aria-labelledby="editPanelTabPerspective" hidden>
           <div class="edit-panel-title">Perspective</div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editPerspectivePointCount">Perspective points</label>
@@ -2010,13 +2356,14 @@ details > summary:hover { color: var(--text-main); }
               <option value="4" selected>4 Points</option><option value="6">6 Points</option>
             </select>
           </div>
-          <div class="edit-panel-actions">
-            <button type="button" class="btn" id="editPerspectiveToggleBtn" onclick="toggleEditPerspective()">Cancel</button>
-            <button type="button" class="btn btn-apply-perspective" id="applyEditPerspectiveBtn" onclick="applyEditPerspective()" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Apply Perspective
+          <div class="edit-panel-actions edit-perspective-actions">
+            <button type="button" class="btn btn-apply-perspective edit-panel-apply" id="applyEditPerspectiveBtn" onclick="applyEditPerspective()" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Apply Changes
+            </button>
+            <button type="button" class="icon-btn edit-perspective-close" id="editPerspectiveCloseBtn" onclick="cancelEditPerspective()" title="Close perspective tool" aria-label="Close perspective tool" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           </div>
-          <p class="edit-perspective-hint" id="editPerspectiveHint" hidden>Drag the points around the image edges to correct its perspective.</p>
         </section>
       </aside>
     </div>
@@ -2461,7 +2808,23 @@ function deletePage(id) {
 function setActivePage(id) {
   if (state.activePageId === id) return;
   state.activePageId = id;
+  if (selectedLayerTarget?.pageId !== id) selectedLayerTarget = null;
   renderAll();
+}
+
+function selectLayer(pageId, slotIndex) {
+  const page = state.pages.find(item => item.id === pageId);
+  const slot = page?.slots[slotIndex];
+  if (!page || !slot?.imageId) return false;
+  state.activePageId = pageId;
+  selectedLayerTarget = { pageId, slotIndex, imageId: slot.imageId };
+  lastEditedSlotTarget = { ...selectedLayerTarget };
+  renderAll();
+  // Keep an already-open Adjustment panel focused on the newly selected layer.
+  if (document.getElementById('slotAdjustPopover')?.classList.contains('open')) {
+    openSlotAdjustments(pageId, slotIndex);
+  }
+  return true;
 }
 
 function togglePageExpanded(id) {
@@ -2744,10 +3107,15 @@ function renderPagesList() {
     } else {
       visibleSlots.forEach(({ slot, i }) => {
         const layerEl = document.createElement('div');
-        layerEl.className = 'layer-slot' + (slot.hidden ? ' is-hidden' : '');
+        const isSelected = selectedLayerTarget?.pageId === page.id && selectedLayerTarget?.slotIndex === i && selectedLayerTarget?.imageId === slot.imageId;
+        layerEl.className = 'layer-slot' + (slot.hidden ? ' is-hidden' : '') + (isSelected ? ' is-selected' : '');
+        layerEl.tabIndex = 0;
+        layerEl.setAttribute('role', 'group');
+        layerEl.setAttribute('aria-label', `Layer ${getSlotName(page, i)}. Click to select; use Edit to crop.`);
+        layerEl.title = 'Select this layer. Use Edit to crop or Adjust to change its appearance.';
         const img = state.images.get(slot.imageId);
         layerEl.innerHTML = `
-          <div class="layer-thumb" role="button" tabindex="0" title="Crop image (C)" aria-label="Crop ${getSlotName(page, i)}" aria-keyshortcuts="C">
+          <div class="layer-thumb" role="button" tabindex="0" title="Edit image (E)" aria-label="Edit ${getSlotName(page, i)}" aria-keyshortcuts="E">
             ${img ? `<img src="${slot.adjustedSrc || slot.crop?.croppedSrc || img.src}" alt="">` : ''}
             <span class="layer-thumb-overlay" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
@@ -2769,12 +3137,14 @@ function renderPagesList() {
         const layerThumb = layerEl.querySelector('.layer-thumb');
         layerThumb.addEventListener('click', e => {
           e.stopPropagation();
+          selectLayer(page.id, i);
           openSlotCropModal(page.id, i);
         });
         layerThumb.addEventListener('keydown', e => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             e.stopPropagation();
+            selectLayer(page.id, i);
             openSlotCropModal(page.id, i);
           }
         });
@@ -2786,7 +3156,12 @@ function renderPagesList() {
         });
         layerEl.addEventListener('click', e => {
           if (e.target.closest('.layer-btn') || e.target.closest('.layer-thumb')) return;
-          openSlotAdjustments(page.id, i);
+          selectLayer(page.id, i);
+        });
+        layerEl.addEventListener('keydown', e => {
+          if (e.target !== layerEl || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          selectLayer(page.id, i);
         });
         layers.appendChild(layerEl);
       });
@@ -3354,8 +3729,9 @@ function setValidIdFlow(flow) {
    ========================================================= */
 let editState = { pageId: null, slotIndex: null };
 let editLaunchMode = 'edit'; // Tracks whether the full-screen editor was opened from Edit or Crop.
-let editToolMode = 'transform';
+let editToolMode = 'crop';
 let lastEditedSlotTarget = null;
+let selectedLayerTarget = null;
 let editCrop = Object.assign({}, CROP_DEFAULTS);
 let originalEditCrop = Object.assign({}, CROP_DEFAULTS);
 let editOriginalSourceSrc = '';
@@ -3430,21 +3806,32 @@ function initializeEditCropBox() {
   if (!width || !height) return;
   if (editCropMode === 'preset') {
     const ratio = getEditRatio();
-    let w = Math.min(width, height * ratio);
+    const maxW = width * .94;
+    const maxH = height * .94;
+    let w = Math.min(maxW, maxH * ratio);
     let h = w / ratio;
-    if (h > height) { h = height; w = h * ratio; }
+    if (h > maxH) { h = maxH; w = h * ratio; }
     editCropBox = { x: (width - w) / 2, y: (height - h) / 2, w, h };
   } else {
-    // Figma-style free crop begins with the full image selected. Resize the
-    // blue frame to crop; drag inside it to pan the image underneath.
+    // Free Form is ready immediately with the full image selected.
     editCropBox = { x: 0, y: 0, w: width, h: height };
   }
   updateEditCropBoxUI();
 }
 
+function focusEditPreviewForKeyboard() {
+  const preview = document.getElementById('editPreview');
+  if (!preview) return;
+  preview.tabIndex = -1;
+  preview.focus({ preventScroll: true });
+}
+
 function setEditSource(src, afterLoad) {
   const image = document.getElementById('editPreviewImg');
   if (!image) return;
+  // The crop frame is created only after this image's natural dimensions load.
+  editNaturalWidth = 0;
+  editNaturalHeight = 0;
   editCurrentSourceSrc = src || editOriginalSourceSrc;
   image.onload = () => {
     editNaturalWidth = image.naturalWidth || 1;
@@ -3453,6 +3840,7 @@ function setEditSource(src, afterLoad) {
     if (!editCropBox && editToolMode === 'crop') initializeEditCropBox();
     updateEditPreview();
     syncEditToolControls();
+    focusEditPreviewForKeyboard();
     if (typeof afterLoad === 'function') afterLoad();
   };
   image.onerror = () => {
@@ -3469,6 +3857,7 @@ function setEditSource(src, afterLoad) {
     sizeEditPreview();
     if (!editCropBox) initializeEditCropBox();
     updateEditPreview();
+    focusEditPreviewForKeyboard();
     if (typeof afterLoad === 'function') afterLoad();
   }
 }
@@ -3543,7 +3932,8 @@ function openSlotAdjustments(pageId = null, slotIndex = null) {
     if (applyAllCheckbox) applyAllCheckbox.checked = false;
   }
   slotAdjustmentTarget = target;
-  lastEditedSlotTarget = {pageId:target.pageId, slotIndex:target.slotIndex, imageId:slot.imageId};
+  selectedLayerTarget = {pageId:target.pageId, slotIndex:target.slotIndex, imageId:slot.imageId};
+  lastEditedSlotTarget = { ...selectedLayerTarget };
   const imageInfo = state.images.get(slot.imageId);
   const name = imageInfo?.name || getSlotName(page,target.slotIndex) || 'Image';
   const nameEl = document.getElementById('slotAdjustFileName');
@@ -3790,13 +4180,16 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   if (!img) return;
 
   editState = { pageId, slotIndex };
+  selectedLayerTarget = { pageId, slotIndex, imageId: slot.imageId };
+  lastEditedSlotTarget = { ...selectedLayerTarget };
+  renderPagesList();
   editLaunchMode = launchMode;
   editForceContain = slot.crop?.fit === 'contain';
   originalEditForceContain = editForceContain;
   lastEditedSlotTarget = { pageId, slotIndex, imageId: slot.imageId };
   editCrop = Object.assign({}, CROP_DEFAULTS);
   originalEditCrop = Object.assign({}, editCrop);
-  editCropMode = launchMode === 'crop' ? 'preset' : 'free';
+  editCropMode = 'free';
   editCropBox = null;
   originalEditCropBox = null;
   originalEditCropMode = editCropMode;
@@ -3812,8 +4205,11 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   const perspectiveCountSelect = document.getElementById('editPerspectivePointCount');
   if (perspectiveCountSelect) perspectiveCountSelect.value = '4';
   document.getElementById('editCropMode').value = editCropMode;
-  document.getElementById('editModalTitle').textContent = launchMode === 'crop' ? 'Crop Image' : 'Edit Image';
-  editToolMode = launchMode === 'crop' ? 'crop' : 'transform';
+  document.getElementById('editModalTitle').textContent = 'Edit Image';
+  // Always open with a ready-to-use crop frame; no draw-to-create step is needed.
+  editToolMode = 'crop';
+  editNaturalWidth = 0;
+  editNaturalHeight = 0;
   updateEditRatioLabel();
   syncEditToolControls();
   applyEditViewTransform();
@@ -3823,6 +4219,12 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   modal.setAttribute('aria-hidden', 'false');
   setEditToolMode(editToolMode);
   syncEditInputs();
+  syncEditNextLayerButton();
+  const editPreviewFocusTarget = document.getElementById('editPreview');
+  if (editPreviewFocusTarget) {
+    editPreviewFocusTarget.tabIndex = -1;
+    editPreviewFocusTarget.focus({ preventScroll: true });
+  }
   setEditSource(editOriginalSourceSrc, () => {
     originalEditCropBox = editCropBox ? { ...editCropBox } : null;
   });
@@ -3929,57 +4331,94 @@ function applyEditCrop() {
   }
 }
 
-function closeEditModal(save) {
-  if (save) {
-    const page = state.pages.find(p => p.id === editState.pageId);
-    const slot = page && page.slots[editState.slotIndex];
-    const preview = document.getElementById('editPreview');
-    const image = document.getElementById('editPreviewImg');
-    if (slot && preview && image && image.complete && image.naturalWidth) {
-      try {
-        const { width: stageW, height: stageH } = getEditStageSize();
-        const stageCanvas = renderEditStageCanvas();
-        let resultCanvas = stageCanvas;
-        let cropModeForSave = 'free';
-        // Only crop when the user has explicitly entered Crop mode and a
-        // selection exists. Transform/Rotate/Perspective must retain all edges.
-        if (editCropBox && stageW > 0 && stageH > 0) {
-          const sx = Math.max(0, Math.min(stageCanvas.width - 1, (editCropBox.x / stageW) * stageCanvas.width));
-          const sy = Math.max(0, Math.min(stageCanvas.height - 1, (editCropBox.y / stageH) * stageCanvas.height));
-          const sw = Math.max(1, Math.min(stageCanvas.width - sx, (editCropBox.w / stageW) * stageCanvas.width));
-          const sh = Math.max(1, Math.min(stageCanvas.height - sy, (editCropBox.h / stageH) * stageCanvas.height));
-          const outputSize = editCropMode === 'preset'
-            ? getEditOutputSize(sw, sh)
-            : { width: Math.max(1, Math.round(sw)), height: Math.max(1, Math.round(sh)) };
-          resultCanvas = document.createElement('canvas');
-          resultCanvas.width = outputSize.width;
-          resultCanvas.height = outputSize.height;
-          const ctx = resultCanvas.getContext('2d');
-          if (!ctx) throw new Error('Could not prepare the edited image.');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
-          cropModeForSave = editCropMode;
-        }
-
-        pushUndo();
-        slot.crop = Object.assign({}, CROP_DEFAULTS, {
-          croppedSrc: resultCanvas.toDataURL('image/png'),
-          mode: cropModeForSave
-        });
-        if (editForceContain) slot.crop.fit = 'contain';
-        else delete slot.crop.fit;
-        // Edited pixels now contain any previously previewed adjustments. Clear
-        // the cached adjustment URL so the new crop/transform is not hidden by it.
-        delete slot.adjustedSrc;
-        slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
-      } catch (error) {
-        console.error(error);
-        if (typeof showToast === 'function') showToast(error.message || 'Could not save image edits.');
-        return;
-      }
-    }
+function saveEditModalChanges() {
+  const page = state.pages.find(p => p.id === editState.pageId);
+  const slot = page && page.slots[editState.slotIndex];
+  const preview = document.getElementById('editPreview');
+  const image = document.getElementById('editPreviewImg');
+  if (!slot || !preview || !image || !image.complete || !image.naturalWidth) {
+    showToast('The image is not ready to save yet.');
+    return false;
   }
+  try {
+    const { width: stageW, height: stageH } = getEditStageSize();
+    const stageCanvas = renderEditStageCanvas();
+    let resultCanvas = stageCanvas;
+    let cropModeForSave = 'free';
+    if (editCropBox && stageW > 0 && stageH > 0) {
+      const sx = Math.max(0, Math.min(stageCanvas.width - 1, (editCropBox.x / stageW) * stageCanvas.width));
+      const sy = Math.max(0, Math.min(stageCanvas.height - 1, (editCropBox.y / stageH) * stageCanvas.height));
+      const sw = Math.max(1, Math.min(stageCanvas.width - sx, (editCropBox.w / stageW) * stageCanvas.width));
+      const sh = Math.max(1, Math.min(stageCanvas.height - sy, (editCropBox.h / stageH) * stageCanvas.height));
+      const outputSize = editCropMode === 'preset'
+        ? getEditOutputSize(sw, sh)
+        : { width: Math.max(1, Math.round(sw)), height: Math.max(1, Math.round(sh)) };
+      resultCanvas = document.createElement('canvas');
+      resultCanvas.width = outputSize.width;
+      resultCanvas.height = outputSize.height;
+      const ctx = resultCanvas.getContext('2d');
+      if (!ctx) throw new Error('Could not prepare the edited image.');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
+      cropModeForSave = editCropMode;
+    }
+
+    pushUndo();
+    slot.crop = Object.assign({}, CROP_DEFAULTS, {
+      croppedSrc: resultCanvas.toDataURL('image/png'),
+      mode: cropModeForSave
+    });
+    if (editForceContain) slot.crop.fit = 'contain';
+    else delete slot.crop.fit;
+    delete slot.adjustedSrc;
+    slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
+    selectedLayerTarget = { pageId: page.id, slotIndex: editState.slotIndex, imageId: slot.imageId };
+    lastEditedSlotTarget = { ...selectedLayerTarget };
+    return true;
+  } catch (error) {
+    console.error(error);
+    if (typeof showToast === 'function') showToast(error.message || 'Could not save image edits.');
+    return false;
+  }
+}
+
+function getNextEditableLayerTarget() {
+  const page = state.pages.find(p => p.id === editState.pageId);
+  if (!page) return null;
+  const cap = layoutCapacity(page.layout);
+  for (let index = editState.slotIndex + 1; index < cap; index++) {
+    if (page.slots[index]?.imageId) return { pageId: page.id, slotIndex: index };
+  }
+  return null;
+}
+
+function syncEditNextLayerButton() {
+  const button = document.getElementById('editNextLayerBtn');
+  if (!button) return;
+  const next = getNextEditableLayerTarget();
+  button.disabled = !next || (editToolMode === 'perspective' && editPerspectiveMode);
+  button.title = editToolMode === 'perspective' && editPerspectiveMode
+    ? 'Apply Perspective before moving to the next layer'
+    : next ? 'Save this image and edit the next layer' : 'No more image layers on this page';
+}
+
+function editNextLayer() {
+  if (!editState.pageId) return;
+  if (editToolMode === 'perspective' && editPerspectiveMode) {
+    showToast('Apply Perspective before moving to the next layer.');
+    return;
+  }
+  const next = getNextEditableLayerTarget();
+  if (!next) return;
+  if (!saveEditModalChanges()) return;
+  renderPagesList();
+  renderCanvas();
+  openEditModal(next.pageId, next.slotIndex, 'crop');
+}
+
+function closeEditModal(save) {
+  if (save && !saveEditModalChanges()) return;
   const modal = document.getElementById('editModal');
   modal.classList.remove('active');
   modal.setAttribute('aria-hidden', 'true');
@@ -3992,7 +4431,7 @@ function closeEditModal(save) {
   editForceContain = false;
   originalEditForceContain = false;
   document.getElementById('editPreview')?.classList.remove('perspective-mode', 'crop-tool-active');
-  editToolMode = 'transform';
+  editToolMode = 'crop';
   if (save) renderAll();
 }
 function sizeEditPreview() {
@@ -4023,12 +4462,11 @@ function sizeEditPreview() {
 
 function toggleEditCropTool() {
   if (!editState.pageId) return;
-  if (editToolMode === 'crop') closeEditModal(false);
-  else setEditToolMode('crop');
+  setEditToolMode('crop');
 }
 
 function setEditToolMode(mode) {
-  const validModes = ['transform', 'rotate', 'crop', 'perspective'];
+  const validModes = ['none', 'rotate', 'crop', 'perspective'];
   if (!validModes.includes(mode) || !editState.pageId) return;
   if (editPerspectiveMode && mode !== 'perspective') {
     editPerspectiveMode = false;
@@ -4045,6 +4483,8 @@ function setEditToolMode(mode) {
     const active = button.dataset.editTool === mode;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
   });
   document.querySelectorAll('[data-edit-panel]').forEach(panel => {
     panel.hidden = panel.dataset.editPanel !== mode;
@@ -4058,6 +4498,7 @@ function setEditToolMode(mode) {
   if (mode === 'crop') clampEditImageToCrop();
   updateEditPerspectiveUI();
   syncEditToolControls();
+  syncEditNextLayerButton();
   updateEditPreview();
 }
 
@@ -4126,6 +4567,15 @@ function setEditRotationAngle(value) {
   rebuildEditTransformedSource();
 }
 
+function cancelEditCrop() {
+  if (!editState.pageId) return;
+  // Exit crop mode without committing the crop selection. Clearing the box
+  // prevents Done from applying a selection the user explicitly cancelled.
+  editInteraction = null;
+  editCropBox = null;
+  setEditToolMode('none');
+}
+
 function setEditCropMode(mode) {
   editCropMode = mode === 'preset' ? 'preset' : 'free';
   const select = document.getElementById('editCropMode');
@@ -4157,9 +4607,23 @@ function getEditStagePoint(clientX, clientY) {
   };
 }
 
+function ensureEditCropHandles(frame) {
+  if (!frame) return;
+  const names = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+  names.forEach(name => {
+    if (frame.querySelector(`.edit-crop-handle.${name}`)) return;
+    const handle = document.createElement('span');
+    handle.className = `edit-crop-handle ${name}`;
+    handle.dataset.handle = name;
+    handle.setAttribute('aria-hidden', 'true');
+    frame.appendChild(handle);
+  });
+}
+
 function updateEditCropBoxUI() {
   const frame = document.getElementById('editCropFrame');
   if (!frame || !editCropBox) return;
+  ensureEditCropHandles(frame);
   frame.style.left = `${editCropBox.x}px`;
   frame.style.top = `${editCropBox.y}px`;
   frame.style.width = `${editCropBox.w}px`;
@@ -4175,6 +4639,31 @@ function clampCropRect(rect) {
   rect.x = Math.max(0, Math.min(width - rect.w, rect.x));
   rect.y = Math.max(0, Math.min(height - rect.h, rect.y));
   return rect;
+}
+
+function getEditCropEdgeHandle(point) {
+  if (!editCropBox) return null;
+  const edge = Math.max(7, 12 / Math.max(.5, editViewZoom));
+  const { x, y, w, h } = editCropBox;
+  const withinX = point.x >= x - edge && point.x <= x + w + edge;
+  const withinY = point.y >= y - edge && point.y <= y + h + edge;
+  if (!withinX || !withinY) return null;
+
+  const left = Math.abs(point.x - x) <= edge;
+  const right = Math.abs(point.x - (x + w)) <= edge;
+  const top = Math.abs(point.y - y) <= edge;
+  const bottom = Math.abs(point.y - (y + h)) <= edge;
+
+  if (top && left) return 'nw';
+  if (top && right) return 'ne';
+  if (bottom && left) return 'sw';
+  if (bottom && right) return 'se';
+  if (editCropMode === 'preset') return null;
+  if (left && point.y > y + edge && point.y < y + h - edge) return 'w';
+  if (right && point.y > y + edge && point.y < y + h - edge) return 'e';
+  if (top && point.x > x + edge && point.x < x + w - edge) return 'n';
+  if (bottom && point.x > x + edge && point.x < x + w - edge) return 's';
+  return null;
 }
 
 // Figma-style crop: the selection frame stays in place while the image pans/zooms beneath it.
@@ -4278,20 +4767,15 @@ function makeEditPerspectivePoints(count) {
 function updateEditPerspectiveUI() {
   const preview = document.getElementById('editPreview');
   const polygon = document.getElementById('editPerspectivePolygon');
-  const toggle = document.getElementById('editPerspectiveToggleBtn');
   const apply = document.getElementById('applyEditPerspectiveBtn');
+  const close = document.getElementById('editPerspectiveCloseBtn');
   const select = document.getElementById('editPerspectivePointCount');
-  const hint = document.getElementById('editPerspectiveHint');
   if (!preview) return;
   preview.classList.toggle('perspective-mode', !!editPerspectiveMode);
-  if (toggle) {
-    toggle.textContent = editPerspectiveMode ? 'Cancel' : 'Activate Perspective';
-    toggle.classList.toggle('active', !!editPerspectiveMode);
-    toggle.setAttribute('aria-pressed', String(!!editPerspectiveMode));
-  }
   if (apply) apply.hidden = !editPerspectiveMode;
+  if (close) close.hidden = !editPerspectiveMode;
+  syncEditNextLayerButton();
   if (select) select.value = String(editPerspectiveCount);
-  if (hint) hint.hidden = !editPerspectiveMode;
   const { width, height } = getEditStageSize();
   const points = editPerspectivePoints || [];
   if (polygon) polygon.setAttribute('points', points.map(p => `${p.x * 1000},${p.y * 1000}`).join(' '));
@@ -4309,18 +4793,12 @@ function updateEditPerspectiveUI() {
   });
 }
 
-function toggleEditPerspective() {
+function cancelEditPerspective() {
   if (!editState.pageId) return;
-  if (editToolMode !== 'perspective') setEditToolMode('perspective');
-  if (editPerspectiveMode) {
-    editPerspectiveMode = false;
-    editPerspectivePoints = null;
-  } else {
-    editPerspectiveMode = true;
-    editPerspectivePoints = makeEditPerspectivePoints(editPerspectiveCount);
-  }
+  editPerspectiveMode = false;
+  editPerspectivePoints = null;
   editInteraction = null;
-  updateEditPreview();
+  setEditToolMode('crop');
 }
 
 function changeEditPerspectivePointCount(value) {
@@ -4457,7 +4935,7 @@ async function applyEditPerspective() {
     editPerspectivePoints = null;
     editInteraction = null;
     editForceContain = true;
-    setEditToolMode('transform');
+    setEditToolMode('crop');
     commitEditRaster(output, 'Perspective applied', { resetCropBox: true });
   } catch (error) {
     console.error(error);
@@ -4610,29 +5088,48 @@ function setupEditModalDrag() {
     const point = getEditStagePoint(e.clientX, e.clientY);
     if (e.button === 1 || editSpacePan) {
       editInteraction = { mode: 'view-pan', startClientX: e.clientX, startClientY: e.clientY, panX: editViewPanX, panY: editViewPanY };
-    } else if (editToolMode === 'transform') {
-      editInteraction = { mode: 'image-pan', startClientX: e.clientX, startClientY: e.clientY, offsetX: Number(editCrop.offsetX) || 0, offsetY: Number(editCrop.offsetY) || 0 };
     } else if (editToolMode !== 'crop') {
       return;
     } else {
-      const handle = e.target.closest('.edit-crop-handle');
       const frame = e.target.closest('.edit-crop-frame');
-      if (handle) {
-        editInteraction = { mode: 'resize', handle: handle.dataset.handle, startPoint: point, startRect: { ...editCropBox } };
-      } else if (frame) {
-        editInteraction = { mode: 'image-pan', startClientX: e.clientX, startClientY: e.clientY, offsetX: Number(editCrop.offsetX) || 0, offsetY: Number(editCrop.offsetY) || 0 };
+      if (!frame || !editCropBox) return;
+        const gripHandle = e.target.closest('.edit-crop-handle[data-handle]')?.dataset.handle;
+        const edgeHandle = gripHandle || getEditCropEdgeHandle(point);
+        if (edgeHandle) {
+          editInteraction = {
+            mode: 'resize-pending', handle: edgeHandle,
+          startPoint: point, startClientX: e.clientX, startClientY: e.clientY,
+          startRect: { ...editCropBox }
+        };
       } else {
-        editInteraction = { mode: 'draw', startPoint: point, startRect: { ...editCropBox } };
-        editCropBox = { x: point.x, y: point.y, w: 1, h: 1 };
-        updateEditCropBoxUI();
+        editInteraction = {
+          mode: 'image-pan', startClientX: e.clientX, startClientY: e.clientY,
+          offsetX: Number(editCrop.offsetX) || 0, offsetY: Number(editCrop.offsetY) || 0
+        };
       }
     }
+    if (!editInteraction) return;
     preview.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
 
   preview.addEventListener('pointermove', e => {
-    if (!editInteraction) return;
+    if (!editInteraction) {
+      if (editToolMode === 'crop') {
+        const point = getEditStagePoint(e.clientX, e.clientY);
+        const edgeHandle = getEditCropEdgeHandle(point);
+        const inside = editCropBox && point.x >= editCropBox.x && point.x <= editCropBox.x + editCropBox.w && point.y >= editCropBox.y && point.y <= editCropBox.y + editCropBox.h;
+        const cursors = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' };
+        const cropFrame = document.getElementById('editCropFrame');
+        if (cropFrame) cropFrame.style.setProperty('cursor', edgeHandle ? cursors[edgeHandle] : (inside ? 'grab' : 'default'), 'important');
+      }
+      return;
+    }
+    if (editInteraction.mode === 'resize-pending') {
+      const distance = Math.hypot(e.clientX - editInteraction.startClientX, e.clientY - editInteraction.startClientY);
+      if (distance < 4) return;
+      editInteraction.mode = 'resize';
+    }
     if (editInteraction.mode === 'perspective-point') {
       const point = getEditStagePoint(e.clientX, e.clientY);
       const { width, height } = getEditStageSize();
@@ -4979,13 +5476,18 @@ function setupCanvasDrop() {
 }
 
 function resolveLastEditedSlot() {
-  if (lastEditedSlotTarget) {
-    const lastPage = state.pages.find(page => page.id === lastEditedSlotTarget.pageId);
-    const lastIndex = lastPage?.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId) ?? -1;
-    if (lastIndex >= 0) return { pageId: lastPage.id, slotIndex: lastIndex };
-  }
   const activePage = getActivePage();
   if (!activePage) return null;
+  if (selectedLayerTarget?.pageId === activePage.id) {
+    const selectedSlot = activePage.slots[selectedLayerTarget.slotIndex];
+    if (selectedSlot?.imageId && selectedSlot.imageId === selectedLayerTarget.imageId) {
+      return { pageId: activePage.id, slotIndex: selectedLayerTarget.slotIndex };
+    }
+  }
+  if (lastEditedSlotTarget?.pageId === activePage.id) {
+    const lastIndex = activePage.slots.findIndex(slot => slot.imageId === lastEditedSlotTarget.imageId);
+    if (lastIndex >= 0) return { pageId: activePage.id, slotIndex: lastIndex };
+  }
   const slotIndex = activePage.slots.findIndex(slot => slot.imageId);
   return slotIndex >= 0 ? { pageId: activePage.id, slotIndex } : null;
 }
@@ -5036,7 +5538,8 @@ async function openSlotCropModal(pageId, slotIndex) {
   const page = state.pages.find(item => item.id === pageId);
   const slot = page?.slots[slotIndex];
   if (!slot?.imageId) return;
-  lastEditedSlotTarget = { pageId, slotIndex, imageId: slot.imageId };
+  selectedLayerTarget = { pageId, slotIndex, imageId: slot.imageId };
+  lastEditedSlotTarget = { ...selectedLayerTarget };
   openEditModal(pageId, slotIndex, 'crop');
 }
 
@@ -5158,6 +5661,28 @@ function setupKeyboard() {
       return;
     }
 
+    // Enter applies the active Crop or Perspective tool from the editor canvas.
+    // Focused buttons keep their native Enter behavior; text fields and selects are excluded below.
+    const focusedEditButton = target?.closest?.('button');
+    const enterOnActiveToolTab = focusedEditButton?.hasAttribute('data-edit-tool') &&
+      focusedEditButton.dataset.editTool === editToolMode;
+    const enterOnApplyButton = focusedEditButton?.id === (editToolMode === 'crop'
+      ? 'applyEditCropBtn' : 'applyEditPerspectiveBtn');
+    const focusOutsideEditModal = !!focusedEditButton && !focusedEditButton.closest('#editModal');
+    if (editModalOpen && key === 'enter' && !mod && !e.altKey && !e.shiftKey &&
+        !isTextEntry && !isSelect && (!focusedEditButton || focusOutsideEditModal || enterOnActiveToolTab || enterOnApplyButton)) {
+      if (editToolMode === 'crop') {
+        e.preventDefault();
+        applyEditCrop();
+        return;
+      }
+      if (editToolMode === 'perspective' && editPerspectiveMode) {
+        e.preventDefault();
+        applyEditPerspective();
+        return;
+      }
+    }
+
     if (e.key === 'Escape') {
       const shortcutsOpen = document.getElementById('shortcutsModal')?.classList.contains('open');
       if (shortcutsOpen) closeShortcutsModal();
@@ -5179,38 +5704,33 @@ function setupKeyboard() {
       if (e.key === '0') { e.preventDefault(); fitCanvasToWorkspace(); return; }
     }
 
-    // E toggles the floating image-adjustment panel for the active page's last/first image.
-    if (!mod && !e.altKey && !e.shiftKey && key === 'e' && !isTextEntry && !isSelect) {
+    // E opens the full Edit Image editor for the active page's last/first image.
+    if (!mod && !e.altKey && !e.shiftKey && !e.repeat && key === 'e' && !isTextEntry && !isSelect) {
+      if (editModalOpen || standardModalOpen) return;
+      e.preventDefault();
+      openLastEditedSlot('crop');
+      return;
+    }
+
+    // A toggles the floating Adjustment panel for the active page's last/first image.
+    if (!mod && !e.altKey && !e.shiftKey && !e.repeat && key === 'a' && !isTextEntry && !isSelect) {
       if (editModalOpen || standardModalOpen) return;
       e.preventDefault();
       toggleSlotAdjustments();
       return;
     }
 
-    // Inside the image editor, T/R/C/G switch the contextual tool sidebar.
+    // Inside Edit Image, C/R/G switch the crop, rotate, and perspective tools.
     if (editModalOpen && !isTextEntry && !isSelect && !mod && !e.altKey && !e.shiftKey) {
-      const toolByKey = { t: 'transform', r: 'rotate', c: 'crop', g: 'perspective' };
+      const toolByKey = { r: 'rotate', c: 'crop', g: 'perspective' };
       if (toolByKey[key]) {
         e.preventDefault();
-        if (key === 'c') toggleEditCropTool();
-        else setEditToolMode(toolByKey[key]);
+        setEditToolMode(toolByKey[key]);
+        // Clear focus left on a modal action (such as Next) so Enter applies
+        // the newly selected tool instead of re-triggering the old button.
+        document.activeElement?.blur?.();
         return;
       }
-    }
-
-    // C toggles the full image crop modal. Pressing C again closes the active crop session.
-    if (!mod && !e.altKey && !e.shiftKey && !e.repeat && key === 'c' && !isTextEntry && !isSelect) {
-      if (editModalOpen) {
-        if (editLaunchMode === 'crop') {
-          e.preventDefault();
-          closeEditModal(false);
-        }
-        return;
-      }
-      if (standardModalOpen) return;
-      e.preventDefault();
-      openLastEditedSlot('crop');
-      return;
     }
 
     // F adds a new page. Ignore repeats, typing, and open modals.
