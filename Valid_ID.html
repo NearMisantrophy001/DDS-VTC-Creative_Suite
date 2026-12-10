@@ -1017,6 +1017,12 @@ details > summary:hover { color: var(--text-main); }
   .edit-view-zoom-toolbar .edit-slider { width: 66px; min-width: 56px; }
 }
 @media print {
+  /* Slot selection is editor-only. Never render its pseudo-element in print. */
+  .slot::before, .slot.is-selected::before {
+    content: none !important; display: none !important; visibility: hidden !important;
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
+  }
+  .slot.is-selected { z-index: auto !important; }
   body { background: #fff; height: auto; overflow: visible; display: block; }
   .sidebar, .workspace-topbar, .layout-menu, .toast, .modal-overlay, .loading-overlay,
   .edit-modal-overlay, .shortcuts-backdrop, .floating-settings-popover, .empty-canvas, .safe-zone-overlay { display: none !important; }
@@ -5841,6 +5847,31 @@ function createSlotExportRaster(sourceImg, crop, slotWidth, slotHeight, fitMode)
 function makeExportCloneHandler(originalSheet) {
   return clonedDoc => {
     clonedDoc.querySelectorAll('.safe-zone-overlay').forEach(el => el.remove());
+
+    // The blue selection outline is not document artwork. Remove its class and
+    // pseudo-element from every slot in the export clone before html2canvas paints.
+    clonedDoc.documentElement.classList.add('export-capture');
+    const exportSelectionStyle = clonedDoc.createElement('style');
+    exportSelectionStyle.id = 'export-selection-neutralizer';
+    exportSelectionStyle.textContent = `
+      html.export-capture .slot::before,
+      html.export-capture .slot.is-selected::before {
+        content: none !important;
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+      }
+      html.export-capture .slot.is-selected { z-index: auto !important; }
+    `;
+    (clonedDoc.head || clonedDoc.documentElement).appendChild(exportSelectionStyle);
+
+    clonedDoc.querySelectorAll('.slot.is-selected').forEach(el => {
+      el.classList.remove('is-selected');
+      el.removeAttribute('aria-pressed');
+    });
     const pageId = originalSheet?.dataset.pageId;
     if (!pageId) return;
     const clonedSheet = Array.from(clonedDoc.querySelectorAll('.paper-page'))
@@ -5871,6 +5902,53 @@ function makeExportCloneHandler(originalSheet) {
   };
 }
 
+function suspendSlotSelectionForExport() {
+  // html2canvas has previously retained the selected pseudo-element in its
+  // clone even after clone-only cleanup. Remove the selected class in the live
+  // document first, so the blue ring cannot enter the capture at all.
+  const selectedSlots = Array.from(document.querySelectorAll('.slot.is-selected')).map(el => ({
+    element: el,
+    hadAriaPressed: el.hasAttribute('aria-pressed'),
+    ariaPressed: el.getAttribute('aria-pressed')
+  }));
+  const root = document.documentElement;
+  const hadExportClass = root.classList.contains('export-capture-live');
+  const suppressionStyle = document.createElement('style');
+  suppressionStyle.id = 'live-export-selection-neutralizer';
+  suppressionStyle.textContent = `
+    html.export-capture-live .slot::before,
+    html.export-capture-live .slot.is-selected::before {
+      content: none !important;
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      border: 0 !important;
+      outline: 0 !important;
+      box-shadow: none !important;
+    }
+  `;
+  document.head.appendChild(suppressionStyle);
+  root.classList.add('export-capture-live');
+  selectedSlots.forEach(({ element }) => {
+    element.classList.remove('is-selected');
+    element.removeAttribute('aria-pressed');
+  });
+
+  let restored = false;
+  return () => {
+    if (restored) return;
+    restored = true;
+    selectedSlots.forEach(({ element, hadAriaPressed, ariaPressed }) => {
+      if (!element.isConnected) return;
+      element.classList.add('is-selected');
+      if (hadAriaPressed) element.setAttribute('aria-pressed', ariaPressed ?? 'false');
+      else element.removeAttribute('aria-pressed');
+    });
+    if (!hadExportClass) root.classList.remove('export-capture-live');
+    suppressionStyle.remove();
+  };
+}
+
 async function exportFile() {
   const format = document.getElementById('exportFormat').value;
   const filename = generateFilename(format === 'jpg' ? 'jpg' : format);
@@ -5891,7 +5969,11 @@ async function exportFile() {
   const stage = document.getElementById('canvasStage');
   const prevTransform = stage.style.transform;
   const prevZoom = stage.style.zoom;
+  const restoreSelection = suspendSlotSelectionForExport();
   try {
+    // Let the browser recalculate the live canvas without the editor-only ring
+    // before html2canvas clones or captures any page.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     stage.style.transform = 'none';
     stage.style.zoom = '1';
 
@@ -5938,6 +6020,7 @@ async function exportFile() {
     hideLoading();
     showToast('Export failed');
   } finally {
+    restoreSelection();
     stage.style.transform = prevTransform;
     stage.style.zoom = prevZoom;
   }
