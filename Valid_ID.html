@@ -664,15 +664,30 @@ details > summary:hover { color: var(--text-main); }
 }
 .slot {
   position: relative; box-sizing: border-box; background: #fff;
-  overflow: hidden; transition: outline-color .12s; cursor: grab;
+  overflow: hidden; border-radius: 0;
+  transition: outline-color .12s; cursor: grab; isolation: isolate;
 }
 .slot:active { cursor: grabbing; }
-.slot.filled .slot-image-inner { position: absolute; inset: 0; overflow: hidden; }
+/* Use a real rounded border overlay instead of outline: outlines do not
+   consistently follow the slot's corner radius in Chromium/print rendering. */
+.slot.has-inside-border::after {
+  content: '';
+  position: absolute; inset: 0;
+  box-sizing: border-box;
+  border: var(--slot-border-width, 0px) var(--slot-border-style, solid) var(--slot-border-color, transparent);
+  border-radius: inherit;
+  pointer-events: none; z-index: 3;
+}
+.slot.filled .slot-image-inner {
+  position: absolute; inset: 0; overflow: hidden;
+  border-radius: inherit;
+}
 .slot.filled img {
   position: absolute; top: 50%; left: 50%;
   width: 100%; height: 100%; object-fit: cover;
   display: block; pointer-events: none;
   transform-origin: center center; -webkit-user-drag: none;
+  border-radius: inherit;
 }
 .slot.filled.fit-contain img { object-fit: contain; }
 .slot.filled.dragover { outline: 3px solid var(--primary); outline-offset: -3px; }
@@ -3571,8 +3586,10 @@ function createSlotEl(page, index, slot) {
       if (state.config.borderPosition === 'outside') {
         el.style.boxShadow = `0 0 0 ${page.borderW}px ${page.borderColor}`;
       } else {
-        el.style.outline = `${page.borderW}px ${page.borderStyle} ${page.borderColor}`;
-        el.style.outlineOffset = `-${page.borderW}px`;
+        el.classList.add('has-inside-border');
+        el.style.setProperty('--slot-border-width', `${page.borderW}px`);
+        el.style.setProperty('--slot-border-style', page.borderStyle || 'solid');
+        el.style.setProperty('--slot-border-color', page.borderColor || '#E5E7EB');
       }
     }
     const inner = document.createElement('div');
@@ -4756,23 +4773,41 @@ function saveEditModalChanges() {
     const { width: stageW, height: stageH } = getEditStageSize();
     const stageCanvas = renderEditStageCanvas();
     let resultCanvas = stageCanvas;
+    let perspectiveApplied = false;
     let cropModeForSave = 'free';
+
+    // Done commits the active Perspective points even when Apply Changes was
+    // never pressed. Use the exact same transform routines as the Apply button.
+    if (editPerspectiveMode && Array.isArray(editPerspectivePoints) && isEditPerspectiveDirty()) {
+      const points = editPerspectivePoints.map(point => ({
+        x: point.x * stageCanvas.width,
+        y: point.y * stageCanvas.height
+      }));
+      resultCanvas = editPerspectiveCount === 6
+        ? transformEditSixPoint(points, stageCanvas)
+        : transformEditFourPoint(points, stageCanvas);
+      perspectiveApplied = true;
+    }
+
+    // Crop uses normalized preview coordinates, so map the selection to the
+    // current working canvas dimensions (including a pending perspective warp).
     if (editCropPending && editCropBox && stageW > 0 && stageH > 0) {
-      const sx = Math.max(0, Math.min(stageCanvas.width - 1, (editCropBox.x / stageW) * stageCanvas.width));
-      const sy = Math.max(0, Math.min(stageCanvas.height - 1, (editCropBox.y / stageH) * stageCanvas.height));
-      const sw = Math.max(1, Math.min(stageCanvas.width - sx, (editCropBox.w / stageW) * stageCanvas.width));
-      const sh = Math.max(1, Math.min(stageCanvas.height - sy, (editCropBox.h / stageH) * stageCanvas.height));
+      const sx = Math.max(0, Math.min(resultCanvas.width - 1, (editCropBox.x / stageW) * resultCanvas.width));
+      const sy = Math.max(0, Math.min(resultCanvas.height - 1, (editCropBox.y / stageH) * resultCanvas.height));
+      const sw = Math.max(1, Math.min(resultCanvas.width - sx, (editCropBox.w / stageW) * resultCanvas.width));
+      const sh = Math.max(1, Math.min(resultCanvas.height - sy, (editCropBox.h / stageH) * resultCanvas.height));
       const outputSize = editCropMode === 'preset'
         ? getEditOutputSize(sw, sh)
         : { width: Math.max(1, Math.round(sw)), height: Math.max(1, Math.round(sh)) };
-      resultCanvas = document.createElement('canvas');
-      resultCanvas.width = outputSize.width;
-      resultCanvas.height = outputSize.height;
-      const ctx = resultCanvas.getContext('2d');
+      const croppedCanvas = document.createElement('canvas');
+      croppedCanvas.width = outputSize.width;
+      croppedCanvas.height = outputSize.height;
+      const ctx = croppedCanvas.getContext('2d');
       if (!ctx) throw new Error('Could not prepare the edited image.');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
+      ctx.drawImage(resultCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
+      resultCanvas = croppedCanvas;
       cropModeForSave = editCropMode;
     }
 
@@ -4781,7 +4816,7 @@ function saveEditModalChanges() {
       croppedSrc: resultCanvas.toDataURL('image/png'),
       mode: cropModeForSave
     });
-    if (editForceContain) slot.crop.fit = 'contain';
+    if (editForceContain || perspectiveApplied) slot.crop.fit = 'contain';
     else delete slot.crop.fit;
     delete slot.adjustedSrc;
     slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
