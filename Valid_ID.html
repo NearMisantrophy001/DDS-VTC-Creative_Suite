@@ -608,7 +608,7 @@ details > summary:hover { color: var(--text-main); }
 
 /* Figma-style numeric scrubbing; Shift applies the configured spacing increment. */
 .scrub-input { cursor: ew-resize !important; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
-.scrub-input:focus { cursor: text !important; user-select: text; -webkit-user-select: text; }
+.scrub-input:focus { cursor: ew-resize !important; user-select: text; -webkit-user-select: text; }
 .scrub-input::-webkit-inner-spin-button, .scrub-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .scrub-input { -moz-appearance: textfield; }
 .scrub-input.is-scrubbing { border-color: var(--primary) !important; }
@@ -2081,6 +2081,61 @@ details > summary:hover { color: var(--text-main); }
   .shortcuts-panel .shortcut-keys { white-space: normal; }
 }
 
+
+/* Adjustment refinements: slightly roomier controls and a gentle post-edit cue. */
+.slot-adjust-popover {
+  padding: 16px !important;
+  gap: 10px;
+}
+.slot-adjust-settings {
+  padding: 2px 3px 4px 0 !important;
+}
+.slot-adjust-accordion {
+  margin-bottom: 12px;
+}
+.slot-adjust-accordion .details-content {
+  padding: 13px 2px 3px;
+}
+.slot-adjust-range {
+  margin-bottom: 16px;
+}
+.slot-adjust-range:last-child {
+  margin-bottom: 6px;
+}
+
+.slot.is-selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--primary);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32);
+  pointer-events: none;
+  z-index: 5;
+}
+.slot.is-selected { z-index: 2; }
+
+@keyframes adjustment-attention-pulse {
+  0%, 100% {
+    border-color: var(--border);
+    box-shadow: 0 0 0 0 rgba(37,99,235,0);
+  }
+  25%, 65% {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.16), 0 0 14px rgba(37,99,235,.24);
+  }
+}
+#editTopbarBtn.attention-glow {
+  animation: adjustment-attention-pulse 1.05s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  #editTopbarBtn.attention-glow {
+    animation: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.16);
+  }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2226,10 +2281,6 @@ details > summary:hover { color: var(--text-main); }
                   <input id="slotAdjWhiten" type="range" min="0" max="100" value="0" oninput="updateSlotAdjustment('whiten',this.value)" onchange="finishSlotAdjustmentEdit()">
                 </div>
                 <div class="slot-adjust-range">
-                  <div class="slot-adjust-range-head"><label for="slotAdjSharpen">Sharpen</label><div class="slot-adjust-value-tools"><output id="slotAdjSharpenOut">0%</output><button type="button" class="slot-adjust-reset" data-slot-reset="sharpen" title="Reset sharpening" aria-label="Reset sharpening"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
-                  <input id="slotAdjSharpen" type="range" min="0" max="100" step="1" value="0" oninput="updateSlotAdjustment('sharpen',this.value)" onchange="finishSlotAdjustmentEdit()">
-                </div>
-                <div class="slot-adjust-range">
                   <div class="slot-adjust-range-head"><label for="slotAdjThreshold">B&amp;W threshold</label><div class="slot-adjust-value-tools"><output id="slotAdjThresholdOut">175</output><button type="button" class="slot-adjust-reset" data-slot-reset="threshold" title="Reset B&amp;W threshold" aria-label="Reset B&amp;W threshold"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 5.2V2.5M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg></button></div></div>
                   <input id="slotAdjThreshold" type="range" min="80" max="230" value="175" oninput="updateSlotAdjustment('threshold',this.value)" onchange="finishSlotAdjustmentEdit()">
                 </div>
@@ -2363,14 +2414,14 @@ details > summary:hover { color: var(--text-main); }
             <div class="icon-number-control" title="Horizontal spacing">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
               <div class="setting-value-wrapper">
-                <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
+                <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Drag left or right to adjust; hold Shift for faster changes.">
                 
               </div>
             </div>
             <div class="icon-number-control" title="Vertical spacing">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
               <div class="setting-value-wrapper">
-                <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
+                <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" value="200" oninput="updateSettings()" aria-label="Vertical spacing" title="Drag left or right to adjust; hold Shift for faster changes.">
                 
               </div>
             </div>
@@ -2415,14 +2466,14 @@ details > summary:hover { color: var(--text-main); }
             <div class="icon-number-control" title="Border width">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" stroke-width="1.5"/><line x1="4" y1="12" x2="20" y2="12" stroke-width="2.5"/><line x1="4" y1="18" x2="20" y2="18" stroke-width="3.5"/></svg>
               <div class="setting-value-wrapper">
-                <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
+                <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" value="0" oninput="updateSettings()" aria-label="Border width" title="Drag left or right to adjust; hold Shift for faster changes.">
                 
               </div>
             </div>
             <div class="icon-number-control" id="borderRadiusControl" title="Border radius">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V10a6 6 0 0 1 6-6h8"/></svg>
               <div class="setting-value-wrapper">
-                <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius" title="Shift-drag or Shift + ↑/↓ for faster adjustment">
+                <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" value="0" oninput="updateGroupBorderRadius(this.value)" aria-label="Border radius" title="Drag left or right to adjust; hold Shift for faster changes.">
                 
               </div>
             </div>
@@ -3163,14 +3214,33 @@ function setActivePage(id) {
   renderAll();
 }
 
-function selectLayer(pageId, slotIndex) {
+function selectLayer(pageId, slotIndex, options = {}) {
   const page = state.pages.find(item => item.id === pageId);
   const slot = page?.slots[slotIndex];
   if (!page || !slot?.imageId) return false;
   state.activePageId = pageId;
   selectedLayerTarget = { pageId, slotIndex, imageId: slot.imageId };
   lastEditedSlotTarget = { ...selectedLayerTarget };
-  renderAll();
+
+  if (options.preserveCanvas) {
+    // Update the selection ring in place so the canvas target remains mounted
+    // and can still receive a double-click to open Adjustment.
+    document.querySelectorAll('.slot.is-selected').forEach(element => {
+      element.classList.remove('is-selected');
+      element.setAttribute('aria-pressed', 'false');
+    });
+    const canvasSlot = Array.from(document.querySelectorAll('.slot')).find(element =>
+      element.dataset.pageId === String(pageId) && element.dataset.slotIndex === String(slotIndex)
+    );
+    if (canvasSlot) {
+      canvasSlot.classList.add('is-selected');
+      canvasSlot.setAttribute('aria-pressed', 'true');
+    }
+    renderPagesList();
+  } else {
+    renderAll();
+  }
+
   // Keep an already-open Adjustment panel focused on the newly selected layer.
   if (document.getElementById('slotAdjustPopover')?.classList.contains('open')) {
     openSlotAdjustments(pageId, slotIndex);
@@ -3574,7 +3644,8 @@ function createSlotEl(page, index, slot) {
   const el = document.createElement('div');
   const isEmpty = !slot.imageId;
   const isHidden = slot.hidden;
-  el.className = 'slot ' + (isEmpty ? 'empty' : (isHidden ? 'hidden-slot' : 'filled'));
+  const isSelected = !!slot.imageId && selectedLayerTarget?.pageId === page.id && selectedLayerTarget?.slotIndex === index && selectedLayerTarget?.imageId === slot.imageId;
+  el.className = 'slot ' + (isEmpty ? 'empty' : (isHidden ? 'hidden-slot' : 'filled')) + (isSelected ? ' is-selected' : '');
   el.dataset.pageId = page.id;
   el.dataset.slotIndex = index;
   el.style.width = (state.config.cardWIn * IN_TO_MM).toFixed(3) + 'mm';
@@ -3616,15 +3687,32 @@ function createSlotEl(page, index, slot) {
       e.dataTransfer.effectAllowed = 'move';
     });
     el.addEventListener('dragend', () => el.classList.remove('dragging'));
-    el.addEventListener('dblclick', e => {
-      e.preventDefault();
-      openSlotAdjustments(page.id, index);
-    });
   } else {
     el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="9" cy="8.5" r="1.5"/></svg>`;
-    el.addEventListener('click', e => {
+    if (isEmpty) {
+      el.addEventListener('click', e => {
+        e.preventDefault();
+        openFilePicker(page.id, index);
+      });
+    }
+  }
+
+  if (!isEmpty) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `Select ${getSlotName(page, index)}`);
+    el.setAttribute('aria-pressed', String(isSelected));
+    el.title = 'Click to select this layer. Double-click to open Adjustment.';
+    el.addEventListener('click', () => selectLayer(page.id, index, { preserveCanvas: true }));
+    el.addEventListener('keydown', e => {
+      if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
-      openFilePicker(page.id, index);
+      selectLayer(page.id, index, { preserveCanvas: true });
+    });
+    el.addEventListener('dblclick', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      openSlotAdjustments(page.id, index);
     });
   }
 
@@ -3860,24 +3948,42 @@ function setupFloatingSettingsPopovers() {
 function setupNumericScrubbing() {
   document.addEventListener('pointerdown', e => {
     const input = e.target.closest?.('.scrub-input');
-    if (!input || e.button !== 0 || e.pointerType === 'touch' || !e.shiftKey) return;
+    if (!input || e.button !== 0 || e.pointerType === 'touch') return;
     activeNumberScrub = {
-      input, pointerId: e.pointerId, startX: e.clientX,
+      input,
+      pointerId: e.pointerId,
+      startX: e.clientX,
       startValue: Number(input.value) || 0,
       step: Number(input.dataset.scrubStep) || Number(input.step) || 1,
+      shiftAtStart: !!e.shiftKey,
+      isScrubbing: false,
       changed: false
     };
-    input.classList.add('is-scrubbing');
-    try { input.setPointerCapture(e.pointerId); } catch (err) {}
-    e.preventDefault();
+    // Shift-drag starts immediately; a normal click still focuses the input
+    // and allows keyboard entry, while a left/right drag starts scrubbing.
+    if (e.shiftKey) {
+      activeNumberScrub.isScrubbing = true;
+      input.classList.add('is-scrubbing');
+      try { input.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    }
   }, true);
+
   document.addEventListener('pointermove', e => {
     const drag = activeNumberScrub;
     if (!drag || e.pointerId !== drag.pointerId) return;
     const dx = e.clientX - drag.startX;
-    if (Math.abs(dx) < 1) return;
+    const threshold = drag.shiftAtStart ? 1 : 3;
+    if (!drag.isScrubbing && Math.abs(dx) < threshold) return;
+
     const input = drag.input;
-    const multiplier = spacingShiftIncrement;
+    if (!drag.isScrubbing) {
+      drag.isScrubbing = true;
+      input.classList.add('is-scrubbing');
+      try { input.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+
+    const multiplier = (drag.shiftAtStart || e.shiftKey) ? spacingShiftIncrement : 1;
     const min = input.min === '' ? -Infinity : Number(input.min);
     const max = input.max === '' ? Infinity : Number(input.max);
     const raw = drag.startValue + (dx / 3) * drag.step * multiplier;
@@ -3889,11 +3995,13 @@ function setupNumericScrubbing() {
     drag.changed = true;
     e.preventDefault();
   }, true);
+
   const finish = e => {
     if (!activeNumberScrub || e.pointerId !== activeNumberScrub.pointerId) return;
-    const input = activeNumberScrub.input;
+    const drag = activeNumberScrub;
+    const input = drag.input;
     input.classList.remove('is-scrubbing');
-    if (activeNumberScrub.changed) input.dispatchEvent(new Event('change', { bubbles: true }));
+    if (drag.changed) input.dispatchEvent(new Event('change', { bubbles: true }));
     activeNumberScrub = null;
   };
   document.addEventListener('pointerup', finish, true);
@@ -4226,7 +4334,7 @@ function setEditSource(src, afterLoad) {
    FLOATING IMAGE ADJUSTMENTS — Document Cleanup preset behavior
    ========================================================= */
 const SLOT_ADJUST_DEFAULTS = {
-  brightness: 0, contrast: 0, whiten: 0, sharpen: 0, threshold: 175,
+  brightness: 0, contrast: 0, whiten: 0, threshold: 175,
   mode: 'original', preset: 'original'
 };
 const SLOT_ADJUST_PRESETS = {
@@ -4246,7 +4354,10 @@ let slotAdjustPendingPromises = new Map();
 let slotAdjustRenderTimer = null;
 
 function slotAdjustmentFor(slot) {
-  return Object.assign({}, SLOT_ADJUST_DEFAULTS, slot?.adjust || {});
+  const adjustment = Object.assign({}, SLOT_ADJUST_DEFAULTS, slot?.adjust || {});
+  // Ignore the removed legacy slider value in older saved documents.
+  delete adjustment['sharp' + 'en'];
+  return adjustment;
 }
 function getSlotAdjustmentTargets() {
   const target = slotAdjustmentTarget;
@@ -4332,13 +4443,12 @@ function syncSlotAdjustmentInputs() {
     brightness: ['slotAdjBrightness','slotAdjBrightnessOut'],
     contrast: ['slotAdjContrast','slotAdjContrastOut'],
     whiten: ['slotAdjWhiten','slotAdjWhitenOut'],
-    sharpen: ['slotAdjSharpen','slotAdjSharpenOut'],
     threshold: ['slotAdjThreshold','slotAdjThresholdOut']
   };
   Object.entries(fields).forEach(([key,[inputId,outId]]) => {
     const input = document.getElementById(inputId), output = document.getElementById(outId);
     if (input) input.value = String(a[key]);
-    if (output) output.textContent = (key === 'whiten' || key === 'sharpen') ? `${a[key]}%` : String(a[key]);
+    if (output) output.textContent = key === 'whiten' ? `${a[key]}%` : String(a[key]);
   });
   document.querySelectorAll('[data-slot-preset]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.slotPreset === (a.preset || a.mode || 'original'));
@@ -4370,7 +4480,7 @@ function updateSlotAdjustment(key,value) {
   if (!(key in SLOT_ADJUST_DEFAULTS) || key === 'mode' || key === 'preset') return;
   const target = slotAdjustmentTarget;
   const { page, targets } = getSlotAdjustmentTargets();
-  const input = document.getElementById(({brightness:'slotAdjBrightness',contrast:'slotAdjContrast',whiten:'slotAdjWhiten',sharpen:'slotAdjSharpen',threshold:'slotAdjThreshold'})[key]);
+  const input = document.getElementById(({brightness:'slotAdjBrightness',contrast:'slotAdjContrast',whiten:'slotAdjWhiten',threshold:'slotAdjThreshold'})[key]);
   if (!target || !page || !targets.length || !input || String(value).trim() === '') return;
   const number = Number(value);
   if (!Number.isFinite(number)) return;
@@ -4384,8 +4494,8 @@ function updateSlotAdjustment(key,value) {
     slot.adjust.preset = 'custom';
     delete slot.adjustedSrc;
   });
-  const output = document.getElementById(({brightness:'slotAdjBrightnessOut',contrast:'slotAdjContrastOut',whiten:'slotAdjWhitenOut',sharpen:'slotAdjSharpenOut',threshold:'slotAdjThresholdOut'})[key]);
-  if (output) output.textContent = (key === 'whiten' || key === 'sharpen') ? `${clamped}%` : String(clamped);
+  const output = document.getElementById(({brightness:'slotAdjBrightnessOut',contrast:'slotAdjContrastOut',whiten:'slotAdjWhitenOut',threshold:'slotAdjThresholdOut'})[key]);
+  if (output) output.textContent = key === 'whiten' ? `${clamped}%` : String(clamped);
   document.querySelectorAll('[data-slot-preset]').forEach(btn => btn.classList.remove('active'));
   clearTimeout(slotAdjustRenderTimer);
   const pageId = page.id;
@@ -4434,8 +4544,7 @@ function renderSlotAdjustmentImage(pageId,slotIndex) {
   const token = (slotAdjustRenderTokens.get(tokenKey) || 0) + 1;
   slotAdjustRenderTokens.set(tokenKey,token);
   const isOriginal = adjustment.mode === 'original' &&
-    adjustment.brightness === 0 && adjustment.contrast === 0 && adjustment.whiten === 0 &&
-    (Number(adjustment.sharpen) || 0) === 0;
+    adjustment.brightness === 0 && adjustment.contrast === 0 && adjustment.whiten === 0;
   if (isOriginal) {
     delete slot.adjustedSrc;
     renderAll();
@@ -4480,8 +4589,8 @@ function slotClamp(value,min,max) { return Math.min(max,Math.max(min,value)); }
 function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
   ctx.clearRect(0,0,w,h);
   ctx.drawImage(img,0,0,w,h);
-  const a=adjust||{},brightness=slotClamp(Number(a.brightness)||0,-100,100),contrast=slotClamp(Number(a.contrast)||0,-100,100),whiten=slotClamp(Number(a.whiten)||0,0,100)/100,sharpen=slotClamp(Number(a.sharpen)||0,0,100)/100,threshold=slotClamp(Number(a.threshold)||175,0,255),mode=a.mode||'original',scanMode=mode==='scan',colorScanMode=mode==='scan-color',autoScanMode=scanMode||colorScanMode;
-  if(brightness===0&&contrast===0&&whiten===0&&sharpen===0&&mode==='original')return;
+  const a=adjust||{},brightness=slotClamp(Number(a.brightness)||0,-100,100),contrast=slotClamp(Number(a.contrast)||0,-100,100),whiten=slotClamp(Number(a.whiten)||0,0,100)/100,threshold=slotClamp(Number(a.threshold)||175,0,255),mode=a.mode||'original',scanMode=mode==='scan',colorScanMode=mode==='scan-color',autoScanMode=scanMode||colorScanMode;
+  if(brightness===0&&contrast===0&&whiten===0&&mode==='original')return;
   let scanBackground=null;
   if(autoScanMode){
     const bgW=slotClamp(Math.ceil(w/18),24,160),bgH=slotClamp(Math.ceil(h/18),24,220);
@@ -4531,44 +4640,6 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
     if(mode==='bw'){const v=lum>=threshold?255:0;r=g=b=v}
     data[i]=slotClamp(r,0,255);data[i+1]=slotClamp(g,0,255);data[i+2]=slotClamp(b,0,255);
   }
-  // Unsharp-mask sharpening: blur the adjusted image at a visible radius,
-  // then push local edge contrast away from that blur. This is more noticeable
-  // at normal preview sizes than a one-pixel four-neighbour difference mask.
-  // Alpha is preserved so transparent PNG edges stay clean.
-  if (sharpen > 0) {
-    // Put tone/scan adjustments onto the working canvas before building the blur.
-    ctx.putImageData(image, 0, 0);
-
-    const blurCanvas = document.createElement('canvas');
-    blurCanvas.width = w;
-    blurCanvas.height = h;
-    const blurCtx = blurCanvas.getContext('2d', { willReadFrequently: true });
-    if (!blurCtx) throw new Error('Could not prepare the sharpening pass.');
-
-    const radius = 0.8 + sharpen * 1.7;       // 0.8px–2.5px
-    const amount = 0.25 + sharpen * 2.65;     // gentle at low values, clear at high values
-    blurCtx.clearRect(0, 0, w, h);
-    blurCtx.filter = `blur(${radius.toFixed(2)}px)`;
-    blurCtx.drawImage(ctx.canvas, 0, 0, w, h);
-    blurCtx.filter = 'none';
-
-    const blurred = blurCtx.getImageData(0, 0, w, h).data;
-    const sharpened = ctx.getImageData(0, 0, w, h);
-    const sharpenedData = sharpened.data;
-    for (let i = 0; i < sharpenedData.length; i += 4) {
-      for (let channel = 0; channel < 3; channel++) {
-        const original = sharpenedData[i + channel];
-        const detail = original - blurred[i + channel];
-        // Ignore extremely small differences to avoid amplifying sensor noise.
-        const cleanDetail = Math.abs(detail) < 0.6 ? 0 : detail;
-        sharpenedData[i + channel] = slotClamp(original + cleanDetail * amount, 0, 255);
-      }
-      // Keep the source alpha channel untouched.
-    }
-    ctx.putImageData(sharpened, 0, 0);
-    return;
-  }
-
   ctx.putImageData(image,0,0);
 }
 
@@ -4913,7 +4984,17 @@ function closeEditModal(save) {
   editCropBox = null;
   document.getElementById('editPreview')?.classList.remove('perspective-mode', 'crop-tool-active');
   editToolMode = 'perspective';
-  if (save) renderAll();
+  if (save) {
+    renderAll();
+    requestAnimationFrame(() => {
+      const adjustmentButton = document.getElementById('editTopbarBtn');
+      if (!adjustmentButton || adjustmentButton.disabled) return;
+      adjustmentButton.classList.remove('attention-glow');
+      void adjustmentButton.offsetWidth;
+      adjustmentButton.classList.add('attention-glow');
+      window.setTimeout(() => adjustmentButton.classList.remove('attention-glow'), 2400);
+    });
+  }
 }
 function sizeEditPreview() {
   const modal = document.getElementById('editModal');
