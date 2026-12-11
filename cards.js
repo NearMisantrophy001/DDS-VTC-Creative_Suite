@@ -56,7 +56,12 @@ const cardsData = [
     }
 
     function esc(str) {
-        return String(str).replace(/"/g, '&quot;');
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/'/g, '&#39;');
     }
 
     const cardsHTML = cardsData.map(card => {
@@ -64,6 +69,8 @@ const cardsData = [
         const cover = card.cover || 'Assets/placeholder.png';
         const logo = card.logo || '?';
         const safeTitle = esc(card.title);
+        const safeLogo = esc(logo);
+        const safeCategory = esc(card.category || 'Other');
         const description = card.description || '';
 
         let logoHTML;
@@ -76,7 +83,7 @@ const cardsData = [
         const tagLabel = card.category.charAt(0).toUpperCase() + card.category.slice(1);
 
         return `
-            <a href="${href}" class="card clickable" data-category="${card.category}" data-title="${safeTitle}">
+            <a href="${href}" class="card clickable" data-category="${safeCategory}" data-title="${safeTitle}" data-logo="${safeLogo}">
                 <div class="card-thumb">
                     <img src="${cover}" alt="${safeTitle} Cover">
                     ${description ? `<div class="card-desc">${description}</div>` : ''}

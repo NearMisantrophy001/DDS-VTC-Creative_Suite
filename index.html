@@ -23,6 +23,9 @@
         --star: #FACC15;
         --brand-green: #9FCC3A;
         --brand-blue: #00A5E2;
+        --sidebar-group-bg: #F1F2F4;
+        --sidebar-group-border: #E1E4E8;
+        --sidebar-heading: #374151;
     }
     [data-theme="dark"] {
         --bg-workspace: #1E1E1E;
@@ -34,6 +37,9 @@
         --border: #444444;
         --hover-bg: #3A3A3A;
         --input-bg: #1E1E1E;
+        --sidebar-group-bg: #242424;
+        --sidebar-group-border: #3B3B3B;
+        --sidebar-heading: #D4D4D4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; margin: 0; padding: 0; }
@@ -132,72 +138,97 @@
         margin-right: -4px;
     }
     .sidebar-nav-label {
-        padding: 4px 8px 1px;
-        color: var(--text-muted);
-        font-size: 0.64rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+        padding: 7px 9px 2px;
+        color: var(--sidebar-heading);
+        font-size: 0.65rem;
+        font-weight: 750;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
     }
     .sidebar-section {
         display: flex;
         flex-direction: column;
-        gap: 3px;
-        padding-bottom: 8px;
+        gap: 5px;
+        padding-bottom: 10px;
         border-bottom: 1px solid var(--border);
     }
     .sidebar-group-toggle {
         width: 100%;
-        min-height: 32px;
+        min-height: 35px;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px 8px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--text-muted);
+        gap: 9px;
+        padding: 7px 9px;
+        border: 1px solid var(--sidebar-group-border);
+        border-radius: 8px;
+        background: var(--sidebar-group-bg);
+        color: var(--sidebar-heading);
         text-align: left;
         cursor: pointer;
         font: inherit;
-        font-size: 0.74rem;
-        font-weight: 650;
-        letter-spacing: 0.025em;
-        transition: color 0.2s ease, background 0.2s ease;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.015em;
+        transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .sidebar-group-toggle:hover { color: var(--text-main); background: var(--hover-bg); }
+    .sidebar-group-toggle:hover {
+        color: var(--text-main);
+        background: var(--hover-bg);
+        border-color: var(--border);
+    }
+    .sidebar-group-toggle:focus-visible,
+    .nav-item:focus-visible,
+    .sidebar-unstar-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
     .sidebar-group-toggle .sidebar-chevron {
-        width: 13px;
-        height: 13px;
+        width: 14px;
+        height: 14px;
         flex: 0 0 auto;
+        opacity: 0.85;
         transition: transform 0.18s ease;
     }
     .sidebar-group-toggle[aria-expanded="false"] .sidebar-chevron { transform: rotate(-90deg); }
     .sidebar-group-name { flex: 1; min-width: 0; }
     .sidebar-group-count {
-        min-width: 20px;
-        padding: 1px 6px;
-        border-radius: 10px;
-        background: var(--hover-bg);
+        min-width: 21px;
+        padding: 2px 6px;
+        border: 1px solid var(--sidebar-group-border);
+        border-radius: 999px;
+        background: var(--bg-panel);
         color: var(--text-muted);
         text-align: center;
         font-size: 0.65rem;
-        font-weight: 600;
+        font-weight: 650;
         letter-spacing: 0;
+        line-height: 1.2;
     }
-    .sidebar-group-items { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-group-items { display: flex; flex-direction: column; gap: 3px; padding-top: 1px; }
     .sidebar-group-items[hidden] { display: none !important; }
-    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group { display: flex; flex-direction: column; gap: 3px; }
     .nav-item {
         display: flex; align-items: center; gap: 10px;
         min-width: 0;
-        padding: 6px 8px; border-radius: 6px;
+        min-height: 36px;
+        padding: 5px 8px;
+        border: 1px solid transparent;
+        border-radius: 8px;
         color: var(--text-muted); font-size: 0.79rem; font-weight: 500;
         text-decoration: none; cursor: pointer;
-        transition: background-color 0.2s, color 0.2s;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
     }
-    .nav-item:hover { background: var(--hover-bg); color: var(--text-main); }
-    .nav-item.active { background: var(--hover-bg); color: var(--text-main); font-weight: 600; }
+    .nav-item:hover {
+        background: var(--hover-bg);
+        border-color: var(--border);
+        color: var(--text-main);
+    }
+    .nav-item.active {
+        background: var(--hover-bg);
+        border-color: var(--border);
+        color: var(--text-main);
+        font-weight: 650;
+    }
     .nav-item svg { width: 16px; height: 16px; }
     .sidebar-tool-item[hidden], .sidebar-fav-item[hidden] { display: none !important; }
     .sidebar-tool-label {
@@ -216,17 +247,23 @@
     
     /* Sidebar favorite items */
     .fav-sidebar-icon {
-        width: 22px; height: 22px;
-        background: var(--hover-bg);
+        width: 25px; height: 25px;
+        background: var(--bg-workspace);
         border: 1px solid var(--border);
-        border-radius: 5px;
+        border-radius: 6px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 0.65rem; font-weight: 700;
+        font-size: 0.68rem; font-weight: 750;
+        letter-spacing: -0.025em;
         flex-shrink: 0;
         overflow: hidden;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
     }
     .fav-sidebar-icon img {
-        width: 100%; height: 100%; object-fit: cover;
+        width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .nav-item:hover .fav-sidebar-icon {
+        background: var(--bg-panel);
+        border-color: var(--text-muted);
     }
     
     /* Unstar button in sidebar */
@@ -243,7 +280,8 @@
         opacity: 0;
         transition: opacity 0.2s ease, transform 0.1s ease, background 0.2s ease;
     }
-    .sidebar-fav-item:hover .sidebar-unstar-btn {
+    .sidebar-fav-item:hover .sidebar-unstar-btn,
+    .sidebar-fav-item:focus-within .sidebar-unstar-btn {
         opacity: 1;
     }
     .sidebar-fav-item { position: relative; padding-right: 6px; }
@@ -814,7 +852,7 @@
                     const href = card.getAttribute('href') || (dataRecord && dataRecord.href) || '#';
                     const iconSource = card.querySelector('.card-icon');
                     const logoImage = iconSource ? iconSource.querySelector('img') : null;
-                    const logoText = card.getAttribute('data-logo') || (iconSource ? iconSource.textContent : '') || '';
+                    const logoText = (card.getAttribute('data-logo') || (dataRecord && dataRecord.logo) || (iconSource ? iconSource.textContent : '') || '').trim();
                     const logoSearch = [
                         logoText,
                         logoImage ? (logoImage.getAttribute('alt') || '') : '',
@@ -949,6 +987,12 @@
                 filterSidebarNavigation(searchInput ? searchInput.value : '');
             }
 
+            function matchesSearchText(searchableText, query) {
+                const normalizedText = String(searchableText || '').toLowerCase();
+                const tokens = String(query || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+                return tokens.every(token => normalizedText.includes(token));
+            }
+
             function filterSidebarNavigation(query) {
                 const normalizedQuery = (query || '').toLowerCase().trim();
                 sidebarToolGroups.querySelectorAll('.sidebar-category-section').forEach(section => {
@@ -960,7 +1004,7 @@
                             link.getAttribute('data-logo') || '',
                             link.getAttribute('data-category') || ''
                         ].join(' ').toLowerCase();
-                        const matches = !normalizedQuery || searchableText.includes(normalizedQuery);
+                        const matches = matchesSearchText(searchableText, normalizedQuery);
                         link.hidden = !matches;
                         if (matches) visibleCount++;
                     });
@@ -978,15 +1022,30 @@
                     }
                 });
 
-                sidebarFavorites.querySelectorAll('.sidebar-fav-item').forEach(link => {
+                const favoriteLinks = Array.from(sidebarFavorites.querySelectorAll('.sidebar-fav-item'));
+                let visibleFavoriteCount = 0;
+                favoriteLinks.forEach(link => {
                     const searchableText = [
                         link.getAttribute('data-title') || '',
                         link.getAttribute('data-logo') || '',
                         link.getAttribute('data-category') || ''
-                    ].join(' ').toLowerCase();
-                    const matches = !normalizedQuery || searchableText.includes(normalizedQuery);
+                    ].join(' ');
+                    const matches = matchesSearchText(searchableText, normalizedQuery);
                     link.hidden = !matches;
+                    if (matches) visibleFavoriteCount++;
                 });
+
+                const favoritesEmpty = sidebarFavorites.querySelector('.sidebar-empty');
+                if (favoritesEmpty) favoritesEmpty.hidden = !!normalizedQuery;
+
+                if (normalizedQuery && visibleFavoriteCount > 0) {
+                    sidebarFavoritesToggle.setAttribute('aria-expanded', 'true');
+                    sidebarFavorites.hidden = false;
+                } else if (!normalizedQuery) {
+                    const expanded = sidebarGroupStates.favorites !== false;
+                    sidebarFavoritesToggle.setAttribute('aria-expanded', String(expanded));
+                    sidebarFavorites.hidden = !expanded;
+                }
             }
 
             sidebarFavoritesToggle.addEventListener('click', () => {
@@ -1023,7 +1082,10 @@
                 let visibleCount = 0;
 
                 cards.forEach(card => {
-                    const title = card.querySelector('.card-title').textContent.toLowerCase();
+                    const titleNode = card.querySelector('.card-title');
+                    const subtitleNode = card.querySelector('.card-subtitle');
+                    const descriptionNode = card.querySelector('.card-desc');
+                    const title = titleNode ? titleNode.textContent.toLowerCase() : '';
                     const cardTitle = card.getAttribute('data-title') || '';
                     const category = (card.getAttribute('data-category') || '').toLowerCase();
 
@@ -1036,12 +1098,21 @@
                         matchesTab = category === tab;
                     }
 
-                    const logoText = (card.getAttribute('data-logo') || '').toLowerCase();
+                    const logoText = card.getAttribute('data-logo') || '';
                     const logoImage = card.querySelector('.card-icon img');
                     const logoImageText = logoImage
-                        ? ((logoImage.getAttribute('alt') || '') + ' ' + (logoImage.getAttribute('src') || '')).toLowerCase()
+                        ? ((logoImage.getAttribute('alt') || '') + ' ' + (logoImage.getAttribute('src') || ''))
                         : '';
-                    const matchesSearch = title.includes(query) || logoText.includes(query) || logoImageText.includes(query);
+                    const searchableText = [
+                        title,
+                        cardTitle,
+                        category,
+                        subtitleNode ? subtitleNode.textContent : '',
+                        descriptionNode ? descriptionNode.textContent : '',
+                        logoText,
+                        logoImageText
+                    ].join(' ');
+                    const matchesSearch = matchesSearchText(searchableText, query);
 
                     if (matchesTab && matchesSearch) {
                         card.classList.remove('hidden');
