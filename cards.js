@@ -6,7 +6,7 @@ const cardsData = [
         description: "Easily arrange ID picture in various sizes into print-ready layouts.",
         category: "Printing",
         cover: "Assets/Rush_Cover.webp",
-        logo: "R",
+        logo: "RD",
         href: "Rush_ID.html"
     },
     {
@@ -15,7 +15,7 @@ const cardsData = [
         description: "Create and arrange mug designs into layouts ready for printing.",
         category: "Printing",
         cover: "Assets/Mug_Cover.webp",
-        logo: "M",
+        logo: "MP",
         href: "Mug_Printing.html"
     },
     {
@@ -33,7 +33,7 @@ const cardsData = [
         description: "Create a photocopy-style valid ID layout with its front and back arranged on a single page, ready for printing.",
         category: "Document",
         cover: "Assets/ValidID_Cover.webp",
-        logo: "V",
+        logo: "VI",
         href: "Valid_ID.html"
     },
        {

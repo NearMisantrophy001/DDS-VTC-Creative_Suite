@@ -57,7 +57,8 @@
         flex-shrink: 0;
         height: 100vh;
         padding: 12px;
-        gap: 20px;
+        gap: 12px;
+        min-height: 0;
         transition: background-color 0.3s, border-color 0.3s;
     }
     .sidebar-top {
@@ -119,30 +120,101 @@
         color: var(--text-main); font-size: 0.8rem; width: 100%;
     }
     
+    .sidebar-navigation {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 2px 4px 10px 0;
+        margin-right: -4px;
+    }
+    .sidebar-nav-label {
+        padding: 4px 8px 1px;
+        color: var(--text-muted);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .sidebar-section {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
+    .sidebar-group-toggle {
+        width: 100%;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-muted);
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.74rem;
+        font-weight: 650;
+        letter-spacing: 0.025em;
+        transition: color 0.2s ease, background 0.2s ease;
+    }
+    .sidebar-group-toggle:hover { color: var(--text-main); background: var(--hover-bg); }
+    .sidebar-group-toggle .sidebar-chevron {
+        width: 13px;
+        height: 13px;
+        flex: 0 0 auto;
+        transition: transform 0.18s ease;
+    }
+    .sidebar-group-toggle[aria-expanded="false"] .sidebar-chevron { transform: rotate(-90deg); }
+    .sidebar-group-name { flex: 1; min-width: 0; }
+    .sidebar-group-count {
+        min-width: 20px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        background: var(--hover-bg);
+        color: var(--text-muted);
+        text-align: center;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+    .sidebar-group-items { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-group-items[hidden] { display: none !important; }
     .nav-group { display: flex; flex-direction: column; gap: 2px; }
     .nav-item {
         display: flex; align-items: center; gap: 10px;
-        padding: 8px 10px; border-radius: 6px;
-        color: var(--text-muted); font-size: 0.85rem; font-weight: 500;
+        min-width: 0;
+        padding: 6px 8px; border-radius: 6px;
+        color: var(--text-muted); font-size: 0.79rem; font-weight: 500;
         text-decoration: none; cursor: pointer;
         transition: background-color 0.2s, color 0.2s;
     }
     .nav-item:hover { background: var(--hover-bg); color: var(--text-main); }
     .nav-item.active { background: var(--hover-bg); color: var(--text-main); font-weight: 600; }
     .nav-item svg { width: 16px; height: 16px; }
-    
-    .section-title {
-        font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-        color: var(--text-muted); letter-spacing: 0.05em;
-        padding: 0 10px; margin-top: 10px;
-        display: none;
+    .sidebar-tool-item[hidden], .sidebar-fav-item[hidden] { display: none !important; }
+    .sidebar-tool-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .sidebar-empty {
+        padding: 7px 9px 8px 34px;
+        color: var(--text-muted);
+        font-size: 0.73rem;
+        line-height: 1.4;
     }
     
     /* Sidebar favorite items */
-    .sidebar-fav-item {
-        justify-content: space-between; 
-        padding-right: 6px;
-    }
     .fav-sidebar-icon {
         width: 22px; height: 22px;
         background: var(--hover-bg);
@@ -174,6 +246,9 @@
     .sidebar-fav-item:hover .sidebar-unstar-btn {
         opacity: 1;
     }
+    .sidebar-fav-item { position: relative; padding-right: 6px; }
+    .sidebar-fav-item .sidebar-unstar-btn { margin-left: auto; flex: 0 0 auto; }
+    .sidebar-favorite-link .sidebar-unstar-btn { opacity: 0; }
     .sidebar-unstar-btn:hover {
         background: rgba(250, 204, 21, 0.15);
         transform: scale(1.1);
@@ -542,11 +617,26 @@
 
         <div class="search-bar">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="searchInput" placeholder="Search" />
+            <input type="text" id="searchInput" placeholder="Search tools or logo initials…" aria-label="Search tools by name or logo initials" />
         </div>
 
-        <div class="section-title" id="sidebarFavTitle">Favorites</div>
-        <div class="nav-group" id="sidebarFavorites"></div>
+        <div class="sidebar-navigation" id="sidebarNavigation">
+            <section class="sidebar-section" data-sidebar-section="favorites">
+                <button class="sidebar-group-toggle" id="sidebarFavoritesToggle" type="button"
+                        aria-expanded="true" aria-controls="sidebarFavorites">
+                    <svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                    <span class="sidebar-group-name">Favorites</span>
+                    <span class="sidebar-group-count" id="sidebarFavoritesCount">0</span>
+                </button>
+                <div class="nav-group sidebar-group-items" id="sidebarFavorites">
+                    <div class="sidebar-empty">Star a tool to keep it here.</div>
+                </div>
+            </section>
+            <div class="sidebar-nav-label">Tools</div>
+            <div id="sidebarToolGroups"></div>
+        </div>
     </aside>
 
     <main class="main-content">
@@ -667,46 +757,241 @@
                 });
             }
 
-            /* ---------------- SIDEBAR FAVORITES RENDERING ---------------- */
+            /* ---------------- SIDEBAR TOOL NAVIGATION ---------------- */
             const sidebarFavorites = document.getElementById('sidebarFavorites');
-            const sidebarFavTitle = document.getElementById('sidebarFavTitle');
+            const sidebarFavoritesToggle = document.getElementById('sidebarFavoritesToggle');
+            const sidebarFavoritesCount = document.getElementById('sidebarFavoritesCount');
+            const sidebarToolGroups = document.getElementById('sidebarToolGroups');
+            const SIDEBAR_GROUPS_KEY = 'sidebarGroupStates';
+
+            let sidebarGroupStates = {};
+            try {
+                sidebarGroupStates = JSON.parse(localStorage.getItem(SIDEBAR_GROUPS_KEY) || '{}');
+                if (!sidebarGroupStates || typeof sidebarGroupStates !== 'object' || Array.isArray(sidebarGroupStates)) {
+                    sidebarGroupStates = {};
+                }
+            } catch (e) {
+                sidebarGroupStates = {};
+            }
+
+            function saveSidebarGroupStates() {
+                localStorage.setItem(SIDEBAR_GROUPS_KEY, JSON.stringify(sidebarGroupStates));
+            }
+
+            function setSidebarGroupExpanded(key, expanded, button, content) {
+                sidebarGroupStates[key] = !!expanded;
+                button.setAttribute('aria-expanded', String(!!expanded));
+                content.hidden = !expanded;
+                saveSidebarGroupStates();
+            }
+
+            function createSidebarChevron() {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'sidebar-chevron');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                svg.setAttribute('aria-hidden', 'true');
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', 'm6 9 6 6 6-6');
+                svg.appendChild(path);
+                return svg;
+            }
+
+            function getSidebarToolRecords() {
+                return Array.from(cardGrid.querySelectorAll('.card')).map(card => {
+                    const titleNode = card.querySelector('.card-title');
+                    const title = (card.getAttribute('data-title') || (titleNode ? titleNode.textContent : '') || '').trim();
+                    if (!title) return null;
+
+                    const dataRecord = Array.isArray(cardsData)
+                        ? cardsData.find(item => item && item.title === title)
+                        : null;
+                    const category = (card.getAttribute('data-category') || (dataRecord && dataRecord.category) || 'Other').trim();
+                    const href = card.getAttribute('href') || (dataRecord && dataRecord.href) || '#';
+                    const iconSource = card.querySelector('.card-icon');
+                    const logoImage = iconSource ? iconSource.querySelector('img') : null;
+                    const logoText = card.getAttribute('data-logo') || (iconSource ? iconSource.textContent : '') || '';
+                    const logoSearch = [
+                        logoText,
+                        logoImage ? (logoImage.getAttribute('alt') || '') : '',
+                        logoImage ? (logoImage.getAttribute('src') || '') : ''
+                    ].join(' ').trim();
+
+                    return { title, category: category || 'Other', href, iconSource, logoSearch, key: title };
+                }).filter(Boolean);
+            }
+
+            function createSidebarToolLink(tool, isFavoriteItem) {
+                const link = document.createElement('a');
+                link.href = tool.href || '#';
+                link.className = 'nav-item sidebar-tool-item' + (isFavoriteItem ? ' sidebar-fav-item' : '');
+                link.setAttribute('data-title', tool.title);
+                link.setAttribute('data-category', tool.category.toLowerCase());
+                link.setAttribute('data-logo', tool.logoSearch || '');
+                link.title = tool.title + (tool.logoSearch ? ' · Logo: ' + tool.logoSearch : '');
+
+                const icon = document.createElement('div');
+                icon.className = 'fav-sidebar-icon';
+                if (tool.iconSource) {
+                    Array.from(tool.iconSource.childNodes).forEach(node => icon.appendChild(node.cloneNode(true)));
+                }
+                if (!icon.childNodes.length) {
+                    icon.textContent = tool.title.slice(0, 1).toUpperCase();
+                }
+
+                const label = document.createElement('span');
+                label.className = 'sidebar-tool-label';
+                label.textContent = tool.title;
+                link.append(icon, label);
+                return link;
+            }
 
             function renderSidebarFavorites() {
                 sidebarFavorites.innerHTML = '';
-                
-                if (favorites.length === 0) {
-                    sidebarFavTitle.style.display = 'none';
-                    return;
+                const tools = getSidebarToolRecords();
+                const favoriteTools = favorites
+                    .map(titleKey => tools.find(tool => tool.key === titleKey))
+                    .filter(Boolean);
+
+                sidebarFavoritesCount.textContent = String(favoriteTools.length);
+                if (favoriteTools.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'sidebar-empty';
+                    empty.textContent = 'Star a tool to keep it here.';
+                    sidebarFavorites.appendChild(empty);
+                } else {
+                    favoriteTools.forEach(tool => {
+                        const link = createSidebarToolLink(tool, true);
+                        link.classList.add('sidebar-favorite-link');
+
+                        const unstar = document.createElement('button');
+                        unstar.type = 'button';
+                        unstar.className = 'sidebar-unstar-btn';
+                        unstar.setAttribute('data-fav-key', tool.key);
+                        unstar.title = 'Remove from favorites';
+                        unstar.setAttribute('aria-label', 'Remove ' + tool.title + ' from favorites');
+                        unstar.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+                        link.appendChild(unstar);
+                        sidebarFavorites.appendChild(link);
+                    });
                 }
 
-                sidebarFavTitle.style.display = 'block';
+                const expanded = sidebarGroupStates.favorites !== false;
+                sidebarFavoritesToggle.setAttribute('aria-expanded', String(expanded));
+                sidebarFavorites.hidden = !expanded;
+            }
 
-                favorites.forEach(titleKey => {
-                    const card = cardsData.find(c => c.title === titleKey);
-                    if (!card) return;
+            function renderSidebarToolGroups() {
+                sidebarToolGroups.innerHTML = '';
+                const tools = getSidebarToolRecords();
+                const grouped = new Map();
 
-                    const logo = card.logo || '?';
-                    const href = card.href || '#';
-                    const isImg = typeof logo === 'string' && (logo.includes('/') || logo.startsWith('http') || /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(logo));
-                    const iconHTML = isImg ? `<img src="${logo}" alt="icon">` : `<span>${logo}</span>`;
+                tools.forEach(tool => {
+                    const key = tool.category.toLowerCase();
+                    if (!grouped.has(key)) grouped.set(key, { label: tool.category, tools: [] });
+                    grouped.get(key).tools.push(tool);
+                });
 
-                    const a = document.createElement('a');
-                    a.href = href;
-                    a.className = 'nav-item sidebar-fav-item';
-                    a.setAttribute('data-title', card.title);
-                    if (card.description) a.title = card.description;
-                    a.innerHTML = `
-                        <div class="fav-sidebar-icon">${iconHTML}</div>
-                        <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${card.title}</span>
-                        <button class="sidebar-unstar-btn" data-fav-key="${card.title}" title="Remove from favorites">
-                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                            </svg>
-                        </button>
-                    `;
-                    sidebarFavorites.appendChild(a);
+                const tabOrder = Array.from(tabs || []).map(tab => (tab.getAttribute('data-tab') || '').toLowerCase())
+                    .filter(tab => tab && tab !== 'favorites' && tab !== 'all');
+                const groups = Array.from(grouped.entries()).sort((a, b) => {
+                    const indexA = tabOrder.indexOf(a[0]);
+                    const indexB = tabOrder.indexOf(b[0]);
+                    if (indexA !== -1 || indexB !== -1) {
+                        if (indexA === -1) return 1;
+                        if (indexB === -1) return -1;
+                        return indexA - indexB;
+                    }
+                    return a[1].label.localeCompare(b[1].label);
+                });
+
+                groups.forEach(([key, group]) => {
+                    const section = document.createElement('section');
+                    section.className = 'sidebar-section sidebar-category-section';
+                    section.setAttribute('data-sidebar-category', key);
+
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'sidebar-group-toggle';
+                    toggle.setAttribute('aria-expanded', String(sidebarGroupStates[key] !== false));
+
+                    const contentId = 'sidebarGroup-' + key.replace(/[^a-z0-9_-]/gi, '-');
+                    toggle.setAttribute('aria-controls', contentId);
+                    toggle.appendChild(createSidebarChevron());
+
+                    const name = document.createElement('span');
+                    name.className = 'sidebar-group-name';
+                    name.textContent = group.label;
+
+                    const count = document.createElement('span');
+                    count.className = 'sidebar-group-count';
+                    count.textContent = String(group.tools.length);
+                    toggle.append(name, count);
+
+                    const items = document.createElement('div');
+                    items.className = 'sidebar-group-items';
+                    items.id = contentId;
+                    items.hidden = sidebarGroupStates[key] === false;
+                    group.tools.forEach(tool => items.appendChild(createSidebarToolLink(tool, false)));
+
+                    toggle.addEventListener('click', () => {
+                        setSidebarGroupExpanded(key, items.hidden, toggle, items);
+                    });
+
+                    section.append(toggle, items);
+                    sidebarToolGroups.appendChild(section);
+                });
+
+                filterSidebarNavigation(searchInput ? searchInput.value : '');
+            }
+
+            function filterSidebarNavigation(query) {
+                const normalizedQuery = (query || '').toLowerCase().trim();
+                sidebarToolGroups.querySelectorAll('.sidebar-category-section').forEach(section => {
+                    const links = Array.from(section.querySelectorAll('.sidebar-tool-item'));
+                    let visibleCount = 0;
+                    links.forEach(link => {
+                        const searchableText = [
+                            link.getAttribute('data-title') || '',
+                            link.getAttribute('data-logo') || '',
+                            link.getAttribute('data-category') || ''
+                        ].join(' ').toLowerCase();
+                        const matches = !normalizedQuery || searchableText.includes(normalizedQuery);
+                        link.hidden = !matches;
+                        if (matches) visibleCount++;
+                    });
+                    section.hidden = visibleCount === 0;
+                    if (normalizedQuery && visibleCount > 0) {
+                        const toggle = section.querySelector('.sidebar-group-toggle');
+                        const items = section.querySelector('.sidebar-group-items');
+                        toggle.setAttribute('aria-expanded', 'true');
+                        items.hidden = false;
+                    } else if (!normalizedQuery) {
+                        const key = section.getAttribute('data-sidebar-category');
+                        const expanded = sidebarGroupStates[key] !== false;
+                        section.querySelector('.sidebar-group-toggle').setAttribute('aria-expanded', String(expanded));
+                        section.querySelector('.sidebar-group-items').hidden = !expanded;
+                    }
+                });
+
+                sidebarFavorites.querySelectorAll('.sidebar-fav-item').forEach(link => {
+                    const searchableText = [
+                        link.getAttribute('data-title') || '',
+                        link.getAttribute('data-logo') || '',
+                        link.getAttribute('data-category') || ''
+                    ].join(' ').toLowerCase();
+                    const matches = !normalizedQuery || searchableText.includes(normalizedQuery);
+                    link.hidden = !matches;
                 });
             }
+
+            sidebarFavoritesToggle.addEventListener('click', () => {
+                setSidebarGroupExpanded('favorites', sidebarFavorites.hidden, sidebarFavoritesToggle, sidebarFavorites);
+            });
 
             /* ---------------- ELEMENTS ---------------- */
             const tabs = document.querySelectorAll('.tab');
@@ -723,7 +1008,7 @@
 
             function updateTabUI(tabId) {
                 tabs.forEach(t => {
-                    if (t.getAttribute('data-tab') === tabId) {
+                    if ((t.getAttribute('data-tab') || '').toLowerCase() === String(tabId).toLowerCase()) {
                         t.classList.add('active');
                     } else {
                         t.classList.remove('active');
@@ -751,7 +1036,12 @@
                         matchesTab = category === tab;
                     }
 
-                    const matchesSearch = title.includes(query);
+                    const logoText = (card.getAttribute('data-logo') || '').toLowerCase();
+                    const logoImage = card.querySelector('.card-icon img');
+                    const logoImageText = logoImage
+                        ? ((logoImage.getAttribute('alt') || '') + ' ' + (logoImage.getAttribute('src') || '')).toLowerCase()
+                        : '';
+                    const matchesSearch = title.includes(query) || logoText.includes(query) || logoImageText.includes(query);
 
                     if (matchesTab && matchesSearch) {
                         card.classList.remove('hidden');
@@ -760,6 +1050,8 @@
                         card.classList.add('hidden');
                     }
                 });
+
+                filterSidebarNavigation(query);
 
                 if (emptyState) {
                     if (visibleCount === 0) {
@@ -900,6 +1192,7 @@
             /* ---------------- INITIAL STATE ---------------- */
             refreshFavButtons();
             renderSidebarFavorites();
+            renderSidebarToolGroups();
             filterCards();
 
             /* ---------------- HIDE LOADING OVERLAY ---------------- */
