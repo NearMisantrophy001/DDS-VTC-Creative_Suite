@@ -23,9 +23,7 @@
         --star: #FACC15;
         --brand-green: #9FCC3A;
         --brand-blue: #00A5E2;
-        --sidebar-group-bg: #F1F2F4;
-        --sidebar-group-border: #E1E4E8;
-        --sidebar-heading: #374151;
+        --sidebar-heading: #4B5563;
     }
     [data-theme="dark"] {
         --bg-workspace: #1E1E1E;
@@ -37,9 +35,7 @@
         --border: #444444;
         --hover-bg: #3A3A3A;
         --input-bg: #1E1E1E;
-        --sidebar-group-bg: #242424;
-        --sidebar-group-border: #3B3B3B;
-        --sidebar-heading: #D4D4D4;
+        --sidebar-heading: #8A8A8A;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; margin: 0; padding: 0; }
@@ -148,20 +144,20 @@
     .sidebar-section {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
         padding-bottom: 10px;
         border-bottom: 1px solid var(--border);
     }
     .sidebar-group-toggle {
         width: 100%;
-        min-height: 35px;
+        min-height: 32px;
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 7px 9px;
-        border: 1px solid var(--sidebar-group-border);
+        gap: 8px;
+        padding: 6px 8px;
+        border: none;
         border-radius: 8px;
-        background: var(--sidebar-group-bg);
+        background: transparent;
         color: var(--sidebar-heading);
         text-align: left;
         cursor: pointer;
@@ -169,12 +165,11 @@
         font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.015em;
-        transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        transition: color 0.18s ease, background 0.18s ease;
     }
     .sidebar-group-toggle:hover {
         color: var(--text-main);
         background: var(--hover-bg);
-        border-color: var(--border);
     }
     .sidebar-group-toggle:focus-visible,
     .nav-item:focus-visible,
@@ -192,15 +187,13 @@
     .sidebar-group-toggle[aria-expanded="false"] .sidebar-chevron { transform: rotate(-90deg); }
     .sidebar-group-name { flex: 1; min-width: 0; }
     .sidebar-group-count {
-        min-width: 21px;
-        padding: 2px 6px;
-        border: 1px solid var(--sidebar-group-border);
-        border-radius: 999px;
-        background: var(--bg-panel);
-        color: var(--text-muted);
+        min-width: 18px;
+        padding: 1px 4px;
+        background: transparent;
+        color: var(--sidebar-heading);
         text-align: center;
-        font-size: 0.65rem;
-        font-weight: 650;
+        font-size: 0.68rem;
+        font-weight: 600;
         letter-spacing: 0;
         line-height: 1.2;
     }
@@ -248,7 +241,7 @@
     /* Sidebar favorite items */
     .fav-sidebar-icon {
         width: 25px; height: 25px;
-        background: var(--bg-workspace);
+        background: var(--hover-bg);
         border: 1px solid var(--border);
         border-radius: 6px;
         display: flex; align-items: center; justify-content: center;
@@ -672,7 +665,6 @@
                     <div class="sidebar-empty">Star a tool to keep it here.</div>
                 </div>
             </section>
-            <div class="sidebar-nav-label">Tools</div>
             <div id="sidebarToolGroups"></div>
         </div>
     </aside>
