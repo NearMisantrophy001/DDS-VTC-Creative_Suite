@@ -277,31 +277,42 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .editor-settings .range-reset-btn{width:22px;height:22px;flex-basis:22px}
 
 
-/* Print-adjacent keyboard shortcut helper. */
+/* Keyboard shortcut helper: category tabs on the left, matching shortcuts on the right. */
 .header-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .shortcut-help-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:5px;background:var(--bg-panel);color:var(--text-muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .shortcut-help-btn:hover{background:var(--hover-bg);color:var(--text-main);border-color:var(--primary)}
-.shortcut-help-btn:focus-visible,.shortcuts-close:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.shortcut-help-btn:focus-visible,.shortcuts-close:focus-visible,.shortcut-tab:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .shortcut-help-btn svg{width:16px;height:16px}
 .shortcuts-backdrop{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
 .shortcuts-backdrop.open{display:flex;animation:shortcuts-fade-in .14s ease-out}
 @keyframes shortcuts-fade-in{from{opacity:0}to{opacity:1}}
-.shortcuts-modal{width:min(650px,96vw);max-height:min(82vh,760px);overflow:auto;padding:22px;border:1px solid var(--border);border-radius:12px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 22px 65px rgba(0,0,0,.48);scrollbar-width:thin}
-.shortcuts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.shortcuts-modal{width:min(790px,96vw);height:min(590px,82vh);min-height:390px;display:flex;flex-direction:column;overflow:hidden;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 22px 65px rgba(0,0,0,.48)}
+.shortcuts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex:0 0 auto;margin:0 24px;padding:21px 0 16px;border-bottom:1px solid var(--border)}
 .shortcuts-head h2{font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .shortcuts-head p{margin-top:5px;color:var(--text-muted);font-size:.76rem;line-height:1.45}
 .shortcuts-close{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:23px;line-height:1;cursor:pointer}
 .shortcuts-close:hover{background:var(--hover-bg);color:var(--text-main)}
-.shortcuts-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:16px}
-.shortcut-group{min-width:0;padding:13px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg-workspace)}
-.shortcut-group h3{margin:0 0 5px;color:var(--text-muted);font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-.shortcut-row{display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.72rem;line-height:1.4}
-.shortcut-row:last-child{border-bottom:0;padding-bottom:2px}
+.shortcuts-layout{display:grid;grid-template-columns:184px minmax(0,1fr);gap:21px;flex:1;min-height:0;padding:18px 24px 12px}
+.shortcuts-sidebar{display:flex;flex-direction:column;gap:5px;min-width:0;padding-right:14px;border-right:1px solid var(--border)}
+.shortcut-tab{width:100%;min-height:48px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 11px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text-muted);text-align:left;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.shortcut-tab:hover{background:var(--hover-bg);color:var(--text-main)}
+.shortcut-tab[aria-selected="true"]{border-color:rgba(37,99,235,.38);background:rgba(37,99,235,.12);color:var(--primary-hover)}
+.shortcut-tab span{font-size:.74rem;font-weight:700;line-height:1.25}
+.shortcut-tab small{font-size:.62rem;color:var(--text-muted)}
+.shortcuts-panels{min-width:0;min-height:0;overflow:auto;padding:1px 5px 2px 0;scrollbar-width:thin}
+.shortcut-panel[hidden]{display:none!important}
+.shortcut-panel-head{margin-bottom:13px}
+.shortcut-panel-head h3{font-size:.88rem;font-weight:750;letter-spacing:-.01em}
+.shortcut-panel-head p{margin-top:4px;color:var(--text-muted);font-size:.69rem;line-height:1.45}
+.shortcut-group{min-width:0;padding:2px 13px;border:1px solid var(--border);border-radius:9px;background:var(--bg-workspace)}
+.shortcut-row{display:grid;grid-template-columns:minmax(118px,max-content) minmax(0,1fr);align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--border);font-size:.73rem;line-height:1.4}
+.shortcut-row:last-child{border-bottom:0}
 .shortcut-row>span:last-child{color:var(--text-main)}
 .shortcut-keys{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;color:var(--text-muted);font-size:.64rem}
 .shortcut-keys kbd,.shortcuts-footnote kbd{min-width:22px;padding:3px 5px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;background:var(--bg-panel);color:var(--text-main);font-family:inherit;font-size:.65rem;font-weight:650;line-height:1.2;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.08)}
-.shortcuts-footnote{margin:14px 2px 0;color:var(--text-muted);font-size:.67rem;line-height:1.5}
-@media(max-width:560px){.shortcuts-backdrop{padding:10px}.shortcuts-modal{padding:17px}.shortcuts-groups{grid-template-columns:1fr;gap:9px}.shortcut-row{grid-template-columns:112px minmax(0,1fr)}}
+.shortcuts-footnote{flex:0 0 auto;margin:0 24px;padding:12px 0 18px;border-top:1px solid var(--border);color:var(--text-muted);font-size:.67rem;line-height:1.5}
+@media(max-width:620px){.shortcuts-backdrop{padding:10px}.shortcuts-modal{width:96vw;height:min(650px,88vh);min-height:0}.shortcuts-head{margin:0 17px;padding:17px 0 13px}.shortcuts-layout{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 17px 10px}.shortcuts-sidebar{flex-direction:row;gap:5px;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;border-right:0;border-bottom:1px solid var(--border)}.shortcut-tab{width:auto;min-width:max-content;min-height:38px;flex:0 0 auto;padding:7px 10px}.shortcut-tab small{display:none}.shortcuts-panels{padding-right:2px}.shortcut-row{grid-template-columns:minmax(100px,max-content) minmax(0,1fr);gap:10px;padding:10px 0}.shortcuts-footnote{margin:0 17px;padding:10px 0 14px}}
+@media(max-width:380px){.shortcut-row{grid-template-columns:minmax(88px,max-content) minmax(0,1fr);gap:8px;font-size:.68rem}.shortcut-keys{gap:3px}.shortcut-keys kbd{padding:3px 4px}}
 
 
 /* Simple canvas empty-state CTA: icon, heading, supporting text, and upload action. */
@@ -587,17 +598,17 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     <div class="toolbar-group topbar-actions">
       <button class="tool-btn zoom-step-btn" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">−</button><span class="zoom-readout" id="zoomReadout">100%</span><button class="tool-btn zoom-step-btn" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">+</button><button class="tool-btn" id="fitBtn" type="button" title="Fit page to workspace">Fit</button>
       <div class="edit-menu-anchor" id="editMenuAnchor">
-        <button class="tool-btn edit-toggle-btn" id="editToggleBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" aria-keyshortcuts="E Enter" title="Edit document (E to open · Enter to apply)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Edit
+        <button class="tool-btn edit-toggle-btn" id="editToggleBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" aria-keyshortcuts="A Enter" title="Adjustment panel (A to open · Enter to apply)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Adjustment
         </button>
         <div class="editor-backdrop" id="editorModal" role="dialog" aria-modal="false" aria-label="Document adjustments">
           <section class="editor-modal">
             <div class="editor-modal-head">
-              <div><h2>Edit Document</h2><div class="editor-file-name" id="editorFileName"></div></div>
-              <button type="button" class="editor-close" id="closeEditorBtn" aria-label="Close edit panel" title="Close">×</button>
+              <div><h2>Adjustment</h2><div class="editor-file-name" id="editorFileName"></div></div>
+              <button type="button" class="editor-close" id="closeEditorBtn" aria-label="Close adjustment panel" title="Close">×</button>
             </div>
             <div class="editor-settings">
-              <details id="acc-presets" class="editor-accordion">
+              <details id="acc-presets" class="editor-accordion" open>
                 <summary class="editor-section-title">Presets</summary>
                 <div class="details-content">
                   <div class="scan-preset-grid">
@@ -645,7 +656,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
               </details>
             </div>
             <div class="editor-modal-footer">
-              <button type="button" class="editor-reset-changes" id="resetCleanupBtn" title="Reset all edit adjustments to the original image">
+              <button type="button" class="editor-reset-changes" id="resetCleanupBtn" title="Reset all adjustment settings to the original image">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg>
                 Reset changes
               </button>
@@ -777,7 +788,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   </div>
   <div class="sidebar-content">
 <!-- Preserve the source tool's Printer accordion -->
-    <details open id="acc-printer"><summary>Printer</summary>
+    <details id="acc-printer"><summary>Printer</summary>
       <div class="details-content">
         <div class="printer-settings-grid">
           <label class="printer-grid-label" for="paperSize">Paper Size</label>
@@ -879,32 +890,45 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
       </div>
       <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
     </div>
-    <div class="shortcuts-groups">
-      <section class="shortcut-group" aria-labelledby="shortcuts-pages-title">
-        <h3 id="shortcuts-pages-title">Pages &amp; files</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export document</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd></span><span>Delete selected page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>D</kbd></span><span>Duplicate selected page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd><span>/</span><kbd>Space</kbd></span><span>Select a focused page in the page list</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Select previous / next page</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Move page up / down in the page list</span></div>
-      </section>
-      <section class="shortcut-group" aria-labelledby="shortcuts-tools-title">
-        <h3 id="shortcuts-tools-title">Editing tools</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open or close Edit</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Rotate 90° and open the rotation toolbar</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Start Crop</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Start Perspective</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Start Transform</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply the active tool or finish Rotate</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Cancel the active tool or close Edit</span></div>
-      </section>
-      <section class="shortcut-group" aria-labelledby="shortcuts-history-title">
-        <h3 id="shortcuts-history-title">History</h3>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
-        <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Y</kbd></span><span>Redo</span></div>
-      </section>
+    <div class="shortcuts-layout">
+      <nav class="shortcuts-sidebar" role="tablist" aria-label="Shortcut categories" aria-orientation="vertical">
+        <button type="button" class="shortcut-tab" id="shortcut-tab-pages" role="tab" aria-selected="true" aria-controls="shortcut-panel-pages" tabindex="0" data-shortcut-tab="pages"><span>Pages &amp; files</span><small>7 shortcuts</small></button>
+        <button type="button" class="shortcut-tab" id="shortcut-tab-tools" role="tab" aria-selected="false" aria-controls="shortcut-panel-tools" tabindex="-1" data-shortcut-tab="tools"><span>Editing tools</span><small>7 shortcuts</small></button>
+        <button type="button" class="shortcut-tab" id="shortcut-tab-history" role="tab" aria-selected="false" aria-controls="shortcut-panel-history" tabindex="-1" data-shortcut-tab="history"><span>History</span><small>2 shortcuts</small></button>
+      </nav>
+      <div class="shortcuts-panels">
+        <section class="shortcut-panel" id="shortcut-panel-pages" role="tabpanel" aria-labelledby="shortcut-tab-pages" tabindex="0" data-shortcut-panel="pages">
+          <div class="shortcut-panel-head"><h3>Pages &amp; files</h3><p>Navigate pages and manage your document.</p></div>
+          <div class="shortcut-group">
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export document</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd></span><span>Delete selected page</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>D</kbd></span><span>Duplicate selected page</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd><span>/</span><kbd>Space</kbd></span><span>Select a focused page in the page list</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Select previous / next page</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Move page up / down in the page list</span></div>
+          </div>
+        </section>
+        <section class="shortcut-panel" id="shortcut-panel-tools" role="tabpanel" aria-labelledby="shortcut-tab-tools" tabindex="0" data-shortcut-panel="tools" hidden>
+          <div class="shortcut-panel-head"><h3>Editing tools</h3><p>Open an adjustment panel or switch directly to a canvas tool.</p></div>
+          <div class="shortcut-group">
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Rotate 90° and open the rotation toolbar</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Start Crop</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Start Perspective</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Start Transform</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply the active tool or finish Rotate</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Finish or close the active editing mode</span></div>
+          </div>
+        </section>
+        <section class="shortcut-panel" id="shortcut-panel-history" role="tabpanel" aria-labelledby="shortcut-tab-history" tabindex="0" data-shortcut-panel="history" hidden>
+          <div class="shortcut-panel-head"><h3>History</h3><p>Step backward or forward through your recent edits.</p></div>
+          <div class="shortcut-group">
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Y</kbd></span><span>Redo</span></div>
+          </div>
+        </section>
+      </div>
     </div>
     <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page navigation shortcuts work when you are not typing in a field.</p>
   </section>
@@ -933,7 +957,7 @@ function renderPageList(){
     const row=document.createElement('div');row.className='page-item'+(i===state.selected?' active':'');row.dataset.index=i;row.tabIndex=0;row.setAttribute('role','group');row.setAttribute('aria-label',`Page ${i+1}: ${p.name}`);
     const thumb=document.createElement('div');thumb.className='page-thumb';
     const img=document.createElement('img');img.src=p.dataUrl;img.alt='';thumb.appendChild(img);
-    const edit=document.createElement('button');edit.type='button';edit.className='thumb-edit-overlay';edit.title='Edit document';edit.setAttribute('aria-label',`Edit page ${i+1}`);edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+    const edit=document.createElement('button');edit.type='button';edit.className='thumb-edit-overlay';edit.title='Open adjustments';edit.setAttribute('aria-label',`Adjust page ${i+1}`);edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
     edit.addEventListener('click',e=>{e.stopPropagation();state.selected=i;renderAll();openEditor()});thumb.appendChild(edit);
     const meta=document.createElement('div');meta.className='page-meta';const name=document.createElement('div');name.className='page-name';name.textContent=p.name;
     const sub=document.createElement('div');sub.className='page-sub';sub.textContent=`${p.img.naturalWidth}×${p.img.naturalHeight}`;meta.append(name,sub);
@@ -1626,6 +1650,8 @@ function openEditor(){
   if(state.cropMode||state.perspectiveMode||state.rotateMode)clearCrop();
   $('editorFileName').textContent=p.name||'';
   syncControls();
+  // Start each visit with Presets expanded, while still allowing it to be collapsed temporarily.
+  $('acc-presets').open=true;
   $('editorModal').classList.add('open');
   $('editToggleBtn').classList.remove('prompt-glow');
   $('editToggleBtn').classList.add('active');
@@ -1973,9 +1999,30 @@ function initScrubInputs(){
   const finish=e=>{if(activeScrubDrag&&e.pointerId===activeScrubDrag.pointerId){if(activeScrubDrag.changed)activeScrubDrag.input.dispatchEvent(new Event('change',{bubbles:true}));activeScrubDrag=null}};
   document.addEventListener('pointerup',finish,true);document.addEventListener('pointercancel',finish,true);
 }
-function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
+function setShortcutsTab(name,focusTab=false){
+  const tabs=[...document.querySelectorAll('[data-shortcut-tab]')];
+  const panels=[...document.querySelectorAll('[data-shortcut-panel]')];
+  const active=tabs.find(tab=>tab.dataset.shortcutTab===name);
+  if(!active)return;
+  tabs.forEach(tab=>{const selected=tab===active;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;tab.classList.toggle('active',selected)});
+  panels.forEach(panel=>{panel.hidden=panel.dataset.shortcutPanel!==name});
+  if(focusTab)active.focus();
+}
+function handleShortcutTabKeydown(e){
+  const tabs=[...document.querySelectorAll('[data-shortcut-tab]')];
+  const current=tabs.indexOf(e.currentTarget);
+  let next=current;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')next=(current+1)%tabs.length;
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')next=(current-1+tabs.length)%tabs.length;
+  else if(e.key==='Home')next=0;
+  else if(e.key==='End')next=tabs.length-1;
+  else return;
+  e.preventDefault();
+  setShortcutsTab(tabs[next].dataset.shortcutTab,true);
+}
+function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;setShortcutsTab('pages');modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
 function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('shortcutsHelpBtn')?.focus()}
-function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))commitRotateAngle(n);else{state.rotateDraft=0;e.target.value='0';renderPreview()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=printAll;$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>$(id).addEventListener('input',updateSettingsFromControls));$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
+function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))commitRotateAngle(n);else{state.rotateDraft=0;e.target.value='0';renderPreview()}});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;document.querySelectorAll('[data-shortcut-tab]').forEach(tab=>{tab.addEventListener('click',()=>setShortcutsTab(tab.dataset.shortcutTab));tab.addEventListener('keydown',handleShortcutTabKeydown)});$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=printAll;$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>$(id).addEventListener('input',updateSettingsFromControls));$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
   if(e.key==='Escape'){
     if(shortcutsOpen){closeShortcutsModal();return}
     if(!$('borderPopover').hidden){closeBorderPopover();return}
@@ -2005,7 +2052,7 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
   else if(!mod&&!e.altKey&&e.key==='Delete'&&!e.repeat){if(state.pages.length){e.preventDefault();deletePage()}}
   else if(!mod&&!e.altKey&&key==='d'&&!e.repeat){e.preventDefault();duplicatePage()}
   else if(!mod&&!e.altKey&&key==='t'&&!e.repeat){e.preventDefault();beginTransform()}
-  else if(!mod&&!e.altKey&&key==='e'&&!e.repeat){e.preventDefault();editorOpen?closeEditor():openEditor()}
+  else if(!mod&&!e.altKey&&key==='a'&&!e.repeat){e.preventDefault();editorOpen?closeEditor():openEditor()}
   else if(!mod&&!e.altKey&&key==='r'&&!e.repeat){e.preventDefault();beginRotate()}
   else if(!mod&&!e.altKey&&key==='c'&&!e.repeat){e.preventDefault();beginCrop()}
   else if(!mod&&!e.altKey&&key==='g'&&!e.repeat){e.preventDefault();beginPerspective()}
