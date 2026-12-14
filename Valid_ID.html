@@ -5865,6 +5865,13 @@ function makeExportCloneHandler(originalSheet) {
         box-shadow: none !important;
       }
       html.export-capture .slot.is-selected { z-index: auto !important; }
+      html.export-capture .slot.export-blank-slot {
+        background: #fff !important;
+        border: 0 !important;
+        opacity: 1 !important;
+        box-shadow: none !important;
+      }
+      html.export-capture .slot.export-blank-slot > * { display: none !important; }
     `;
     (clonedDoc.head || clonedDoc.documentElement).appendChild(exportSelectionStyle);
 
@@ -5877,6 +5884,19 @@ function makeExportCloneHandler(originalSheet) {
     const clonedSheet = Array.from(clonedDoc.querySelectorAll('.paper-page'))
       .find(sheet => sheet.dataset.pageId === pageId);
     if (!clonedSheet) return;
+
+    // Empty Front/Back slots are editor drop targets, not printable artwork.
+    // Keep each slot's grid position and dimensions, but remove its placeholder
+    // icon, dashed border, and gray background from the export clone only.
+    clonedSheet.querySelectorAll('.slot.empty, .slot.hidden-slot').forEach(slotEl => {
+      slotEl.classList.remove('empty', 'hidden-slot', 'dragover', 'is-selected');
+      slotEl.classList.add('export-blank-slot');
+      slotEl.replaceChildren();
+      slotEl.style.background = '#fff';
+      slotEl.style.border = '0';
+      slotEl.style.opacity = '1';
+      slotEl.style.color = 'transparent';
+    });
 
     const originalSlots = new Map(
       Array.from(originalSheet.querySelectorAll('.slot.filled'), slot => [slot.dataset.slotIndex, slot])
