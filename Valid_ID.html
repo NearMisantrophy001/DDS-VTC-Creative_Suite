@@ -4893,8 +4893,11 @@ function saveEditModalChanges() {
       croppedSrc: resultCanvas.toDataURL('image/png'),
       mode: cropModeForSave
     });
-    if (editForceContain || perspectiveApplied) slot.crop.fit = 'contain';
-    else delete slot.crop.fit;
+    // Edited rasters are already cropped/rectified. Fill the ID slot instead
+    // of using 'contain', which letterboxes mismatched aspect ratios with white bars.
+    // This per-image setting overrides the workspace Fit/Fill preference only
+    // for images that have been explicitly cropped or perspective-corrected.
+    slot.crop.fit = 'cover';
     delete slot.adjustedSrc;
     slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
     editCropPending = false;
@@ -5506,7 +5509,8 @@ async function applyEditPerspective() {
     editPerspectiveMode = false;
     editPerspectivePoints = null;
     editInteraction = null;
-    editForceContain = true;
+    // The corrected image should fill its ID slot after saving, not letterbox.
+    editForceContain = false;
     setEditToolMode('none');
     commitEditRaster(output, 'Perspective applied', { resetCropBox: true, exitCropMode: true });
   } catch (error) {
@@ -5780,7 +5784,8 @@ function pageHasVisibleImages(page) {
 
 function triggerPrint() {
   if (!state.pages.some(pageHasVisibleImages)) {
-    showToast('Add images before printing'); return;
+    showAlert('Nothing to print', 'Upload at least one ID image before printing.');
+    return;
   }
   window.print();
 }
@@ -5974,13 +5979,15 @@ async function exportFile() {
   const filename = generateFilename(format === 'jpg' ? 'jpg' : format);
   const exportablePages = state.pages.filter(pageHasVisibleImages);
   if (!exportablePages.length) {
-    showToast('Nothing to export'); return;
+    showAlert('Nothing to export', 'This canvas is blank. Upload at least one ID image before exporting.');
+    return;
   }
 
-  // PNG/JPG export the currently selected page only. Do not create a blank image
-  // when the selected page is empty but another page contains placed images.
+  // PNG/JPG export the currently selected page only. Never create a blank file
+  // when the active page has no visible uploaded images.
   if (format !== 'pdf' && !pageHasVisibleImages(getActivePage())) {
-    showToast('Active page is empty'); return;
+    showAlert('Blank page', 'The active page has no uploaded images. Select a page with an image or upload one before exporting.');
+    return;
   }
 
   showLoading('Rendering…');
@@ -6092,6 +6099,16 @@ function showToast(msg) {
 }
 
 let modalResolver = null;
+function showAlert(title, msg) {
+  document.getElementById('modalTitle').textContent = title || 'Notice';
+  document.getElementById('modalMsg').textContent = msg || '';
+  document.getElementById('modalCancelBtn').style.display = 'none';
+  document.getElementById('modalOkBtn').textContent = 'OK';
+  // An alert is informational and must not leave a confirmation promise pending.
+  modalResolver = null;
+  document.getElementById('customModal').classList.add('active');
+}
+
 function showConfirm(title, msg) {
   return new Promise(resolve => {
     document.getElementById('modalTitle').textContent = title;
