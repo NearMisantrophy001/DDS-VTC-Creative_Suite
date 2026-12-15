@@ -607,6 +607,26 @@
         border-color: var(--border);
         color: var(--text-main) !important;
     }
+
+    /* Keep every sidebar SVG/tool icon consistently muted gray by default. */
+    .sidebar-tool-item .fav-sidebar-icon,
+    .sidebar-tool-item .fav-sidebar-icon :not(img) {
+        color: var(--text-muted) !important;
+    }
+    .sidebar-tool-item .fav-sidebar-icon svg,
+    .sidebar-tool-item .fav-sidebar-icon svg * {
+        fill: var(--text-muted) !important;
+        stroke: var(--text-muted) !important;
+    }
+    .sidebar-tool-item .fav-sidebar-icon svg [fill="none"] {
+        fill: none !important;
+    }
+    .sidebar-tool-item .fav-sidebar-icon svg [stroke="none"] {
+        stroke: none !important;
+    }
+    .sidebar-tool-item.sidebar-fav-item .fav-sidebar-icon {
+        color: var(--text-muted) !important;
+    }
 </style>
 </head>
 <body>
