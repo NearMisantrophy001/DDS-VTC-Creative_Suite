@@ -4185,7 +4185,11 @@
                 }
             }
 
-            createGrid(normalsBySize['2x2'], appConfig.cols2x2);
+            // 5R (5 × 7 in) has fixed, paper-specific row capacities:
+            // two 2×2 photos per row and four 1×1 photos per row.
+            const twoByTwoColumns = currentPaper === '5R' ? 2 : appConfig.cols2x2;
+            const oneByOneColumns = currentPaper === '5R' ? 4 : appConfig.cols1x1;
+            createGrid(normalsBySize['2x2'], twoByTwoColumns);
             
             if (currentPaper === '5R' && normalsBySize['passport'].length > 0) {
                 const passports = normalsBySize['passport'];
@@ -4276,7 +4280,7 @@
                 createGrid(normalsBySize['asa'], appConfig.colsAsa);
             }
             
-            createGrid(normalsBySize['1x1'], appConfig.cols1x1);
+            createGrid(normalsBySize['1x1'], oneByOneColumns);
 
             const packageGroups = {};
             packages.forEach(item => {
