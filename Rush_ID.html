@@ -570,6 +570,9 @@
         .layer-row-meta { min-width:0; display:flex; flex-direction:column; gap:3px; }
         .layer-row-name { color:var(--text-main); font-size:.7rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .layer-row-subtitle { color:var(--text-muted); font-size:.61rem; white-space:nowrap; }
+        .layer-row-size-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; margin-top:1px; }
+        .layer-size-tag { display:inline-flex; align-items:center; min-height:17px; padding:2px 5px; border:1px solid var(--border); border-radius:4px; background:var(--bg-workspace); color:var(--text-muted); font-size:.56rem; line-height:1.15; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .layer-size-tag.empty { border-style:dashed; color:var(--text-muted); opacity:.8; font-weight:500; }
         .layer-row-actions { display:flex; align-items:center; gap:2px; }
         .layer-row-btn { width:24px; height:26px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; font-size:15px; }
         .layer-row-btn svg { width:13px; height:13px; }
@@ -3608,6 +3611,56 @@
             });
         }
 
+        const LAYER_SIZE_LABELS = {
+            '2x2': '2×2',
+            '1x1': '1×1',
+            'passport': 'Passport',
+            'asa': 'ASA'
+        };
+
+        function getLayerSizeCounts(imageId) {
+            const counts = { '2x2': 0, '1x1': 0, 'passport': 0, 'asa': 0 };
+            canvasItems.forEach(item => {
+                if (item.imgId !== imageId || !Object.prototype.hasOwnProperty.call(counts, item.size)) return;
+                counts[item.size]++;
+            });
+            return counts;
+        }
+
+        // Keep the size labels in sync with the current canvas contents for every uploaded image.
+        function updateLayerSizeBadges() {
+            document.querySelectorAll('.layer-row').forEach(row => {
+                const imageId = row.dataset.layerId;
+                const tags = row.querySelector('.layer-row-size-tags');
+                if (!imageId || !tags) return;
+
+                const counts = getLayerSizeCounts(imageId);
+                tags.replaceChildren();
+                const presentSizes = Object.keys(LAYER_SIZE_LABELS).filter(size => counts[size] > 0);
+
+                if (presentSizes.length === 0) {
+                    const emptyTag = document.createElement('span');
+                    emptyTag.className = 'layer-size-tag empty';
+                    emptyTag.textContent = 'No print sizes';
+                    tags.appendChild(emptyTag);
+                } else {
+                    presentSizes.forEach(size => {
+                        const tag = document.createElement('span');
+                        tag.className = 'layer-size-tag';
+                        tag.textContent = `${LAYER_SIZE_LABELS[size]} · ${counts[size]}`;
+                        tag.title = `${LAYER_SIZE_LABELS[size]}: ${counts[size]} image${counts[size] === 1 ? '' : 's'}`;
+                        tags.appendChild(tag);
+                    });
+                }
+
+                const summary = presentSizes.length
+                    ? presentSizes.map(size => `${LAYER_SIZE_LABELS[size]} ${counts[size]}`).join(', ')
+                    : 'No print sizes assigned';
+                const layerName = row.querySelector('.layer-row-name')?.textContent || 'Image layer';
+                row.setAttribute('aria-label', `${layerName}. ${summary}. ${row.classList.contains('active') ? 'Selected layer' : 'Select layer'}`);
+            });
+        }
+
         function renderImageQueue() {
             const queue = document.getElementById('imageQueue');
             const countEl = document.getElementById('layerCount');
@@ -3624,6 +3677,7 @@
                 const row = document.createElement('div');
                 const isActive = imgObj.id === activeImageId;
                 row.className = `layer-row ${isActive ? 'active' : ''}`;
+                row.dataset.layerId = imgObj.id;
                 row.setAttribute('role', 'listitem');
                 row.setAttribute('tabindex', '0');
                 row.setAttribute('aria-label', `${imgObj.name || `Image ${index + 1}`}${isActive ? ', selected layer' : ', select layer'}`);
@@ -3658,7 +3712,10 @@
                 const subtitle = document.createElement('span');
                 subtitle.className = 'layer-row-subtitle';
                 subtitle.textContent = isActive ? 'Selected layer' : 'Image layer';
-                meta.append(name, subtitle);
+                const sizeTags = document.createElement('div');
+                sizeTags.className = 'layer-row-size-tags';
+                sizeTags.setAttribute('aria-label', 'Print sizes in this layer');
+                meta.append(name, subtitle, sizeTags);
 
                 const actions = document.createElement('div');
                 actions.className = 'layer-row-actions';
@@ -3692,6 +3749,7 @@
                 row.append(thumbWrap, meta, actions);
                 queue.appendChild(row);
             });
+            updateLayerSizeBadges();
         }
 
         function removeImage(idToRemove) {
@@ -4005,6 +4063,7 @@
         }
 
         function renderCanvas(autoJump = false) {
+            updateLayerSizeBadges();
             const pagesWrapper = document.getElementById('pagesWrapper');
             const warning = document.getElementById('overflowWarning');
             
