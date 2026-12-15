@@ -607,14 +607,26 @@
         .toolbar-settings-popover.open { display: flex; flex-direction: column; gap: 12px; animation: toolbar-pop-in .14s ease-out; }
         .topbar-left .toolbar-settings-popover { left: 0; right: auto; }
         .dimensions-popover { width: min(410px, calc(100vw - 28px)); padding: 16px; }
-        .dimensions-grid { display: flex; flex-direction: column; gap: 12px; padding: 3px 0; }
-        .dimensions-row { display: grid; grid-template-columns: 112px minmax(0,1fr); align-items: center; gap: 10px; min-width: 0; }
-        .dimensions-row > .static-label { font-size: .8rem; font-weight: 650; line-height: 1.25; }
-        .dimensions-fields { display: flex; align-items: center; justify-content: flex-start; gap: 7px; min-width: 0; }
-        .dimensions-fields input { width: 66px; min-width: 0; height: 36px; padding: 3px 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); color: var(--text-main); text-align: center; font-size: .82rem; font-weight: 700; outline: none; }
+        .dimensions-grid { display: flex; flex-direction: column; gap: 9px; padding: 3px 0; }
+        .dimensions-row {
+            display: grid; grid-template-columns: 104px minmax(0,1fr); align-items: center;
+            gap: 12px; min-width: 0; padding: 8px 10px;
+            border: 1px solid var(--border); border-radius: 7px; background: var(--bg-workspace);
+        }
+        .dimensions-row > .static-label { min-width: 0; font-size: .78rem; font-weight: 650; line-height: 1.25; }
+        .dimensions-fields {
+            display: grid; grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr);
+            align-items: center; gap: 7px; width: 100%; min-width: 0;
+        }
+        .dimensions-value { display: grid; grid-template-columns: minmax(0,1fr) 14px; align-items: center; gap: 4px; min-width: 0; }
+        .dimensions-fields input {
+            display: block; width: 100%; min-width: 0; height: 35px; padding: 3px 5px;
+            border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg);
+            color: var(--text-main); text-align: center; font-size: .8rem; font-weight: 700; outline: none;
+        }
         .dimensions-fields input:focus { border-color: var(--primary); box-shadow: 0 0 0 1px rgba(37,99,235,.12); }
-        .dimensions-fields .dim-tag { font-size: .68rem; font-weight: 650; }
-        .dimensions-times { color: var(--text-muted); font-size: .8rem; font-weight: 700; }
+        .dimensions-fields .dim-tag { display: block; text-align: center; font-size: .65rem; font-weight: 650; }
+        .dimensions-times { color: var(--text-muted); font-size: .8rem; font-weight: 700; text-align: center; }
         .topbar-layout-wrap { display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; }
         .topbar-layout-label { color: var(--text-muted); font-size: .68rem; font-weight: 700; letter-spacing: .02em; }
         .topbar-select-shell { position: relative; display: block; width: 190px; min-width: 0; flex: 0 1 auto; }
@@ -623,10 +635,12 @@
         .topbar-select-shell select:focus { border-color: var(--primary); }
         .topbar-select-shell select option, .topbar-select-shell select optgroup { color: var(--text-muted); background: var(--bg-panel); }
         @media (max-width: 620px) {
-            .dimensions-popover { width: min(390px, calc(100vw - 20px)); }
-            .dimensions-row { grid-template-columns: 100px minmax(0,1fr); gap: 7px; }
+            .dimensions-popover { width: min(390px, calc(100vw - 20px)); padding: 13px; }
+            .dimensions-grid { gap: 8px; }
+            .dimensions-row { grid-template-columns: 88px minmax(0,1fr); gap: 8px; padding: 7px 8px; }
             .dimensions-fields { gap: 5px; }
-            .dimensions-fields input { width: 58px; }
+            .dimensions-value { grid-template-columns: minmax(0,1fr) 12px; gap: 3px; }
+            .dimensions-fields input { height: 33px; padding: 2px 3px; }
             .topbar-select-shell { width: 150px; }
         }
         @keyframes toolbar-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
@@ -1658,37 +1672,33 @@
                                 <div class="dimensions-row">
                                     <label class="static-label" for="size2x2W">2×2 (in)</label>
                                     <div class="dimensions-fields">
-                                        <input type="number" id="size2x2W" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 width">
-                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
-                                        <input type="number" id="size2x2H" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 height">
-                                        <span class="dim-tag">H</span>
+                                        <div class="dimensions-value"><input type="number" id="size2x2W" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 width"><span class="dim-tag">W</span></div>
+                                        <span class="dimensions-times">×</span>
+                                        <div class="dimensions-value"><input type="number" id="size2x2H" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 height"><span class="dim-tag">H</span></div>
                                     </div>
                                 </div>
                                 <div class="dimensions-row">
                                     <label class="static-label" for="size1x1W">1×1 (in)</label>
                                     <div class="dimensions-fields">
-                                        <input type="number" id="size1x1W" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 width">
-                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
-                                        <input type="number" id="size1x1H" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 height">
-                                        <span class="dim-tag">H</span>
+                                        <div class="dimensions-value"><input type="number" id="size1x1W" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 width"><span class="dim-tag">W</span></div>
+                                        <span class="dimensions-times">×</span>
+                                        <div class="dimensions-value"><input type="number" id="size1x1H" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 height"><span class="dim-tag">H</span></div>
                                     </div>
                                 </div>
                                 <div class="dimensions-row">
                                     <label class="static-label" for="sizePassW">Passport (mm)</label>
                                     <div class="dimensions-fields">
-                                        <input type="number" id="sizePassW" step="1" min="0" max="100" value="35" onchange="updateCustomSizes('passport')" aria-label="Passport width">
-                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
-                                        <input type="number" id="sizePassH" step="1" min="0" max="100" value="45" onchange="updateCustomSizes('passport')" aria-label="Passport height">
-                                        <span class="dim-tag">H</span>
+                                        <div class="dimensions-value"><input type="number" id="sizePassW" step="1" min="0" max="100" value="35" onchange="updateCustomSizes('passport')" aria-label="Passport width"><span class="dim-tag">W</span></div>
+                                        <span class="dimensions-times">×</span>
+                                        <div class="dimensions-value"><input type="number" id="sizePassH" step="1" min="0" max="100" value="45" onchange="updateCustomSizes('passport')" aria-label="Passport height"><span class="dim-tag">H</span></div>
                                     </div>
                                 </div>
                                 <div class="dimensions-row">
                                     <label class="static-label" for="sizeAsaW">ASA (in)</label>
                                     <div class="dimensions-fields">
-                                        <input type="number" id="sizeAsaW" step="0.1" min="0" max="6" value="3" onchange="updateCustomSizes('other')" aria-label="ASA width">
-                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
-                                        <input type="number" id="sizeAsaH" step="0.1" min="0" max="6" value="1.5" onchange="updateCustomSizes('other')" aria-label="ASA height">
-                                        <span class="dim-tag">H</span>
+                                        <div class="dimensions-value"><input type="number" id="sizeAsaW" step="0.1" min="0" max="6" value="3" onchange="updateCustomSizes('other')" aria-label="ASA width"><span class="dim-tag">W</span></div>
+                                        <span class="dimensions-times">×</span>
+                                        <div class="dimensions-value"><input type="number" id="sizeAsaH" step="0.1" min="0" max="6" value="1.5" onchange="updateCustomSizes('other')" aria-label="ASA height"><span class="dim-tag">H</span></div>
                                     </div>
                                 </div>
                             </div>
