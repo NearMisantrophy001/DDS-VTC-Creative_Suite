@@ -2124,7 +2124,80 @@
             updateSettings();
         }
 
+        // Daily counter storage. Counts belong to the browser's local calendar day.
+        const RUSHID_STAT_KEYS = [
+            'rushid_2x2',
+            'rushid_1x1',
+            'rushid_passport',
+            'rushid_asa',
+            'rushid_pkg'
+        ];
+        let dailyStatsResetTimer = null;
+
+        function getRushIDLocalDateKey(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function ensureDailyStatsDate() {
+            const today = getRushIDLocalDateKey();
+            const savedDate = localStorage.getItem('rushid_stats_date');
+
+            // First run after this update: keep today's existing counts and start tracking the date.
+            if (!savedDate) {
+                localStorage.setItem('rushid_stats_date', today);
+                return false;
+            }
+
+            if (savedDate === today) return false;
+
+            // A new local calendar day has started. Reset every counter together.
+            RUSHID_STAT_KEYS.forEach(key => localStorage.setItem(key, '0'));
+            localStorage.setItem('rushid_stats_date', today);
+            return true;
+        }
+
+        function scheduleDailyStatsReset() {
+            if (dailyStatsResetTimer !== null) clearTimeout(dailyStatsResetTimer);
+
+            const now = new Date();
+            const nextMidnight = new Date(
+                now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0
+            );
+            const delay = Math.max(250, nextMidnight.getTime() - now.getTime());
+
+            dailyStatsResetTimer = setTimeout(() => {
+                if (ensureDailyStatsDate()) loadStats();
+                scheduleDailyStatsReset();
+            }, delay);
+        }
+
+        function syncDailyStats() {
+            if (ensureDailyStatsDate()) loadStats();
+            scheduleDailyStatsReset();
+        }
+
+        function startDailyStatsReset() {
+            syncDailyStats();
+
+            // Browser timers may be throttled in background tabs; re-check when returning.
+            window.addEventListener('focus', syncDailyStats);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) syncDailyStats();
+            });
+
+            // Keep other open Rush ID tabs in sync with counter changes.
+            window.addEventListener('storage', event => {
+                if (event.key === 'rushid_stats_date' || RUSHID_STAT_KEYS.includes(event.key)) {
+                    loadStats();
+                }
+            });
+        }
+
         function loadStats() {
+            ensureDailyStatsDate();
             const s2x2 = parseInt(localStorage.getItem('rushid_2x2') || 0);
             const s1x1 = parseInt(localStorage.getItem('rushid_1x1') || 0);
             const sPass = parseInt(localStorage.getItem('rushid_passport') || 0);
@@ -2152,6 +2225,8 @@
         }
 
         function updateManualStat(type, val) {
+            // Prevent editing a stale value if midnight passed while this tab was open.
+            if (ensureDailyStatsDate()) loadStats();
             let key = '';
             if (type === '2x2') key = 'rushid_2x2';
             else if (type === '1x1') key = 'rushid_1x1';
@@ -2172,6 +2247,8 @@
         }
 
         function recordPrint() {
+            // Make sure a print recorded after midnight starts from zero.
+            if (ensureDailyStatsDate()) loadStats();
             let c2x2 = 0, c1x1 = 0, cPass = 0, cAsa = 0, cPkg = 0;
             const countedGroups = new Set();
 
@@ -4177,6 +4254,7 @@
             initAccordions();
             loadConfig();
             loadStats();
+            startDailyStatsReset();
             initCropInteraction();
             renderCanvas();
             fitToViewport();
