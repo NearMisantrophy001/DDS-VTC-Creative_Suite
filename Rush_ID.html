@@ -561,21 +561,28 @@
         .layers-drop-subtitle strong { color:var(--brand-blue); }
         .image-queue.layers-list { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-height:72px; padding:0; border:0; border-radius:0; background:transparent; }
         .layers-empty-state { width:100%; padding:16px 10px; border:1px dashed var(--border); border-radius:7px; color:var(--text-muted); font-size:.68rem; line-height:1.45; text-align:center; }
-        .layer-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:8px; width:100%; min-width:0; padding:6px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); color:var(--text-main); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
+        /* Pin the thumbnail to the top-left so tall layer metadata can never vertically center it. */
+        .layer-row { position:relative; display:block; width:100%; min-width:0; min-height:54px; padding:6px 36px 6px 56px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); color:var(--text-main); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
         .layer-row:hover { border-color:var(--text-muted); background:var(--hover-bg); }
         .layer-row.active { border-color:var(--brand-blue); background:rgba(37,99,235,.075); box-shadow:0 0 0 1px rgba(37,99,235,.12); }
         .layer-row:focus-visible { outline:2px solid var(--brand-blue); outline-offset:2px; }
-        .layer-row-thumb { width:42px; height:42px; overflow:hidden; border-radius:5px; background:var(--bg-workspace); }
-        .layer-row-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
-        .layer-row-meta { min-width:0; display:flex; flex-direction:column; gap:3px; }
-        .layer-row-name { color:var(--text-main); font-size:.7rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .layer-row-subtitle { color:var(--text-muted); font-size:.61rem; white-space:nowrap; }
+        .layer-row-thumb { position:absolute; top:6px; left:6px; display:block; width:42px; height:42px; margin:0; padding:0; overflow:hidden; border-radius:5px; background:var(--bg-workspace); cursor:pointer; transform:none !important; align-self:initial !important; justify-self:initial !important; }
+        .layer-row-thumb img { position:absolute; top:0; left:0; display:block; width:100%; height:100%; margin:0; object-fit:cover; object-position:center top; }
+        /* Like Valid ID, the edit action overlays the thumbnail and appears on hover/focus. */
+        .layer-row-thumb-edit { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:0; background:rgba(15,23,42,.62); color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; z-index:2; cursor:pointer; transition:opacity .15s,background .15s; }
+        .layer-row-thumb:hover .layer-row-thumb-edit,
+        .layer-row-thumb:focus-within .layer-row-thumb-edit { opacity:1; pointer-events:auto; }
+        .layer-row-thumb-edit:hover { background:rgba(15,23,42,.82); color:#fff; }
+        .layer-row-thumb-edit:focus-visible { outline:2px solid #fff; outline-offset:-3px; opacity:1; pointer-events:auto; }
+        .layer-row-thumb-edit svg { width:15px; height:15px; display:block; }
+        .layer-row-meta { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; min-width:0; margin:0; padding:0; }
+        .layer-row-name { display:block; max-width:100%; margin:0; padding:0; color:var(--text-main); font-size:.7rem; line-height:1.25; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .layer-row-size-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; margin-top:1px; }
         .layer-size-tag { display:inline-flex; align-items:center; min-height:17px; padding:2px 5px; border:1px solid var(--border); border-radius:4px; background:var(--bg-workspace); color:var(--text-muted); font-size:.56rem; line-height:1.15; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
         .layer-size-tag.empty { border-style:dashed; color:var(--text-muted); opacity:.8; font-weight:500; }
-        .layer-row-actions { display:flex; align-items:center; gap:2px; }
-        .layer-row-btn { width:24px; height:26px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; font-size:15px; }
-        .layer-row-btn svg { width:13px; height:13px; }
+        .layer-row-actions { position:absolute; top:5px; right:5px; display:flex; align-items:flex-start; gap:2px; margin:0; padding:0; }
+        .layer-row-btn { width:24px; height:26px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; }
+        .layer-row-btn svg { width:14px; height:14px; display:block; }
         .layer-row-btn:hover { background:var(--hover-bg); color:var(--brand-blue); }
         .layer-row-btn.delete:hover { background:var(--danger); color:#fff; }
         .layers-footer { display:flex; justify-content:flex-end; padding-top:2px; }
@@ -584,7 +591,7 @@
         .total-sets-trigger { min-width:105px; padding:0 11px; font-variant-numeric:tabular-nums; }
         .total-sets-trigger span { font-size:.7rem; font-weight:700; }
         @media (max-width:900px) { .topbar-preset-shell { width:145px; } }
-        @media (max-width:620px) { .topbar-preset-shell { width:124px; } .layer-row { grid-template-columns:36px minmax(0,1fr) auto; gap:6px; } .layer-row-thumb { width:36px; height:36px; } .layer-row-btn { width:22px; } }
+        @media (max-width:620px) { .topbar-preset-shell { width:124px; } .layer-row { min-height:48px; padding:6px 32px 6px 48px; } .layer-row-thumb { top:6px; left:6px; width:36px; height:36px; } .layer-row-actions { top:4px; right:4px; } .layer-row-btn { width:22px; } }
 
         /* Top-bar popovers follow the anchored Adjustment panel pattern used in Valid ID. */
         .toolbar-popover-anchor { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; }
@@ -3680,7 +3687,7 @@
                 row.dataset.layerId = imgObj.id;
                 row.setAttribute('role', 'listitem');
                 row.setAttribute('tabindex', '0');
-                row.setAttribute('aria-label', `${imgObj.name || `Image ${index + 1}`}${isActive ? ', selected layer' : ', select layer'}`);
+                row.setAttribute('aria-label', `Layer ${index + 1}${isActive ? ', selected' : ', not selected'}`);
 
                 const selectLayer = () => {
                     activeImageId = imgObj.id;
@@ -3701,51 +3708,50 @@
                 const img = document.createElement('img');
                 img.src = imgObj.croppedSrc || imgObj.src;
                 img.alt = '';
+                img.draggable = false;
                 thumbWrap.appendChild(img);
 
-                const meta = document.createElement('div');
-                meta.className = 'layer-row-meta';
-                const name = document.createElement('span');
-                name.className = 'layer-row-name';
-                name.textContent = imgObj.name || `Image ${index + 1}`;
-                name.title = name.textContent;
-                const subtitle = document.createElement('span');
-                subtitle.className = 'layer-row-subtitle';
-                subtitle.textContent = isActive ? 'Selected layer' : 'Image layer';
-                const sizeTags = document.createElement('div');
-                sizeTags.className = 'layer-row-size-tags';
-                sizeTags.setAttribute('aria-label', 'Print sizes in this layer');
-                meta.append(name, subtitle, sizeTags);
-
-                const actions = document.createElement('div');
-                actions.className = 'layer-row-actions';
-
-                const editBtn = document.createElement('button');
-                editBtn.className = 'layer-row-btn';
-                editBtn.type = 'button';
-                editBtn.title = 'Edit image';
-                editBtn.setAttribute('aria-label', `Edit ${imgObj.name || `Image ${index + 1}`}`);
-                editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
-                editBtn.addEventListener('click', event => {
+                const editOverlayBtn = document.createElement('button');
+                editOverlayBtn.className = 'layer-row-thumb-edit';
+                editOverlayBtn.type = 'button';
+                editOverlayBtn.title = 'Edit image';
+                editOverlayBtn.setAttribute('aria-label', `Edit Layer ${index + 1}`);
+                editOverlayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
+                editOverlayBtn.addEventListener('click', event => {
                     event.stopPropagation();
                     activeImageId = imgObj.id;
                     renderImageQueue();
                     loadSizesToInputs();
                     openCropModal(imgObj.id);
                 });
+                thumbWrap.appendChild(editOverlayBtn);
+
+                const meta = document.createElement('div');
+                meta.className = 'layer-row-meta';
+                const name = document.createElement('span');
+                name.className = 'layer-row-name';
+                name.textContent = `Layer ${index + 1}`;
+                name.title = name.textContent;
+                const sizeTags = document.createElement('div');
+                sizeTags.className = 'layer-row-size-tags';
+                sizeTags.setAttribute('aria-label', 'Print sizes in this layer');
+                meta.append(name, sizeTags);
+
+                const actions = document.createElement('div');
+                actions.className = 'layer-row-actions';
 
                 const removeBtn = document.createElement('button');
                 removeBtn.className = 'layer-row-btn delete';
                 removeBtn.type = 'button';
                 removeBtn.title = 'Remove image';
-                removeBtn.setAttribute('aria-label', `Remove ${imgObj.name || `Image ${index + 1}`}`);
-                removeBtn.textContent = '×';
+                removeBtn.setAttribute('aria-label', `Delete Layer ${index + 1}`);
+                removeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
                 removeBtn.addEventListener('click', event => {
                     event.stopPropagation();
                     removeImage(imgObj.id);
                 });
 
-                actions.append(editBtn, removeBtn);
+                actions.append(removeBtn);
                 row.append(thumbWrap, meta, actions);
                 queue.appendChild(row);
             });
