@@ -542,6 +542,47 @@
         .topbar-help-btn svg { width: 16px; height: 16px; }
         .topbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; flex: 0 0 1px; }
 
+
+        /* Image-layer sidebar: full-width rows with clear selected state and compact actions. */
+        .layers-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
+        .layers-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+        .layers-panel-title-wrap { display:flex; flex-direction:column; gap:3px; min-width:0; }
+        .layers-panel-title-wrap .section-title { margin:0; }
+        .layers-panel-subtitle { color:var(--text-muted); font-size:.64rem; font-weight:500; }
+        .layers-panel-actions { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+        .layers-count { min-width:22px; height:22px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); background:var(--bg-workspace); font-size:.64rem; font-weight:700; font-variant-numeric:tabular-nums; }
+        .layers-add-btn { width:28px; height:28px; display:grid; place-items:center; padding:0; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel); color:var(--text-muted); cursor:pointer; }
+        .layers-add-btn:hover { border-color:var(--brand-blue); color:var(--brand-blue); background:var(--hover-bg); }
+        .layers-add-btn svg { width:15px; height:15px; }
+        .layers-drop-zone { min-height:72px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-width:1px; border-radius:7px; }
+        .layers-drop-zone .upload-icon { width:17px; height:17px; margin:0 0 2px; }
+        .layers-drop-title { color:var(--text-main); font-size:.69rem; font-weight:650; }
+        .layers-drop-subtitle { color:var(--text-muted); font-size:.63rem; }
+        .layers-drop-subtitle strong { color:var(--brand-blue); }
+        .image-queue.layers-list { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-height:72px; padding:0; border:0; border-radius:0; background:transparent; }
+        .layers-empty-state { width:100%; padding:16px 10px; border:1px dashed var(--border); border-radius:7px; color:var(--text-muted); font-size:.68rem; line-height:1.45; text-align:center; }
+        .layer-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:8px; width:100%; min-width:0; padding:6px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); color:var(--text-main); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
+        .layer-row:hover { border-color:var(--text-muted); background:var(--hover-bg); }
+        .layer-row.active { border-color:var(--brand-blue); background:rgba(37,99,235,.075); box-shadow:0 0 0 1px rgba(37,99,235,.12); }
+        .layer-row:focus-visible { outline:2px solid var(--brand-blue); outline-offset:2px; }
+        .layer-row-thumb { width:42px; height:42px; overflow:hidden; border-radius:5px; background:var(--bg-workspace); }
+        .layer-row-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+        .layer-row-meta { min-width:0; display:flex; flex-direction:column; gap:3px; }
+        .layer-row-name { color:var(--text-main); font-size:.7rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .layer-row-subtitle { color:var(--text-muted); font-size:.61rem; white-space:nowrap; }
+        .layer-row-actions { display:flex; align-items:center; gap:2px; }
+        .layer-row-btn { width:24px; height:26px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; font-size:15px; }
+        .layer-row-btn svg { width:13px; height:13px; }
+        .layer-row-btn:hover { background:var(--hover-bg); color:var(--brand-blue); }
+        .layer-row-btn.delete:hover { background:var(--danger); color:#fff; }
+        .layers-footer { display:flex; justify-content:flex-end; padding-top:2px; }
+        .topbar-preset-shell { width:174px; }
+        .topbar-preset-shell select { padding-right:25px; }
+        .total-sets-trigger { min-width:105px; padding:0 11px; font-variant-numeric:tabular-nums; }
+        .total-sets-trigger span { font-size:.7rem; font-weight:700; }
+        @media (max-width:900px) { .topbar-preset-shell { width:145px; } }
+        @media (max-width:620px) { .topbar-preset-shell { width:124px; } .layer-row { grid-template-columns:36px minmax(0,1fr) auto; gap:6px; } .layer-row-thumb { width:36px; height:36px; } .layer-row-btn { width:22px; } }
+
         /* Top-bar popovers follow the anchored Adjustment panel pattern used in Valid ID. */
         .toolbar-popover-anchor { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; }
         .toolbar-popover-trigger { gap: 6px; }
@@ -1510,32 +1551,56 @@
         </div>
 
         <div class="sidebar-content">
-            <div>
-                <div class="section-title" style="margin-bottom: 8px;">Upload Image</div>
-                <div class="drop-zone" id="dropZone">
+            <section class="layers-panel" aria-label="Image layers">
+                <div class="layers-panel-head">
+                    <div class="layers-panel-title-wrap">
+                        <span class="section-title">Layers</span>
+                        <span class="layers-panel-subtitle">Uploaded images</span>
+                    </div>
+                    <div class="layers-panel-actions">
+                        <span class="layers-count" id="layerCount">0</span>
+                        <button type="button" class="layers-add-btn" id="addLayerBtn" title="Add images" aria-label="Add images" onclick="document.getElementById('fileInput').click()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="drop-zone layers-drop-zone" id="dropZone">
                     <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <div style="font-size: 0.75rem; font-weight: 600; margin-bottom: 2px;">Drag & Drop photo here</div>
-                    <div style="font-size: 0.65rem; color: #9CA3AF;">or <strong>click to browse</strong></div>
+                    <div class="layers-drop-title">Drop images here</div>
+                    <div class="layers-drop-subtitle">or <strong>browse files</strong></div>
                     <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp" multiple>
                 </div>
-                
-                <div class="image-queue" id="imageQueue" style="margin-top: 8px;">
-                    <div style="font-size: 0.7rem; color: #9CA3AF; width: 100%; text-align: center;">No images uploaded</div>
+                <div class="image-queue layers-list" id="imageQueue" role="list" aria-label="Uploaded image layers">
+                    <div class="layers-empty-state">No layers yet. Add an image to get started.</div>
                 </div>
-                
-                <div style="margin-top: 8px; margin-bottom: 16px;">
-                    <button class="text-btn text-muted" onclick="clearAll()">Clear All Images</button>
+                <div class="layers-footer">
+                    <button class="text-btn text-muted" type="button" onclick="clearAll()">Clear all layers</button>
                 </div>
-            </div>
-
-
-
+            </section>
         </div>
     </div>
 
     <div class="workspace" id="workspaceArea">
         <div class="workspace-topbar" aria-label="Canvas controls">
             <div class="topbar-left">
+                <div class="topbar-select-shell topbar-preset-shell" title="Layout preset">
+                    <select id="layoutPresetSelect" onchange="handleLayoutPresetSelect(this)" aria-label="Choose a layout or photo size preset">
+                        <option value="">Choose a preset…</option>
+                        <optgroup label="Maximum Layout">
+                            <option value="layout:Max2x2">Fill Sheet · 2×2 Photos</option>
+                            <option value="layout:Max1x1">Fill Sheet · 1×1 Photos</option>
+                            <option value="layout:MaxPassport">Fill Sheet · Passport / Visa</option>
+                            <option value="layout:MaxAsa">Fill Sheet · ASA</option>
+                            <option value="layout:MixAll">Mixed Sets</option>
+                        </optgroup>
+                        <optgroup label="Passport & Visa">
+                            <option value="photo:35x45">35 × 45 mm — Passport</option>
+                            <option value="photo:51x51">51 × 51 mm — US</option>
+                            <option value="photo:50x70">50 × 70 mm — CA (Passport)</option>
+                            <option value="photo:33x48">33 × 48 mm — CN (Visa)</option>
+                        </optgroup>
+                    </select>
+                </div>
                 <div class="toolbar-popover-anchor" id="itemsPerRowGroup">
                     <button type="button" class="topbar-button toolbar-popover-trigger" id="itemsPerRowBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="itemsPerRowPopover" title="Items per Row">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"></rect><rect x="10" y="4" width="5" height="6" rx="1"></rect><rect x="17" y="4" width="4" height="6" rx="1"></rect><rect x="3" y="14" width="5" height="6" rx="1"></rect><rect x="10" y="14" width="5" height="6" rx="1"></rect><rect x="17" y="14" width="4" height="6" rx="1"></rect></svg>
@@ -1623,14 +1688,13 @@
             </div>
             <div class="topbar-actions">
                 <div class="toolbar-popover-anchor" id="counterCheckAnchor">
-                    <button type="button" class="topbar-button toolbar-popover-trigger" id="counterCheckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="counterCheckPopover" title="Counter Check">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h3M8 16h2M15 12l1.5 1.5L19 11"></path></svg>
-                        Counter Check
+                    <button type="button" class="topbar-button toolbar-popover-trigger total-sets-trigger" id="counterCheckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="counterCheckPopover" title="Open daily counter details" aria-label="Total sets: 0. Open daily counter details">
+                        <span id="topbarTotalSets">Total Sets: 0</span>
                     </button>
-                    <section class="toolbar-settings-popover counter-check-popover" id="counterCheckPopover" role="dialog" aria-modal="false" aria-label="Counter Check" aria-hidden="true">
+                    <section class="toolbar-settings-popover counter-check-popover" id="counterCheckPopover" role="dialog" aria-modal="false" aria-label="Daily Counter" aria-hidden="true">
                         <div class="toolbar-popover-head">
-                            <strong>Counter Check</strong>
-                            <button type="button" class="toolbar-popover-close" data-close-toolbar-popover="counterCheckPopover" aria-label="Close Counter Check" title="Close">×</button>
+                            <strong>Daily Counter</strong>
+                            <button type="button" class="toolbar-popover-close" data-close-toolbar-popover="counterCheckPopover" aria-label="Close Daily Counter" title="Close">×</button>
                         </div>
                         <div class="toolbar-popover-content">
                             <div class="stats-panel">
@@ -1862,28 +1926,7 @@
             <details open id="acc-idsizes">
                 <summary>ID Sizes</summary>
                 <div class="details-content">
-                    <div class="id-size-preset-block">
-                        <label class="setting-label" for="layoutPresetSelect">Layout Preset</label>
-                        <div class="select-wrapper full id-size-preset-select">
-                            <select id="layoutPresetSelect" onchange="handleLayoutPresetSelect(this)" aria-label="Choose a layout or photo size preset">
-                        <option value="">Choose a preset…</option>
-                        <optgroup label="Maximum Layout">
-                            <option value="layout:Max2x2">Fill Sheet · 2×2 Photos</option>
-                            <option value="layout:Max1x1">Fill Sheet · 1×1 Photos</option>
-                            <option value="layout:MaxPassport">Fill Sheet · Passport / Visa</option>
-                            <option value="layout:MaxAsa">Fill Sheet · ASA</option>
-                            <option value="layout:MixAll">Mixed Sets</option>
-                        </optgroup>
-                        <optgroup label="Passport & Visa">
-                            <option value="photo:35x45">35 × 45 mm — Passport</option>
-                            <option value="photo:51x51">51 × 51 mm — US</option>
-                            <option value="photo:50x70">50 × 70 mm — CA (Passport)</option>
-                            <option value="photo:33x48">33 × 48 mm — CN (Visa)</option>
-                        </optgroup>
-                    </select>
-                        </div>
-                    </div>
-                    <hr class="divider id-size-preset-divider">
+
 
                     <div class="input-group">
                         <div class="click-label" onclick="applyPreset('Package')">Package (2pcs 2x2, 4pcs 1x1)</div>
@@ -2697,8 +2740,15 @@
             const sAsa  = parseInt(document.getElementById('stat-asa').value) || 0;
             const sPkg  = parseInt(document.getElementById('stat-pkg').value) || 0;
             
+            const total = s2x2 + s1x1 + sPass + sAsa + sPkg;
             const totalEl = document.getElementById('stat-total');
-            if (totalEl) totalEl.innerText = `Total: ${s2x2 + s1x1 + sPass + sAsa + sPkg} sets`;
+            if (totalEl) totalEl.innerText = `Total: ${total} sets`;
+            const topbarTotalEl = document.getElementById('topbarTotalSets');
+            if (topbarTotalEl) {
+                topbarTotalEl.textContent = `Total Sets: ${total}`;
+                const trigger = document.getElementById('counterCheckBtn');
+                if (trigger) trigger.setAttribute('aria-label', `Total sets: ${total}. Open daily counter details`);
+            }
         }
 
         function updateManualStat(type, val) {
@@ -3487,7 +3537,7 @@
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
 
-        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('click', (event) => { if (event.target !== fileInput) fileInput.click(); });
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
         dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); });
         dropZone.addEventListener('drop', (e) => {
@@ -3540,6 +3590,7 @@
                     const newId = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
                     uploadedImages.push({ 
                         id: newId, 
+                        name: file.name || 'Image',
                         src: e.target.result,
                         size2x2W: 2, size2x2H: 2,
                         size1x1W: 1, size1x1H: 1,
@@ -3559,47 +3610,87 @@
 
         function renderImageQueue() {
             const queue = document.getElementById('imageQueue');
+            const countEl = document.getElementById('layerCount');
+            if (!queue) return;
             queue.innerHTML = '';
+            if (countEl) countEl.textContent = String(uploadedImages.length);
+
             if (uploadedImages.length === 0) {
-                queue.innerHTML = '<div style="font-size: 0.7rem; color: #9CA3AF; width: 100%; text-align: center;">No images uploaded</div>';
+                queue.innerHTML = '<div class="layers-empty-state">No layers yet. Add an image to get started.</div>';
                 return;
             }
-            uploadedImages.forEach(imgObj => {
-                const div = document.createElement('div');
-                div.className = `thumb-container ${imgObj.id === activeImageId ? 'active' : ''}`;
-                div.onclick = () => { 
-                    activeImageId = imgObj.id; 
-                    renderImageQueue(); 
+
+            uploadedImages.forEach((imgObj, index) => {
+                const row = document.createElement('div');
+                const isActive = imgObj.id === activeImageId;
+                row.className = `layer-row ${isActive ? 'active' : ''}`;
+                row.setAttribute('role', 'listitem');
+                row.setAttribute('tabindex', '0');
+                row.setAttribute('aria-label', `${imgObj.name || `Image ${index + 1}`}${isActive ? ', selected layer' : ', select layer'}`);
+
+                const selectLayer = () => {
+                    activeImageId = imgObj.id;
+                    renderImageQueue();
                     loadSizesToInputs();
-                    syncInputsToCanvas(); 
+                    syncInputsToCanvas();
+                    renderCanvas(false);
                 };
-                
+                row.addEventListener('click', selectLayer);
+                row.addEventListener('keydown', event => {
+                    if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    event.preventDefault();
+                    selectLayer();
+                });
+
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'layer-row-thumb';
                 const img = document.createElement('img');
                 img.src = imgObj.croppedSrc || imgObj.src;
+                img.alt = '';
+                thumbWrap.appendChild(img);
+
+                const meta = document.createElement('div');
+                meta.className = 'layer-row-meta';
+                const name = document.createElement('span');
+                name.className = 'layer-row-name';
+                name.textContent = imgObj.name || `Image ${index + 1}`;
+                name.title = name.textContent;
+                const subtitle = document.createElement('span');
+                subtitle.className = 'layer-row-subtitle';
+                subtitle.textContent = isActive ? 'Selected layer' : 'Image layer';
+                meta.append(name, subtitle);
+
+                const actions = document.createElement('div');
+                actions.className = 'layer-row-actions';
 
                 const editBtn = document.createElement('button');
-                editBtn.className = 'thumb-edit-btn';
+                editBtn.className = 'layer-row-btn';
                 editBtn.type = 'button';
                 editBtn.title = 'Edit image';
-                editBtn.setAttribute('aria-label', 'Edit image');
+                editBtn.setAttribute('aria-label', `Edit ${imgObj.name || `Image ${index + 1}`}`);
                 editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
-                editBtn.onclick = (e) => {
-                    e.stopPropagation();
+                editBtn.addEventListener('click', event => {
+                    event.stopPropagation();
                     activeImageId = imgObj.id;
                     renderImageQueue();
                     loadSizesToInputs();
                     openCropModal(imgObj.id);
-                };
+                });
 
-                const rmBtn = document.createElement('button');
-                rmBtn.className = 'remove-btn';
-                rmBtn.innerHTML = '×';
-                rmBtn.onclick = (e) => { e.stopPropagation(); removeImage(imgObj.id); };
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'layer-row-btn delete';
+                removeBtn.type = 'button';
+                removeBtn.title = 'Remove image';
+                removeBtn.setAttribute('aria-label', `Remove ${imgObj.name || `Image ${index + 1}`}`);
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', event => {
+                    event.stopPropagation();
+                    removeImage(imgObj.id);
+                });
 
-                div.appendChild(img);
-                div.appendChild(editBtn);
-                div.appendChild(rmBtn);
-                queue.appendChild(div);
+                actions.append(editBtn, removeBtn);
+                row.append(thumbWrap, meta, actions);
+                queue.appendChild(row);
             });
         }
 
@@ -3651,7 +3742,7 @@
             canvasItems = [];
             activeImageId = null;
             syncInputsToCanvas();
-            document.getElementById('imageQueue').innerHTML = '<div style="font-size: 0.7rem; color: #9CA3AF; width: 100%; text-align: center;">No images uploaded</div>';
+            renderImageQueue();
             renderCanvas(false);
         }
 
