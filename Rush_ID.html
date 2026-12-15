@@ -29,6 +29,8 @@
             --border: #E5E7EB;
             --hover-bg: #F9FAFB;
             --input-bg: #FFFFFF;
+            --scrollbar-thumb: #C4C9D2;
+            --scrollbar-track: #EEF0F3;
             
             --danger: #DC2626;
             --danger-bg: #FEF2F2;
@@ -64,6 +66,8 @@
             --border: #444444;
             --hover-bg: #3A3A3A;
             --input-bg: #1E1E1E;
+            --scrollbar-thumb: #555B66;
+            --scrollbar-track: #292D33;
             
             --danger: #FF8A80;
             --danger-bg: #4A1C1C;
@@ -154,10 +158,10 @@
             min-height: 0; 
         }
 
-        .sidebar-content::-webkit-scrollbar { width: 4px; }
-        .sidebar-content::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-content::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
-        [data-theme="dark"] .sidebar-content::-webkit-scrollbar-thumb { background: #555; }
+        .sidebar-content { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+        .sidebar-content::-webkit-scrollbar { width: 6px; }
+        .sidebar-content::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 6px; }
+        .sidebar-content::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 1px solid var(--scrollbar-track); border-radius: 6px; }
 
         .sidebar-footer {
             padding: 12px 16px;
@@ -494,16 +498,22 @@
             position: absolute; inset: 54px 0 60px; display: flex;
             align-items: center; justify-content: center; min-width: 0; min-height: 0;
             padding: 40px; overflow: auto; overscroll-behavior: contain;
+            scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
         }
+        .canvas-viewport::-webkit-scrollbar { width: 10px; height: 10px; }
+        .canvas-viewport::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        .canvas-viewport::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 2px solid var(--scrollbar-track); border-radius: 8px; }
+        .canvas-viewport::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
         .canvas-viewport #previewWrapper { margin: auto; }
         /* Canvas toolbar — uses the same compact controls as the Valid ID workspace. */
         .workspace-topbar {
             position: absolute; top: 0; left: 0; right: 0; height: 54px; min-height: 54px;
-            display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 0 16px; box-sizing: border-box; z-index: 120;
             background: var(--bg-panel); border-bottom: 1px solid var(--border);
         }
-        .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+        .topbar-left { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; flex: 1 1 auto; }
+        .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 0 0 auto; }
         .topbar-zoom-group {
             height: 32px; display: flex; align-items: center; gap: 3px; padding: 2px;
             border: 1px solid var(--border); border-radius: 6px; background: var(--bg-workspace);
@@ -544,15 +554,39 @@
             box-shadow: 0 14px 38px rgba(0,0,0,.42); z-index: 950; overflow: hidden;
         }
         .toolbar-settings-popover.open { display: flex; flex-direction: column; gap: 12px; animation: toolbar-pop-in .14s ease-out; }
+        .topbar-left .toolbar-settings-popover { left: 0; right: auto; }
+        .dimensions-popover { width: min(410px, calc(100vw - 28px)); padding: 16px; }
+        .dimensions-grid { display: flex; flex-direction: column; gap: 12px; padding: 3px 0; }
+        .dimensions-row { display: grid; grid-template-columns: 112px minmax(0,1fr); align-items: center; gap: 10px; min-width: 0; }
+        .dimensions-row > .static-label { font-size: .8rem; font-weight: 650; line-height: 1.25; }
+        .dimensions-fields { display: flex; align-items: center; justify-content: flex-start; gap: 7px; min-width: 0; }
+        .dimensions-fields input { width: 66px; min-width: 0; height: 36px; padding: 3px 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); color: var(--text-main); text-align: center; font-size: .82rem; font-weight: 700; outline: none; }
+        .dimensions-fields input:focus { border-color: var(--primary); box-shadow: 0 0 0 1px rgba(37,99,235,.12); }
+        .dimensions-fields .dim-tag { font-size: .68rem; font-weight: 650; }
+        .dimensions-times { color: var(--text-muted); font-size: .8rem; font-weight: 700; }
+        .topbar-layout-wrap { display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; }
+        .topbar-layout-label { color: var(--text-muted); font-size: .68rem; font-weight: 700; letter-spacing: .02em; }
+        .topbar-select-shell { position: relative; display: block; width: 190px; min-width: 0; flex: 0 1 auto; }
+        .topbar-select-shell::after { content: '▼'; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 8px; pointer-events: none; }
+        .topbar-select-shell select { width: 100%; height: 32px; appearance: none; border: 1px solid var(--border); border-radius: 6px; padding: 5px 26px 5px 9px; color: var(--text-muted); background: var(--bg-workspace); font-size: .7rem; font-weight: 650; outline: none; cursor: pointer; }
+        .topbar-select-shell select:focus { border-color: var(--primary); }
+        .topbar-select-shell select option, .topbar-select-shell select optgroup { color: var(--text-muted); background: var(--bg-panel); }
+        @media (max-width: 620px) {
+            .dimensions-popover { width: min(390px, calc(100vw - 20px)); }
+            .dimensions-row { grid-template-columns: 100px minmax(0,1fr); gap: 7px; }
+            .dimensions-fields { gap: 5px; }
+            .dimensions-fields input { width: 58px; }
+            .topbar-select-shell { width: 150px; }
+        }
         @keyframes toolbar-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
         .toolbar-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; padding: 0 0 10px; border-bottom: 1px solid var(--border); }
         .toolbar-popover-head strong { display: block; font-size: .83rem; font-weight: 700; letter-spacing: -.01em; }
         .toolbar-popover-close { width: 27px; height: 27px; flex: 0 0 27px; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
         .toolbar-popover-close:hover { background: var(--hover-bg); color: var(--text-main); }
-        .toolbar-popover-content { min-width: 0; min-height: 0; max-height: calc(min(76vh,560px) - 60px); overflow-y: auto; padding: 0 4px 2px 0; scrollbar-width: thin; }
-        .toolbar-popover-content::-webkit-scrollbar { width: 4px; }
-        .toolbar-popover-content::-webkit-scrollbar-thumb { background: #777; border-radius: 8px; }
-        .toolbar-popover-content::-webkit-scrollbar-track { background: transparent; }
+        .toolbar-popover-content { min-width: 0; min-height: 0; max-height: calc(min(76vh,560px) - 60px); overflow-y: auto; padding: 0 4px 2px 0; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+        .toolbar-popover-content::-webkit-scrollbar { width: 5px; }
+        .toolbar-popover-content::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 1px solid var(--scrollbar-track); border-radius: 8px; }
+        .toolbar-popover-content::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 8px; }
         .toolbar-popover-content .items-per-row-grid { margin: 2px 0 0; }
         .counter-check-popover { width: min(300px, calc(100vw - 28px)); }
         .counter-check-popover .stats-panel { margin-top: 0; }
@@ -564,7 +598,8 @@
         [data-theme="dark"] .toolbar-popover-trigger[aria-expanded="true"] { color: #93B4FF; }
         @media (max-width: 900px) {
             .workspace-topbar { gap: 5px; padding: 0 8px; }
-            .topbar-actions { gap: 4px; }
+            .topbar-left, .topbar-actions { gap: 4px; }
+            .topbar-button { padding: 0 7px; }
             .toolbar-popover-trigger { padding: 0 7px; font-size: .66rem; }
         }
         @media (max-width: 620px) {
@@ -1436,10 +1471,102 @@
                 </div>
             </div>
 
-            <div class="layout-preset-control" id="layoutPresetControl">
-                <label class="section-title" for="layoutPresetSelect">Layout Presets</label>
-                <div class="select-wrapper full layout-preset-select-wrap">
-                    <select id="layoutPresetSelect" onchange="handleLayoutPresetSelect(this)" aria-label="Choose a layout or photo size preset">
+
+
+        </div>
+    </div>
+
+    <div class="workspace" id="workspaceArea">
+        <div class="workspace-topbar" aria-label="Canvas controls">
+            <div class="topbar-left">
+                <div class="toolbar-popover-anchor" id="itemsPerRowGroup">
+                    <button type="button" class="topbar-button toolbar-popover-trigger" id="itemsPerRowBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="itemsPerRowPopover" title="Items per Row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"></rect><rect x="10" y="4" width="5" height="6" rx="1"></rect><rect x="17" y="4" width="4" height="6" rx="1"></rect><rect x="3" y="14" width="5" height="6" rx="1"></rect><rect x="10" y="14" width="5" height="6" rx="1"></rect><rect x="17" y="14" width="4" height="6" rx="1"></rect></svg>
+                        Items per Row
+                    </button>
+                    <section class="toolbar-settings-popover" id="itemsPerRowPopover" role="dialog" aria-modal="false" aria-label="Items per Row" aria-hidden="true">
+                        <div class="toolbar-popover-head">
+                            <strong>Items per Row</strong>
+                            <button type="button" class="toolbar-popover-close" data-close-toolbar-popover="itemsPerRowPopover" aria-label="Close Items per Row" title="Close">×</button>
+                        </div>
+                        <div class="toolbar-popover-content">
+                            <div class="items-per-row-grid">
+                                <label class="items-per-row-item" for="col2x2">
+                                    <span>2×2</span>
+                                    <input type="number" id="col2x2" min="0" max="4" value="4" onchange="changeCols('2x2', this.value)">
+                                </label>
+                                <label class="items-per-row-item" for="col1x1">
+                                    <span>1×1</span>
+                                    <input type="number" id="col1x1" min="0" max="12" value="6" onchange="changeCols('1x1', this.value)">
+                                </label>
+                                <label class="items-per-row-item" for="colPassport">
+                                    <span>Passport</span>
+                                    <input type="number" id="colPassport" min="0" max="5" value="5" onchange="changeCols('passport', this.value)">
+                                </label>
+                                <label class="items-per-row-item" for="colAsa">
+                                    <span>ASA</span>
+                                    <input type="number" id="colAsa" min="0" max="2" value="2" onchange="changeCols('asa', this.value)">
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="toolbar-popover-anchor" id="dimensionsAnchor">
+                    <button type="button" class="topbar-button toolbar-popover-trigger" id="dimensionsBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dimensionsPopover" title="Dimensions">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"></path><path d="M8 8h8v8H8z"></path><path d="M10 5v2M14 5v2M10 17v2M14 17v2M5 10h2M5 14h2M17 10h2M17 14h2"></path></svg>
+                        Dimensions
+                    </button>
+                    <section class="toolbar-settings-popover dimensions-popover" id="dimensionsPopover" role="dialog" aria-modal="false" aria-label="Dimensions" aria-hidden="true">
+                        <div class="toolbar-popover-head">
+                            <strong>Dimensions (Selected Image)</strong>
+                            <button type="button" class="toolbar-popover-close" data-close-toolbar-popover="dimensionsPopover" aria-label="Close Dimensions" title="Close">×</button>
+                        </div>
+                        <div class="toolbar-popover-content">
+                            <div class="dimensions-grid">
+                                <div class="dimensions-row">
+                                    <label class="static-label" for="size2x2W">2×2 (in)</label>
+                                    <div class="dimensions-fields">
+                                        <input type="number" id="size2x2W" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 width">
+                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
+                                        <input type="number" id="size2x2H" step="0.01" min="0" max="5" value="2" onchange="updateCustomSizes('id')" aria-label="2 by 2 height">
+                                        <span class="dim-tag">H</span>
+                                    </div>
+                                </div>
+                                <div class="dimensions-row">
+                                    <label class="static-label" for="size1x1W">1×1 (in)</label>
+                                    <div class="dimensions-fields">
+                                        <input type="number" id="size1x1W" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 width">
+                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
+                                        <input type="number" id="size1x1H" step="0.01" min="0" max="5" value="1" onchange="updateCustomSizes('id')" aria-label="1 by 1 height">
+                                        <span class="dim-tag">H</span>
+                                    </div>
+                                </div>
+                                <div class="dimensions-row">
+                                    <label class="static-label" for="sizePassW">Passport (mm)</label>
+                                    <div class="dimensions-fields">
+                                        <input type="number" id="sizePassW" step="1" min="0" max="100" value="35" onchange="updateCustomSizes('passport')" aria-label="Passport width">
+                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
+                                        <input type="number" id="sizePassH" step="1" min="0" max="100" value="45" onchange="updateCustomSizes('passport')" aria-label="Passport height">
+                                        <span class="dim-tag">H</span>
+                                    </div>
+                                </div>
+                                <div class="dimensions-row">
+                                    <label class="static-label" for="sizeAsaW">ASA (in)</label>
+                                    <div class="dimensions-fields">
+                                        <input type="number" id="sizeAsaW" step="0.1" min="0" max="6" value="3" onchange="updateCustomSizes('other')" aria-label="ASA width">
+                                        <span class="dim-tag">W</span><span class="dimensions-times">×</span>
+                                        <input type="number" id="sizeAsaH" step="0.1" min="0" max="6" value="1.5" onchange="updateCustomSizes('other')" aria-label="ASA height">
+                                        <span class="dim-tag">H</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <label class="topbar-layout-wrap topbar-preset-wrap" for="layoutPresetSelect">
+                    <span class="topbar-layout-label">Preset</span>
+                    <span class="topbar-select-shell topbar-preset-shell">
+                        <select id="layoutPresetSelect" onchange="handleLayoutPresetSelect(this)" aria-label="Choose a layout or photo size preset">
                         <option value="">Choose a preset…</option>
                         <optgroup label="Maximum Layout">
                             <option value="layout:Max2x2">Fill Sheet · 2×2 Photos</option>
@@ -1455,100 +1582,10 @@
                             <option value="photo:33x48">33 × 48 mm — CN (Visa)</option>
                         </optgroup>
                     </select>
-                </div>
+                    </span>
+                </label>
             </div>
-
-            <details open id="acc-idsizes">
-                <summary>ID Sizes</summary>
-                <div class="details-content">
-                    <div class="input-group">
-                        <div class="click-label" onclick="applyPreset('Package')">Package (2pcs 2x2, 4pcs 1x1)</div>
-                        <button class="btn-mini" id="btnClearPkg" onclick="removePackage()" title="Remove Packages">×</button>
-                    </div>
-
-                    <hr class="divider">
-
-                    <div class="input-group">
-                        <div class="click-label" onclick="addDefaultSize('qty2x2', 4)">2x2 Size</div>
-                        <div class="input-wrapper">
-                            <input type="number" id="qty2x2" min="0" value="0" oninput="updateLayoutFromInputs()">
-                            <button class="btn-mini" id="btnClear2x2" onclick="clearSize('qty2x2')" title="Remove all 2x2">×</button>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <div class="click-label" onclick="addDefaultSize('qty1x1', 12)">1x1 Size</div>
-                        <div class="input-wrapper">
-                            <input type="number" id="qty1x1" min="0" value="0" oninput="updateLayoutFromInputs()">
-                            <button class="btn-mini" id="btnClear1x1" onclick="clearSize('qty1x1')" title="Remove all 1x1">×</button>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <div class="click-label" onclick="addDefaultSize('qtyPassport', 5)">Passport</div>
-                        <div class="input-wrapper">
-                            <input type="number" id="qtyPassport" min="0" value="0" oninput="updateLayoutFromInputs()">
-                            <button class="btn-mini" id="btnClearPassport" onclick="clearSize('qtyPassport')" title="Remove all Passport">×</button>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <div class="click-label" onclick="addDefaultSize('qtyAsa', 2)">ASA</div>
-                        <div class="input-wrapper">
-                            <input type="number" id="qtyAsa" min="0" value="0" oninput="updateLayoutFromInputs()">
-                            <button class="btn-mini" id="btnClearAsa" onclick="clearSize('qtyAsa')" title="Remove all ASA">×</button>
-                        </div>
-                    </div>
-
-                    <div class="warning-text" id="overflowWarning">Warning: Layout exceeds paper size!</div>
-                </div>
-            </details>
-
-        </div>
-    </div>
-
-    <div class="workspace" id="workspaceArea">
-        <div class="workspace-topbar" aria-label="Canvas controls">
             <div class="topbar-actions">
-                <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
-                    <button type="button" class="topbar-icon-btn" id="zoomOutBtn" title="Zoom out (−)" aria-label="Zoom out">−</button>
-                    <output class="topbar-zoom-readout" id="canvasZoomReadout" aria-live="polite">100%</output>
-                    <button type="button" class="topbar-icon-btn" id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">+</button>
-                </div>
-                <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)">Fit</button>
-                <span class="topbar-divider" aria-hidden="true"></span>
-                <div class="toolbar-popover-anchor" id="itemsPerRowGroup">
-                    <button type="button" class="topbar-button toolbar-popover-trigger" id="itemsPerRowBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="itemsPerRowPopover" title="Items per Row">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"></rect><rect x="10" y="4" width="5" height="6" rx="1"></rect><rect x="17" y="4" width="4" height="6" rx="1"></rect><rect x="3" y="14" width="5" height="6" rx="1"></rect><rect x="10" y="14" width="5" height="6" rx="1"></rect><rect x="17" y="14" width="4" height="6" rx="1"></rect></svg>
-                        Items per Row
-                    </button>
-                    <section class="toolbar-settings-popover" id="itemsPerRowPopover" role="dialog" aria-modal="false" aria-label="Items per Row" aria-hidden="true">
-                        <div class="toolbar-popover-head">
-                            <strong>Items per Row</strong>
-                            <button type="button" class="toolbar-popover-close" data-close-toolbar-popover="itemsPerRowPopover" aria-label="Close Items per Row" title="Close">×</button>
-                        </div>
-                        <div class="toolbar-popover-content">
-                            <div class="items-per-row-grid">
-                                <label class="items-per-row-item" for="col2x2">
-                                    <span>2×2</span>
-                                    <input type="number" id="col2x2" min="1" max="4" value="4" onchange="changeCols('2x2', this.value)">
-                                </label>
-                                <label class="items-per-row-item" for="col1x1">
-                                    <span>1×1</span>
-                                    <input type="number" id="col1x1" min="1" max="12" value="6" onchange="changeCols('1x1', this.value)">
-                                </label>
-                                <label class="items-per-row-item" for="colPassport">
-                                    <span>Passport</span>
-                                    <input type="number" id="colPassport" min="1" max="5" value="5" onchange="changeCols('passport', this.value)">
-                                </label>
-                                <label class="items-per-row-item" for="colAsa">
-                                    <span>ASA</span>
-                                    <input type="number" id="colAsa" min="1" max="2" value="2" onchange="changeCols('asa', this.value)">
-                                </label>
-                            </div>
-                        </div>
-                    </section>
-                </div>
                 <div class="toolbar-popover-anchor" id="counterCheckAnchor">
                     <button type="button" class="topbar-button toolbar-popover-trigger" id="counterCheckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="counterCheckPopover" title="Counter Check">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h3M8 16h2M15 12l1.5 1.5L19 11"></path></svg>
@@ -1589,6 +1626,12 @@
                         </div>
                     </section>
                 </div>
+                <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
+                    <button type="button" class="topbar-icon-btn" id="zoomOutBtn" title="Zoom out (−)" aria-label="Zoom out">−</button>
+                    <output class="topbar-zoom-readout" id="canvasZoomReadout" aria-live="polite">100%</output>
+                    <button type="button" class="topbar-icon-btn" id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+                </div>
+                <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)">Fit</button>
             </div>
         </div>
         <div class="canvas-viewport" id="canvasViewport">
@@ -1647,6 +1690,52 @@
                         <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
                         Show Printer Safe Zone
                     </label>
+                </div>
+            </details>
+
+            <details open id="acc-idsizes">
+                <summary>ID Sizes</summary>
+                <div class="details-content">
+                    <div class="input-group">
+                        <div class="click-label" onclick="applyPreset('Package')">Package (2pcs 2x2, 4pcs 1x1)</div>
+                        <button class="btn-mini" id="btnClearPkg" onclick="removePackage()" title="Remove Packages">×</button>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="input-group">
+                        <div class="click-label" onclick="addDefaultSize('qty2x2', 4)">2x2 Size</div>
+                        <div class="input-wrapper">
+                            <input type="number" id="qty2x2" min="0" value="0" oninput="updateLayoutFromInputs()">
+                            <button class="btn-mini" id="btnClear2x2" onclick="clearSize('qty2x2')" title="Remove all 2x2">×</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="click-label" onclick="addDefaultSize('qty1x1', 12)">1x1 Size</div>
+                        <div class="input-wrapper">
+                            <input type="number" id="qty1x1" min="0" value="0" oninput="updateLayoutFromInputs()">
+                            <button class="btn-mini" id="btnClear1x1" onclick="clearSize('qty1x1')" title="Remove all 1x1">×</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="click-label" onclick="addDefaultSize('qtyPassport', 5)">Passport</div>
+                        <div class="input-wrapper">
+                            <input type="number" id="qtyPassport" min="0" value="0" oninput="updateLayoutFromInputs()">
+                            <button class="btn-mini" id="btnClearPassport" onclick="clearSize('qtyPassport')" title="Remove all Passport">×</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="click-label" onclick="addDefaultSize('qtyAsa', 2)">ASA</div>
+                        <div class="input-wrapper">
+                            <input type="number" id="qtyAsa" min="0" value="0" oninput="updateLayoutFromInputs()">
+                            <button class="btn-mini" id="btnClearAsa" onclick="clearSize('qtyAsa')" title="Remove all ASA">×</button>
+                        </div>
+                    </div>
+
+                    <div class="warning-text" id="overflowWarning">Warning: Layout exceeds paper size!</div>
                 </div>
             </details>
 
@@ -1732,7 +1821,7 @@
                     </div>
                     <div class="spacing-increment-row">
                         <label for="spacingShiftIncrement">Shift increment</label>
-                        <input type="number" id="spacingShiftIncrement" min="1" max="100" step="1" value="10" inputmode="numeric">
+                        <input type="number" id="spacingShiftIncrement" min="0" max="100" step="1" value="10" inputmode="numeric">
                     </div>
                     <p class="spacing-increment-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</p>
                 </div>
@@ -1777,54 +1866,7 @@
                 </div>
             </div>
         </details>
-
-            <details id="customSizesGroup">
-                <summary>Dimensions (Selected Image)</summary>
-                <div class="details-content">
-                    <div class="input-group">
-                        <div class="static-label">2×2 (in)</div>
-                        <div class="input-wrapper" style="gap: 4px;">
-                            <input type="number" id="size2x2W" step="0.01" min="0.2" max="5" value="2" onchange="updateCustomSizes('id')">
-                            <span class="dim-tag">W</span>
-                            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">×</span>
-                            <input type="number" id="size2x2H" step="0.01" min="0.2" max="5" value="2" onchange="updateCustomSizes('id')">
-                            <span class="dim-tag">H</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <div class="static-label">1×1 (in)</div>
-                        <div class="input-wrapper" style="gap: 4px;">
-                            <input type="number" id="size1x1W" step="0.01" min="0.2" max="5" value="1" onchange="updateCustomSizes('id')">
-                            <span class="dim-tag">W</span>
-                            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">×</span>
-                            <input type="number" id="size1x1H" step="0.01" min="0.2" max="5" value="1" onchange="updateCustomSizes('id')">
-                            <span class="dim-tag">H</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <div class="static-label">Passport (mm)</div>
-                        <div class="input-wrapper" style="gap: 4px;">
-                            <input type="number" id="sizePassW" step="1" min="10" max="100" value="35" onchange="updateCustomSizes('passport')">
-                            <span class="dim-tag">W</span>
-                            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">×</span>
-                            <input type="number" id="sizePassH" step="1" min="10" max="100" value="45" onchange="updateCustomSizes('passport')">
-                            <span class="dim-tag">H</span>
-                        </div>
-                    </div>
-                    <div class="input-group" style="margin-bottom: 0;">
-                        <div class="static-label">ASA</div>
-                        <div class="input-wrapper" style="gap: 4px;">
-                            <input type="number" id="sizeAsaW" step="0.1" min="0.5" max="6" value="3" onchange="updateCustomSizes('other')">
-                            <span class="dim-tag">W</span>
-                            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">×</span>
-                            <input type="number" id="sizeAsaH" step="0.1" min="0.5" max="6" value="1.5" onchange="updateCustomSizes('other')">
-                            <span class="dim-tag">H</span>
-                        </div>
-                    </div>
-                </div>
-            </details>
-
-        </div>
+</div>
 
         <div class="sidebar-footer">
             <div class="input-group" style="margin-bottom: 0; align-items: stretch;">
@@ -1901,7 +1943,7 @@
                                 </div>
                                 <div class="typo-field">
                                     <label class="crop-setting-label" for="cropNameSize">Size</label>
-                                    <input class="crop-mode-select typo-number-input" id="cropNameSize" type="number" min="8" max="120" step="1" value="18" oninput="updateNameTagPreview()">
+                                    <input class="crop-mode-select typo-number-input" id="cropNameSize" type="number" min="0" max="120" step="1" value="18" oninput="updateNameTagPreview()">
                                 </div>
                             </div>
                             <div class="typo-weight-style-row">
@@ -3282,7 +3324,7 @@
             const popover = document.getElementById(popoverId);
             if (!popover) return;
             const wasOpen = popover.classList.contains('open');
-            ['itemsPerRowPopover', 'counterCheckPopover'].forEach(id => closeToolbarPopover(id));
+            ['itemsPerRowPopover', 'dimensionsPopover', 'counterCheckPopover'].forEach(id => closeToolbarPopover(id));
             if (wasOpen) return;
             popover.classList.add('open');
             popover.setAttribute('aria-hidden', 'false');
@@ -3293,6 +3335,7 @@
         function setupToolbarPopovers() {
             const panelMap = [
                 ['itemsPerRowBtn', 'itemsPerRowPopover'],
+                ['dimensionsBtn', 'dimensionsPopover'],
                 ['counterCheckBtn', 'counterCheckPopover']
             ];
             panelMap.forEach(([buttonId, popoverId]) => {
@@ -3314,6 +3357,39 @@
                 event.preventDefault();
                 event.stopPropagation();
                 closeToolbarPopover(openPanel.id, true);
+            }, true);
+        }
+
+        function normalizeNumberInputValue(input) {
+            if (!(input instanceof HTMLInputElement) || input.type !== 'number') return;
+            input.min = '0';
+            const raw = String(input.value ?? '').trim();
+            let value = raw === '' ? 0 : Number(raw);
+            if (!Number.isFinite(value) || value < 0) value = 0;
+            if (input.max !== '') {
+                const max = Number(input.max);
+                if (Number.isFinite(max)) value = Math.min(value, max);
+            }
+            input.value = String(value);
+        }
+
+        function setupNumericInputGuards() {
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.min = '0';
+                input.required = true;
+            });
+            // Normalize before existing inline onchange/input logic reads the field.
+            document.addEventListener('change', event => {
+                normalizeNumberInputValue(event.target);
+            }, true);
+            document.addEventListener('blur', event => {
+                normalizeNumberInputValue(event.target);
+            }, true);
+            document.addEventListener('input', event => {
+                const input = event.target;
+                if (input instanceof HTMLInputElement && input.type === 'number' && input.value !== '' && Number(input.value) < 0) {
+                    input.value = '0';
+                }
             }, true);
         }
 
@@ -4921,6 +4997,7 @@
 
         // Initial setup
         window.addEventListener('load', () => {
+            setupNumericInputGuards();
             initAccordions();
             loadConfig();
             loadStats();
