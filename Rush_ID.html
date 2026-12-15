@@ -1533,6 +1533,32 @@
             margin: 12px 0 14px;
         }
 
+
+        /* Keep the page navigator in its own reserved footer area so it never
+           covers the bottom edge of a zoomed canvas page. */
+        .canvas-viewport {
+            inset: 54px 0 84px !important;
+            padding: 40px 40px 48px !important;
+            overflow: auto !important;
+            scroll-padding-block: 32px 48px;
+            overscroll-behavior: contain;
+        }
+        .canvas-viewport #previewWrapper {
+            flex: 0 0 auto;
+            margin: 0 auto !important;
+        }
+        .pagination-controls {
+            bottom: 18px !important;
+            z-index: 130;
+        }
+        @media (max-width: 620px) {
+            .canvas-viewport {
+                inset: 50px 0 82px !important;
+                padding: 16px 16px 40px !important;
+            }
+            .pagination-controls { bottom: 14px !important; }
+        }
+
 </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
