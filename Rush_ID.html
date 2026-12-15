@@ -1126,7 +1126,7 @@
         .floating-settings-trigger:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
         .floating-settings-trigger svg { width: 17px; height: 17px; }
         .floating-settings-popover {
-            position: fixed; z-index: 2000; top: 12px; left: 12px;
+            position: fixed; z-index: 2000; top: 0; left: 0;
             width: 270px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px);
             overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 9px;
             background: var(--bg-panel); color: var(--text-main);
@@ -2584,24 +2584,30 @@
         function positionFloatingSettingsPopover(popoverId, triggerId) {
             const popover = document.getElementById(popoverId);
             const trigger = document.getElementById(triggerId);
-            const sidebar = document.querySelector('.sidebar');
+            const sidebar = document.querySelector('.right-sidebar');
             if (!popover || popover.hidden || !trigger || !sidebar) return;
 
+            // Match Valid ID: keep the popover immediately to the LEFT of the
+            // right sidebar, aligned vertically with the settings trigger.
             const triggerRect = trigger.getBoundingClientRect();
             const sidebarRect = sidebar.getBoundingClientRect();
+            const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+            const viewportHeight = window.innerHeight;
             const pad = 12, gap = 10;
-            const width = Math.min(270, Math.max(190, window.innerWidth - pad * 2));
+            const width = Math.min(270, Math.max(190, viewportWidth - pad * 2));
             popover.style.width = `${width}px`;
-            const popoverHeight = popover.offsetHeight || 150;
-            let left = sidebarRect.right + gap;
-            if (left + width > window.innerWidth - pad) {
-                left = triggerRect.right + gap;
-                if (left + width > window.innerWidth - pad) {
-                    left = Math.max(pad, Math.min(triggerRect.left - width - gap, window.innerWidth - width - pad));
-                }
+
+            let left = sidebarRect.left - gap - width;
+            // On narrow windows where there is no room beside the sidebar,
+            // keep the panel visible and close to the trigger.
+            if (left < pad) {
+                left = Math.max(pad, Math.min(triggerRect.left, viewportWidth - width - pad));
             }
+
+            const popoverHeight = popover.offsetHeight || 190;
             let top = triggerRect.top - 6;
-            top = Math.max(pad, Math.min(top, window.innerHeight - popoverHeight - pad));
+            top = Math.max(pad, Math.min(top, viewportHeight - popoverHeight - pad));
+
             popover.style.left = `${left}px`;
             popover.style.top = `${top}px`;
         }
@@ -2628,6 +2634,13 @@
         }
 
         function setupFloatingSettingsPopovers() {
+            // Render floating panels at the page root so the sidebar's stacking
+            // context and scroll container cannot clip or misplace them.
+            ['spacingPopover', 'borderPopover'].forEach(id => {
+                const popover = document.getElementById(id);
+                if (popover && popover.parentElement !== document.body) document.body.appendChild(popover);
+            });
+
             document.getElementById('spacingSettingsTrigger')?.addEventListener('click', () => toggleFloatingSettingsPopover('spacingPopover', 'spacingSettingsTrigger'));
             document.getElementById('borderPopoverTrigger')?.addEventListener('click', () => toggleFloatingSettingsPopover('borderPopover', 'borderPopoverTrigger'));
             document.getElementById('spacingPopoverClose')?.addEventListener('click', closeFloatingSettingsPopovers);
