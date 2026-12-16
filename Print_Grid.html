@@ -624,10 +624,37 @@
     }
     .workspace-topbar {
         height:54px; min-height:54px; flex:0 0 54px;
-        display:flex; align-items:center; justify-content:flex-end; gap:12px;
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
         padding:0 18px; border-bottom:1px solid var(--border);
         background:var(--bg-panel); z-index:120;
     }
+    .tile-summary-anchor { position:relative; display:flex; align-items:center; min-width:0; }
+    .tile-summary-trigger {
+        min-height:32px; max-width:min(360px,52vw); display:inline-flex; align-items:center; gap:8px;
+        padding:0 11px; border:1px solid var(--primary); border-radius:6px;
+        background:var(--primary); color:#fff; font-size:.7rem; font-weight:700;
+        font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer;
+        box-shadow:0 1px 2px rgba(0,0,0,.16); transition:background .15s,border-color .15s,transform .15s;
+    }
+    .tile-summary-trigger:hover { background:var(--primary-hover); border-color:var(--primary-hover); }
+    .tile-summary-trigger:active { transform:translateY(1px); }
+    .tile-summary-trigger svg { width:14px; height:14px; display:block; flex:0 0 auto; }
+    .tile-summary-trigger .tile-summary-label { overflow:hidden; text-overflow:ellipsis; }
+    .tile-summary-trigger .tile-summary-chevron { width:11px; height:11px; opacity:.85; }
+    .tile-summary-trigger[aria-expanded="true"] { box-shadow:0 0 0 2px rgba(37,99,235,.2); }
+    .tile-summary-trigger:focus-visible,.tile-summary-popover button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .tile-summary-popover {
+        position:absolute; top:calc(100% + 8px); left:0; width:min(310px,calc(100vw - 28px));
+        display:flex; flex-direction:column; gap:12px; padding:13px;
+        border:1px solid var(--border); border-radius:9px; background:var(--bg-panel);
+        color:var(--text-main); box-shadow:0 14px 38px rgba(0,0,0,.38); z-index:600;
+    }
+    .tile-summary-popover[hidden] { display:none !important; }
+    .tile-summary-popover-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; border-bottom:1px solid var(--border); }
+    .tile-summary-popover-head strong { font-size:.76rem; font-weight:700; }
+    .tile-summary-popover-close { width:25px; height:25px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer; }
+    .tile-summary-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+    .tile-summary-popover .info-card { width:100%; }
     .topbar-view-controls { display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; margin-left:auto; }
     .topbar-zoom-group {
         height:32px; display:flex; align-items:center; gap:3px; padding:2px;
@@ -892,7 +919,17 @@
         overflow: auto; transform: translateY(20px); transition: transform .2s;
     }
     .modal-overlay.active .crop-box { transform: translateY(0); }
-    .crop-head { display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; gap: 16px; }
+    .crop-head { display:flex; justify-content:space-between; align-items:flex-start; flex-shrink:0; gap:16px; }
+    .crop-head-actions { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+    .crop-adjustment-trigger {
+        min-height:32px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+        padding:0 10px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-workspace); color:var(--text-main); font-size:.7rem; font-weight:650; cursor:pointer;
+        transition:background .15s,border-color .15s,color .15s;
+    }
+    .crop-adjustment-trigger:hover,.crop-adjustment-trigger[aria-expanded="true"] { border-color:var(--primary); color:var(--primary); background:var(--hover-bg); }
+    .crop-adjustment-trigger svg { width:14px; height:14px; display:block; }
+    .crop-adjustment-trigger kbd { min-width:17px; padding:2px 4px; border:1px solid var(--border); border-radius:3px; background:var(--bg-panel); color:var(--text-muted); font-family:inherit; font-size:.62rem; font-weight:600; text-align:center; }
     .crop-sub { font-size: .72rem; color: var(--text-muted); margin-top: 6px; font-weight: 500; line-height: 1.45; }
     .icon-btn {
         background: transparent; border: none; cursor: pointer;
@@ -932,6 +969,24 @@
     .crop-handle.w { left:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize; } .crop-handle.e { right:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize; }
     .crop-settings { display:flex; flex-direction:column; gap:18px; min-width:0; padding:6px 0; }
     .crop-setting-label { display:block; font-size:.78rem; color:var(--text-muted); margin-bottom:8px; }
+    .crop-adjustment-popover {
+        position:fixed; top:0; left:0; width:min(340px,calc(100vw - 24px)); max-height:min(78vh,580px);
+        display:flex; flex-direction:column; gap:10px; padding:14px;
+        border:1px solid var(--border); border-radius:10px; background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 16px 42px rgba(0,0,0,.48); z-index:12000;
+    }
+    .crop-adjustment-popover[hidden] { display:none !important; }
+    .crop-adjustment-popover-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--border); flex:0 0 auto; }
+    .crop-adjustment-popover-head strong { display:block; font-size:.82rem; font-weight:750; }
+    .crop-adjustment-popover-head p { margin-top:4px; color:var(--text-muted); font-size:.66rem; line-height:1.4; }
+    .crop-adjustment-popover-close { width:27px; height:27px; flex:0 0 27px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:19px; cursor:pointer; }
+    .crop-adjustment-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+    .crop-adjustment-content { min-height:0; overflow:auto; padding:0 4px 2px 0; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track); }
+    .crop-adjustment-content::-webkit-scrollbar { width:7px; }
+    .crop-adjustment-content::-webkit-scrollbar-track { background:var(--scrollbar-track); border-radius:7px; }
+    .crop-adjustment-content::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border:1px solid var(--scrollbar-track); border-radius:7px; }
+    .crop-adjustment-content .crop-adjust-group { padding:10px 1px; border-bottom:1px solid var(--border); }
+    .crop-adjustment-content .crop-adjust-group:last-child { border-bottom:0; }
     .crop-mode-select { width:100%; min-height:36px; background:var(--bg-workspace); color:var(--text-main); border:1px solid var(--border); border-radius:6px; padding:7px 9px; }
     .crop-zoom-slider, .crop-adjust-slider {
         --range-progress: 0%; width:100%; height:18px; border-radius:999px; appearance:none;
@@ -967,6 +1022,7 @@
         .crop-content { grid-template-columns:minmax(0,1fr); gap:16px; }
         .crop-stage-wrap { min-height:200px; padding:14px; }
         .crop-settings { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+        .crop-adjustment-popover { width:min(340px,calc(100vw - 20px)); max-height:76vh; padding:12px; }
         .crop-footer { gap:8px; flex-wrap:wrap; }
     }
 
@@ -1526,7 +1582,7 @@
         .shortcut-row { grid-template-columns:minmax(112px,auto) minmax(0,1fr); gap:10px; padding:10px 1px; }
         .workspace-topbar { padding:0 10px; }
     }
-    @media print { .shortcuts-backdrop,.spacing-popover,.border-popover { display:none !important; } }
+    @media print { .shortcuts-backdrop,.spacing-popover,.border-popover,.tile-summary-popover,.crop-adjustment-popover { display:none !important; } }
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1602,6 +1658,23 @@
 <!-- ================= WORKSPACE ================= -->
 <div class="workspace" id="workspaceArea">
     <div class="workspace-topbar" role="toolbar" aria-label="Canvas view controls">
+        <div class="tile-summary-anchor">
+            <button type="button" class="tile-summary-trigger" id="tileSummaryTrigger" aria-expanded="false" aria-controls="tileSummaryPopover" onclick="toggleTileSummaryPopover()" title="Show tile summary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+                <span class="tile-summary-label" id="tileSummaryButtonLabel">0 tiles</span>
+                <svg class="tile-summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="tile-summary-popover" id="tileSummaryPopover" role="dialog" aria-label="Tile summary" hidden>
+                <div class="tile-summary-popover-head">
+                    <strong>Tile summary</strong>
+                    <button type="button" class="tile-summary-popover-close" onclick="closeTileSummaryPopover()" aria-label="Close tile summary">×</button>
+                </div>
+                <div class="info-card">
+                    <div class="info-main" id="layoutInfo">—</div>
+                    <div class="info-sub" id="layoutSub">—</div>
+                </div>
+            </div>
+        </div>
         <div class="topbar-view-controls">
             <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
                 <button type="button" class="topbar-zoom-btn" id="zoomOutBtn" onclick="adjustCanvasZoom(-0.1)" title="Zoom out (-)" aria-label="Zoom out">
@@ -1915,16 +1988,6 @@
             </div>
         </details>
 
-        <!-- LAYOUT INFO -->
-        <details open id="acc-info">
-            <summary>Summary</summary>
-            <div class="details-content">
-                <div class="info-card">
-                    <div class="info-main" id="layoutInfo">—</div>
-                    <div class="info-sub" id="layoutSub">—</div>
-                </div>
-            </div>
-        </details>
     </div>
 
     <div class="sidebar-footer">
@@ -1967,7 +2030,13 @@
                 <div class="modal-header" style="margin-bottom:0;">Edit Image</div>
                 <div class="crop-sub" id="cropSubHint">Drag the crop box or its corners to adjust the crop</div>
             </div>
-            <button class="icon-btn" onclick="closeCrop()" title="Close (E)">✕</button>
+            <div class="crop-head-actions">
+                <button type="button" class="crop-adjustment-trigger" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" aria-expanded="false" aria-controls="cropAdjustmentPopover" title="Adjustment (A)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                    Adjustment <kbd>A</kbd>
+                </button>
+                <button class="icon-btn" onclick="closeCrop()" title="Close (E)">✕</button>
+            </div>
         </div>
         <div class="crop-content">
             <div class="crop-stage-wrap">
@@ -1993,6 +2062,27 @@
                         <option value="square">1 : 1</option>
                     </select>
                 </div>
+            </div>
+        </div>
+        <div class="crop-footer">
+            <button type="button" class="btn crop-undo-btn" id="cropUndoBtn" onclick="undoCropAction()" title="Undo crop adjustment (Ctrl+Z)" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-2"></path></svg>
+                <span>Undo</span>
+            </button>
+            <button class="btn" onclick="closeCrop()">Cancel</button>
+            <button class="btn crop-reset-btn" onclick="resetCrop()" title="Reset crop" aria-label="Reset crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+            <button type="button" id="applyCropBtn" class="btn btn-primary" onclick="applyCrop()">Apply Changes</button>
+        </div>
+    </div>
+    <div class="crop-adjustment-popover" id="cropAdjustmentPopover" role="dialog" aria-label="Adjustment" hidden>
+        <div class="crop-adjustment-popover-head">
+            <div>
+                <strong>Adjustment</strong>
+                <p>Adjust zoom, brightness, contrast, hue, and saturation.</p>
+            </div>
+            <button type="button" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" aria-label="Close Adjustment">×</button>
+        </div>
+        <div class="crop-adjustment-content">
                 <div id="cropZoomRow" class="crop-adjust-group">
                     <div class="crop-adjust-head"><label class="crop-setting-label" for="cropZoomSlider" style="margin:0">Zoom</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropZoomValue">1×</span><button type="button" class="crop-mini-reset" aria-label="Reset zoom" title="Reset zoom" onclick="resetCropSlider('cropZoomSlider')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
                     <input class="crop-zoom-slider" type="range" id="cropZoomSlider" min="1" max="4" step="0.05" value="1"
@@ -2014,16 +2104,7 @@
                     <div class="crop-adjust-head"><label class="crop-setting-label" for="cropSaturation" style="margin:0">Saturation</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropSaturationValue">100%</span><button type="button" class="crop-mini-reset" aria-label="Reset saturation" title="Reset saturation" onclick="resetCropSlider('cropSaturation')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
                     <input class="crop-adjust-slider" type="range" id="cropSaturation" min="0" max="200" value="100" step="1" oninput="updateCropAdjustments()" aria-label="Saturation">
                 </div>
-            </div>
-        </div>
-        <div class="crop-footer">
-            <button type="button" class="btn crop-undo-btn" id="cropUndoBtn" onclick="undoCropAction()" title="Undo crop adjustment (Ctrl+Z)" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-2"></path></svg>
-                <span>Undo</span>
-            </button>
-            <button class="btn" onclick="closeCrop()">Cancel</button>
-            <button class="btn crop-reset-btn" onclick="resetCrop()" title="Reset crop" aria-label="Reset crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
-            <button type="button" id="applyCropBtn" class="btn btn-primary" onclick="applyCrop()">Apply Changes</button>
+
         </div>
     </div>
 </div>
@@ -2081,6 +2162,7 @@
                 <section class="shortcuts-panel" id="shortcutPanelEdit" role="tabpanel" aria-labelledby="shortcutTabEdit" data-shortcuts-panel="edit" hidden>
                     <div class="shortcuts-panel-head"><h3>Editing &amp; export</h3><p>Open image editing tools, change corner styling, and save your print layout.</p></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment popover in the image editor</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
@@ -5703,37 +5785,68 @@ function emptyState(text, showBtn) {
 
 function updateLayoutInfo(layout) {
     const main = document.getElementById('layoutInfo');
-    const sub  = document.getElementById('layoutSub');
+    const sub = document.getElementById('layoutSub');
+    const buttonLabel = document.getElementById('tileSummaryButtonLabel');
     const currentPage = pages[activePageIndex];
     const groupIds = currentPage?.imageIds || [];
 
+    const setSummary = (mainText, subText, buttonText = mainText) => {
+        if (main) main.textContent = mainText;
+        if (sub) sub.textContent = subText;
+        if (buttonLabel) buttonLabel.textContent = buttonText;
+    };
+
     if (!uploadedImages.length) {
-        main.innerText = 'No active layout';
-        sub.innerText = `${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`;
+        setSummary('No active layout', `${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`, '0 tiles');
         return;
     }
 
     if (currentPage && groupIds.length > 1 && !isGroupSizeLocked(currentPage)) {
         const plan = computeGroupTilePlan(currentPage, layout);
         if (plan.isMixedSize) {
-            main.innerText = `${plan.visibleItems.length} collage tiles`;
-            sub.innerText = `Collage layout · ${groupIds.length} layers · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`;
+            const count = plan.visibleItems.length;
+            setSummary(`${count} collage tiles`, `Collage layout · ${groupIds.length} layers · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`, `${count} collage tiles`);
             return;
         }
     }
 
     if (layout.cols === 0 || layout.rows === 0) {
-        main.innerText = 'Tile too large';
-        sub.innerText = `Reduce the tile size to fit within ${layout.paper.label}`;
+        setSummary('Tile too large', `Reduce the tile size to fit within ${layout.paper.label}`, 'Tile too large');
         return;
     }
 
     const n = layout.cols * layout.rows;
-    main.innerText = `${layout.cols} × ${layout.rows} = ${n} tiles`;
+    const mainText = `${layout.cols} × ${layout.rows} = ${n} tiles`;
     const groupNote = groupIds.length > 1
         ? ` · ${groupIds.length} layers · ${isGroupSizeLocked(currentPage) ? 'locked size' : 'unlocked sizes'}`
         : '';
-    sub.innerText = `${layout.tileW} × ${layout.tileH} in · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in${groupNote}`;
+    const subText = `${layout.tileW} × ${layout.tileH} in · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in${groupNote}`;
+    setSummary(mainText, subText);
+}
+
+
+function closeTileSummaryPopover() {
+    const popover = document.getElementById('tileSummaryPopover');
+    const trigger = document.getElementById('tileSummaryTrigger');
+    if (popover) popover.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleTileSummaryPopover() {
+    const popover = document.getElementById('tileSummaryPopover');
+    const trigger = document.getElementById('tileSummaryTrigger');
+    if (!popover || !trigger) return;
+    const opening = popover.hidden;
+    popover.hidden = !opening;
+    trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+}
+
+function initTileSummaryPopover() {
+    document.addEventListener('pointerdown', event => {
+        const anchor = document.querySelector('.tile-summary-anchor');
+        const popover = document.getElementById('tileSummaryPopover');
+        if (popover && !popover.hidden && anchor && !anchor.contains(event.target)) closeTileSummaryPopover();
+    });
 }
 
 /* =========================================================
@@ -5951,7 +6064,68 @@ async function exportFile() {
 /* =========================================================
    CROP MODAL
    ========================================================= */
+function positionCropAdjustmentPopover() {
+    const trigger = document.getElementById('cropAdjustmentTrigger');
+    const popover = document.getElementById('cropAdjustmentPopover');
+    if (!trigger || !popover || popover.hidden) return;
+
+    const width = Math.max(220, Math.min(340, window.innerWidth - 24));
+    popover.style.width = `${width}px`;
+    const triggerRect = trigger.getBoundingClientRect();
+    const popoverRect = popover.getBoundingClientRect();
+    const left = Math.max(12, Math.min(window.innerWidth - popoverRect.width - 12, triggerRect.right - popoverRect.width));
+    let top = triggerRect.bottom + 8;
+    if (top + popoverRect.height > window.innerHeight - 12) {
+        top = Math.max(12, triggerRect.top - popoverRect.height - 8);
+    }
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+}
+
+function openCropAdjustmentPopover() {
+    const trigger = document.getElementById('cropAdjustmentTrigger');
+    const popover = document.getElementById('cropAdjustmentPopover');
+    if (!trigger || !popover || !crop) return;
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(positionCropAdjustmentPopover);
+}
+
+function closeCropAdjustmentPopover(restoreFocus = false) {
+    const trigger = document.getElementById('cropAdjustmentTrigger');
+    const popover = document.getElementById('cropAdjustmentPopover');
+    if (popover) popover.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && trigger) trigger.focus();
+}
+
+function toggleCropAdjustmentPopover() {
+    const popover = document.getElementById('cropAdjustmentPopover');
+    if (!popover) return;
+    if (popover.hidden) openCropAdjustmentPopover();
+    else closeCropAdjustmentPopover();
+}
+
+function initCropAdjustmentPopover() {
+    document.getElementById('cropAdjustmentPopover')?.addEventListener('pointerdown', event => event.stopPropagation());
+    document.addEventListener('pointerdown', event => {
+        const popover = document.getElementById('cropAdjustmentPopover');
+        const trigger = document.getElementById('cropAdjustmentTrigger');
+        if (!popover || popover.hidden) return;
+        if (!popover.contains(event.target) && !trigger?.contains(event.target)) closeCropAdjustmentPopover();
+    });
+    window.addEventListener('resize', () => {
+        const popover = document.getElementById('cropAdjustmentPopover');
+        if (popover && !popover.hidden) positionCropAdjustmentPopover();
+    });
+    window.addEventListener('scroll', () => {
+        const popover = document.getElementById('cropAdjustmentPopover');
+        if (popover && !popover.hidden) positionCropAdjustmentPopover();
+    }, true);
+}
+
 function openCropModal(imageId) {
+    closeCropAdjustmentPopover();
     const obj = uploadedImages.find(i => i.id === imageId);
     if (!obj) return;
 
@@ -6182,6 +6356,7 @@ function resetCrop() {
 }
 
 function closeCrop() {
+    closeCropAdjustmentPopover();
     document.getElementById('cropModal').classList.remove('active');
     crop = null;
     cropUndoHistory = [];
@@ -6428,8 +6603,12 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
         const spacingPopover = document.getElementById('spacingSettingsPopover');
         const borderPopover = document.getElementById('borderPopover');
+        const cropAdjustmentPopover = document.getElementById('cropAdjustmentPopover');
+        const tileSummaryPopover = document.getElementById('tileSummaryPopover');
         if (spacingPopover && !spacingPopover.hidden) { closeSpacingSettingsPopover(); return; }
         if (borderPopover && !borderPopover.hidden) { closeBorderPopover(); return; }
+        if (cropAdjustmentPopover && !cropAdjustmentPopover.hidden) { closeCropAdjustmentPopover(); return; }
+        if (tileSummaryPopover && !tileSummaryPopover.hidden) { closeTileSummaryPopover(); return; }
         if (cropModalOpen) { closeCrop(); return; }
         if (document.getElementById('customModal').classList.contains('active')) { closeModal(false); return; }
     }
@@ -6454,6 +6633,12 @@ document.addEventListener('keydown', e => {
             const activeLayer = getActiveImage();
             if (activeLayer) openCropModal(activeLayer.id);
         }
+        return;
+    }
+
+    if (cropModalOpen && !mod && !e.altKey && !e.shiftKey && key === 'a' && !isTypingInTextField(e.target)) {
+        e.preventDefault();
+        toggleCropAdjustmentPopover();
         return;
     }
 
@@ -6554,6 +6739,8 @@ setPaperSize(currentPaper);
 reconcileSelectionAndUI();
 initBorderPopover();
 initShortcutsHelper();
+initTileSummaryPopover();
+initCropAdjustmentPopover();
 
 window.addEventListener('load', () => {
     setLoadingText('Ready!');
