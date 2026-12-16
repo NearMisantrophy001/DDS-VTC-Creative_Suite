@@ -947,29 +947,29 @@
     .crop-handle.w { left:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize; } .crop-handle.e { right:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize; }
     .crop-settings { display:flex; flex-direction:column; gap:18px; min-width:0; padding:6px 0; }
     .crop-setting-label { display:block; font-size:.78rem; color:var(--text-muted); margin-bottom:8px; }
+    /* Workspace-level image adjustment popover: independent from the crop modal. */
     .crop-adjustment-popover {
-        position:fixed; top:0; left:0; width:min(340px,calc(100vw - 24px)); max-height:min(78vh,580px);
-        display:flex; flex-direction:column; gap:10px; padding:14px;
-        border:1px solid var(--border); border-radius:10px; background:var(--bg-panel); color:var(--text-main);
-        box-shadow:0 16px 42px rgba(0,0,0,.48); z-index:12000;
+        position:fixed; top:0; left:0; width:min(380px,calc(100vw - 24px));
+        display:flex; flex-direction:column; gap:18px; padding:21px;
+        border:1px solid var(--border); border-radius:11px; background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 16px 42px rgba(0,0,0,.48); z-index:14000;
     }
     .crop-adjustment-popover[hidden] { display:none !important; }
-    .crop-adjustment-popover-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--border); flex:0 0 auto; }
-    .crop-adjustment-popover-head strong { display:block; font-size:.82rem; font-weight:750; }
-    .crop-adjustment-popover-head p { margin-top:4px; color:var(--text-muted); font-size:.66rem; line-height:1.4; }
-    .crop-adjustment-popover-close { width:27px; height:27px; flex:0 0 27px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:19px; cursor:pointer; }
+    .crop-adjustment-popover-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:13px; border-bottom:1px solid var(--border); flex:0 0 auto; }
+    .crop-adjustment-popover-head strong { display:block; font-size:.86rem; font-weight:750; }
+    .crop-adjustment-popover-close { width:29px; height:29px; flex:0 0 29px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:20px; cursor:pointer; }
     .crop-adjustment-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
-    .crop-apply-scope { display:flex; align-items:flex-start; gap:9px; margin:0 0 2px; padding:10px 11px; border:1px solid var(--border); border-radius:7px; background:var(--bg-workspace); cursor:pointer; }
-    .crop-apply-scope input { width:15px; height:15px; flex:0 0 15px; margin:1px 0 0; accent-color:var(--brand-blue); cursor:pointer; }
-    .crop-apply-scope-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
-    .crop-apply-scope-copy strong { color:var(--text-main); font-size:.7rem; font-weight:700; }
-    .crop-apply-scope-copy small { color:var(--text-muted); font-size:.62rem; line-height:1.4; }
-    .crop-adjustment-content { min-height:0; overflow:auto; padding:0 4px 2px 0; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track); }
-    .crop-adjustment-content::-webkit-scrollbar { width:7px; }
-    .crop-adjustment-content::-webkit-scrollbar-track { background:var(--scrollbar-track); border-radius:7px; }
-    .crop-adjustment-content::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border:1px solid var(--scrollbar-track); border-radius:7px; }
-    .crop-adjustment-content .crop-adjust-group { padding:10px 1px; border-bottom:1px solid var(--border); }
-    .crop-adjustment-content .crop-adjust-group:last-child { border-bottom:0; }
+    .crop-adjustment-content { display:flex; flex-direction:column; gap:16px; min-height:0; overflow:visible; padding:0; }
+    .crop-adjustment-content .crop-adjust-group { display:flex; flex-direction:column; gap:8px; padding:0; border:0; }
+    .crop-adjustment-content .crop-adjust-head { min-height:20px; }
+    .crop-adjustment-content .crop-setting-label { margin:0; font-size:.74rem; font-weight:650; }
+    .crop-adjustment-content .crop-adjust-slider,
+    .crop-adjustment-content .crop-zoom-slider { margin:5px 0 1px; height:20px; }
+    .layer-adjustment-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding-top:14px; border-top:1px solid var(--border); }
+    .crop-apply-scope { display:inline-flex; align-items:center; gap:8px; min-width:0; margin:0; padding:4px 0; color:var(--text-main); font-size:.72rem; font-weight:650; cursor:pointer; }
+    .crop-apply-scope input { width:15px; height:15px; flex:0 0 15px; margin:0; accent-color:var(--brand-blue); cursor:pointer; }
+    .layer-adjustment-reset-btn { min-height:31px; padding:0 10px; flex:0 0 auto; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel); color:var(--text-main); font-family:inherit; font-size:.69rem; font-weight:650; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .layer-adjustment-reset-btn:hover { background:var(--hover-bg); border-color:var(--border); color:var(--text-main); }
     .crop-mode-select { width:100%; min-height:36px; background:var(--bg-workspace); color:var(--text-main); border:1px solid var(--border); border-radius:6px; padding:7px 9px; }
     .crop-zoom-slider, .crop-adjust-slider {
         --range-progress: 0%; width:100%; height:18px; border-radius:999px; appearance:none;
@@ -1005,7 +1005,9 @@
         .crop-content { grid-template-columns:minmax(0,1fr); gap:16px; }
         .crop-stage-wrap { min-height:200px; padding:14px; }
         .crop-settings { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
-        .crop-adjustment-popover { width:min(340px,calc(100vw - 20px)); max-height:76vh; padding:12px; }
+        .crop-adjustment-popover { width:min(380px,calc(100vw - 20px)); padding:18px; gap:16px; }
+        .crop-adjustment-content { gap:14px; }
+        .layer-adjustment-footer { gap:10px; }
         .crop-footer { gap:8px; flex-wrap:wrap; }
     }
 
@@ -1642,9 +1644,9 @@
 <div class="workspace" id="workspaceArea">
     <div class="workspace-topbar" role="toolbar" aria-label="Canvas view controls">
         <div class="topbar-view-controls">
-            <button type="button" class="crop-adjustment-trigger" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" aria-expanded="false" aria-controls="cropAdjustmentPopover" title="Adjustment (A) — available while editing an image" disabled>
+            <button type="button" class="crop-adjustment-trigger" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" aria-expanded="false" aria-controls="cropAdjustmentPopover" title="Adjustment" disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-                Adjustment <kbd>A</kbd>
+                Adjustment
             </button>
             <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
                 <button type="button" class="topbar-zoom-btn" id="zoomOutBtn" onclick="adjustCanvasZoom(-0.1)" title="Zoom out (-)" aria-label="Zoom out">
@@ -1659,6 +1661,41 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 1 2 2h3"/><path d="M8 8h8v8H8z"/></svg>
                 Fit
             </button>
+        </div>
+        <div class="crop-adjustment-popover" id="cropAdjustmentPopover" role="dialog" aria-label="Adjustment" hidden>
+            <div class="crop-adjustment-popover-head">
+                <strong>Adjustment</strong>
+                <button type="button" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" aria-label="Close Adjustment">×</button>
+            </div>
+            <div class="crop-adjustment-content" id="layerAdjustmentControls">
+                <div class="crop-adjust-group">
+                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustZoom">Zoom</label><span class="crop-adjust-value" id="layerAdjustZoomValue">1×</span></div>
+                    <input class="crop-zoom-slider" type="range" id="layerAdjustZoom" min="1" max="4" step="0.05" value="1" aria-label="Layer zoom" oninput="handleLayerAdjustmentInput()">
+                </div>
+                <div class="crop-adjust-group">
+                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustBrightness">Brightness</label><span class="crop-adjust-value" id="layerAdjustBrightnessValue">100%</span></div>
+                    <input class="crop-adjust-slider" type="range" id="layerAdjustBrightness" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()">
+                </div>
+                <div class="crop-adjust-group">
+                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustContrast">Contrast</label><span class="crop-adjust-value" id="layerAdjustContrastValue">100%</span></div>
+                    <input class="crop-adjust-slider" type="range" id="layerAdjustContrast" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()">
+                </div>
+                <div class="crop-adjust-group">
+                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustHue">Hue</label><span class="crop-adjust-value" id="layerAdjustHueValue">0°</span></div>
+                    <input class="crop-adjust-slider" type="range" id="layerAdjustHue" min="0" max="360" value="0" step="1" oninput="handleLayerAdjustmentInput()">
+                </div>
+                <div class="crop-adjust-group">
+                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustSaturation">Saturation</label><span class="crop-adjust-value" id="layerAdjustSaturationValue">100%</span></div>
+                    <input class="crop-adjust-slider" type="range" id="layerAdjustSaturation" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()" aria-label="Saturation">
+                </div>
+            </div>
+            <div class="layer-adjustment-footer">
+                <label class="crop-apply-scope" for="layerAdjustmentApplyAll">
+                    <input type="checkbox" id="layerAdjustmentApplyAll" onchange="handleLayerAdjustmentInput()">
+                    <span>Apply to all</span>
+                </label>
+                <button type="button" class="layer-adjustment-reset-btn" onclick="resetLayerAdjustments()">Reset changes</button>
+            </div>
         </div>
     </div>
 
@@ -2051,46 +2088,7 @@
             <button type="button" id="applyCropBtn" class="btn btn-primary" onclick="applyCrop()">Apply Changes</button>
         </div>
     </div>
-    <div class="crop-adjustment-popover" id="cropAdjustmentPopover" role="dialog" aria-label="Adjustment" hidden>
-        <div class="crop-adjustment-popover-head">
-            <div>
-                <strong>Adjustment</strong>
-                <p>Adjust zoom, brightness, contrast, hue, and saturation.</p>
-            </div>
-            <button type="button" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" aria-label="Close Adjustment">×</button>
-        </div>
-        <label class="crop-apply-scope" for="cropApplyToAllLayers">
-            <input type="checkbox" id="cropApplyToAllLayers" onchange="updateCropApplyScopeHint()">
-            <span class="crop-apply-scope-copy">
-                <strong>Apply to all layers</strong>
-                <small id="cropApplyScopeHint">Unchecked: apply adjustments to the selected layers only. Crop framing stays specific to the edited image.</small>
-            </span>
-        </label>
-        <div class="crop-adjustment-content">
-                <div id="cropZoomRow" class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="cropZoomSlider" style="margin:0">Zoom</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropZoomValue">1×</span><button type="button" class="crop-mini-reset" aria-label="Reset zoom" title="Reset zoom" onclick="resetCropSlider('cropZoomSlider')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
-                    <input class="crop-zoom-slider" type="range" id="cropZoomSlider" min="1" max="4" step="0.05" value="1"
-                           aria-label="Zoom" oninput="onCropZoomInput(this.value, true)">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="cropBrightness" style="margin:0">Brightness</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropBrightnessValue">100%</span><button type="button" class="crop-mini-reset" aria-label="Reset brightness" title="Reset brightness" onclick="resetCropSlider('cropBrightness')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
-                    <input class="crop-adjust-slider" type="range" id="cropBrightness" min="0" max="200" value="100" step="1" oninput="updateCropAdjustments()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="cropContrast" style="margin:0">Contrast</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropContrastValue">100%</span><button type="button" class="crop-mini-reset" aria-label="Reset contrast" title="Reset contrast" onclick="resetCropSlider('cropContrast')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
-                    <input class="crop-adjust-slider" type="range" id="cropContrast" min="0" max="200" value="100" step="1" oninput="updateCropAdjustments()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="cropHue" style="margin:0">Hue</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropHueValue">0°</span><button type="button" class="crop-mini-reset" aria-label="Reset hue" title="Reset hue" onclick="resetCropSlider('cropHue')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
-                    <input class="crop-adjust-slider" type="range" id="cropHue" min="0" max="360" value="0" step="1" oninput="updateCropAdjustments()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="cropSaturation" style="margin:0">Saturation</label><span style="display:flex;align-items:center;gap:7px"><span class="crop-adjust-value" id="cropSaturationValue">100%</span><button type="button" class="crop-mini-reset" aria-label="Reset saturation" title="Reset saturation" onclick="resetCropSlider('cropSaturation')"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5V1.8M3 5h3.2M3.2 5.1A5.5 5.5 0 1 1 2.6 9"/></svg></button></span></div>
-                    <input class="crop-adjust-slider" type="range" id="cropSaturation" min="0" max="200" value="100" step="1" oninput="updateCropAdjustments()" aria-label="Saturation">
-                </div>
 
-        </div>
-    </div>
 </div>
 
 
@@ -2388,6 +2386,9 @@ let cropUndoHistory = [];
 let pendingCropUndoSnapshot = null;
 let cropUndoCaptureTimer = null;
 let cropUndoPointerActive = false;
+let layerAdjustmentApplyTimer = null;
+let layerAdjustmentApplyPromise = Promise.resolve();
+let layerAdjustmentBeforeSnapshot = null;
 const UNDO_HISTORY_LIMIT = 50;
 const CROP_UNDO_HISTORY_LIMIT = 40;
 
@@ -3527,7 +3528,7 @@ function matchImageRatio() {
         renderCanvas();
     };
     probe.onerror = () => showAlert('Error', 'Could not read the image dimensions.');
-    probe.src = obj.croppedSrc || obj.src;
+    probe.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
 }
 
 /* =========================================================
@@ -5127,14 +5128,9 @@ function syncCropModalFromState() {
         stage.style.height = `${crop.stageH}px`;
     }
     const source = uploadedImages.find(item => item.id === crop.imageId);
-    if (img && source) img.src = source.src;
+    if (img && source) img.src = source.adjustmentBaseSrc || source.croppedSrc || source.src;
 
     document.getElementById('cropAspectSelect').value = crop.aspectMode || 'image';
-    document.getElementById('cropZoomSlider').value = crop.zoom;
-    document.getElementById('cropBrightness').value = crop.brightness;
-    document.getElementById('cropContrast').value = crop.contrast;
-    document.getElementById('cropHue').value = crop.hue;
-    document.getElementById('cropSaturation').value = Number.isFinite(crop.saturation) ? crop.saturation : 100;
     syncCropAspectUI();
     layoutCrop();
     updateCropAdjustments();
@@ -5598,6 +5594,7 @@ function renderCanvas() {
     }
     ensurePages();
     rebuildRenderCaches();
+    updateLayerAdjustmentTriggerState();
 
     const visiblePageIndices = getVisiblePageIndices();
     if (!visiblePageIndices.includes(activePageIndex)) {
@@ -6042,7 +6039,7 @@ function positionCropAdjustmentPopover() {
     const popover = document.getElementById('cropAdjustmentPopover');
     if (!trigger || !popover || popover.hidden) return;
 
-    const width = Math.max(220, Math.min(340, window.innerWidth - 24));
+    const width = Math.max(260, Math.min(380, window.innerWidth - 24));
     popover.style.width = `${width}px`;
     const triggerRect = trigger.getBoundingClientRect();
     const popoverRect = popover.getBoundingClientRect();
@@ -6055,22 +6052,115 @@ function positionCropAdjustmentPopover() {
     popover.style.top = `${top}px`;
 }
 
+function updateLayerAdjustmentTriggerState() {
+    const trigger = document.getElementById('cropAdjustmentTrigger');
+    if (!trigger) return;
+    trigger.disabled = uploadedImages.length === 0;
+    trigger.title = uploadedImages.length ? 'Adjustment (A)' : 'Upload an image to use Adjustment';
+}
+
+function getLayerAdjustmentValuesFromControls() {
+    return {
+        zoom: Math.max(1, Math.min(4, Number(document.getElementById('layerAdjustZoom')?.value) || 1)),
+        brightness: Number(document.getElementById('layerAdjustBrightness')?.value ?? 100),
+        contrast: Number(document.getElementById('layerAdjustContrast')?.value ?? 100),
+        hue: Number(document.getElementById('layerAdjustHue')?.value ?? 0),
+        saturation: Number(document.getElementById('layerAdjustSaturation')?.value ?? 100)
+    };
+}
+
+function syncLayerAdjustmentControlsFromSelection() {
+    const active = getActiveImage() || uploadedImages[0];
+    const values = {
+        zoom: Math.max(1, Math.min(4, Number(active?.adjustmentZoom) || 1)),
+        brightness: Number.isFinite(active?.brightness) ? active.brightness : 100,
+        contrast: Number.isFinite(active?.contrast) ? active.contrast : 100,
+        hue: Number.isFinite(active?.hue) ? active.hue : 0,
+        saturation: Number.isFinite(active?.saturation) ? active.saturation : (active?.colorMode === 'bw' ? 0 : 100)
+    };
+    const controls = {
+        layerAdjustZoom: values.zoom,
+        layerAdjustBrightness: values.brightness,
+        layerAdjustContrast: values.contrast,
+        layerAdjustHue: values.hue,
+        layerAdjustSaturation: values.saturation
+    };
+    Object.entries(controls).forEach(([id, value]) => {
+        const input = document.getElementById(id);
+        if (input) input.value = value;
+        updateRangeProgress(input);
+    });
+    document.getElementById('layerAdjustZoomValue').textContent = `${values.zoom.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}×`;
+    document.getElementById('layerAdjustBrightnessValue').textContent = `${values.brightness}%`;
+    document.getElementById('layerAdjustContrastValue').textContent = `${values.contrast}%`;
+    document.getElementById('layerAdjustHueValue').textContent = `${values.hue}°`;
+    document.getElementById('layerAdjustSaturationValue').textContent = `${values.saturation}%`;
+}
+
+function getLayerAdjustmentTargets() {
+    const applyAll = Boolean(document.getElementById('layerAdjustmentApplyAll')?.checked);
+    const ids = applyAll
+        ? uploadedImages.map(item => item.id)
+        : (selectedImageIds.size ? [...selectedImageIds] : (activeImageId ? [activeImageId] : []));
+    return [...new Set(ids)]
+        .map(id => uploadedImages.find(item => item.id === id))
+        .filter(Boolean);
+}
+
+function enqueueLayerAdjustmentApply(values, targets) {
+    layerAdjustmentApplyPromise = layerAdjustmentApplyPromise.then(async () => {
+        for (const target of targets) await applyAdjustmentsToLayer(target, values);
+        renderCanvas();
+        renderImageQueue();
+        updateLayerAdjustmentTriggerState();
+    }).catch(error => {
+        console.error('Apply layer adjustments failed:', error);
+        showAlert('Adjustment Failed', error?.message || 'Could not apply adjustments to the selected layers.');
+    });
+}
+
+function scheduleLayerAdjustmentApply() {
+    if (layerAdjustmentApplyTimer) clearTimeout(layerAdjustmentApplyTimer);
+    layerAdjustmentApplyTimer = setTimeout(() => {
+        layerAdjustmentApplyTimer = null;
+        enqueueLayerAdjustmentApply(getLayerAdjustmentValuesFromControls(), getLayerAdjustmentTargets());
+    }, 90);
+}
+
+async function flushLayerAdjustmentApply() {
+    if (layerAdjustmentApplyTimer) {
+        clearTimeout(layerAdjustmentApplyTimer);
+        layerAdjustmentApplyTimer = null;
+        enqueueLayerAdjustmentApply(getLayerAdjustmentValuesFromControls(), getLayerAdjustmentTargets());
+    }
+    await layerAdjustmentApplyPromise;
+}
+
 function openCropAdjustmentPopover() {
     const trigger = document.getElementById('cropAdjustmentTrigger');
     const popover = document.getElementById('cropAdjustmentPopover');
-    if (!trigger || !popover || !crop) return;
+    if (!trigger || !popover || !uploadedImages.length) return;
+    syncLayerAdjustmentControlsFromSelection();
+    if (!layerAdjustmentBeforeSnapshot) layerAdjustmentBeforeSnapshot = captureStateSnapshot();
     popover.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
-    updateCropApplyScopeHint();
     requestAnimationFrame(positionCropAdjustmentPopover);
 }
 
-function closeCropAdjustmentPopover(restoreFocus = false) {
+async function closeCropAdjustmentPopover(restoreFocus = false) {
     const trigger = document.getElementById('cropAdjustmentTrigger');
     const popover = document.getElementById('cropAdjustmentPopover');
+    await flushLayerAdjustmentApply();
+    if (layerAdjustmentBeforeSnapshot) {
+        const before = layerAdjustmentBeforeSnapshot;
+        layerAdjustmentBeforeSnapshot = null;
+        if (!undoSnapshotsEqual(before, captureStateSnapshot())) recordUndoSnapshot(before);
+    }
     if (popover) popover.hidden = true;
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && trigger) trigger.focus();
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+    }
 }
 
 function toggleCropAdjustmentPopover() {
@@ -6080,28 +6170,24 @@ function toggleCropAdjustmentPopover() {
     else closeCropAdjustmentPopover();
 }
 
-function getCropAdjustmentTargets(activeId = crop?.imageId) {
-    const applyAll = Boolean(document.getElementById('cropApplyToAllLayers')?.checked);
-    // When unchecked, use only the current selection. Fall back to the image
-    // being edited only when the selection set is empty.
-    const ids = applyAll
-        ? uploadedImages.map(item => item.id)
-        : (selectedImageIds.size ? [...selectedImageIds] : (activeId ? [activeId] : []));
-    return [...new Set(ids)]
-        .map(id => uploadedImages.find(item => item.id === id))
-        .filter(Boolean);
+function handleLayerAdjustmentInput() {
+    const values = getLayerAdjustmentValuesFromControls();
+    document.getElementById('layerAdjustZoomValue').textContent = `${values.zoom.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}×`;
+    document.getElementById('layerAdjustBrightnessValue').textContent = `${values.brightness}%`;
+    document.getElementById('layerAdjustContrastValue').textContent = `${values.contrast}%`;
+    document.getElementById('layerAdjustHueValue').textContent = `${values.hue}°`;
+    document.getElementById('layerAdjustSaturationValue').textContent = `${values.saturation}%`;
+    ['layerAdjustZoom','layerAdjustBrightness','layerAdjustContrast','layerAdjustHue','layerAdjustSaturation'].forEach(id => updateRangeProgress(document.getElementById(id)));
+    scheduleLayerAdjustmentApply();
 }
 
-function updateCropApplyScopeHint() {
-    const checkbox = document.getElementById('cropApplyToAllLayers');
-    const hint = document.getElementById('cropApplyScopeHint');
-    if (!checkbox || !hint) return;
-    const activeId = crop?.imageId;
-    const selectedCount = Math.max(1, selectedImageIds.size || (activeId ? 1 : 0));
-    const allCount = uploadedImages.length;
-    hint.textContent = checkbox.checked
-        ? `Adjustments will apply to all ${allCount} layer${allCount === 1 ? '' : 's'}. The crop frame itself stays on the edited image.`
-        : `Adjustments will apply to ${selectedCount} selected layer${selectedCount === 1 ? '' : 's'}. The crop frame itself stays on the edited image.`;
+function resetLayerAdjustments() {
+    const defaults = { layerAdjustZoom: 1, layerAdjustBrightness: 100, layerAdjustContrast: 100, layerAdjustHue: 0, layerAdjustSaturation: 100 };
+    Object.entries(defaults).forEach(([id, value]) => {
+        const input = document.getElementById(id);
+        if (input) input.value = value;
+    });
+    handleLayerAdjustmentInput();
 }
 
 function loadImageForAdjustment(src) {
@@ -6165,7 +6251,6 @@ function initCropAdjustmentPopover() {
 }
 
 function openCropModal(imageId) {
-    closeCropAdjustmentPopover();
     const obj = uploadedImages.find(i => i.id === imageId);
     if (!obj) return;
 
@@ -6188,7 +6273,7 @@ function openCropModal(imageId) {
 
         stage.style.width  = stageW + 'px';
         stage.style.height = stageH + 'px';
-        img.src = obj.src;
+        img.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
 
         const saved = obj.cropRect;
         crop = {
@@ -6209,14 +6294,6 @@ function openCropModal(imageId) {
         };
 
         document.getElementById('cropAspectSelect').value = 'image';
-        const applyAllCheckbox = document.getElementById('cropApplyToAllLayers');
-        if (applyAllCheckbox) applyAllCheckbox.checked = false;
-        updateCropApplyScopeHint();
-        document.getElementById('cropZoomSlider').value = crop.zoom;
-        document.getElementById('cropBrightness').value = crop.brightness;
-        document.getElementById('cropContrast').value = crop.contrast;
-        document.getElementById('cropHue').value = crop.hue;
-        document.getElementById('cropSaturation').value = crop.saturation;
         cropUndoHistory = [];
         pendingCropUndoSnapshot = null;
         updateCropUndoButton();
@@ -6225,10 +6302,8 @@ function openCropModal(imageId) {
         layoutCrop();
         document.getElementById('cropModal').classList.add('active');
         document.body.classList.add('crop-modal-active');
-        const adjustmentTrigger = document.getElementById('cropAdjustmentTrigger');
-        if (adjustmentTrigger) { adjustmentTrigger.disabled = false; adjustmentTrigger.title = 'Adjustment (A)'; }
     };
-    probe.src = obj.src;
+    probe.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
 }
 
 function getTargetAspect() {
@@ -6258,7 +6333,6 @@ function setCropAspect(mode) {
     crop.aspectMode = mode;
     if (mode === 'free') {
         crop.zoom = 1; crop.panX = 0; crop.panY = 0;
-        document.getElementById('cropZoomSlider').value = 1;
         crop.box = crop.freeRect
             ? { ...crop.freeRect }
             : { x: crop.stageW * 0.1, y: crop.stageH * 0.1, w: crop.stageW * 0.8, h: crop.stageH * 0.8 };
@@ -6324,7 +6398,6 @@ function layoutCrop() {
 function onCropZoomInput(val, syncSlider) {
     if (!crop) return;
     crop.zoom = Math.max(1, Math.min(4, parseFloat(val) || 1));
-    if (syncSlider) document.getElementById('cropZoomSlider').value = crop.zoom;
     layoutCrop();
     updateCropAdjustments();
 }
@@ -6339,74 +6412,25 @@ function updateRangeProgress(el) {
 }
 
 function updateCropAdjustments() {
-    const zoomSlider = document.getElementById('cropZoomSlider');
-    const bSlider = document.getElementById('cropBrightness');
-    const cSlider = document.getElementById('cropContrast');
-    const hSlider = document.getElementById('cropHue');
-    const sSlider = document.getElementById('cropSaturation');
     const img = document.getElementById('cropImg');
-
-    const zoom = zoomSlider ? parseFloat(zoomSlider.value) || 1 : 1;
-    const brightness = bSlider ? parseInt(bSlider.value, 10) : 100;
-    const contrast = cSlider ? parseInt(cSlider.value, 10) : 100;
-    const hue = hSlider ? parseInt(hSlider.value, 10) : 0;
-    const saturation = sSlider ? parseInt(sSlider.value, 10) : 100;
-
-    if (crop) {
-        crop.zoom = zoom;
-        crop.brightness = brightness;
-        crop.contrast = contrast;
-        crop.hue = hue;
-        crop.saturation = saturation;
-    }
-
-    document.getElementById('cropZoomValue').textContent = `${+zoom.toFixed(2)}×`;
-    document.getElementById('cropBrightnessValue').textContent = `${brightness}%`;
-    document.getElementById('cropContrastValue').textContent = `${contrast}%`;
-    document.getElementById('cropHueValue').textContent = `${hue}°`;
-    document.getElementById('cropSaturationValue').textContent = `${saturation}%`;
-
-    updateRangeProgress(zoomSlider);
-    updateRangeProgress(bSlider);
-    updateRangeProgress(cSlider);
-    updateRangeProgress(hSlider);
-    updateRangeProgress(sSlider);
-
-    if (img) {
-        img.style.filter = `brightness(${brightness}%) contrast(${contrast}%) hue-rotate(${hue}deg) saturate(${saturation}%)`;
-    }
-}
-
-function resetCropSlider(sliderId) {
-    const defaults = { cropZoomSlider: 1, cropBrightness: 100, cropContrast: 100, cropHue: 0, cropSaturation: 100 };
-    const slider = document.getElementById(sliderId);
-    if (!slider || !(sliderId in defaults)) return;
-    slider.value = defaults[sliderId];
-    if (sliderId === 'cropZoomSlider') onCropZoomInput(defaults[sliderId], false);
-    updateCropAdjustments();
+    if (!crop || !img) return;
+    img.style.filter = `brightness(${crop.brightness}%) contrast(${crop.contrast}%) hue-rotate(${crop.hue}deg) saturate(${crop.saturation}%)`;
 }
 
 function resetCrop() {
     if (!crop) return;
-    crop.zoom = 1; crop.panX = 0; crop.panY = 0;
-    crop.brightness = 100; crop.contrast = 100; crop.hue = 0; crop.saturation = 100;
+    crop.zoom = 1;
+    crop.panX = 0;
+    crop.panY = 0;
     crop.freeRect = null;
-    document.getElementById('cropZoomSlider').value = 1;
-    document.getElementById('cropBrightness').value = 100;
-    document.getElementById('cropContrast').value = 100;
-    document.getElementById('cropHue').value = 0;
-    document.getElementById('cropSaturation').value = 100;
     if (crop.aspectMode === 'free') setCropAspect('free');
     else layoutCrop();
     updateCropAdjustments();
 }
 
 function closeCrop() {
-    closeCropAdjustmentPopover();
     document.getElementById('cropModal').classList.remove('active');
     document.body.classList.remove('crop-modal-active');
-    const adjustmentTrigger = document.getElementById('cropAdjustmentTrigger');
-    if (adjustmentTrigger) { adjustmentTrigger.disabled = true; adjustmentTrigger.title = 'Adjustment (A) — available while editing an image'; }
     crop = null;
     cropUndoHistory = [];
     pendingCropUndoSnapshot = null;
@@ -6431,7 +6455,6 @@ async function applyCrop() {
         hue: Number(crop.hue ?? 0),
         saturation: Number(crop.saturation ?? 100)
     };
-    const targets = getCropAdjustmentTargets(activeId);
     const filterString = `brightness(${values.brightness}%) contrast(${values.contrast}%) hue-rotate(${values.hue}deg) saturate(${values.saturation}%)`;
     const hasFilterChanges = values.brightness !== 100 || values.contrast !== 100 || values.hue !== 0 || values.saturation !== 100;
     const imgEl = document.getElementById('cropImg');
@@ -6473,7 +6496,6 @@ async function applyCrop() {
             obj.contrast = values.contrast;
             obj.hue = values.hue;
             obj.saturation = values.saturation;
-            obj.adjustmentZoom = 1; // The active layer's crop zoom is already baked into its crop result.
             delete obj.colorMode;
             baseCanvas.width = baseCanvas.height = 0;
             outputCanvas.width = outputCanvas.height = 0;
@@ -6510,7 +6532,6 @@ async function applyCrop() {
                 obj.contrast = 100;
                 obj.hue = 0;
                 obj.saturation = 100;
-                obj.adjustmentZoom = 1;
                 delete obj.colorMode;
             } else {
                 const aspect = getTargetAspect();
@@ -6539,18 +6560,10 @@ async function applyCrop() {
                 obj.contrast = values.contrast;
                 obj.hue = values.hue;
                 obj.saturation = values.saturation;
-                obj.adjustmentZoom = 1; // The active layer's crop zoom is already baked into its crop result.
-                delete obj.colorMode;
+                    delete obj.colorMode;
                 baseCanvas.width = baseCanvas.height = 0;
                 outputCanvas.width = outputCanvas.height = 0;
             }
-        }
-
-        // The crop boundary remains exclusive to the edited image. Shared adjustment
-        // values (including zoom scale) are applied to the other selected/all layers.
-        for (const target of targets) {
-            if (target.id === activeId) continue;
-            await applyAdjustmentsToLayer(target, values);
         }
 
         closeCrop();
@@ -6740,7 +6753,7 @@ document.addEventListener('keydown', e => {
         return;
     }
 
-    if (cropModalOpen && !mod && !e.altKey && !e.shiftKey && key === 'a' && !isTypingInTextField(e.target)) {
+    if (!mod && !e.altKey && !e.shiftKey && key === 'a' && !isTypingInTextField(e.target)) {
         e.preventDefault();
         toggleCropAdjustmentPopover();
         return;
@@ -6844,6 +6857,7 @@ reconcileSelectionAndUI();
 initBorderPopover();
 initShortcutsHelper();
 initCropAdjustmentPopover();
+updateLayerAdjustmentTriggerState();
 
 window.addEventListener('load', () => {
     setLoadingText('Ready!');
