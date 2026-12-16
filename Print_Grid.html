@@ -603,19 +603,60 @@
         margin-top: 8px; display: none; font-weight: 600;
     }
 
-    /* ============ WORKSPACE ============ */
+    /* ============ WORKSPACE + CANVAS TOOLBAR ============ */
     .workspace {
-        flex: 1; display: flex; justify-content: center; align-items: flex-start;
-        overflow: hidden; padding: 24px 40px 70px; position: relative;
-        transition: background-color .3s;
+        flex:1; min-width:0; min-height:0; display:flex; flex-direction:column;
+        overflow:hidden; padding:0; position:relative; transition:background-color .3s;
     }
     .workspace.dragover-canvas {
-        background-color: rgba(37,99,235,.06);
-        outline: 2px dashed var(--brand-blue);
-        outline-offset: -10px;
+        background-color:rgba(37,99,235,.06);
+        outline:2px dashed var(--brand-blue);
+        outline-offset:-10px;
     }
+    .workspace-topbar {
+        height:54px; min-height:54px; flex:0 0 54px;
+        display:flex; align-items:center; justify-content:flex-start; gap:12px;
+        padding:0 18px; border-bottom:1px solid var(--border);
+        background:var(--bg-panel); z-index:120;
+    }
+    .topbar-view-controls { display:flex; align-items:center; gap:8px; min-width:0; }
+    .topbar-view-label { color:var(--text-muted); font-size:.66rem; font-weight:750; letter-spacing:.05em; text-transform:uppercase; }
+    .topbar-zoom-group {
+        height:32px; display:flex; align-items:center; gap:3px; padding:2px;
+        border:1px solid var(--border); border-radius:6px; background:var(--bg-workspace);
+    }
+    .topbar-zoom-btn {
+        width:27px; height:26px; display:grid; place-items:center; padding:0;
+        border:0; border-radius:4px; background:transparent; color:var(--text-main);
+        cursor:pointer; transition:background .15s,color .15s;
+    }
+    .topbar-zoom-btn:hover:not(:disabled) { background:var(--hover-bg); color:var(--primary); }
+    .topbar-zoom-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .topbar-zoom-btn svg { width:14px; height:14px; display:block; }
+    .topbar-zoom-readout {
+        min-width:48px; padding:0 3px; color:var(--text-muted);
+        font-size:.68rem; font-weight:650; font-variant-numeric:tabular-nums; text-align:center;
+    }
+    .topbar-fit-btn {
+        height:32px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+        padding:0 10px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-panel); color:var(--text-main); font-size:.69rem; font-weight:650;
+        cursor:pointer; transition:background .15s,border-color .15s,color .15s;
+    }
+    .topbar-fit-btn:hover { background:var(--hover-bg); border-color:var(--primary); color:var(--primary); }
+    .topbar-fit-btn svg { width:14px; height:14px; display:block; }
+    .topbar-zoom-btn:focus-visible,.topbar-fit-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .workspace-stage {
+        position:relative; flex:1 1 auto; min-width:0; min-height:0;
+        display:flex; justify-content:flex-start; align-items:flex-start;
+        overflow:auto; overscroll-behavior:contain; padding:24px 40px 70px;
+        scrollbar-width:thin;
+    }
+    .workspace-stage::-webkit-scrollbar { width:10px; height:10px; }
+    .workspace-stage::-webkit-scrollbar-thumb { background:var(--border); border:2px solid var(--bg-workspace); border-radius:8px; }
+    .workspace-stage::-webkit-scrollbar-track { background:transparent; }
 
-    #previewWrapper { position: relative; flex-shrink: 0; }
+    #previewWrapper { position:relative; flex-shrink:0; margin:0 auto; }
 
     #captureArea {
         position: absolute;
@@ -997,12 +1038,13 @@
     /* ============ PRINT ============ */
     @media print {
         body { background: #fff; height: auto; overflow: visible; }
-        .sidebar, .right-sidebar, .modal-overlay, .loading-overlay, .pager, .toast-banner { display: none !important; }
+        .sidebar, .right-sidebar, .modal-overlay, .loading-overlay, .pager, .toast-banner, .workspace-topbar { display:none !important; }
         .workspace {
-            padding: 0 !important; background: #fff !important;
-            overflow: visible !important; display: block !important;
+            padding:0 !important; background:#fff !important;
+            overflow:visible !important; display:block !important; height:auto !important;
         }
-        #previewWrapper { width: auto !important; height: auto !important; position: static !important; display: block !important; }
+        .workspace-stage { display:block !important; overflow:visible !important; padding:0 !important; }
+        #previewWrapper { width:auto !important; height:auto !important; position:static !important; display:block !important; margin:0 !important; }
         #captureArea { transform: none !important; position: static !important; display: block !important; }
         .pages-wrapper { display: block !important; }
         .paper-page {
@@ -1243,9 +1285,10 @@
             border-top: 1px solid var(--border);
         }
         .workspace {
-            min-height: 55vh;
-            padding: 20px 16px 76px;
+            min-height:55vh; height:55vh; flex:0 0 55vh;
         }
+        .workspace-topbar { height:50px; min-height:50px; flex-basis:50px; padding:0 12px; }
+        .workspace-stage { padding:20px 16px 76px; }
         .image-queue {
             min-height: 110px;
             padding-bottom: 24px;
@@ -1388,7 +1431,7 @@
         .border-control-icon { width:14px; height:14px; }
     }
 
-    /* Keyboard shortcut helper, matching Mug Printing's icon and modal treatment. */
+    /* Keyboard shortcut helper: category navigation and grouped shortcut rows. */
     .header-tools { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
     .shortcut-help-btn {
         width:30px; height:30px; display:grid; place-items:center; padding:0;
@@ -1400,35 +1443,63 @@
     .shortcut-help-btn svg { width:16px; height:16px; }
     .shortcuts-backdrop {
         position:fixed; inset:0; z-index:13000; display:none; align-items:center; justify-content:center;
-        padding:20px; background:rgba(0,0,0,.62); backdrop-filter:blur(2px);
+        padding:clamp(12px,2.5vw,28px); background:rgba(0,0,0,.62); backdrop-filter:blur(2px);
     }
     .shortcuts-backdrop.open { display:flex; animation:shortcuts-fade-in .14s ease-out; }
     @keyframes shortcuts-fade-in { from { opacity:0; } to { opacity:1; } }
     .shortcuts-modal {
-        width:min(650px,96vw); max-height:min(82vh,760px); overflow:auto; padding:22px;
-        border:1px solid var(--border); border-radius:12px; background:var(--bg-panel); color:var(--text-main);
-        box-shadow:0 22px 65px rgba(0,0,0,.48); scrollbar-width:thin;
+        width:min(920px,96vw); height:min(700px,88vh); max-height:88vh; min-height:min(480px,88vh);
+        display:flex; flex-direction:column; gap:0; padding:25px 28px 22px; overflow:hidden;
+        border:1px solid var(--border); border-radius:13px; background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 22px 65px rgba(0,0,0,.48);
     }
-    .shortcuts-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--border); }
-    .shortcuts-head h2 { font-size:1.05rem; font-weight:750; letter-spacing:-.02em; }
-    .shortcuts-head p { margin-top:5px; color:var(--text-muted); font-size:.76rem; line-height:1.45; }
-    .shortcuts-close { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:23px; line-height:1; cursor:pointer; }
+    .shortcuts-head { flex:0 0 auto; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .shortcuts-head h2 { font-size:1.08rem; font-weight:750; letter-spacing:-.02em; }
+    .shortcuts-head p { margin-top:6px; color:var(--text-muted); font-size:.76rem; line-height:1.45; }
+    .shortcuts-close { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:23px; line-height:1; cursor:pointer; }
     .shortcuts-close:hover { background:var(--hover-bg); color:var(--text-main); }
-    .shortcuts-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding-top:16px; }
-    .shortcut-group { min-width:0; padding:13px 14px; border:1px solid var(--border); border-radius:9px; background:var(--bg-workspace); }
-    .shortcut-group h3 { margin:0 0 5px; color:var(--text-muted); font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
-    .shortcut-row { display:grid; grid-template-columns:minmax(112px,auto) minmax(0,1fr); align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:.72rem; line-height:1.4; }
-    .shortcut-row:last-child { border-bottom:0; padding-bottom:2px; }
+    .shortcuts-browser { display:grid; grid-template-columns:188px minmax(0,1fr); gap:18px; min-height:0; flex:1 1 auto; padding-top:18px; overflow:hidden; }
+    .shortcuts-sidebar { display:flex; flex-direction:column; gap:5px; padding-right:12px; border-right:1px solid var(--border); }
+    .shortcuts-category {
+        width:100%; min-height:40px; display:flex; align-items:center; gap:10px; padding:0 10px;
+        border:1px solid transparent; border-radius:7px; background:transparent; color:var(--text-muted);
+        text-align:left; font-family:inherit; font-size:.72rem; font-weight:650; line-height:1.2; cursor:pointer;
+        transition:background .15s,color .15s,border-color .15s;
+    }
+    .shortcuts-category svg { width:16px; height:16px; flex:0 0 16px; }
+    .shortcuts-category:hover { background:var(--hover-bg); color:var(--text-main); }
+    .shortcuts-category.active { background:rgba(37,99,235,.12); border-color:rgba(37,99,235,.30); color:var(--primary-hover); }
+    [data-theme="dark"] .shortcuts-category.active { color:#93B4FF; }
+    .shortcuts-category:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .shortcuts-content { min-width:0; min-height:0; overflow:auto; padding:0 3px 3px 0; scrollbar-width:thin; }
+    .shortcuts-panel[hidden] { display:none !important; }
+    .shortcuts-panel-head { padding:1px 0 12px; margin-bottom:2px; border-bottom:1px solid var(--border); }
+    .shortcuts-panel-head h3 { margin:0; color:var(--text-main); font-size:.9rem; font-weight:750; }
+    .shortcuts-panel-head p { margin-top:5px; color:var(--text-muted); font-size:.7rem; line-height:1.45; }
+    .shortcut-row {
+        display:grid; grid-template-columns:minmax(150px,190px) minmax(0,1fr); align-items:center; gap:14px;
+        padding:12px 2px; border-bottom:1px solid var(--border); font-size:.73rem; line-height:1.4;
+    }
+    .shortcut-row:last-child { border-bottom:0; }
+    .shortcut-keys { display:flex; align-items:center; gap:4px; min-width:0; white-space:nowrap; color:var(--text-muted); font-size:.67rem; }
+    .shortcut-keys > span { flex:0 0 auto; }
+    .shortcut-keys kbd,.shortcuts-footnote kbd {
+        min-width:22px; padding:3px 5px; border:1px solid var(--border); border-bottom-width:2px;
+        border-radius:4px; background:var(--bg-panel); color:var(--text-main); font-family:inherit;
+        font-size:.65rem; font-weight:650; line-height:1.2; text-align:center; box-shadow:0 1px 0 rgba(0,0,0,.08);
+    }
     .shortcut-row > span:last-child { min-width:0; color:var(--text-main); }
-    .shortcut-keys { display:flex; align-items:center; gap:4px; justify-content:flex-start; min-width:0; white-space:nowrap; color:var(--text-muted); font-size:.64rem; }
-    .shortcut-keys > span { flex:0 0 auto; min-width:0; }
-    .shortcut-keys kbd,.shortcuts-footnote kbd { min-width:22px; padding:3px 5px; border:1px solid var(--border); border-bottom-width:2px; border-radius:4px; background:var(--bg-panel); color:var(--text-main); font-family:inherit; font-size:.65rem; font-weight:650; line-height:1.2; text-align:center; box-shadow:0 1px 0 rgba(0,0,0,.08); }
-    .shortcuts-footnote { margin:14px 2px 0; color:var(--text-muted); font-size:.67rem; line-height:1.5; }
-    @media(max-width:560px) {
+    .shortcuts-footnote { flex:0 0 auto; margin:14px 2px 0; padding-top:11px; border-top:1px solid var(--border); color:var(--text-muted); font-size:.67rem; line-height:1.5; }
+    @media(max-width:620px) {
         .shortcuts-backdrop { padding:10px; }
-        .shortcuts-modal { padding:17px; }
-        .shortcuts-groups { grid-template-columns:1fr; gap:9px; }
-        .shortcut-row { grid-template-columns:112px minmax(0,1fr); }
+        .shortcuts-modal { width:96vw; height:auto; max-height:92vh; min-height:0; padding:16px; }
+        .shortcuts-browser { grid-template-columns:minmax(0,1fr); gap:12px; max-height:72vh; }
+        .shortcuts-sidebar { flex-direction:row; flex-wrap:wrap; gap:5px; padding:0 0 10px; border-right:0; border-bottom:1px solid var(--border); }
+        .shortcuts-category { width:auto; min-height:34px; flex:1 1 calc(50% - 5px); padding:0 8px; font-size:.67rem; }
+        .shortcuts-content { max-height:52vh; }
+        .shortcut-row { grid-template-columns:minmax(112px,auto) minmax(0,1fr); gap:10px; padding:10px 1px; }
+        .topbar-view-label { display:none; }
+        .workspace-topbar { padding:0 10px; }
     }
     @media print { .shortcuts-backdrop,.spacing-popover,.border-popover { display:none !important; } }
 
@@ -1495,9 +1566,30 @@
 
 <!-- ================= WORKSPACE ================= -->
 <div class="workspace" id="workspaceArea">
-    <div id="previewWrapper">
-        <div id="captureArea">
-            <div class="pages-wrapper" id="pagesWrapper"></div>
+    <div class="workspace-topbar" role="toolbar" aria-label="Canvas view controls">
+        <div class="topbar-view-controls">
+            <span class="topbar-view-label">Zoom</span>
+            <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
+                <button type="button" class="topbar-zoom-btn" id="zoomOutBtn" onclick="adjustCanvasZoom(-0.1)" title="Zoom out (-)" aria-label="Zoom out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                </button>
+                <span class="topbar-zoom-readout" id="zoomReadout" aria-live="polite">100%</span>
+                <button type="button" class="topbar-zoom-btn" id="zoomInBtn" onclick="adjustCanvasZoom(0.1)" title="Zoom in (+)" aria-label="Zoom in">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </div>
+            <button type="button" class="topbar-fit-btn" id="fitViewBtn" onclick="fitCanvasView()" title="Fit page to workspace (0)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M8 8h8v8H8z"/></svg>
+                Fit
+            </button>
+        </div>
+    </div>
+
+    <div class="workspace-stage" id="workspaceStage">
+        <div id="previewWrapper">
+            <div id="captureArea">
+                <div class="pages-wrapper" id="pagesWrapper"></div>
+            </div>
         </div>
     </div>
 
@@ -1918,42 +2010,66 @@
         <div class="shortcuts-head">
             <div>
                 <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
-                <p id="shortcutsDescription">Quick actions to help you work faster.</p>
+                <p id="shortcutsDescription">Browse shortcuts by category to find the action you need.</p>
             </div>
             <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
         </div>
-        <div class="shortcuts-groups">
-            <section class="shortcut-group" aria-labelledby="shortcuts-pages-title">
-                <h3 id="shortcuts-pages-title">Canvas &amp; pages</h3>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd></span><span>Previous page</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>→</kbd></span><span>Next page</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field by 1</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust by the configured Shift increment (10 by default)</span></div>
-            </section>
-            <section class="shortcut-group" aria-labelledby="shortcuts-layers-title">
-                <h3 id="shortcuts-layers-title">Layers &amp; groups</h3>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>A</kbd></span><span>Select all layers</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>D</kbd></span><span>Duplicate selected layers</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>G</kbd></span><span>Group selected layers</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Shift</kbd><kbd>G</kbd></span><span>Ungroup selected group</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>W</kbd></span><span>Toggle group size lock</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd><span>/</span><kbd>Backspace</kbd></span><span>Delete selected layers</span></div>
-            </section>
-            <section class="shortcut-group" aria-labelledby="shortcuts-edit-title">
-                <h3 id="shortcuts-edit-title">Editing &amp; export</h3>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
-            </section>
-            <section class="shortcut-group" aria-labelledby="shortcuts-help-title">
-                <h3 id="shortcuts-help-title">Shortcut help</h3>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide this panel</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>?</kbd></span><span>Show or hide this panel</span></div>
-                <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close this panel</span></div>
-            </section>
+        <div class="shortcuts-browser">
+            <nav class="shortcuts-sidebar" role="tablist" aria-label="Shortcut categories" aria-orientation="vertical">
+                <button type="button" class="shortcuts-category active" id="shortcutTabCanvas" role="tab" aria-selected="true" aria-controls="shortcutPanelCanvas" tabindex="0" data-shortcut-tab="canvas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                    Canvas &amp; view
+                </button>
+                <button type="button" class="shortcuts-category" id="shortcutTabLayers" role="tab" aria-selected="false" aria-controls="shortcutPanelLayers" tabindex="-1" data-shortcut-tab="layers">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+                    Layers &amp; groups
+                </button>
+                <button type="button" class="shortcuts-category" id="shortcutTabEdit" role="tab" aria-selected="false" aria-controls="shortcutPanelEdit" tabindex="-1" data-shortcut-tab="edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                    Editing &amp; export
+                </button>
+                <button type="button" class="shortcuts-category" id="shortcutTabHelp" role="tab" aria-selected="false" aria-controls="shortcutPanelHelp" tabindex="-1" data-shortcut-tab="help">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
+                    Help &amp; navigation
+                </button>
+            </nav>
+            <div class="shortcuts-content">
+                <section class="shortcuts-panel" id="shortcutPanelCanvas" role="tabpanel" aria-labelledby="shortcutTabCanvas" data-shortcuts-panel="canvas">
+                    <div class="shortcuts-panel-head"><h3>Canvas &amp; view</h3><p>Navigate between pages and control how the sheet appears in your workspace.</p></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd></span><span>Previous page</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>→</kbd></span><span>Next page</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd><span>/</span><kbd>=</kbd></span><span>Zoom in</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>-</kbd></span><span>Zoom out</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit page to workspace</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field by 1</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust by the configured Shift increment (10 by default)</span></div>
+                </section>
+                <section class="shortcuts-panel" id="shortcutPanelLayers" role="tabpanel" aria-labelledby="shortcutTabLayers" data-shortcuts-panel="layers" hidden>
+                    <div class="shortcuts-panel-head"><h3>Layers &amp; groups</h3><p>Select, duplicate, group, and manage image layers on the canvas.</p></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>A</kbd></span><span>Select all layers</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>D</kbd></span><span>Duplicate selected layers</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>G</kbd></span><span>Group selected layers</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Shift</kbd><kbd>G</kbd></span><span>Ungroup selected group</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>W</kbd></span><span>Toggle group size lock</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd><span>/</span><kbd>Backspace</kbd></span><span>Delete selected layers</span></div>
+                </section>
+                <section class="shortcuts-panel" id="shortcutPanelEdit" role="tabpanel" aria-labelledby="shortcutTabEdit" data-shortcuts-panel="edit" hidden>
+                    <div class="shortcuts-panel-head"><h3>Editing &amp; export</h3><p>Open image editing tools, change corner styling, and save your print layout.</p></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
+                </section>
+                <section class="shortcuts-panel" id="shortcutPanelHelp" role="tabpanel" aria-labelledby="shortcutTabHelp" data-shortcuts-panel="help" hidden>
+                    <div class="shortcuts-panel-head"><h3>Help &amp; navigation</h3><p>Open this guide and move between its shortcut categories.</p></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide this panel</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>?</kbd></span><span>Show or hide this panel</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close this panel</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Change page when the helper is closed</span></div>
+                </section>
+            </div>
         </div>
-        <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page and layer shortcuts work when you are not typing in a field.</p>
+        <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page, zoom, and layer shortcuts work when you are not typing in a field.</p>
     </section>
 </div>
 
@@ -2166,6 +2282,8 @@ let selectedGroupPageId = null;
 let layerAnchorIndex = -1;
 let collapsedGroupIds = new Set();
 let currentPaper = 'A4';
+let fitScale = 1;
+let viewZoom = 1;
 let isDarkMode = true;
 let crop = null;
 
@@ -3369,24 +3487,50 @@ function toggleSafeZone() {
     renderCanvas();
 }
 
-function fitToViewport() {
-    const workspace = document.querySelector('.workspace');
+function applyCanvasZoom() {
     const paper = paperSizes[currentPaper];
-    if (!workspace || !paper) return;
-    const availW = workspace.clientWidth - 80;
-    const availH = workspace.clientHeight - 110;
+    const preview = document.getElementById('previewWrapper');
+    if (!paper || !preview) return;
 
+    const scale = Math.max(0.05, fitScale * viewZoom);
+    const paperWpx = paper.w * 3.7795;
+    const paperHpx = paper.h * 3.7795;
+    document.documentElement.style.setProperty('--preview-scale', scale);
+    preview.style.width = (paperWpx * scale) + 'px';
+    preview.style.height = (paperHpx * scale) + 'px';
+
+    const readout = document.getElementById('zoomReadout');
+    if (readout) readout.textContent = `${Math.round(scale * 100)}%`;
+    const zoomOut = document.getElementById('zoomOutBtn');
+    const zoomIn = document.getElementById('zoomInBtn');
+    if (zoomOut) zoomOut.disabled = viewZoom <= 0.25;
+    if (zoomIn) zoomIn.disabled = viewZoom >= 5;
+}
+
+function fitToViewport() {
+    const stage = document.getElementById('workspaceStage') || document.querySelector('.workspace');
+    const paper = paperSizes[currentPaper];
+    if (!stage || !paper) return;
+
+    const availW = Math.max(100, stage.clientWidth - 80);
+    const availH = Math.max(100, stage.clientHeight - 110);
     const paperWpx = paper.w * 3.7795;
     const paperHpx = paper.h * 3.7795;
 
-    const scale = Math.max(0.05, Math.min(availW / paperWpx, availH / paperHpx, 1));
-    document.documentElement.style.setProperty('--preview-scale', scale);
+    fitScale = Math.max(0.05, Math.min(availW / paperWpx, availH / paperHpx, 1));
+    applyCanvasZoom();
+}
 
-    const pw = document.getElementById('previewWrapper');
-    if (pw) {
-        pw.style.width  = (paperWpx * scale) + 'px';
-        pw.style.height = (paperHpx * scale) + 'px';
-    }
+function adjustCanvasZoom(amount) {
+    viewZoom = Math.max(0.25, Math.min(5, Math.round((viewZoom + amount) * 100) / 100));
+    applyCanvasZoom();
+}
+
+function fitCanvasView() {
+    viewZoom = 1;
+    fitToViewport();
+    const stage = document.getElementById('workspaceStage');
+    if (stage) stage.scrollTo({ top:0, left:0, behavior:'smooth' });
 }
 
 window.addEventListener('resize', fitToViewport);
@@ -6173,11 +6317,26 @@ cropStageEl.addEventListener('wheel', e => {
     onCropZoomInput(crop.zoom + step, true);
 }, { passive: false });
 
+function setShortcutCategory(category, moveFocus = false) {
+    const tabs = Array.from(document.querySelectorAll('[data-shortcut-tab]'));
+    tabs.forEach(tab => {
+        const selected = tab.dataset.shortcutTab === category;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && moveFocus) tab.focus();
+    });
+    document.querySelectorAll('[data-shortcuts-panel]').forEach(panel => {
+        panel.hidden = panel.dataset.shortcutsPanel !== category;
+    });
+}
+
 function openShortcutsModal() {
     const modal = document.getElementById('shortcutsModal');
     if (!modal) return;
     closeBorderPopover();
     closeSpacingSettingsPopover();
+    setShortcutCategory('canvas');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.getElementById('closeShortcutsBtn')?.focus();
@@ -6203,6 +6362,22 @@ function initShortcutsHelper() {
     document.getElementById('shortcutsModal')?.addEventListener('click', event => {
         if (event.target.id === 'shortcutsModal') closeShortcutsModal();
     });
+
+    const tabs = Array.from(document.querySelectorAll('[data-shortcut-tab]'));
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => setShortcutCategory(tab.dataset.shortcutTab));
+        tab.addEventListener('keydown', event => {
+            if (!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Home','End'].includes(event.key)) return;
+            event.preventDefault();
+            let nextIndex = index;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+            else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = tabs.length - 1;
+            setShortcutCategory(tabs[nextIndex].dataset.shortcutTab, true);
+        });
+    });
+    setShortcutCategory('canvas');
 }
 
 /* =========================================================
@@ -6220,11 +6395,6 @@ document.addEventListener('keydown', e => {
         if (e.key === 'Escape' || (!mod && !e.altKey && (key === 'h' || e.key === '?'))) {
             e.preventDefault();
             closeShortcutsModal();
-            return;
-        }
-        if (e.key === 'Tab') {
-            e.preventDefault();
-            document.getElementById('closeShortcutsBtn')?.focus();
             return;
         }
         return;
@@ -6277,6 +6447,23 @@ document.addEventListener('keydown', e => {
         return;
     }
     if (document.getElementById('customModal').classList.contains('active')) return;
+
+    // Canvas zoom shortcuts: +/= zoom in, - zoom out, 0 returns to Fit.
+    if (!mod && !e.altKey && (key === '+' || key === '=')) {
+        e.preventDefault();
+        adjustCanvasZoom(0.1);
+        return;
+    }
+    if (!mod && !e.altKey && key === '-') {
+        e.preventDefault();
+        adjustCanvasZoom(-0.1);
+        return;
+    }
+    if (!mod && !e.altKey && key === '0') {
+        e.preventDefault();
+        fitCanvasView();
+        return;
+    }
 
     // W toggles the size lock for the currently selected group,
     // or the group containing the active layer.
