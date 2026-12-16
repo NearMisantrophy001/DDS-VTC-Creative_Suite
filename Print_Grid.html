@@ -6860,12 +6860,12 @@ initCropAdjustmentPopover();
 updateLayerAdjustmentTriggerState();
 
 window.addEventListener('load', () => {
-    setLoadingText('Ready!');
+    setLoadingText('Loading workspace...');
     hideLoading();
 });
 setTimeout(() => {
     if (!loadingOverlay.classList.contains('hidden')) {
-        setLoadingText('Ready!');
+        setLoadingText('Loading workspace...');
         hideLoading();
     }
 }, 4000);
