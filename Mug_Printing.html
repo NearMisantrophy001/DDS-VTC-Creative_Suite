@@ -3365,16 +3365,16 @@
         }));
     }
 
-    // Raster PNG/JPG is flattened by definition, so render the physical page at
-    // print resolution. Keep the safety cap to avoid browser canvas memory crashes.
+    // Raster PNG/JPG is rendered from the physical page at up to 900 DPI.
+    // The pixel and dimension caps protect browsers from oversized canvases.
     function getExportScale(element) {
         const width = Math.max(1, element?.offsetWidth || 1);
         const height = Math.max(1, element?.offsetHeight || 1);
-        const targetScale = 600 / 96;
+        const targetScale = 900 / 96;
         const maxDimension = 16000;
         const maxPixels = 64000000;
         const pixelLimitScale = Math.sqrt(maxPixels / (width * height));
-        return Math.max(1, Math.min(targetScale, maxDimension / width, maxDimension / height, pixelLimitScale));
+        return Math.min(targetScale, maxDimension / width, maxDimension / height, pixelLimitScale);
     }
 
     function generateFilename(ext) {
@@ -3437,6 +3437,118 @@
         drawW *= zoom;
         drawH *= zoom;
         return { x: drawX, y: drawY, width: drawW, height: drawH, boxW, boxH };
+    }
+
+    // Draw the print page directly to a high-resolution canvas. This avoids
+    // screenshotting CSS/background-image clones and draws each uploaded image
+    // from its decoded original pixels using the same fit/zoom math as PDF export.
+    function traceExportRoundedRect(ctx, x, y, width, height, radius) {
+        const r = Math.max(0, Math.min(Number(radius) || 0, width / 2, height / 2));
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(x, y, width, height, r);
+            return;
+        }
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function drawExportFrameStroke(ctx, pageRect, frame) {
+        const stroke = frame.querySelector('.mug-frame-stroke');
+        if (!stroke) return;
+
+        const rect = stroke.getBoundingClientRect();
+        const style = getComputedStyle(stroke);
+        const lineWidth = Math.max(0, parseFloat(style.borderTopWidth) || 0);
+        if (!lineWidth || style.borderTopStyle === 'none' || style.borderTopStyle === 'hidden') return;
+
+        const x = rect.left - pageRect.left + lineWidth / 2;
+        const y = rect.top - pageRect.top + lineWidth / 2;
+        const width = Math.max(0, rect.width - lineWidth);
+        const height = Math.max(0, rect.height - lineWidth);
+        const radius = Math.max(0, (parseFloat(style.borderTopLeftRadius) || 0) - lineWidth / 2);
+
+        ctx.save();
+        ctx.strokeStyle = style.borderTopColor || '#9CA3AF';
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'miter';
+        if (style.borderTopStyle === 'dashed') ctx.setLineDash([lineWidth * 3, lineWidth * 2]);
+        else if (style.borderTopStyle === 'dotted') ctx.setLineDash([Math.max(lineWidth, 0.12), Math.max(lineWidth, 0.12)]);
+        else ctx.setLineDash([]);
+        traceExportRoundedRect(ctx, x, y, width, height, radius);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    async function renderRasterExportCanvas(pageEl) {
+        await waitForExportImages(pageEl);
+
+        const layoutWidth = Math.max(1, pageEl.offsetWidth || pageEl.getBoundingClientRect().width);
+        const layoutHeight = Math.max(1, pageEl.offsetHeight || pageEl.getBoundingClientRect().height);
+        const scale = getExportScale(pageEl);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.ceil(layoutWidth * scale));
+        canvas.height = Math.max(1, Math.ceil(layoutHeight * scale));
+
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Could not create the high-resolution export canvas.');
+        ctx.setTransform(canvas.width / layoutWidth, 0, 0, canvas.height / layoutHeight, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, layoutWidth, layoutHeight);
+
+        const pageRect = pageEl.getBoundingClientRect();
+        const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
+        for (const frame of frames) {
+            const imgEl = frame.querySelector('.mug-frame-viewport img');
+            const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
+            if (!imgEl || !layer || !imgEl.naturalWidth || !imgEl.naturalHeight) continue;
+
+            const frameRect = frame.getBoundingClientRect();
+            const frameX = frameRect.left - pageRect.left;
+            const frameY = frameRect.top - pageRect.top;
+            const frameWidth = frameRect.width;
+            const frameHeight = frameRect.height;
+            const radius = Math.max(0, parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0);
+            const placement = getImagePlacement(frame, imgEl, layer);
+            if (!placement) continue;
+
+            ctx.save();
+            traceExportRoundedRect(ctx, frameX, frameY, frameWidth, frameHeight, radius);
+            ctx.clip();
+            const imageFilter = getComputedStyle(imgEl).filter;
+            if ('filter' in ctx) ctx.filter = imageFilter && imageFilter !== 'none' ? imageFilter : 'none';
+            ctx.drawImage(
+                imgEl,
+                frameX + placement.x,
+                frameY + placement.y,
+                placement.width,
+                placement.height
+            );
+            ctx.restore();
+
+            drawExportFrameStroke(ctx, pageRect, frame);
+        }
+
+        return canvas;
+    }
+
+    function canvasToBlob(canvas, mimeType, quality) {
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error('The browser could not encode the exported image.'));
+            }, mimeType, quality);
+        });
     }
 
     function parsePdfColor(color) {
@@ -3567,27 +3679,24 @@
                 exportContainer.appendChild(pageEl);
                 await waitForExportImages(pageEl);
 
-                const canvas = await html2canvas(pageEl, {
-                    scale: getExportScale(pageEl),
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    onclone: clonedDoc => {
-                        cleanExportClone(clonedDoc);
-                        clonedDoc.querySelectorAll('.safe-zone-overlay, .paper-label, .empty-state').forEach(el => {
-                            el.style.display = 'none';
-                        });
-                        const loading = clonedDoc.getElementById('loadingOverlay');
-                        if (loading) loading.style.display = 'none';
-                    }
-                });
-
-                setLoadingText('Saving high-resolution image...');
+                // Render directly from original decoded image elements at print resolution.
+                // JPG must use the browser's supported image/jpeg MIME type (not image/jpg).
+                const canvas = await renderRasterExportCanvas(pageEl);
+                setLoadingText('Encoding high-quality image...');
                 await new Promise(resolve => setTimeout(resolve, 40));
-                const extension = format === 'jpeg' ? 'jpg' : format;
+
+                const isJpg = format === 'jpg' || format === 'jpeg';
+                const mimeType = isJpg ? 'image/jpeg' : 'image/png';
+                const extension = isJpg ? 'jpg' : 'png';
+                const blob = await canvasToBlob(canvas, mimeType, 1.0);
+                const objectUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.download = generateFilename(extension);
-                link.href = canvas.toDataURL('image/' + format, 1.0);
+                link.href = objectUrl;
+                document.body.appendChild(link);
                 link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
                 pageEl.remove();
             }
 
