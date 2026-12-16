@@ -1531,29 +1531,66 @@
         }
 
 
-        /* Keep the page navigator in its own reserved footer area so it never
-           covers the bottom edge of a zoomed canvas page. */
+        /* The canvas can use the full workspace height now that pagination
+           lives in the fixed left-sidebar footer instead of overlaying the page. */
         .canvas-viewport {
-            inset: 54px 0 84px !important;
-            padding: 40px 40px 48px !important;
+            inset: 54px 0 0 !important;
+            padding: 40px !important;
             overflow: auto !important;
-            scroll-padding-block: 32px 48px;
+            scroll-padding: 32px;
             overscroll-behavior: contain;
         }
         .canvas-viewport #previewWrapper {
             flex: 0 0 auto;
             margin: 0 auto !important;
         }
-        .pagination-controls {
-            bottom: 18px !important;
-            z-index: 130;
+
+        /* Fixed footer: only the layer list scrolls, so layers cannot cover navigation. */
+        .sidebar-pagination-footer {
+            display: none;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-panel);
+            position: relative;
+            z-index: 30;
+        }
+        .sidebar-pagination-footer.visible { display: flex; }
+        .sidebar-pagination-footer .pagination-controls {
+            position: static !important;
+            left: auto !important;
+            bottom: auto !important;
+            transform: none !important;
+            width: 100%;
+            justify-content: center;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: none;
+            z-index: auto !important;
+            opacity: 1;
+            visibility: visible;
+            transition: none;
+        }
+        .sidebar-pagination-footer .pagination-controls button { padding: 6px; }
+        .sidebar-pagination-footer .pagination-controls span {
+            min-width: 82px;
+            padding: 0 8px;
+            font-size: .72rem;
+        }
+        @media (max-height: 560px) {
+            .sidebar-pagination-footer { min-height: 46px; padding: 5px 10px; }
+            .sidebar-pagination-footer .pagination-controls button { padding: 4px; }
         }
         @media (max-width: 620px) {
             .canvas-viewport {
-                inset: 50px 0 82px !important;
-                padding: 16px 16px 40px !important;
+                inset: 50px 0 0 !important;
+                padding: 16px !important;
             }
-            .pagination-controls { bottom: 14px !important; }
+            .sidebar-pagination-footer { min-height: 48px; padding: 6px 10px; }
         }
 
 </style>
@@ -1618,6 +1655,19 @@
                 <div class="layer-list" id="imageQueue" role="list" aria-label="Uploaded image layers">
                     <div class="empty-layers">No layers yet.<br>Drop an image to create one.</div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Fixed left-sidebar page navigation. The layer list scrolls above it. -->
+        <div class="sidebar-pagination-footer" id="sidebarPaginationFooter" aria-label="Page navigation">
+            <div class="pagination-controls" id="paginationControls">
+                <button type="button" onclick="changePage(-1)" id="prevPageBtn" title="Previous Page" aria-label="Previous page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <span id="pageText">Page 1 of 1</span>
+                <button type="button" onclick="changePage(1)" id="nextPageBtn" title="Next Page" aria-label="Next page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
             </div>
         </div>
     </div>
@@ -1782,15 +1832,6 @@
                     <div class="pages-wrapper" id="pagesWrapper"></div>
                 </div>
             </div>
-        </div>
-        <div class="pagination-controls" id="paginationControls">
-            <button onclick="changePage(-1)" id="prevPageBtn" title="Previous Page">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <span id="pageText">Page 1 of 1</span>
-            <button onclick="changePage(1)" id="nextPageBtn" title="Next Page">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
         </div>
     </div>
 
@@ -4066,10 +4107,13 @@
             const controls = document.getElementById('paginationControls');
             const total = pages.length;
 
+            const paginationFooter = document.getElementById('sidebarPaginationFooter');
             if (total <= 1) {
                 controls.classList.remove('visible');
+                paginationFooter?.classList.remove('visible');
             } else {
                 controls.classList.add('visible');
+                paginationFooter?.classList.add('visible');
             }
 
             if (currentPageIndex >= total && total > 0) {
