@@ -543,32 +543,29 @@
         .topbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; flex: 0 0 1px; }
 
 
-        /* Image-layer sidebar: full-width rows with clear selected state and compact actions. */
-        .layers-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
-        .layers-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
-        .layers-panel-title-wrap { display:flex; flex-direction:column; gap:3px; min-width:0; }
-        .layers-panel-title-wrap .section-title { margin:0; }
-        .layers-panel-subtitle { color:var(--text-muted); font-size:.64rem; font-weight:500; }
-        .layers-panel-actions { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
-        .layers-count { min-width:22px; height:22px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); background:var(--bg-workspace); font-size:.64rem; font-weight:700; font-variant-numeric:tabular-nums; }
-        .layers-add-btn { width:28px; height:28px; display:grid; place-items:center; padding:0; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel); color:var(--text-muted); cursor:pointer; }
-        .layers-add-btn:hover { border-color:var(--brand-blue); color:var(--brand-blue); background:var(--hover-bg); }
-        .layers-add-btn svg { width:15px; height:15px; }
-        .layers-drop-zone { min-height:72px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-width:1px; border-radius:7px; }
-        .layers-drop-zone .upload-icon { width:17px; height:17px; margin:0 0 2px; }
-        .layers-drop-title { color:var(--text-main); font-size:.69rem; font-weight:650; }
-        .layers-drop-subtitle { color:var(--text-muted); font-size:.63rem; }
-        .layers-drop-subtitle strong { color:var(--brand-blue); }
-        .image-queue.layers-list { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-height:72px; padding:0; border:0; border-radius:0; background:transparent; }
-        .layers-empty-state { width:100%; padding:16px 10px; border:1px dashed var(--border); border-radius:7px; color:var(--text-muted); font-size:.68rem; line-height:1.45; text-align:center; }
-        /* Pin the thumbnail to the top-left so tall layer metadata can never vertically center it. */
+        /* Left sidebar section casing follows Mug Printing; Rush ID layer cards stay custom. */
+        .section-head {
+            display:flex; justify-content:space-between; align-items:center;
+            border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:10px;
+        }
+        .section-head .section-title { margin:0; }
+        .layer-list { display:flex; flex-direction:column; gap:4px; min-height:70px; }
+        .empty-layers {
+            font-size:.7rem; color:var(--text-muted); text-align:center;
+            padding:18px 8px; line-height:1.6; border:1px dashed var(--border); border-radius:6px;
+        }
+        .layer-count-badge {
+            display:inline-block; background:var(--bg-workspace); border:1px solid var(--border);
+            color:var(--text-muted); border-radius:10px; padding:0 6px; font-size:.6rem; margin-left:4px;
+        }
+
+        /* Rush ID's individual layer rows and per-size tags are intentionally preserved. */
         .layer-row { position:relative; display:block; width:100%; min-width:0; min-height:54px; padding:6px 36px 6px 56px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); color:var(--text-main); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
         .layer-row:hover { border-color:var(--text-muted); background:var(--hover-bg); }
         .layer-row.active { border-color:var(--brand-blue); background:rgba(37,99,235,.075); box-shadow:0 0 0 1px rgba(37,99,235,.12); }
         .layer-row:focus-visible { outline:2px solid var(--brand-blue); outline-offset:2px; }
         .layer-row-thumb { position:absolute; top:6px; left:6px; display:block; width:42px; height:42px; margin:0; padding:0; overflow:hidden; border-radius:5px; background:var(--bg-workspace); cursor:pointer; transform:none !important; align-self:initial !important; justify-self:initial !important; }
         .layer-row-thumb img { position:absolute; top:0; left:0; display:block; width:100%; height:100%; margin:0; object-fit:cover; object-position:center top; }
-        /* Like Valid ID, the edit action overlays the thumbnail and appears on hover/focus. */
         .layer-row-thumb-edit { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:0; background:rgba(15,23,42,.62); color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; z-index:2; cursor:pointer; transition:opacity .15s,background .15s; }
         .layer-row-thumb:hover .layer-row-thumb-edit,
         .layer-row-thumb:focus-within .layer-row-thumb-edit { opacity:1; pointer-events:auto; }
@@ -585,7 +582,7 @@
         .layer-row-btn svg { width:14px; height:14px; display:block; }
         .layer-row-btn:hover { background:var(--hover-bg); color:var(--brand-blue); }
         .layer-row-btn.delete:hover { background:var(--danger); color:#fff; }
-        .layers-footer { display:flex; justify-content:flex-end; padding-top:2px; }
+        @media (max-width:620px) { .layer-row { min-height:48px; padding:6px 32px 6px 48px; } .layer-row-thumb { top:6px; left:6px; width:36px; height:36px; } .layer-row-actions { top:4px; right:4px; } .layer-row-btn { width:22px; } }
         .topbar-preset-shell { width:174px; }
         .topbar-preset-shell select { padding-right:25px; }
         .total-sets-trigger { min-width:105px; padding:0 11px; font-variant-numeric:tabular-nums; }
@@ -1599,32 +1596,29 @@
         </div>
 
         <div class="sidebar-content">
-            <section class="layers-panel" aria-label="Image layers">
-                <div class="layers-panel-head">
-                    <div class="layers-panel-title-wrap">
-                        <span class="section-title">Layers</span>
-                        <span class="layers-panel-subtitle">Uploaded images</span>
-                    </div>
-                    <div class="layers-panel-actions">
-                        <span class="layers-count" id="layerCount">0</span>
-                        <button type="button" class="layers-add-btn" id="addLayerBtn" title="Add images" aria-label="Add images" onclick="document.getElementById('fileInput').click()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-                        </button>
-                    </div>
-                </div>
-                <div class="drop-zone layers-drop-zone" id="dropZone">
-                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <div class="layers-drop-title">Drop images here</div>
-                    <div class="layers-drop-subtitle">or <strong>browse files</strong></div>
+            <div>
+                <div class="section-title" style="margin-bottom:8px;">Upload Image</div>
+                <div class="drop-zone" id="dropZone">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <div style="font-size:.75rem;font-weight:600;margin-bottom:2px;">Drag &amp; drop photo here</div>
+                    <div style="font-size:.65rem;color:#9CA3AF;">or <strong>click to browse</strong></div>
                     <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp" multiple>
                 </div>
-                <div class="image-queue layers-list" id="imageQueue" role="list" aria-label="Uploaded image layers">
-                    <div class="layers-empty-state">No layers yet. Add an image to get started.</div>
+            </div>
+
+            <div>
+                <div class="section-head">
+                    <div class="section-title">Layers <span class="layer-count-badge" id="layerCount">0</span></div>
+                    <button class="text-btn text-muted" type="button" onclick="clearAll()">Clear all</button>
                 </div>
-                <div class="layers-footer">
-                    <button class="text-btn text-muted" type="button" onclick="clearAll()">Clear all layers</button>
+                <div class="layer-list" id="imageQueue" role="list" aria-label="Uploaded image layers">
+                    <div class="empty-layers">No layers yet.<br>Drop an image to create one.</div>
                 </div>
-            </section>
+            </div>
         </div>
     </div>
 
@@ -3714,7 +3708,7 @@
             if (countEl) countEl.textContent = String(uploadedImages.length);
 
             if (uploadedImages.length === 0) {
-                queue.innerHTML = '<div class="layers-empty-state">No layers yet. Add an image to get started.</div>';
+                queue.innerHTML = '<div class="empty-layers">No layers yet.<br>Drop an image to create one.</div>';
                 return;
             }
 
