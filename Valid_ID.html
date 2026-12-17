@@ -371,22 +371,32 @@ details > summary:hover { color: var(--text-main); }
 .flow-control-group button svg { width: 16px; height: 16px; display: block; }
 .flow-control-group button:disabled { opacity: .28; cursor: not-allowed; }
 .scale-control-group {
-  display: flex; align-items: center; width: 100%; min-width: 0; height: 30px;
-  padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 4px;
+  display: grid; grid-template-columns: minmax(0,1fr) 12px auto;
+  align-items: center; width: 100%; min-width: 0; height: 30px;
+  padding: 2px 3px; gap: 4px; border: 1px solid var(--border); border-radius: 4px;
   background: var(--bg-workspace);
 }
+.scale-control-group input {
+  width: 100%; min-width: 0; height: 24px; padding: 2px 4px;
+  border: 1px solid transparent; border-radius: 3px;
+  outline: none; background: var(--input-bg); color: var(--text-main);
+  text-align: right; font-size: .73rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.scale-control-group input::-webkit-outer-spin-button,
+.scale-control-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.scale-control-group input:focus { border-color: var(--brand-blue); }
+.scale-control-group .scale-unit { color: var(--text-muted); font-size: .7rem; font-weight: 700; }
 .scale-control-group button {
-  flex: 0 0 34px; height: 100%; padding: 0; border: 0; border-radius: 3px;
+  height: 24px; padding: 0 7px; border: 1px solid var(--border); border-radius: 3px;
   display: inline-flex; align-items: center; justify-content: center;
-  background: transparent; color: var(--text-muted); cursor: pointer;
+  background: var(--bg-panel); color: var(--text-main); font-size: .66rem; font-weight: 650;
+  white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s;
 }
-.scale-control-group button:hover:not(:disabled) { background: var(--hover-bg); }
-.scale-control-group button:disabled { opacity: .28; cursor: not-allowed; }
-.scale-control-group button svg { width: 15px; height: 15px; display: block; }
-.scale-control-group output {
-  flex: 1 1 auto; min-width: 0; text-align: center; color: var(--text-main);
-  font-size: .73rem; font-weight: 700; font-variant-numeric: tabular-nums;
+.scale-control-group button:hover:not(:disabled) {
+  background: var(--hover-bg); border-color: var(--primary); color: var(--text-main);
 }
+.scale-control-group button:disabled { opacity: .38; cursor: not-allowed; }
 .adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
 .drop-zone {
   border: 2px dashed var(--border); border-radius: 7px;
@@ -2567,15 +2577,13 @@ details > summary:hover { color: var(--text-main); }
           </div>
         </div>
         <div class="auto-layout-scale-row">
-          <span class="setting-label">Scale</span>
-          <div class="scale-control-group" role="group" aria-label="ID size scale">
-            <button id="validIdScaleDownBtn" type="button" onclick="adjustValidIdScale(-1)" title="Decrease ID size" aria-label="Decrease ID size">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-            </button>
-            <output id="validIdScaleValue" aria-live="polite">100%</output>
-            <button id="validIdScaleUpBtn" type="button" onclick="adjustValidIdScale(1)" title="Increase ID size" aria-label="Increase ID size">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
+          <label class="setting-label" for="validIdScaleInput">Scale</label>
+          <div class="scale-control-group">
+            <input id="validIdScaleInput" type="number" min="5" max="300" step="1" value="100"
+              onchange="setValidIdScaleFromInput(this.value)" aria-label="ID size scale percentage">
+            <span class="scale-unit" aria-hidden="true">%</span>
+            <button id="validIdScaleResetBtn" type="button" onclick="resetValidIdScale()"
+              title="Reset ID scale to 100 percent" aria-label="Reset ID scale to 100 percent">Reset</button>
           </div>
         </div>
         <hr class="divider auto-layout-divider">
@@ -3924,14 +3932,13 @@ function syncSettingsUI() {
   document.getElementById('validIdCardWidth').value = cfg.cardWIn;
   document.getElementById('validIdCardHeight').value = cfg.cardHIn;
   document.getElementById('validIdDimensionPreset').value = cfg.cardPreset || 'custom';
-  const scaleValue = document.getElementById('validIdScaleValue');
-  const scaleDownBtn = document.getElementById('validIdScaleDownBtn');
-  const scaleUpBtn = document.getElementById('validIdScaleUpBtn');
+  const scaleInput = document.getElementById('validIdScaleInput');
+  const scaleResetBtn = document.getElementById('validIdScaleResetBtn');
   const cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale) || 1));
   const maxCardScale = page ? getMaxCardScaleForPage(page) : 3;
-  if (scaleValue) scaleValue.textContent = `${Math.round(cardScale * 100)}%`;
-  if (scaleDownBtn) scaleDownBtn.disabled = cardScale <= .05 + .001;
-  if (scaleUpBtn) scaleUpBtn.disabled = !page || cardScale >= maxCardScale - .001;
+  const resetScale = Math.min(1, maxCardScale);
+  if (scaleInput) scaleInput.value = String(Math.round(cardScale * 100));
+  if (scaleResetBtn) scaleResetBtn.disabled = Math.abs(cardScale - resetScale) < .001;
 
   document.getElementById('borderPositionSelect').value = cfg.borderPosition;
   document.getElementById('autoLayoutToggle').checked = state.autoLayout;
@@ -4249,22 +4256,40 @@ function setFit(v) {
   renderAll();
 }
 
-function adjustValidIdScale(direction) {
+function setValidIdScaleFromInput(value) {
   const page = getActivePage();
   if (!page) return;
-  const current = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+  const typedPercent = Number(String(value ?? '').trim());
+  if (!Number.isFinite(typedPercent)) return;
+
+  const requestedScale = Math.max(.05, Math.min(3, typedPercent / 100));
   const maximum = getMaxCardScaleForPage(page);
-  const next = direction > 0
-    ? Math.min(maximum, current + .05)
-    : Math.max(.05, current - .05);
-  const roundedNext = Math.round(next * 100) / 100;
-  if (Math.abs(roundedNext - current) < .001) {
-    if (direction > 0) showToast('IDs are already at the largest size that fits on this page');
-    return;
+  const nextScale = Math.round(Math.min(requestedScale, maximum) * 100) / 100;
+  const currentScale = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+
+  if (Math.abs(nextScale - currentScale) >= .001) {
+    pushUndo();
+    state.config.cardScale = nextScale;
+    renderAll();
+  } else {
+    syncSettingsUI();
   }
-  pushUndo();
-  state.config.cardScale = roundedNext;
-  renderAll();
+
+  if (requestedScale > maximum + .001) {
+    showToast(`Scale limited to ${Math.round(maximum * 100)}% to keep IDs inside the page`);
+  }
+}
+
+function resetValidIdScale() {
+  const page = getActivePage();
+  if (!page) return;
+  const maximum = getMaxCardScaleForPage(page);
+  setValidIdScaleFromInput(100);
+  if (maximum < 1 - .001) {
+    showToast(`100% does not fit this layout; reset to ${Math.round(maximum * 100)}%`);
+  } else {
+    showToast('ID scale reset to 100%');
+  }
 }
 
 function onValidIdDimensionPresetChange(v) {
