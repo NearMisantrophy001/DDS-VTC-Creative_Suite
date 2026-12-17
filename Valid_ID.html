@@ -371,13 +371,13 @@ details > summary:hover { color: var(--text-main); }
 .flow-control-group button svg { width: 16px; height: 16px; display: block; }
 .flow-control-group button:disabled { opacity: .28; cursor: not-allowed; }
 .scale-control-group {
-  display: grid; grid-template-columns: 28px minmax(0,1fr) 28px;
+  display: grid; grid-template-columns: 28px minmax(0,1fr) 28px 25px;
   align-items: center; width: 100%; min-width: 0; height: 30px;
   padding: 2px 3px; gap: 4px; border: 1px solid var(--border); border-radius: 5px;
   background: var(--bg-workspace);
 }
 .scale-control-group input {
-  width: 42px; max-width: calc(100% - 12px); min-width: 0; height: 24px; padding: 2px 1px;
+  width: 54px; max-width: 100%; min-width: 0; height: 24px; padding: 2px 1px;
   border: 0; border-radius: 3px;
   outline: none; background: transparent; color: var(--text-main);
   text-align: center; font-size: .73rem; font-weight: 700; font-variant-numeric: tabular-nums;
@@ -387,7 +387,6 @@ details > summary:hover { color: var(--text-main); }
 .scale-control-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .scale-control-group input:focus { border-color: var(--brand-blue); background: var(--input-bg); }
 .scale-control-group .scale-value { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 1px; }
-.scale-control-group .scale-unit { color: var(--text-muted); font-size: .7rem; font-weight: 700; }
 .scale-control-group button {
   width: 28px; height: 24px; padding: 0; border: 0; border-radius: 3px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -398,6 +397,12 @@ details > summary:hover { color: var(--text-main); }
   background: var(--hover-bg); color: var(--text-main);
 }
 .scale-control-group button:disabled { opacity: .38; cursor: not-allowed; }
+.scale-control-group .scale-reset-btn {
+  width: 25px; height: 24px; border-left: 1px solid var(--border); border-radius: 0 3px 3px 0;
+  color: var(--text-muted);
+}
+.scale-control-group .scale-reset-btn:hover:not(:disabled) { background: var(--hover-bg); color: var(--text-main); }
+.scale-control-group .scale-reset-btn svg { width: 14px; height: 14px; display: block; }
 .spacing-auto-layout-divider { margin: 2px 0 0; border: 0; border-top: 1px solid var(--border); }
 .auto-layout-popover-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
 .auto-layout-popover-row .auto-layout-toggle {
@@ -405,29 +410,28 @@ details > summary:hover { color: var(--text-main); }
   border: 0; border-radius: 0; background: transparent; color: var(--text-main);
 }
 .auto-layout-popover-row .auto-layout-toggle:hover { background: transparent; color: var(--text-main); }
-.auto-layout-help {
-  position: relative; width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center;
-  padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted);
-  cursor: help; transition: background .15s, color .15s;
-}
-.auto-layout-help:hover, .auto-layout-help:focus-visible { background: var(--hover-bg); color: var(--primary); outline: none; }
+.auto-layout-help { cursor: help; }
 .auto-layout-help svg { width: 16px; height: 16px; display: block; }
-.auto-layout-help-tooltip {
-  position: absolute; right: -3px; bottom: calc(100% + 8px); z-index: 20;
-  width: 248px; max-width: min(248px, calc(100vw - 56px));
-  padding: 10px 11px; border: 1px solid var(--border); border-radius: 7px;
-  background: var(--bg-panel); color: var(--text-main); text-align: left;
-  font-size: .68rem; font-weight: 500; line-height: 1.5;
-  box-shadow: 0 8px 24px rgba(0,0,0,.24);
-  opacity: 0; visibility: hidden; transform: translateY(3px);
-  pointer-events: none; transition: opacity .14s ease, transform .14s ease, visibility .14s;
+.match-tile-ratio-divider { margin: 1px 0 10px; border: 0; border-top: 1px solid var(--border); }
+.match-tile-ratio-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 28px; margin: 0 0 14px;
 }
-.auto-layout-help-tooltip strong { display: block; margin-bottom: 3px; color: var(--text-main); font-size: .7rem; font-weight: 750; }
-.auto-layout-help:hover .auto-layout-help-tooltip,
-.auto-layout-help:focus-visible .auto-layout-help-tooltip,
-.auto-layout-help[aria-expanded="true"] .auto-layout-help-tooltip {
-  opacity: 1; visibility: visible; transform: translateY(0);
+.match-tile-ratio-label {
+  color: var(--text-muted); font-size: .72rem; font-weight: 650;
+  text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px;
 }
+.match-tile-ratio-actions { display: flex; align-items: center; gap: 4px; }
+.match-tile-ratio-btn {
+  width: 26px; height: 26px; flex: 0 0 26px; border-radius: 5px;
+  color: var(--text-muted); cursor: pointer;
+}
+.match-tile-ratio-btn svg { width: 16px; height: 16px; display: block; }
+.match-tile-ratio-btn:hover { background: var(--hover-bg); color: var(--text-main); }
+.match-tile-ratio-btn.active {
+  background: rgba(37,99,235,.12); color: var(--primary); box-shadow: inset 0 0 0 1px rgba(37,99,235,.24);
+}
+.match-tile-ratio-btn.active:hover { background: rgba(37,99,235,.18); color: var(--primary); }
 .adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
 .drop-zone {
   border: 2px dashed var(--border); border-radius: 7px;
@@ -2296,8 +2300,6 @@ details > summary:hover { color: var(--text-main); }
       </label>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)"><span>Fit</span></button>
-      <span class="topbar-divider" aria-hidden="true"></span>
       <div class="slot-edit-anchor" id="slotEditAnchor">
         <button type="button" class="topbar-button" id="editTopbarBtn" title="Open Adjustment (A)" aria-keyshortcuts="A" aria-haspopup="dialog" aria-expanded="false" aria-controls="slotAdjustPopover" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
@@ -2377,6 +2379,8 @@ details > summary:hover { color: var(--text-main); }
         <output class="topbar-zoom-readout" id="canvasZoomReadout" aria-live="polite">100%</output>
         <button type="button" class="topbar-icon-btn" id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">+</button>
       </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <button type="button" class="topbar-button" id="fitCanvasBtn" title="Fit page to workspace (0)"><span>Fit</span></button>
     </div>
   </div>
   <div class="canvas-scroll" id="canvasScroll">
@@ -2538,14 +2542,13 @@ details > summary:hover { color: var(--text-main); }
               <input type="checkbox" id="autoLayoutToggle" checked onchange="toggleAutoLayout(this.checked)">
               Auto layout
             </label>
-            <button type="button" class="auto-layout-help" aria-label="About Auto layout" aria-describedby="autoLayoutHelpTooltip">
+            <button type="button" class="slot-adjust-help auto-layout-help" id="autoLayoutHelpBtn"
+              data-tooltip="When enabled, changing the ID layout automatically applies its preset Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your own settings while changing the number of IDs."
+              title="When enabled, changing the ID layout applies its preset Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your own settings."
+              aria-label="Auto layout help">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path>
               </svg>
-              <span class="auto-layout-help-tooltip" id="autoLayoutHelpTooltip" role="tooltip">
-                <strong>What Auto layout does</strong>
-                Applies the current layout’s preset settings for flow, spacing, padding, corner radius, and alignment. Turn it off to keep your manual spacing, padding, and alignment instead of having them replaced by preset values.
-              </span>
             </button>
           </div>
         </div>
@@ -2597,6 +2600,7 @@ details > summary:hover { color: var(--text-main); }
             <button id="fitContainBtn" type="button" class="active" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
           </div>
         </div>
+
         <div class="auto-layout-dimension-row">
           <span class="setting-label">Dimension (in)</span>
           <div class="auto-layout-dimension-fields">
@@ -2632,11 +2636,36 @@ details > summary:hover { color: var(--text-main); }
             <div class="scale-value">
               <input id="validIdScaleInput" type="number" min="5" max="300" step="1" value="100"
                 onchange="setValidIdScaleFromInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"
-                aria-label="ID size scale percentage">
-              <span class="scale-unit" aria-hidden="true">%</span>
+                aria-label="ID size scale">
             </div>
             <button id="validIdScaleUpBtn" type="button" onclick="changeValidIdScale(1)"
               title="Increase ID size by 5% (Alt + +)" aria-label="Increase ID size by 5 percent">+</button>
+            <button id="validIdScaleResetBtn" class="scale-reset-btn" type="button" onclick="resetValidIdScale()"
+              title="Reset ID size to 100%" aria-label="Reset ID size to 100 percent">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5.2V2.5M3.2 5.2h2.7M3.4 5.1A5.5 5.5 0 1 1 2.5 9"/></svg>
+            </button>
+          </div>
+        </div>
+        <hr class="match-tile-ratio-divider" aria-hidden="true">
+        <div class="match-tile-ratio-row">
+          <span class="match-tile-ratio-label">Match tile ratio</span>
+          <div class="match-tile-ratio-actions" role="group" aria-label="Match tile ratio">
+            <button type="button" class="slot-adjust-help match-tile-ratio-btn" id="matchTileRatioOnBtn"
+              onclick="setMatchOriginalRatio(true)"
+              data-tooltip="Match the tile to each image’s actual cropped ratio. This lets the rounded corners follow the image instead of cutting it off."
+              title="Match the tile to the cropped image ratio" aria-label="Match tile to cropped image ratio" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/><path d="m16 3 2 2 3-3"/>
+              </svg>
+            </button>
+            <button type="button" class="slot-adjust-help match-tile-ratio-btn" id="matchTileRatioOffBtn"
+              onclick="setMatchOriginalRatio(false)"
+              data-tooltip="Keep the standard custom ID dimensions for every tile, regardless of each image’s crop ratio."
+              title="Use fixed custom ID dimensions" aria-label="Use fixed custom ID dimensions" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -3013,6 +3042,7 @@ const state = {
     cardScale: 1,
     fit: 'contain',
     fitExplicit: false,
+    matchOriginalRatio: false,
     safeZone: false,
     borderPosition: 'inside'
   }
@@ -3212,6 +3242,7 @@ function savePreferences() {
         cardScale: state.config.cardScale,
         fit: state.config.fit,
         fitExplicit: state.config.fitExplicit,
+        matchOriginalRatio: state.config.matchOriginalRatio,
         safeZone: state.config.safeZone,
         borderPosition: state.config.borderPosition
       },
@@ -3250,6 +3281,7 @@ function loadPreferences() {
     else if (cfg.fit === 'cover' && cfg.fitExplicit === true) state.config.fit = 'cover';
     else state.config.fit = 'contain';
     state.config.fitExplicit = cfg.fitExplicit === true;
+    state.config.matchOriginalRatio = cfg.matchOriginalRatio === true;
     if (typeof cfg.safeZone === 'boolean') state.config.safeZone = cfg.safeZone;
     if (cfg.borderPosition === 'inside' || cfg.borderPosition === 'outside') state.config.borderPosition = cfg.borderPosition;
 
@@ -3414,7 +3446,11 @@ function getGridSpec(page, cardWpx = state.config.cardWIn * 96 * (state.config.c
   // A single portrait ID has only a front/back pair. In vertical flow, stack
   // those two portrait cards top-to-bottom instead of placing them side-by-side.
   // Keep horizontal flow side-by-side when the page has enough usable width.
-  if (page.layout === '1' && isPortraitCardSize() && !forcedVertical) {
+  const firstImageSlot = page.slots.find(slot => slot?.imageId);
+  const pageIsPortrait = state.config.matchOriginalRatio
+    ? ((getSlotAspectRatio(firstImageSlot) || (state.config.cardWIn / state.config.cardHIn)) < 1)
+    : isPortraitCardSize();
+  if (page.layout === '1' && pageIsPortrait && !forcedVertical) {
     const sideBySideFits = maxCols >= 2;
     const stackPair = page.flow === 'vertical' || !sideBySideFits;
     return {
@@ -3443,12 +3479,51 @@ function getGridSpec(page, cardWpx = state.config.cardWIn * 96 * (state.config.c
   }
 }
 
-function getCardSizeForScale() {
-  const scale = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+function getCardSizeForScale(scale = state.config.cardScale || 1) {
+  const factor = Math.max(.05, Math.min(3, Number(scale) || 1));
   return {
-    width: Math.max(.1, Number(state.config.cardWIn) || 0.1) * 96 * scale,
-    height: Math.max(.1, Number(state.config.cardHIn) || 0.1) * 96 * scale
+    width: Math.max(.1, Number(state.config.cardWIn) || 0.1) * 96 * factor,
+    height: Math.max(.1, Number(state.config.cardHIn) || 0.1) * 96 * factor
   };
+}
+
+function getSlotAspectRatio(slot) {
+  if (!slot?.imageId) return 0;
+  const croppedRatio = Number(slot.crop?.aspectRatio);
+  if (Number.isFinite(croppedRatio) && croppedRatio > .05 && croppedRatio < 20) return croppedRatio;
+  const image = state.images.get(slot.imageId);
+  const width = Number(image?.width) || 0;
+  const height = Number(image?.height) || 0;
+  return width > 0 && height > 0 ? width / height : 0;
+}
+
+function getRequestedPageCardSizes(page, scale = state.config.cardScale || 1) {
+  const base = getCardSizeForScale(scale);
+  const capacity = layoutCapacity(page.layout);
+  const slotSizes = [];
+  let maxWidth = base.width;
+  let maxHeight = base.height;
+
+  for (let index = 0; index < capacity; index++) {
+    const slot = page.slots[index];
+    let width = base.width;
+    let height = base.height;
+    if (state.config.matchOriginalRatio && slot?.imageId) {
+      const ratio = getSlotAspectRatio(slot);
+      if (ratio > .05 && ratio < 20) {
+        // Preserve the configured card area while letting its shape follow the
+        // actual uploaded/cropped image ratio. This prevents the frame from
+        // clipping the rounded corners of a crop with a different aspect ratio.
+        const area = base.width * base.height;
+        width = Math.sqrt(area * ratio);
+        height = area / width;
+      }
+    }
+    slotSizes[index] = { width, height };
+    maxWidth = Math.max(maxWidth, width);
+    maxHeight = Math.max(maxHeight, height);
+  }
+  return { slotSizes, maxWidth, maxHeight };
 }
 
 function getPageGridBounds(page, spec) {
@@ -3463,11 +3538,10 @@ function getPageGridBounds(page, spec) {
 }
 
 function canCardScaleFit(page, scale) {
-  const requestedWidth = Math.max(.1, Number(state.config.cardWIn) || 0.1) * 96 * scale;
-  const requestedHeight = Math.max(.1, Number(state.config.cardHIn) || 0.1) * 96 * scale;
-  const spec = getGridSpec(page, requestedWidth);
+  const requested = getRequestedPageCardSizes(page, scale);
+  const spec = getGridSpec(page, requested.maxWidth);
   const bounds = getPageGridBounds(page, spec);
-  return requestedWidth <= bounds.maxSlotWidth + .5 && requestedHeight <= bounds.maxSlotHeight + .5;
+  return requested.maxWidth <= bounds.maxSlotWidth + .5 && requested.maxHeight <= bounds.maxSlotHeight + .5;
 }
 
 function getMaxCardScaleForPage(page) {
@@ -3484,16 +3558,21 @@ function getMaxCardScaleForPage(page) {
 }
 
 function getEffectiveCardSize(page) {
-  const requested = getCardSizeForScale();
-  const spec = getGridSpec(page, requested.width);
+  const requested = getRequestedPageCardSizes(page);
+  const spec = getGridSpec(page, requested.maxWidth);
   const bounds = getPageGridBounds(page, spec);
-  // Keep the configured aspect ratio, but never let a card extend beyond the
-  // printable content area or push the final row/column outside the paper.
-  const fitScale = Math.min(1, bounds.maxSlotWidth / requested.width, bounds.maxSlotHeight / requested.height);
+  // One conservative scale factor keeps every differently-shaped card inside
+  // the page's printable area, including the tallest and widest card.
+  const fitScale = Math.min(1, bounds.maxSlotWidth / requested.maxWidth, bounds.maxSlotHeight / requested.maxHeight);
+  const slotSizes = requested.slotSizes.map(size => ({
+    width: size.width * fitScale,
+    height: size.height * fitScale
+  }));
   return {
-    width: requested.width * fitScale,
-    height: requested.height * fitScale,
+    width: requested.maxWidth * fitScale,
+    height: requested.maxHeight * fitScale,
     fitScale,
+    slotSizes,
     spec
   };
 }
@@ -3505,7 +3584,15 @@ function loadImageFile(file) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) { reject(new Error('Not an image')); return; }
     const r = new FileReader();
-    r.onload = () => resolve({ id: uid('img'), src: r.result, name: file.name || 'image' });
+    r.onload = () => {
+      const src = r.result;
+      const probe = new Image();
+      const id = uid('img');
+      const name = file.name || 'image';
+      probe.onload = () => resolve({ id, src, name, width: probe.naturalWidth || 0, height: probe.naturalHeight || 0 });
+      probe.onerror = () => resolve({ id, src, name, width: 0, height: 0 });
+      probe.src = src;
+    };
     r.onerror = reject;
     r.readAsDataURL(file);
   });
@@ -3804,7 +3891,10 @@ function renderCanvas() {
     spec.order.forEach(slotIndex => {
       const slot = page.slots[slotIndex];
       if (!slot) return;
-      grid.appendChild(createSlotEl(page, slotIndex, slot, cardSize));
+      grid.style.justifyItems = 'center';
+      grid.style.alignItems = 'center';
+      const slotCardSize = cardSize.slotSizes?.[slotIndex] || cardSize;
+      grid.appendChild(createSlotEl(page, slotIndex, slot, slotCardSize));
     });
 
     sheet.appendChild(grid);
@@ -3979,17 +4069,30 @@ function syncSettingsUI() {
   document.getElementById('safeZoneToggle').checked = cfg.safeZone;
   document.getElementById('fitCoverBtn').classList.toggle('active', cfg.fit === 'cover');
   document.getElementById('fitContainBtn').classList.toggle('active', cfg.fit === 'contain');
+  const matchRatioEnabled = cfg.matchOriginalRatio === true;
+  const matchRatioOnBtn = document.getElementById('matchTileRatioOnBtn');
+  const matchRatioOffBtn = document.getElementById('matchTileRatioOffBtn');
+  if (matchRatioOnBtn) {
+    matchRatioOnBtn.classList.toggle('active', matchRatioEnabled);
+    matchRatioOnBtn.setAttribute('aria-pressed', String(matchRatioEnabled));
+  }
+  if (matchRatioOffBtn) {
+    matchRatioOffBtn.classList.toggle('active', !matchRatioEnabled);
+    matchRatioOffBtn.setAttribute('aria-pressed', String(!matchRatioEnabled));
+  }
   document.getElementById('validIdCardWidth').value = cfg.cardWIn;
   document.getElementById('validIdCardHeight').value = cfg.cardHIn;
   document.getElementById('validIdDimensionPreset').value = cfg.cardPreset || 'custom';
   const scaleInput = document.getElementById('validIdScaleInput');
   const scaleDownBtn = document.getElementById('validIdScaleDownBtn');
   const scaleUpBtn = document.getElementById('validIdScaleUpBtn');
+  const scaleResetBtn = document.getElementById('validIdScaleResetBtn');
   const cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale) || 1));
   const maxCardScale = page ? getMaxCardScaleForPage(page) : 3;
   if (scaleInput) scaleInput.value = String(Math.round(cardScale * 100));
   if (scaleDownBtn) scaleDownBtn.disabled = cardScale <= .05 + .001;
   if (scaleUpBtn) scaleUpBtn.disabled = cardScale >= maxCardScale - .001;
+  if (scaleResetBtn) scaleResetBtn.disabled = Math.abs(cardScale - Math.min(1, maxCardScale)) < .001;
 
   document.getElementById('borderPositionSelect').value = cfg.borderPosition;
   document.getElementById('autoLayoutToggle').checked = state.autoLayout;
@@ -4305,6 +4408,31 @@ function setFit(v) {
   state.config.fit = v === 'cover' ? 'cover' : 'contain';
   state.config.fitExplicit = true;
   renderAll();
+}
+
+function setMatchOriginalRatio(enabled) {
+  const next = enabled === true;
+  if (state.config.matchOriginalRatio === next) return;
+  pushUndo();
+  state.config.matchOriginalRatio = next;
+  renderAll();
+  showToast(next
+    ? 'Card shapes now follow each image’s crop ratio'
+    : 'Original ID dimensions restored');
+}
+
+function resetValidIdScale() {
+  const page = getActivePage();
+  if (!page) return;
+  const maximum = getMaxCardScaleForPage(page);
+  const target = Math.min(1, maximum);
+  const current = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+  if (Math.abs(target - current) < .001) { syncSettingsUI(); return; }
+  pushUndo();
+  state.config.cardScale = target;
+  renderAll();
+  if (target < .999) showToast(`Scale reset to ${Math.round(target * 100)}% to keep IDs inside the page`);
+  else showToast('Scale reset to 100%');
 }
 
 function setValidIdScaleFromInput(value) {
@@ -5159,6 +5287,9 @@ function saveEditModalChanges() {
     pushUndo();
     slot.crop = Object.assign({}, CROP_DEFAULTS, {
       croppedSrc: resultCanvas.toDataURL('image/png'),
+      aspectRatio: resultCanvas.width / Math.max(1, resultCanvas.height),
+      outputWidth: resultCanvas.width,
+      outputHeight: resultCanvas.height,
       mode: cropModeForSave
     });
     // Let the workspace Fit/Fill setting control the result. Fit is the default
@@ -6329,7 +6460,7 @@ function resetAll() {
     state.images.clear();
     state.config = {
       paper: 'A4', cardWIn: 3.37, cardHIn: 2.13, cardPreset: 'standard-landscape',
-      cardScale: 1, fit: 'contain', fitExplicit: false, safeZone: false, borderPosition: 'inside'
+      cardScale: 1, fit: 'contain', fitExplicit: false, matchOriginalRatio: false, safeZone: false, borderPosition: 'inside'
     };
     renderAll();
     showToast('Reset');
