@@ -359,15 +359,34 @@ details > summary:hover { color: var(--text-main); }
 .auto-layout-dimension-fields input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .auto-layout-dimension-fields input:focus { border-color: var(--brand-blue); }
 .auto-layout-dimension-times { color: var(--text-muted); font-size: .72rem; font-weight: 700; }
-.auto-layout-flow-row {
+.auto-layout-flow-row,
+.auto-layout-scale-row {
   display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center;
   column-gap: 10px; margin: 0 0 14px; min-width: 0;
 }
-.auto-layout-flow-row > .setting-label { color: var(--text-main); }
+.auto-layout-flow-row > .setting-label,
+.auto-layout-scale-row > .setting-label { color: var(--text-main); }
 .flow-control-group { width: 100%; min-width: 0; height: 30px; }
 .flow-control-group button { height: 100%; padding: 0; }
 .flow-control-group button svg { width: 16px; height: 16px; display: block; }
 .flow-control-group button:disabled { opacity: .28; cursor: not-allowed; }
+.scale-control-group {
+  display: flex; align-items: center; width: 100%; min-width: 0; height: 30px;
+  padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg-workspace);
+}
+.scale-control-group button {
+  flex: 0 0 34px; height: 100%; padding: 0; border: 0; border-radius: 3px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.scale-control-group button:hover:not(:disabled) { background: var(--hover-bg); color: var(--text-main); }
+.scale-control-group button:disabled { opacity: .28; cursor: not-allowed; }
+.scale-control-group button svg { width: 15px; height: 15px; display: block; }
+.scale-control-group output {
+  flex: 1 1 auto; min-width: 0; text-align: center; color: var(--text-main);
+  font-size: .73rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
 .adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
 .drop-zone {
   border: 2px dashed var(--border); border-radius: 7px;
@@ -2510,8 +2529,8 @@ details > summary:hover { color: var(--text-main); }
         <div class="input-group adjust-layout-fit-row" style="margin-bottom:0;">
           <div class="static-label">Image</div>
           <div class="segmented-control fit-control-group">
-            <button id="fitCoverBtn" type="button" class="active" onclick="setFit('cover')" title="Fill the tile (may crop)">Fill</button>
-            <button id="fitContainBtn" type="button" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
+            <button id="fitCoverBtn" type="button" onclick="setFit('cover')" title="Fill the tile (may crop)">Fill</button>
+            <button id="fitContainBtn" type="button" class="active" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
           </div>
         </div>
         <div class="auto-layout-dimension-row">
@@ -2538,6 +2557,18 @@ details > summary:hover { color: var(--text-main); }
                 <polyline points="8 7 12 3 16 7"/>
                 <polyline points="8 17 12 21 16 17"/>
               </svg>
+            </button>
+          </div>
+        </div>
+        <div class="auto-layout-scale-row">
+          <span class="setting-label">Scale</span>
+          <div class="scale-control-group" role="group" aria-label="ID size scale">
+            <button id="validIdScaleDownBtn" type="button" onclick="adjustValidIdScale(-1)" title="Decrease ID size" aria-label="Decrease ID size">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <output id="validIdScaleValue" aria-live="polite">100%</output>
+            <button id="validIdScaleUpBtn" type="button" onclick="adjustValidIdScale(1)" title="Increase ID size" aria-label="Increase ID size">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             </button>
           </div>
         </div>
@@ -2915,7 +2946,9 @@ const state = {
     cardWIn: 3.37,
     cardHIn: 2.13,
     cardPreset: 'standard-landscape',
-    fit: 'cover',
+    cardScale: 1,
+    fit: 'contain',
+    fitExplicit: false,
     safeZone: false,
     borderPosition: 'inside'
   }
@@ -3112,7 +3145,9 @@ function savePreferences() {
         cardWIn: state.config.cardWIn,
         cardHIn: state.config.cardHIn,
         cardPreset: state.config.cardPreset,
+        cardScale: state.config.cardScale,
         fit: state.config.fit,
+        fitExplicit: state.config.fitExplicit,
         safeZone: state.config.safeZone,
         borderPosition: state.config.borderPosition
       },
@@ -3144,7 +3179,13 @@ function loadPreferences() {
     if (Number.isFinite(Number(cfg.cardWIn)) && Number(cfg.cardWIn) > 0 && Number(cfg.cardWIn) <= 12) state.config.cardWIn = Number(cfg.cardWIn);
     if (Number.isFinite(Number(cfg.cardHIn)) && Number(cfg.cardHIn) > 0 && Number(cfg.cardHIn) <= 12) state.config.cardHIn = Number(cfg.cardHIn);
     if (typeof cfg.cardPreset === 'string' && (cfg.cardPreset === 'custom' || Object.prototype.hasOwnProperty.call(CARD_PRESETS, cfg.cardPreset))) state.config.cardPreset = cfg.cardPreset;
-    if (cfg.fit === 'cover' || cfg.fit === 'contain') state.config.fit = cfg.fit;
+    if (Number.isFinite(Number(cfg.cardScale))) state.config.cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale)));
+    // Older builds saved "cover" as the default without recording a user choice.
+    // Migrate that implicit default to Fit so corrected IDs are not cropped again.
+    if (cfg.fit === 'contain') state.config.fit = 'contain';
+    else if (cfg.fit === 'cover' && cfg.fitExplicit === true) state.config.fit = 'cover';
+    else state.config.fit = 'contain';
+    state.config.fitExplicit = cfg.fitExplicit === true;
     if (typeof cfg.safeZone === 'boolean') state.config.safeZone = cfg.safeZone;
     if (cfg.borderPosition === 'inside' || cfg.borderPosition === 'outside') state.config.borderPosition = cfg.borderPosition;
 
@@ -3293,16 +3334,16 @@ function getSlotName(page, index) {
 /* =========================================================
    GRID SPEC
    ========================================================= */
-function getGridSpec(page) {
+function getGridSpec(page, cardWpx = state.config.cardWIn * 96 * (state.config.cardScale || 1)) {
   const cap = layoutCapacity(page.layout);
   if (page.layout === '1img') return { cols: 1, rows: 1, order: [0] };
 
   const pairs = cap / 2;
   const paper = PAPER[state.config.paper];
   const pageWpx = paper.w * MM_TO_PX;
-  const cardWpx = state.config.cardWIn * 96;
-  const availW = pageWpx - page.padL - page.padR;
-  const maxCols = Math.max(1, Math.floor((availW + page.gapH) / (cardWpx + page.gapH)));
+  const safeCardWidth = Math.max(1, Number(cardWpx) || 1);
+  const availW = Math.max(1, pageWpx - page.padL - page.padR);
+  const maxCols = Math.max(1, Math.floor((availW + page.gapH) / (safeCardWidth + page.gapH)));
 
   const forcedVertical = FORCED_VERTICAL_LAYOUTS.has(page.layout);
 
@@ -3336,6 +3377,61 @@ function getGridSpec(page) {
     const rows = Math.ceil(cap / cols);
     return { cols, rows, order };
   }
+}
+
+function getCardSizeForScale() {
+  const scale = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+  return {
+    width: Math.max(.1, Number(state.config.cardWIn) || 0.1) * 96 * scale,
+    height: Math.max(.1, Number(state.config.cardHIn) || 0.1) * 96 * scale
+  };
+}
+
+function getPageGridBounds(page, spec) {
+  const paper = PAPER[state.config.paper];
+  const pageWpx = paper.w * MM_TO_PX;
+  const pageHpx = paper.h * MM_TO_PX;
+  const availableWidth = Math.max(1, pageWpx - page.padL - page.padR);
+  const availableHeight = Math.max(1, pageHpx - page.padT - page.padB);
+  const maxSlotWidth = Math.max(1, (availableWidth - page.gapH * Math.max(0, spec.cols - 1)) / spec.cols);
+  const maxSlotHeight = Math.max(1, (availableHeight - page.gapV * Math.max(0, spec.rows - 1)) / spec.rows);
+  return { availableWidth, availableHeight, maxSlotWidth, maxSlotHeight };
+}
+
+function canCardScaleFit(page, scale) {
+  const requestedWidth = Math.max(.1, Number(state.config.cardWIn) || 0.1) * 96 * scale;
+  const requestedHeight = Math.max(.1, Number(state.config.cardHIn) || 0.1) * 96 * scale;
+  const spec = getGridSpec(page, requestedWidth);
+  const bounds = getPageGridBounds(page, spec);
+  return requestedWidth <= bounds.maxSlotWidth + .5 && requestedHeight <= bounds.maxSlotHeight + .5;
+}
+
+function getMaxCardScaleForPage(page) {
+  if (!page) return 3;
+  const minScale = .05;
+  const maxScale = 3;
+  const step = .01;
+  let best = minScale;
+  for (let scale = minScale; scale <= maxScale + .0001; scale += step) {
+    if (!canCardScaleFit(page, scale)) break;
+    best = scale;
+  }
+  return Math.max(minScale, Math.min(maxScale, Math.round(best * 100) / 100));
+}
+
+function getEffectiveCardSize(page) {
+  const requested = getCardSizeForScale();
+  const spec = getGridSpec(page, requested.width);
+  const bounds = getPageGridBounds(page, spec);
+  // Keep the configured aspect ratio, but never let a card extend beyond the
+  // printable content area or push the final row/column outside the paper.
+  const fitScale = Math.min(1, bounds.maxSlotWidth / requested.width, bounds.maxSlotHeight / requested.height);
+  return {
+    width: requested.width * fitScale,
+    height: requested.height * fitScale,
+    fitScale,
+    spec
+  };
 }
 
 /* =========================================================
@@ -3463,6 +3559,11 @@ function moveImage(srcPageId, srcSlotIdx, tgtPageId, tgtSlotIdx) {
    RENDER
    ========================================================= */
 function renderAll() {
+  const activePage = getActivePage();
+  if (activePage) {
+    const maxScale = getMaxCardScaleForPage(activePage);
+    state.config.cardScale = Math.max(.05, Math.min(Number(state.config.cardScale) || 1, maxScale));
+  }
   renderPagesList();
   renderCanvas();
   renderLayoutMenu();
@@ -3625,7 +3726,8 @@ function renderCanvas() {
     sz.className = 'safe-zone-overlay';
     sheet.appendChild(sz);
 
-    const spec = getGridSpec(page);
+    const cardSize = getEffectiveCardSize(page);
+    const spec = cardSize.spec;
     const grid = document.createElement('div');
     grid.className = 'slots-grid';
     grid.style.gridTemplateColumns = `repeat(${spec.cols}, auto)`;
@@ -3638,7 +3740,7 @@ function renderCanvas() {
     spec.order.forEach(slotIndex => {
       const slot = page.slots[slotIndex];
       if (!slot) return;
-      grid.appendChild(createSlotEl(page, slotIndex, slot));
+      grid.appendChild(createSlotEl(page, slotIndex, slot, cardSize));
     });
 
     sheet.appendChild(grid);
@@ -3646,7 +3748,7 @@ function renderCanvas() {
   });
 }
 
-function createSlotEl(page, index, slot) {
+function createSlotEl(page, index, slot, cardSize = getEffectiveCardSize(page)) {
   const el = document.createElement('div');
   const isEmpty = !slot.imageId;
   const isHidden = slot.hidden;
@@ -3654,8 +3756,8 @@ function createSlotEl(page, index, slot) {
   el.className = 'slot ' + (isEmpty ? 'empty' : (isHidden ? 'hidden-slot' : 'filled')) + (isSelected ? ' is-selected' : '');
   el.dataset.pageId = page.id;
   el.dataset.slotIndex = index;
-  el.style.width = (state.config.cardWIn * IN_TO_MM).toFixed(3) + 'mm';
-  el.style.height = (state.config.cardHIn * IN_TO_MM).toFixed(3) + 'mm';
+  el.style.width = ((cardSize.width / 96) * IN_TO_MM).toFixed(3) + 'mm';
+  el.style.height = ((cardSize.height / 96) * IN_TO_MM).toFixed(3) + 'mm';
   el.style.borderRadius = page.borderR + 'px';
 
   if (!isEmpty && !isHidden) {
@@ -3678,10 +3780,10 @@ function createSlotEl(page, index, slot) {
       imgEl.src = slot.adjustedSrc || slot.crop?.croppedSrc || img.src;
       imgEl.alt = img.name || '';
       applyCropStyle(imgEl, slot.crop);
-      // Always preserve the source aspect ratio in the card slot. Fill crops
-      // overflow to the card bounds; Fit shows the complete image with letterboxing.
-      const slotFitMode = slot.crop?.fit || state.config.fit;
-      imgEl.style.objectFit = slotFitMode === 'contain' ? 'contain' : 'cover';
+      // Fit is the safe default: a cropped or perspective-corrected ID must
+      // remain fully visible inside its physical card frame.
+      const slotFitMode = state.config.fit === 'cover' ? 'cover' : 'contain';
+      imgEl.style.objectFit = slotFitMode;
       imgEl.style.objectPosition = '50% 50%';
       if (slotFitMode === 'contain') el.classList.add('fit-contain');
       inner.appendChild(imgEl);
@@ -3816,6 +3918,15 @@ function syncSettingsUI() {
   document.getElementById('validIdCardWidth').value = cfg.cardWIn;
   document.getElementById('validIdCardHeight').value = cfg.cardHIn;
   document.getElementById('validIdDimensionPreset').value = cfg.cardPreset || 'custom';
+  const scaleValue = document.getElementById('validIdScaleValue');
+  const scaleDownBtn = document.getElementById('validIdScaleDownBtn');
+  const scaleUpBtn = document.getElementById('validIdScaleUpBtn');
+  const cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale) || 1));
+  const maxCardScale = page ? getMaxCardScaleForPage(page) : 3;
+  if (scaleValue) scaleValue.textContent = `${Math.round(cardScale * 100)}%`;
+  if (scaleDownBtn) scaleDownBtn.disabled = cardScale <= .05 + .001;
+  if (scaleUpBtn) scaleUpBtn.disabled = !page || cardScale >= maxCardScale - .001;
+
   document.getElementById('borderPositionSelect').value = cfg.borderPosition;
   document.getElementById('autoLayoutToggle').checked = state.autoLayout;
 
@@ -4083,7 +4194,29 @@ function resetCurrentStyleOverride() {
   renderAll();
   showToast('Page style reset');
 }
-function setFit(v) { state.config.fit = v; renderAll(); }
+function setFit(v) {
+  state.config.fit = v === 'cover' ? 'cover' : 'contain';
+  state.config.fitExplicit = true;
+  renderAll();
+}
+
+function adjustValidIdScale(direction) {
+  const page = getActivePage();
+  if (!page) return;
+  const current = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
+  const maximum = getMaxCardScaleForPage(page);
+  const next = direction > 0
+    ? Math.min(maximum, current + .05)
+    : Math.max(.05, current - .05);
+  const roundedNext = Math.round(next * 100) / 100;
+  if (Math.abs(roundedNext - current) < .001) {
+    if (direction > 0) showToast('IDs are already at the largest size that fits on this page');
+    return;
+  }
+  pushUndo();
+  state.config.cardScale = roundedNext;
+  renderAll();
+}
 
 function onValidIdDimensionPresetChange(v) {
   if (v === 'custom') { state.config.cardPreset = 'custom'; savePreferences(); return; }
@@ -4893,11 +5026,9 @@ function saveEditModalChanges() {
       croppedSrc: resultCanvas.toDataURL('image/png'),
       mode: cropModeForSave
     });
-    // Edited rasters are already cropped/rectified. Fill the ID slot instead
-    // of using 'contain', which letterboxes mismatched aspect ratios with white bars.
-    // This per-image setting overrides the workspace Fit/Fill preference only
-    // for images that have been explicitly cropped or perspective-corrected.
-    slot.crop.fit = 'cover';
+    // Let the workspace Fit/Fill setting control the result. Fit is the default
+    // so a completed crop or perspective correction is never cropped a second time.
+    delete slot.crop.fit;
     delete slot.adjustedSrc;
     slot.adjust = Object.assign({}, SLOT_ADJUST_DEFAULTS);
     editCropPending = false;
@@ -6063,7 +6194,7 @@ function resetAll() {
     state.images.clear();
     state.config = {
       paper: 'A4', cardWIn: 3.37, cardHIn: 2.13, cardPreset: 'standard-landscape',
-      fit: 'cover', safeZone: false, borderPosition: 'inside'
+      cardScale: 1, fit: 'contain', fitExplicit: false, safeZone: false, borderPosition: 'inside'
     };
     renderAll();
     showToast('Reset');
