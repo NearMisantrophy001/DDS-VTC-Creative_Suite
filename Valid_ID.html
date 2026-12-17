@@ -638,9 +638,23 @@ details > summary:hover { color: var(--text-main); }
 .floating-settings-trigger svg { width: 17px; height: 17px; }
 .floating-settings-popover {
   position: fixed; z-index: 2000; top: 12px; left: 12px; width: 270px; max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 24px); overflow: auto; padding: 12px; border: 1px solid var(--border);
+  max-height: calc(100vh - 24px); overflow-x: hidden; overflow-y: auto;
+  min-width: 0; min-height: 0; box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px; border: 1px solid var(--border);
   border-radius: 9px; background: var(--bg-panel); color: var(--text-main);
   box-shadow: 0 14px 34px rgba(0,0,0,.38); display: grid; gap: 11px;
+}
+.floating-settings-popover > * { min-width: 0; max-width: 100%; }
+.spacing-increment-row, .page-padding-setting, .page-padding-grid,
+.auto-layout-popover-row { min-width: 0; max-width: 100%; }
+.spacing-increment-note { min-width: 0; overflow-wrap: anywhere; }
+.auto-layout-popover-row { width: 100%; }
+.auto-layout-popover-row .auto-layout-toggle { white-space: nowrap; }
+/* Keep the helper tooltip inside this narrow popover so it cannot create horizontal overflow. */
+.auto-layout-help::after {
+  left: auto; right: 0; width: min(220px, calc(100vw - 48px));
+  max-width: 220px; white-space: normal;
 }
 .floating-settings-popover[hidden] { display: none !important; }
 .floating-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
@@ -1742,6 +1756,12 @@ details > summary:hover { color: var(--text-main); }
   opacity:1; visibility:visible; transform:translateY(0);
 }
 
+/* Auto Layout's help icon sits at the far-right edge of the Spacing popover.
+   Anchor its tooltip back toward the left so it stays within the panel. */
+#spacingPopover .auto-layout-help::after {
+  left: auto; right: 0; width: min(220px, calc(100vw - 52px)); max-width: 220px;
+}
+
 
 
 
@@ -2527,19 +2547,19 @@ details > summary:hover { color: var(--text-main); }
           <div class="page-padding-grid" aria-label="Page padding in pixels">
             <label class="page-padding-control" for="numPaddingT" title="Top padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 19V8m-4 4 4-4 4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Top padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingT" step="1" min="0" max="227" value="0" oninput="updatePaddingSetting('T', this.value)" aria-label="Top padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingB" title="Bottom padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M12 5v11m-4-4 4 4 4-4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Bottom padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingB" step="1" min="0" max="227" value="0" oninput="updatePaddingSetting('B', this.value)" aria-label="Bottom padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingL" title="Left padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 12H8m4-4-4 4 4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Left padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingL" step="1" min="0" max="227" value="0" oninput="updatePaddingSetting('L', this.value)" aria-label="Left padding in pixels">
             </label>
             <label class="page-padding-control" for="numPaddingR" title="Right padding">
               <svg class="padding-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg>
-              <input class="scrub-input" type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updateSettings()" aria-label="Right padding in pixels">
+              <input class="scrub-input" type="number" id="numPaddingR" step="1" min="0" max="227" value="0" oninput="updatePaddingSetting('R', this.value)" aria-label="Right padding in pixels">
             </label>
           </div>
         </div>
@@ -3176,20 +3196,32 @@ function enforcePortraitPageCapacity() {
 function applyLayoutPreset(page) {
   const preset = AUTO_PRESETS[page.layout];
   if (!preset) return;
+  const portrait = isPortraitCardSize(page);
   page.gapH = preset.gapH;
   page.gapV = preset.gapV;
-  page.padT = preset.padT;
-  page.padR = preset.padR;
-  page.padB = preset.padB;
-  page.padL = preset.padL;
+
+  // Auto Layout presets are authored in landscape coordinates. For a portrait
+  // ID, rotate the padding sides clockwise so the reserved top margin becomes
+  // a right-side margin. This keeps the preset visually aligned to the ID.
+  if (portrait) {
+    page.padT = preset.padL;
+    page.padR = preset.padT;
+    page.padB = preset.padR;
+    page.padL = preset.padB;
+  } else {
+    page.padT = preset.padT;
+    page.padR = preset.padR;
+    page.padB = preset.padB;
+    page.padL = preset.padL;
+  }
+
   page.borderR = preset.borderR;
   page.alignH = preset.alignH;
   page.alignV = preset.alignV;
   if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
     page.flow = 'vertical';
   } else if (page.layout !== '1img') {
-    const isLandscape = !isPortraitCardSize(page);
-    page.flow = isLandscape ? 'horizontal' : 'vertical';
+    page.flow = portrait ? 'vertical' : 'horizontal';
   } else {
     page.flow = preset.flow;
   }
@@ -4364,6 +4396,18 @@ function setupNumericScrubbing() {
   document.addEventListener('pointercancel', finish, true);
 }
 
+function updatePaddingSetting(side, rawValue) {
+  const page = getActivePage();
+  if (!page || !['T', 'R', 'B', 'L'].includes(side)) return;
+  const input = document.getElementById(`numPadding${side}`);
+  const parsed = Number.parseInt(rawValue, 10);
+  const value = Number.isFinite(parsed) ? Math.max(0, Math.min(227, parsed)) : 0;
+  page[`pad${side}`] = value;
+  if (input && input.value !== '' && Number(input.value) !== value) input.value = String(value);
+  renderCanvas();
+  savePreferences();
+}
+
 function updateSettings() {
   const p = getActivePage(); if (!p) return;
   p.gapH = Math.max(0, parseInt(document.getElementById('numGapH').value) || 0);
@@ -4621,15 +4665,22 @@ function onValidIdDimensionInput(axis) {
 }
 
 function updateValidIdDimensions() {
+  const previousOrientation = new Map(state.pages.map(page => [page.id, isPortraitCardSize(page)]));
   const w = parseFloat(document.getElementById('validIdCardWidth').value);
   const h = parseFloat(document.getElementById('validIdCardHeight').value);
   if (isFinite(w) && w > 0) state.config.cardWIn = w;
   if (isFinite(h) && h > 0) state.config.cardHIn = h;
   if (isPortraitCardSize(getActivePage())) enforcePortraitPageCapacity();
 
-  state.pages.forEach(p => {
-    if (p.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(p.layout)) {
-      p.flow = isPortraitCardSize(p) ? 'vertical' : 'horizontal';
+  state.pages.forEach(page => {
+    const portrait = isPortraitCardSize(page);
+    const orientationChanged = previousOrientation.get(page.id) !== portrait;
+    if (state.autoLayout && orientationChanged) {
+      // Re-apply the preset only when orientation changes, moving preset
+      // padding to the correct side without resetting manual edits otherwise.
+      applyLayoutPreset(page);
+    } else if (page.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
+      page.flow = portrait ? 'vertical' : 'horizontal';
     }
   });
 
