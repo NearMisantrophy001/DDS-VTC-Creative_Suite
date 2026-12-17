@@ -136,7 +136,7 @@
             padding: 4px; border-radius: 4px; transition: all 0.2s;
             text-decoration: none;
         }
-        .back-btn:hover { background: var(--hover-bg); color: var(--text-main); }
+        .back-btn:hover { background: var(--hover-bg); }
         
         .logo-title h1 { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.02em; }
         
@@ -145,7 +145,7 @@
             padding: 4px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: all 0.2s; width: 26px; height: 26px;
         }
-        .theme-toggle:hover { background: var(--hover-bg); color: var(--text-main); }
+        .theme-toggle:hover { background: var(--hover-bg); }
         .theme-toggle svg { width: 14px; height: 14px; }
 
         .sidebar-content {
@@ -238,7 +238,7 @@
             opacity: .9; transition: background .15s, opacity .15s;
         }
         .thumb-container .thumb-edit-btn:hover,
-        .thumb-container .thumb-edit-btn:focus-visible { opacity: 1; background: var(--brand-blue); outline: none; }
+        .thumb-container .thumb-edit-btn:focus-visible { opacity: 1; background: rgba(15, 23, 42, .92); outline: none; }
         .thumb-container .thumb-edit-btn svg { width: 11px; height: 11px; }
         .thumb-container .remove-btn { z-index: 3; }
         .thumb-container.active { border-color: var(--brand-blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28); }
@@ -279,14 +279,14 @@
         }
         [data-theme="dark"] .stats-footer .stats-total { color: #D1D5DB; }
         .stats-footer .stats-total { cursor: default; user-select: none; }
-        .stats-footer .text-btn:hover { color: var(--text-main); text-decoration: underline; }
+        .stats-footer .text-btn:hover { background: var(--hover-bg); text-decoration: none; }
 
         .text-btn {
             background: none; border: none; padding: 0; cursor: pointer;
             font-size: 0.65rem; font-weight: 600; transition: color 0.2s;
         }
         .text-muted { color: var(--text-muted); }
-        .text-muted:hover { color: var(--text-main); text-decoration: underline; }
+        .text-muted:hover { background: var(--hover-bg); text-decoration: none; }
 
         .segmented-control {
             display: flex; background: var(--bg-workspace); border: 1px solid var(--border); border-radius: 4px; padding: 2px; gap: 2px;
@@ -296,7 +296,7 @@
             border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600;
             color: var(--text-muted); transition: all 0.2s;
         }
-        .segmented-control button:hover { color: var(--text-main); }
+        .segmented-control button:hover { background: var(--hover-bg); }
         .segmented-control button.active {
             background: var(--primary) !important; color: #FFFFFF !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
@@ -310,11 +310,11 @@
         .btn:hover { background: var(--hover-bg); }
         .btn svg { width: 12px; height: 12px; }
         .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
-        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+        .btn-primary:hover { background: var(--primary-hover); }
         .undo-btn { min-height: 30px; padding: 6px 10px; gap: 6px; white-space: nowrap; border-radius: 6px; }
         .undo-btn svg { width: 14px; height: 14px; }
         .undo-btn:disabled { opacity: .42; cursor: not-allowed; }
-        .undo-btn:not(:disabled):hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+        .undo-btn:not(:disabled):hover { background: var(--hover-bg); }
 
 
         .input-group { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; }
@@ -325,7 +325,7 @@
             transition: all 0.2s; flex-grow: 1; user-select: none;
             display: flex; align-items: center; justify-content: center;
         }
-        .click-label:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+        .click-label:hover { background: var(--hover-bg); }
         .click-label:active { background: var(--border); }
 
         .static-label {
@@ -359,7 +359,7 @@
         .btn-mini.active {
             background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border);
         }
-        .btn-mini.active:hover { background: var(--danger); color: white; }
+        .btn-mini.active:hover { background: var(--hover-bg); }
 
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
@@ -523,7 +523,7 @@
             border: 0; border-radius: 4px; background: transparent; color: var(--text-main);
             font-size: 1.05rem; font-weight: 650; cursor: pointer;
         }
-        .topbar-icon-btn:hover { background: var(--hover-bg); color: var(--primary); }
+        .topbar-icon-btn:hover { background: var(--hover-bg); }
         .topbar-icon-btn:disabled { opacity: .35; cursor: not-allowed; }
         .topbar-zoom-readout {
             min-width: 42px; color: var(--text-muted); font-size: .66rem;
@@ -535,9 +535,7 @@
             background: var(--bg-panel); color: var(--text-main); font-size: .7rem;
             font-weight: 650; cursor: pointer; white-space: nowrap;
         }
-        .topbar-button:hover, .topbar-help-btn:hover {
-            background: var(--hover-bg); border-color: var(--primary); color: var(--primary);
-        }
+        .topbar-button:hover, .topbar-help-btn:hover { background: var(--hover-bg); }
         .topbar-help-btn { width: 32px; padding: 0; color: var(--text-muted); }
         .topbar-help-btn svg { width: 16px; height: 16px; }
         .topbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; flex: 0 0 1px; }
@@ -561,7 +559,7 @@
 
         /* Rush ID's individual layer rows and per-size tags are intentionally preserved. */
         .layer-row { position:relative; display:block; width:100%; min-width:0; min-height:54px; padding:6px 36px 6px 56px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); color:var(--text-main); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
-        .layer-row:hover { border-color:var(--text-muted); background:var(--hover-bg); }
+        .layer-row:hover { background:var(--hover-bg); }
         .layer-row.active { border-color:var(--brand-blue); background:rgba(37,99,235,.075); box-shadow:0 0 0 1px rgba(37,99,235,.12); }
         .layer-row:focus-visible { outline:2px solid var(--brand-blue); outline-offset:2px; }
         .layer-row-thumb { position:absolute; top:6px; left:6px; display:block; width:42px; height:42px; margin:0; padding:0; overflow:hidden; border-radius:5px; background:var(--bg-workspace); cursor:pointer; transform:none !important; align-self:initial !important; justify-self:initial !important; }
@@ -580,8 +578,8 @@
         .layer-row-actions { position:absolute; top:5px; right:5px; display:flex; align-items:flex-start; gap:2px; margin:0; padding:0; }
         .layer-row-btn { width:24px; height:26px; display:grid; place-items:center; border:0; border-radius:4px; background:transparent; color:var(--text-muted); cursor:pointer; }
         .layer-row-btn svg { width:14px; height:14px; display:block; }
-        .layer-row-btn:hover { background:var(--hover-bg); color:var(--brand-blue); }
-        .layer-row-btn.delete:hover { background:var(--danger); color:#fff; }
+        .layer-row-btn:hover { background:var(--hover-bg); }
+        .layer-row-btn.delete:hover { background:var(--danger-bg); }
         @media (max-width:620px) { .layer-row { min-height:48px; padding:6px 32px 6px 48px; } .layer-row-thumb { top:6px; left:6px; width:36px; height:36px; } .layer-row-actions { top:4px; right:4px; } .layer-row-btn { width:22px; } }
         .topbar-preset-shell { width:174px; }
         .topbar-preset-shell select { padding-right:25px; }
@@ -642,7 +640,7 @@
         .toolbar-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; padding: 0 0 10px; border-bottom: 1px solid var(--border); }
         .toolbar-popover-head strong { display: block; font-size: .83rem; font-weight: 700; letter-spacing: -.01em; }
         .toolbar-popover-close { width: 27px; height: 27px; flex: 0 0 27px; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
-        .toolbar-popover-close:hover { background: var(--hover-bg); color: var(--text-main); }
+        .toolbar-popover-close:hover { background: var(--hover-bg); }
         .toolbar-popover-content { min-width: 0; min-height: 0; max-height: calc(min(76vh,560px) - 60px); overflow-y: auto; padding: 0 4px 2px 0; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
         .toolbar-popover-content::-webkit-scrollbar { width: 5px; }
         .toolbar-popover-content::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 1px solid var(--scrollbar-track); border-radius: 8px; }
@@ -694,7 +692,7 @@
             border: 0; border-radius: 6px; background: transparent; color: var(--text-muted);
             font-size: 23px; line-height: 1; cursor: pointer;
         }
-        .shortcuts-close:hover { background: var(--hover-bg); color: var(--text-main); }
+        .shortcuts-close:hover { background: var(--hover-bg); }
         .shortcuts-browser {
             display: grid; grid-template-columns: 190px minmax(0,1fr); gap: 18px;
             min-height: 0; flex: 1 1 auto; padding-top: 20px; overflow: hidden;
@@ -711,7 +709,7 @@
             transition: background .15s, color .15s, border-color .15s;
         }
         .shortcuts-category svg { width: 16px; height: 16px; flex: 0 0 16px; }
-        .shortcuts-category:hover { background: var(--hover-bg); color: var(--text-main); }
+        .shortcuts-category:hover { background: var(--hover-bg); }
         .shortcuts-category.active { background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.32); color: var(--primary-hover); }
         [data-theme="dark"] .shortcuts-category.active { color: #93B4FF; }
         .shortcuts-category:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -785,10 +783,7 @@
             border-radius: 50%;
             transition: all 0.2s;
         }
-        .pagination-controls button:hover:not(:disabled) {
-            background: var(--hover-bg);
-            color: var(--text-main);
-        }
+        .pagination-controls button:hover:not(:disabled) { background: var(--hover-bg); }
         .pagination-controls button:disabled {
             opacity: 0.2;
             cursor: not-allowed;
@@ -957,7 +952,7 @@
             width: 28px; height: 28px; border-radius: 4px; display:flex; align-items:center;
             justify-content:center; font-size:16px; transition:all .2s;
         }
-        .crop-close-btn:hover { background:var(--hover-bg); color:var(--text-main); }
+        .crop-close-btn:hover { background:var(--hover-bg); }
         .crop-content {
             display:grid;
             grid-template-columns:minmax(220px, 250px) minmax(300px, 1fr) minmax(210px, 235px);
@@ -1031,7 +1026,7 @@
         .crop-name-field-row .crop-setting-label { margin:0; }
         .crop-auto-fit-btn { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:5px; min-height:25px; padding:4px 8px; border:1px solid var(--border); border-radius:5px; background:var(--bg-workspace); color:var(--text-main); font-size:.68rem; font-weight:600; line-height:1; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
         .crop-auto-fit-btn svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; }
-        .crop-auto-fit-btn:hover { border-color:var(--brand-blue); color:var(--brand-blue); }
+        .crop-auto-fit-btn:hover { background:var(--hover-bg); }
         .crop-auto-fit-btn:focus-visible { outline:2px solid var(--brand-blue); outline-offset:2px; }
         .crop-name-tag-preview { align-items:center; justify-content:center; text-align:center; box-sizing:border-box; }
         .crop-name-tag-preview > span { text-align:center; white-space:nowrap; }
@@ -1063,7 +1058,7 @@
         .crop-adjust-value { color:var(--text-muted); font-size:.72rem; min-width:42px; text-align:right; font-variant-numeric:tabular-nums; }
         .crop-mini-reset { display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--text-muted); cursor:pointer; flex:0 0 auto; }
         .crop-mini-reset svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
-        .crop-mini-reset:hover { color:var(--brand-blue); background:var(--bg-workspace); }
+        .crop-mini-reset:hover { background:var(--hover-bg); }
         .crop-settings select { color:var(--text-main); }
         .crop-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px; flex-shrink:0; width:100%; padding-top:9px; border-top:1px solid var(--border); background:var(--bg-panel); }
         .crop-footer .btn { min-height:36px; white-space:nowrap; }
@@ -1289,7 +1284,7 @@
             align-items: center; justify-content: center; padding: 0;
             transition: all .15s ease;
         }
-        .alignment-group button:hover { color: var(--text-main); background: var(--hover-bg); }
+        .alignment-group button:hover { background: var(--hover-bg); }
         .alignment-group button.active {
             background: var(--primary) !important; color: #fff !important;
             box-shadow: 0 1px 3px rgba(0,0,0,.28);
@@ -1403,7 +1398,7 @@
             border: 0; border-radius: 5px; background: transparent; color: var(--text-muted);
             font-size: 19px; line-height: 1; cursor: pointer;
         }
-        .floating-popover-close:hover { background: var(--hover-bg); color: var(--text-main); }
+        .floating-popover-close:hover { background: var(--hover-bg); }
         .spacing-increment-row {
             display: grid; grid-template-columns: minmax(0,1fr) 84px;
             align-items: center; gap: 10px;
@@ -2295,6 +2290,8 @@
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>−</kbd></span><span>Zoom out of the canvas.</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit the page to the workspace.</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Open or close this keyboard shortcut guide.</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd> / <kbd>←</kbd></span><span>Select the previous layer.</span></div>
+                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>↓</kbd> / <kbd>→</kbd></span><span>Select the next layer.</span></div>
                 </section>
                 <section class="shortcuts-panel" id="shortcutPanelEditing" role="tabpanel" aria-labelledby="shortcutTabEditing" data-shortcut-panel="editing" hidden>
                     <div class="shortcuts-panel-head"><h3>Image editing &amp; settings</h3><p>Edit the selected image and adjust numeric layout values.</p></div>
@@ -2307,7 +2304,7 @@
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd></span><span>Undo the last workspace action.</span></div>
                     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>S</kbd></span><span>Export the current layout.</span></div>
                 </section>
-                <p class="shortcuts-footnote">Letter shortcuts are ignored while typing in a text field or using a selector. Press <kbd>Esc</kbd> or <kbd>H</kbd> to close this guide.</p>
+                <p class="shortcuts-footnote">Arrow keys navigate layers while the workspace is active. Focused controls keep their normal arrow-key behavior. Letter shortcuts are ignored while typing in a text field or using a selector. Press <kbd>Esc</kbd> or <kbd>H</kbd> to close this guide.</p>
             </div>
         </div>
     </section>
@@ -2589,6 +2586,26 @@
             if (target.matches('input, select, textarea')) recordUndoState();
         }, true);
 
+        function navigateLayerSelection(direction) {
+            if (!uploadedImages.length) return false;
+
+            const currentIndex = uploadedImages.findIndex(image => image.id === activeImageId);
+            const startIndex = currentIndex < 0 ? (direction > 0 ? -1 : uploadedImages.length) : currentIndex;
+            const nextIndex = Math.max(0, Math.min(uploadedImages.length - 1, startIndex + direction));
+            if (nextIndex === currentIndex) return false;
+
+            activeImageId = uploadedImages[nextIndex].id;
+            renderImageQueue();
+            loadSizesToInputs();
+            syncInputsToCanvas();
+            renderCanvas(false);
+
+            const nextRow = document.querySelector(`.layer-row[data-layer-id="${activeImageId}"]`);
+            nextRow?.focus({ preventScroll: true });
+            nextRow?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            return true;
+        }
+
         document.addEventListener('keydown', event => {
             const key = event.key.toLowerCase();
             const modifier = event.ctrlKey || event.metaKey;
@@ -2634,6 +2651,17 @@
             if (event.key === 'Escape' && shortcutsOpen) {
                 event.preventDefault();
                 closeShortcutsModal();
+                return;
+            }
+
+            const layerArrowKeys = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+            const arrowOwnedByControl = target?.closest?.('input, textarea, select, button, a, [contenteditable="true"], .toolbar-settings-popover, .floating-settings-popover');
+            if (!modifier && !event.shiftKey && !event.altKey && !event.repeat &&
+                layerArrowKeys.includes(event.key) && !shortcutsOpen &&
+                !document.querySelector('.modal-overlay.active') && !arrowOwnedByControl && uploadedImages.length) {
+                event.preventDefault();
+                const direction = (event.key === 'ArrowUp' || event.key === 'ArrowLeft') ? -1 : 1;
+                navigateLayerSelection(direction);
                 return;
             }
 
