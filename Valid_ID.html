@@ -380,7 +380,7 @@ details > summary:hover { color: var(--text-main); }
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; color: var(--text-muted); cursor: pointer;
 }
-.scale-control-group button:hover:not(:disabled) { background: var(--hover-bg); color: var(--text-main); }
+.scale-control-group button:hover:not(:disabled) { background: var(--hover-bg); }
 .scale-control-group button:disabled { opacity: .28; cursor: not-allowed; }
 .scale-control-group button svg { width: 15px; height: 15px; display: block; }
 .scale-control-group output {
@@ -554,7 +554,7 @@ details > summary:hover { color: var(--text-main); }
   width: 27px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px;
   background: transparent; color: var(--text-main); font-size: 1.05rem; font-weight: 650; cursor: pointer;
 }
-.topbar-icon-btn:hover { background: var(--hover-bg); color: var(--primary); }
+.topbar-icon-btn:hover { background: var(--hover-bg); }
 .topbar-icon-btn:disabled { opacity: .35; cursor: not-allowed; }
 .topbar-zoom-readout { min-width: 42px; color: var(--text-muted); font-size: .66rem; font-variant-numeric: tabular-nums; text-align: center; }
 .topbar-button, .topbar-help-btn {
@@ -562,7 +562,7 @@ details > summary:hover { color: var(--text-main); }
   border: 1px solid var(--border); border-radius: 6px; background: var(--bg-panel);
   color: var(--text-main); font-size: .7rem; font-weight: 650; cursor: pointer; white-space: nowrap;
 }
-.topbar-button:hover, .topbar-help-btn:hover { background: var(--hover-bg); border-color: var(--primary); color: var(--primary); }
+.topbar-button:hover, .topbar-help-btn:hover { background: var(--hover-bg); border-color: var(--primary); }
 .topbar-button:disabled { opacity: .38; cursor: not-allowed; }
 .topbar-button:disabled:hover { background: var(--bg-panel); border-color: var(--border); color: var(--text-main); }
 .topbar-button svg { width: 14px; height: 14px; }
@@ -1136,7 +1136,7 @@ details > summary:hover { color: var(--text-main); }
 .slot-preset-more-label{display:block;margin-bottom:7px}
 .slot-more-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .slot-more-presets .preset-btn{min-width:0;min-height:34px;padding:0 4px;border:1px solid var(--border);border-radius:5px;background:var(--bg-workspace);color:var(--text-muted);font-size:.65rem;font-weight:650;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
-.slot-more-presets .preset-btn:hover{border-color:var(--primary);color:var(--text-main)}
+.slot-more-presets .preset-btn:hover{border-color:var(--primary)}
 .slot-more-presets .preset-btn.active{border-color:var(--primary);background:rgba(37,99,235,.14);color:var(--primary-hover)}
 .slot-adjust-range{margin-bottom:14px}
 .slot-adjust-range:last-child{margin-bottom:5px}
@@ -1144,12 +1144,12 @@ details > summary:hover { color: var(--text-main); }
 .slot-adjust-range-head label{font-size:.72rem;font-weight:600;color:var(--text-main)}
 .slot-adjust-value-tools{display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:.67rem;font-variant-numeric:tabular-nums}
 .slot-adjust-reset{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--text-muted);cursor:pointer}
-.slot-adjust-reset:hover{background:var(--hover-bg);color:var(--primary)}
+.slot-adjust-reset:hover{background:var(--hover-bg)}
 .slot-adjust-reset svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .slot-adjust-range input[type=range]{width:100%;height:5px;accent-color:var(--primary);cursor:pointer}
 .slot-adjust-footer{display:flex;justify-content:flex-end;align-items:center;flex:0 0 auto;padding-top:10px;border-top:1px solid var(--border)}
 .slot-adjust-reset-all{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg-workspace);color:var(--text-muted);font-size:.69rem;font-weight:650;cursor:pointer}
-.slot-adjust-reset-all:hover{background:var(--hover-bg);border-color:var(--primary);color:var(--text-main)}
+.slot-adjust-reset-all:hover{background:var(--hover-bg);border-color:var(--primary)}
 .slot-adjust-reset-all svg{width:14px;height:14px}
 @media(max-width:760px){.slot-edit-anchor{position:static}.slot-adjust-popover{right:-6px;top:calc(100% + 4px);width:min(340px,calc(100vw - 20px))}}
 
@@ -1512,7 +1512,7 @@ details > summary:hover { color: var(--text-main); }
 .edit-modal-footer .btn-done { background: transparent !important; border: 1px solid rgba(255,255,255,.82) !important; color: #fff !important; box-shadow: none !important; }
 .edit-modal-footer .btn-done:hover { background: rgba(255,255,255,.09) !important; border-color: #fff !important; color: #fff !important; }
 [data-theme="light"] .edit-modal-footer .btn-done { border-color: #9CA3AF !important; color: var(--text-main) !important; }
-[data-theme="light"] .edit-modal-footer .btn-done:hover { background: var(--hover-bg) !important; border-color: var(--text-main) !important; color: var(--text-main) !important; }
+[data-theme="light"] .edit-modal-footer .btn-done:hover { background: var(--hover-bg) !important; border-color: var(--text-main) !important; }
 
 
 
@@ -2161,6 +2161,12 @@ details > summary:hover { color: var(--text-main); }
   }
 }
 
+
+/* Button hover changes the button surface, not its white action label. */
+.btn-primary:hover,
+.btn-apply-perspective:hover,
+.edit-panel-apply:hover,
+.edit-crop-actions .btn-apply-crop:hover { color: #fff !important; }
 </style>
 </head>
 <body data-theme="dark">
@@ -4062,6 +4068,49 @@ function setupFloatingSettingsPopovers() {
     });
   }
 }
+function numericInputFallback(input) {
+  const defaultValue = String(input.defaultValue ?? '').trim();
+  if (defaultValue !== '' && Number.isFinite(Number(defaultValue))) return Number(defaultValue);
+  const minValue = String(input.min ?? '').trim();
+  if (minValue !== '' && Number.isFinite(Number(minValue))) return Number(minValue);
+  return 0;
+}
+
+function normalizeNumericInput(input) {
+  if (!input || !input.matches?.('input[type="number"]')) return false;
+  const previous = input.value;
+  const raw = String(previous ?? '').trim();
+  let value = raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : numericInputFallback(input);
+  const min = input.min !== '' && Number.isFinite(Number(input.min)) ? Number(input.min) : 0;
+  const max = input.max !== '' && Number.isFinite(Number(input.max)) ? Number(input.max) : Infinity;
+  value = Math.min(max, Math.max(min, value));
+  input.value = String(value);
+  return input.value !== previous;
+}
+
+function setupNumericInputGuards() {
+  // Inputs without an explicit lower bound may safely use zero as their floor.
+  document.querySelectorAll('input[type="number"]').forEach(input => {
+    if (input.min === '') input.min = '0';
+    normalizeNumericInput(input);
+  });
+
+  const commit = event => {
+    const input = event.target;
+    if (!input?.matches?.('input[type="number"]')) return;
+    if (normalizeNumericInput(input)) {
+      // Let the control's existing handlers update the model after restoring
+      // an empty or out-of-range field to a valid nonblank value.
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (event.type === 'focusout') {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  };
+  document.addEventListener('change', commit, true);
+  document.addEventListener('focusout', commit, true);
+}
+
 function setupNumericScrubbing() {
   document.addEventListener('pointerdown', e => {
     const input = e.target.closest?.('.scrub-input');
@@ -4752,12 +4801,15 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
     let b=slotClamp(factor*(data[i+2]-128)+128+brightness*1.55,0,255);
     let lum=.299*r+.587*g+.114*b;
     if(scanMode){
+      // Estimate the nearby paper tone from the blurred image. Normalize each
+      // pixel against that local paper level to reduce gray shadows and paper tint.
       const bgLum=.299*scanBackground[i]+.587*scanBackground[i+1]+.114*scanBackground[i+2];
-      const paperWeight=slotClamp((bgLum-112)/34,0,1);
+      const paperWeight=slotClamp((bgLum-104)/66,0,1);
       if(paperWeight>0){
-        const relative=slotClamp((lum-43)/Math.max(85,bgLum-43),0,1);
-        const clean=Math.pow(relative,1.55)*255;
-        const scanned=lum+(clean-lum)*paperWeight;
+        const inkFloor=34;
+        const relative=slotClamp((lum-inkFloor)/Math.max(72,bgLum-inkFloor),0,1);
+        const cleanedPaper=Math.pow(relative,.92)*255;
+        const scanned=lum+(cleanedPaper-lum)*paperWeight;
         r=g=b=scanned;lum=scanned;
       }
     }else if(colorScanMode){
@@ -4775,7 +4827,12 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
       const paperMask=Math.pow(slotClamp((lum-48)/190,0,1),1.35),lift=paperMask*whiten;
       r+=((255-r)*lift);g+=((255-g)*lift);b+=((255-b)*lift);lum=.299*r+.587*g+.114*b;
     }
-    if(mode==='grayscale'||mode==='bw'){r=g=b=lum}
+    if(scanMode||mode==='grayscale'||mode==='bw'){
+      // Scanned B&W must be genuinely color-free across the whole image.
+      // Equal RGB channels remove even subtle residual tints from untouched areas.
+      const gray=slotClamp(.299*r+.587*g+.114*b,0,255);
+      r=g=b=gray;
+    }
     if(mode==='bw'){const v=lum>=threshold?255:0;r=g=b=v}
     data[i]=slotClamp(r,0,255);data[i+1]=slotClamp(g,0,255);data[i+2]=slotClamp(b,0,255);
   }
@@ -6642,6 +6699,7 @@ function boot() {
   setupAccordionPreferenceSaving();
   setupTopbarControls();
   setupFloatingSettingsPopovers();
+  setupNumericInputGuards();
   setupNumericScrubbing();
   updateThemeIcon();
   const initialLayout = '1';
