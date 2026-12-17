@@ -412,26 +412,29 @@ details > summary:hover { color: var(--text-main); }
 .auto-layout-popover-row .auto-layout-toggle:hover { background: transparent; color: var(--text-main); }
 .auto-layout-help { cursor: help; }
 .auto-layout-help svg { width: 16px; height: 16px; display: block; }
-.match-tile-ratio-divider { margin: 1px 0 10px; border: 0; border-top: 1px solid var(--border); }
-.match-tile-ratio-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 28px; margin: 0 0 14px;
-}
-.match-tile-ratio-label {
-  color: var(--text-muted); font-size: .72rem; font-weight: 650;
-  text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px;
-}
-.match-tile-ratio-actions { display: flex; align-items: center; gap: 4px; }
+.match-tile-ratio-divider { margin: 1px 0 8px; border: 0; border-top: 1px solid var(--border); }
+.match-tile-ratio-row { width: 100%; margin: 0 0 14px; }
+/* Plain text-style toggle: no button fill, border, or pill treatment. */
 .match-tile-ratio-btn {
-  width: 26px; height: 26px; flex: 0 0 26px; border-radius: 5px;
-  color: var(--text-muted); cursor: pointer;
+  width: auto; min-width: 0; min-height: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px;
+  border: 0; border-radius: 0; background: transparent;
+  color: var(--text-muted); font-size: .7rem; font-weight: 600;
+  line-height: 1.35; text-align: left; white-space: nowrap; cursor: pointer;
+  box-shadow: none; transition: color .15s ease;
+  -webkit-appearance: none; appearance: none;
 }
-.match-tile-ratio-btn svg { width: 16px; height: 16px; display: block; }
-.match-tile-ratio-btn:hover { background: var(--hover-bg); color: var(--text-main); }
-.match-tile-ratio-btn.active {
-  background: rgba(37,99,235,.12); color: var(--primary); box-shadow: inset 0 0 0 1px rgba(37,99,235,.24);
+.match-tile-ratio-btn svg {
+  width: 14px; height: 14px; flex: 0 0 14px; display: block;
+  color: inherit; stroke: currentColor;
 }
-.match-tile-ratio-btn.active:hover { background: rgba(37,99,235,.18); color: var(--primary); }
+/* Semantic theme tokens keep the icon and label legible in both themes. */
+.match-tile-ratio-btn:hover,
+.match-tile-ratio-btn.active,
+.match-tile-ratio-btn.active:hover {
+  background: transparent; border: 0; color: var(--text-main); box-shadow: none;
+}
+.match-tile-ratio-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
 .drop-zone {
   border: 2px dashed var(--border); border-radius: 7px;
@@ -2648,25 +2651,17 @@ details > summary:hover { color: var(--text-main); }
         </div>
         <hr class="match-tile-ratio-divider" aria-hidden="true">
         <div class="match-tile-ratio-row">
-          <span class="match-tile-ratio-label">Match tile ratio</span>
-          <div class="match-tile-ratio-actions" role="group" aria-label="Match tile ratio">
-            <button type="button" class="slot-adjust-help match-tile-ratio-btn" id="matchTileRatioOnBtn"
-              onclick="setMatchOriginalRatio(true)"
-              data-tooltip="Match the tile to each image’s actual cropped ratio. This lets the rounded corners follow the image instead of cutting it off."
-              title="Match the tile to the cropped image ratio" aria-label="Match tile to cropped image ratio" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/><path d="m16 3 2 2 3-3"/>
-              </svg>
-            </button>
-            <button type="button" class="slot-adjust-help match-tile-ratio-btn" id="matchTileRatioOffBtn"
-              onclick="setMatchOriginalRatio(false)"
-              data-tooltip="Keep the standard custom ID dimensions for every tile, regardless of each image’s crop ratio."
-              title="Use fixed custom ID dimensions" aria-label="Use fixed custom ID dimensions" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/>
-              </svg>
-            </button>
-          </div>
+          <button type="button" class="match-tile-ratio-btn" id="matchTileRatioBtn"
+            onclick="setMatchOriginalRatio(!state.config.matchOriginalRatio)"
+            title="Match the ID dimensions to the original image ratio"
+            aria-label="Match Original Ratio" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 19 19 5"/>
+              <path d="M12 5h7v7"/>
+              <path d="M5 12v7h7"/>
+            </svg>
+            <span>Match Original Ratio</span>
+          </button>
         </div>
       </div>
     </details>
@@ -2977,14 +2972,39 @@ const MAX_SLOTS = 10;
 const PORTRAIT_MAX_IDS_PER_PAGE = 3;
 const PORTRAIT_MAX_SLOTS_PER_PAGE = PORTRAIT_MAX_IDS_PER_PAGE * 2;
 
-function isPortraitCardSize() {
+function getPageOriginalAspectRatio(page = getActivePage()) {
+  if (!page || !Array.isArray(page.slots)) return 0;
+  const ratios = page.slots
+    .filter(slot => slot && slot.imageId)
+    .map(slot => getSlotAspectRatio(slot))
+    .filter(ratio => Number.isFinite(ratio) && ratio > .05 && ratio < 20);
+  if (!ratios.length) return 0;
+
+  // Use the majority orientation on the page, which keeps front/back scans
+  // and multi-ID pages consistent even when their crops differ slightly.
+  const portrait = ratios.filter(ratio => ratio < 1);
+  const landscape = ratios.filter(ratio => ratio >= 1);
+  const dominant = portrait.length === landscape.length
+    ? (ratios[0] < 1 ? portrait : landscape)
+    : (portrait.length > landscape.length ? portrait : landscape);
+  const sorted = dominant.slice().sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] || ratios[0];
+}
+
+function isPortraitCardSize(page = getActivePage()) {
+  if (state.config.matchOriginalRatio) {
+    const imageRatio = getPageOriginalAspectRatio(page);
+    if (imageRatio > 0) return imageRatio < 1;
+  }
   return Number(state.config.cardHIn) > Number(state.config.cardWIn);
 }
-function getMaxSlotsPerPage() {
-  return isPortraitCardSize() ? PORTRAIT_MAX_SLOTS_PER_PAGE : MAX_SLOTS;
+function getMaxSlotsPerPage(page = getActivePage()) {
+  return isPortraitCardSize(page) ? PORTRAIT_MAX_SLOTS_PER_PAGE : MAX_SLOTS;
 }
 const LAYOUT_CAPACITY = { '1img': 1, '1': 2, '2': 4, '3': 6, '4': 8, '5': 10 };
-function layoutCapacity(l) { return Math.min(LAYOUT_CAPACITY[l] || 2, getMaxSlotsPerPage()); }
+function layoutCapacity(l, page = getActivePage()) {
+  return Math.min(LAYOUT_CAPACITY[l] || 2, getMaxSlotsPerPage(page));
+}
 
 const FORCED_VERTICAL_LAYOUTS = new Set(['3', '4', '5']);
 
@@ -3092,10 +3112,10 @@ function updateUndoButton() {
 /* =========================================================
    AUTO LAYOUT
    ========================================================= */
-function getLayoutForCount(n) {
+function getLayoutForCount(n, page = getActivePage()) {
   // Auto layout counts front/back image slots as one physical ID.
   // One uploaded side should still select the 1 ID layout, not 1 image.
-  n = Math.min(Math.max(0, n), getMaxSlotsPerPage());
+  n = Math.min(Math.max(0, n), getMaxSlotsPerPage(page));
   if (n <= 2) return '1';
   if (n <= 4) return '2';
   if (n <= 6) return '3';
@@ -3105,7 +3125,7 @@ function getLayoutForCount(n) {
 
 function autoFitLayout(page) {
   const filled = page.slots.filter(s => s.imageId).length;
-  page.layout = getLayoutForCount(filled);
+  page.layout = getLayoutForCount(filled, page);
   if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) page.flow = 'vertical';
 }
 
@@ -3116,8 +3136,9 @@ function compactSlots(page) {
 }
 
 function enforcePortraitPageCapacity() {
-  if (!isPortraitCardSize()) return;
+  if (!isPortraitCardSize(getActivePage())) return;
   const slotLimit = PORTRAIT_MAX_SLOTS_PER_PAGE;
+  const previousActivePageId = state.activePageId;
   const items = state.pages.flatMap(page => page.slots.filter(slot => slot.imageId));
   const requiredPages = Math.max(1, Math.ceil(items.length / slotLimit));
   while (state.pages.length < requiredPages) state.pages.push(createPage('1'));
@@ -3132,12 +3153,20 @@ function enforcePortraitPageCapacity() {
 
   state.pages.forEach(page => {
     const filled = page.slots.slice(0, slotLimit).filter(slot => slot.imageId).length;
-    if (state.autoLayout || ['4', '5'].includes(page.layout) || layoutCapacity(page.layout) < filled) {
+    if (state.autoLayout || ['4', '5'].includes(page.layout) || layoutCapacity(page.layout, page) < filled) {
       autoFitLayout(page);
       if (state.autoLayout) applyLayoutPreset(page);
     }
     if (page.layout !== '1img') page.flow = 'vertical';
   });
+
+  // Repacking can move all remaining IDs onto an earlier page. Never leave
+  // the canvas focused on a now-empty page after enabling portrait sizing.
+  const previousActive = state.pages.find(page => page.id === previousActivePageId);
+  if (!previousActive || !previousActive.slots.some(slot => slot.imageId)) {
+    const firstPopulatedPage = state.pages.find(page => page.slots.some(slot => slot.imageId));
+    if (firstPopulatedPage) state.activePageId = firstPopulatedPage.id;
+  }
 }
 
 function applyLayoutPreset(page) {
@@ -3155,7 +3184,7 @@ function applyLayoutPreset(page) {
   if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
     page.flow = 'vertical';
   } else if (page.layout !== '1img') {
-    const isLandscape = state.config.cardWIn >= state.config.cardHIn;
+    const isLandscape = !isPortraitCardSize(page);
     page.flow = isLandscape ? 'horizontal' : 'vertical';
   } else {
     page.flow = preset.flow;
@@ -3317,7 +3346,7 @@ function applyRestoredPagePreferences(page) {
   // Keep the fresh-page default at 1 ID (front/back) regardless of the last session.
   page.layout = '1';
   Object.assign(page, saved);
-  if (FORCED_VERTICAL_LAYOUTS.has(page.layout) || (isPortraitCardSize() && page.layout !== '1img')) {
+  if (FORCED_VERTICAL_LAYOUTS.has(page.layout) || (isPortraitCardSize(page) && page.layout !== '1img')) {
     page.flow = 'vertical';
   }
   restoredPagePreferences = null;
@@ -3399,12 +3428,12 @@ function togglePageExpanded(id) {
 }
 
 function changeLayout(layout) {
-  if (isPortraitCardSize() && ['4', '5'].includes(layout)) {
+  const page = getActivePage();
+  if (!page || page.layout === layout) return;
+  if (isPortraitCardSize(page) && ['4', '5'].includes(layout)) {
     showToast('Portrait ID layouts support up to 3 IDs per page');
     return;
   }
-  const page = getActivePage();
-  if (!page || page.layout === layout) return;
   pushUndo();
   page.layout = layout;
   if (FORCED_VERTICAL_LAYOUTS.has(layout)) page.flow = 'vertical';
@@ -3422,7 +3451,7 @@ function getSlotName(page, index) {
   if (page.layout === '1img') return 'Image';
   const pairIdx = Math.floor(index / 2) + 1;
   const face = index % 2 === 0 ? 'Front' : 'Back';
-  const totalPairs = Math.ceil(layoutCapacity(page.layout) / 2);
+  const totalPairs = Math.ceil(layoutCapacity(page.layout, page) / 2);
   if (totalPairs === 1) return face;
   return `ID ${pairIdx} ${face}`;
 }
@@ -3431,7 +3460,7 @@ function getSlotName(page, index) {
    GRID SPEC
    ========================================================= */
 function getGridSpec(page, cardWpx = state.config.cardWIn * 96 * (state.config.cardScale || 1)) {
-  const cap = layoutCapacity(page.layout);
+  const cap = layoutCapacity(page.layout, page);
   if (page.layout === '1img') return { cols: 1, rows: 1, order: [0] };
 
   const pairs = cap / 2;
@@ -3448,8 +3477,8 @@ function getGridSpec(page, cardWpx = state.config.cardWIn * 96 * (state.config.c
   // Keep horizontal flow side-by-side when the page has enough usable width.
   const firstImageSlot = page.slots.find(slot => slot?.imageId);
   const pageIsPortrait = state.config.matchOriginalRatio
-    ? ((getSlotAspectRatio(firstImageSlot) || (state.config.cardWIn / state.config.cardHIn)) < 1)
-    : isPortraitCardSize();
+    ? ((getPageOriginalAspectRatio(page) || (state.config.cardWIn / state.config.cardHIn)) < 1)
+    : isPortraitCardSize(page);
   if (page.layout === '1' && pageIsPortrait && !forcedVertical) {
     const sideBySideFits = maxCols >= 2;
     const stackPair = page.flow === 'vertical' || !sideBySideFits;
@@ -3499,7 +3528,7 @@ function getSlotAspectRatio(slot) {
 
 function getRequestedPageCardSizes(page, scale = state.config.cardScale || 1) {
   const base = getCardSizeForScale(scale);
-  const capacity = layoutCapacity(page.layout);
+  const capacity = layoutCapacity(page.layout, page);
   const slotSizes = [];
   let maxWidth = base.width;
   let maxHeight = base.height;
@@ -3622,7 +3651,7 @@ async function handleFiles(files, targetPageId = null, targetSlotIndex = null) {
 
   if (targetPageId !== null && targetSlotIndex !== null) {
     const page = state.pages.find(p => p.id === targetPageId);
-    if (page && page.slots[targetSlotIndex] && targetSlotIndex < getMaxSlotsPerPage()) {
+    if (page && page.slots[targetSlotIndex] && targetSlotIndex < getMaxSlotsPerPage(page)) {
       page.slots[targetSlotIndex].imageId = loaded[0].id;
       page.slots[targetSlotIndex].crop = null;
       page.slots[targetSlotIndex].hidden = false;
@@ -3639,8 +3668,8 @@ async function handleFiles(files, targetPageId = null, targetSlotIndex = null) {
 }
 
 function autoPlace(imageId) {
-  const slotLimit = getMaxSlotsPerPage();
   const active = getActivePage();
+  const slotLimit = getMaxSlotsPerPage(active);
   if (active) {
     const idx = active.slots.findIndex((slot, index) => index < slotLimit && !slot.imageId);
     if (idx >= 0) {
@@ -3654,7 +3683,8 @@ function autoPlace(imageId) {
   }
   for (const p of state.pages) {
     if (p.id === state.activePageId) continue;
-    const idx = p.slots.findIndex((slot, index) => index < slotLimit && !slot.imageId);
+    const pageSlotLimit = getMaxSlotsPerPage(p);
+    const idx = p.slots.findIndex((slot, index) => index < pageSlotLimit && !slot.imageId);
     if (idx >= 0) {
       p.slots[idx].imageId = imageId;
       p.slots[idx].crop = null;
@@ -3730,7 +3760,7 @@ function renderLayoutMenu() {
   const select = document.getElementById('layoutSelect');
   if (!select) return;
   const cur = page ? page.layout : '1';
-  const portrait = isPortraitCardSize();
+  const portrait = isPortraitCardSize(page);
   select.value = cur;
   Array.from(select.options).forEach(option => {
     const disallowed = portrait && ['4', '5'].includes(option.value);
@@ -3775,7 +3805,7 @@ function renderPagesList() {
     const layers = document.createElement('div');
     layers.className = 'page-layers' + (page.expanded ? '' : ' collapsed');
 
-    const cap = layoutCapacity(page.layout);
+    const cap = layoutCapacity(page.layout, page);
     const visibleSlots = page.slots.slice(0, cap).map((s, i) => ({ slot: s, i })).filter(x => x.slot.imageId);
 
     if (visibleSlots.length === 0) {
@@ -4070,15 +4100,10 @@ function syncSettingsUI() {
   document.getElementById('fitCoverBtn').classList.toggle('active', cfg.fit === 'cover');
   document.getElementById('fitContainBtn').classList.toggle('active', cfg.fit === 'contain');
   const matchRatioEnabled = cfg.matchOriginalRatio === true;
-  const matchRatioOnBtn = document.getElementById('matchTileRatioOnBtn');
-  const matchRatioOffBtn = document.getElementById('matchTileRatioOffBtn');
-  if (matchRatioOnBtn) {
-    matchRatioOnBtn.classList.toggle('active', matchRatioEnabled);
-    matchRatioOnBtn.setAttribute('aria-pressed', String(matchRatioEnabled));
-  }
-  if (matchRatioOffBtn) {
-    matchRatioOffBtn.classList.toggle('active', !matchRatioEnabled);
-    matchRatioOffBtn.setAttribute('aria-pressed', String(!matchRatioEnabled));
+  const matchRatioBtn = document.getElementById('matchTileRatioBtn');
+  if (matchRatioBtn) {
+    matchRatioBtn.classList.toggle('active', matchRatioEnabled);
+    matchRatioBtn.setAttribute('aria-pressed', String(matchRatioEnabled));
   }
   document.getElementById('validIdCardWidth').value = cfg.cardWIn;
   document.getElementById('validIdCardHeight').value = cfg.cardHIn;
@@ -4130,7 +4155,7 @@ function syncSettingsUI() {
     vertBtn.disabled = page.layout === '1img';
     if (FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
       horizBtn.title = 'Horizontal flow is disabled for 3+ IDs to prevent overflow';
-    } else if (page.layout === '1' && isPortraitCardSize()) {
+    } else if (page.layout === '1' && isPortraitCardSize(page)) {
       horizBtn.title = 'Horizontal flow (front and back side by side)';
       vertBtn.title = 'Vertical flow (front on top, back below)';
     } else {
@@ -4415,9 +4440,31 @@ function setMatchOriginalRatio(enabled) {
   if (state.config.matchOriginalRatio === next) return;
   pushUndo();
   state.config.matchOriginalRatio = next;
+
+  if (next) {
+    const activePage = getActivePage();
+    if (activePage && isPortraitCardSize(activePage)) {
+      // Portrait scans need the portrait capacity and front/back flow rules,
+      // even when the configured paper ID preset itself is landscape.
+      enforcePortraitPageCapacity();
+      state.pages.forEach(page => {
+        if (!isPortraitCardSize(page) || page.layout === '1img') return;
+        if (['4', '5'].includes(page.layout) || layoutCapacity(page.layout, page) < page.slots.filter(slot => slot.imageId).length) {
+          autoFitLayout(page);
+        }
+        page.flow = 'vertical';
+        if (state.autoLayout) applyLayoutPreset(page);
+      });
+    } else if (state.autoLayout) {
+      state.pages.forEach(page => applyLayoutPreset(page));
+    }
+  } else if (state.autoLayout) {
+    state.pages.forEach(page => applyLayoutPreset(page));
+  }
+
   renderAll();
   showToast(next
-    ? 'Card shapes now follow each image’s crop ratio'
+    ? 'Card shapes now follow each image’s original ratio'
     : 'Original ID dimensions restored');
 }
 
@@ -4480,15 +4527,14 @@ function onValidIdDimensionPresetChange(v) {
   state.config.cardPreset = v;
   state.config.cardWIn = preset.w;
   state.config.cardHIn = preset.h;
-  if (isPortraitCardSize()) enforcePortraitPageCapacity();
+  if (isPortraitCardSize(getActivePage())) enforcePortraitPageCapacity();
 
   if (state.autoLayout) {
     state.pages.forEach(p => applyLayoutPreset(p));
   } else {
-    const isLandscape = preset.w >= preset.h;
     state.pages.forEach(p => {
       if (p.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(p.layout)) {
-        p.flow = isLandscape ? 'horizontal' : 'vertical';
+        p.flow = isPortraitCardSize(p) ? 'vertical' : 'horizontal';
       }
     });
   }
@@ -4559,12 +4605,11 @@ function updateValidIdDimensions() {
   const h = parseFloat(document.getElementById('validIdCardHeight').value);
   if (isFinite(w) && w > 0) state.config.cardWIn = w;
   if (isFinite(h) && h > 0) state.config.cardHIn = h;
-  if (isPortraitCardSize()) enforcePortraitPageCapacity();
+  if (isPortraitCardSize(getActivePage())) enforcePortraitPageCapacity();
 
-  const isLandscape = state.config.cardWIn >= state.config.cardHIn;
   state.pages.forEach(p => {
     if (p.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(p.layout)) {
-      p.flow = isLandscape ? 'horizontal' : 'vertical';
+      p.flow = isPortraitCardSize(p) ? 'vertical' : 'horizontal';
     }
   });
 
