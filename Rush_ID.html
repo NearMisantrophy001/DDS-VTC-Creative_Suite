@@ -585,6 +585,20 @@
         .topbar-preset-shell select { padding-right:25px; }
         .total-sets-trigger { min-width:105px; padding:0 11px; font-variant-numeric:tabular-nums; }
         .total-sets-trigger span { font-size:.7rem; font-weight:700; }
+        /* A quiet reminder glow: shadow only, with no text or border color change. */
+        .total-sets-trigger.reminder-active {
+            animation: total-sets-reminder-glow 2.8s ease-in-out infinite;
+        }
+        @keyframes total-sets-reminder-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+            50% { box-shadow: 0 0 0 2px rgba(37,99,235,.10), 0 0 10px rgba(37,99,235,.16); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .total-sets-trigger.reminder-active {
+                animation: none;
+                box-shadow: 0 0 0 1px rgba(37,99,235,.12), 0 0 7px rgba(37,99,235,.12);
+            }
+        }
         @media (max-width:900px) { .topbar-preset-shell { width:145px; } }
         @media (max-width:620px) { .topbar-preset-shell { width:124px; } .layer-row { min-height:48px; padding:6px 32px 6px 48px; } .layer-row-thumb { top:6px; left:6px; width:36px; height:36px; } .layer-row-actions { top:4px; right:4px; } .layer-row-btn { width:22px; } }
 
@@ -649,6 +663,14 @@
         .counter-check-popover { width: min(300px, calc(100vw - 28px)); }
         .counter-check-popover .stats-panel { margin-top: 0; }
         .counter-check-popover .stats-footer { margin-top: 12px; }
+        .counter-check-divider { border:0; border-top:1px solid var(--border); margin:15px 0 12px; }
+        .counter-check-schedule { display:flex; flex-direction:column; gap:9px; }
+        .counter-check-schedule-title { color:var(--text-muted); font-size:.68rem; font-weight:700; }
+        .counter-check-time-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .counter-check-time-field { display:flex; flex-direction:column; gap:5px; min-width:0; color:var(--text-muted); font-size:.66rem; font-weight:600; }
+        .counter-check-time-field input { width:100%; min-width:0; height:32px; padding:4px 7px; border:1px solid var(--border); border-radius:5px; background:var(--input-bg); color:var(--text-main); font-family:inherit; font-size:.74rem; font-weight:600; color-scheme:light; outline:none; }
+        [data-theme="dark"] .counter-check-time-field input { color-scheme:dark; }
+        .counter-check-time-field input:focus { border-color:var(--primary); box-shadow:0 0 0 1px rgba(37,99,235,.12); }
         .print-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
         .print-header-actions .topbar-help-btn { width: 30px; min-width: 30px; height: 30px; padding: 0; }
         .print-header-actions .topbar-help-btn svg { width: 16px; height: 16px; }
@@ -1810,6 +1832,18 @@
                                 <span class="stats-total" id="stat-total">Total: 0 sets</span>
                                 <button class="text-btn" onclick="resetStats()">Reset Stats</button>
                             </div>
+                            <hr class="counter-check-divider">
+                            <div class="counter-check-schedule" aria-label="Counter reminder schedule">
+                                <span class="counter-check-schedule-title">Reminder window</span>
+                                <div class="counter-check-time-row">
+                                    <label class="counter-check-time-field" for="counterCheckReminderStart">Start
+                                        <input type="time" id="counterCheckReminderStart" value="16:00" step="60" onchange="updateCounterCheckReminderSettings()">
+                                    </label>
+                                    <label class="counter-check-time-field" for="counterCheckReminderEnd">End
+                                        <input type="time" id="counterCheckReminderEnd" value="19:00" step="60" onchange="updateCounterCheckReminderSettings()">
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -2765,6 +2799,94 @@
         ];
         let dailyStatsResetTimer = null;
 
+        // Reminder schedule uses the computer/browser's local clock and is editable in Total Sets.
+        const COUNTER_CHECK_REMINDER_START_KEY = 'rushid_counter_check_start';
+        const COUNTER_CHECK_REMINDER_END_KEY = 'rushid_counter_check_end';
+        const DEFAULT_COUNTER_CHECK_REMINDER_START = '16:00';
+        const DEFAULT_COUNTER_CHECK_REMINDER_END = '19:00';
+        let counterCheckReminderTimer = null;
+
+        function isValidCounterReminderTime(value) {
+            return typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+        }
+
+        function loadCounterCheckReminderSettings() {
+            const startInput = document.getElementById('counterCheckReminderStart');
+            const endInput = document.getElementById('counterCheckReminderEnd');
+            if (!startInput || !endInput) return;
+
+            const savedStart = localStorage.getItem(COUNTER_CHECK_REMINDER_START_KEY);
+            const savedEnd = localStorage.getItem(COUNTER_CHECK_REMINDER_END_KEY);
+            startInput.value = isValidCounterReminderTime(savedStart) ? savedStart : DEFAULT_COUNTER_CHECK_REMINDER_START;
+            endInput.value = isValidCounterReminderTime(savedEnd) ? savedEnd : DEFAULT_COUNTER_CHECK_REMINDER_END;
+        }
+
+        function updateCounterCheckReminderSettings() {
+            const startInput = document.getElementById('counterCheckReminderStart');
+            const endInput = document.getElementById('counterCheckReminderEnd');
+            if (!startInput || !endInput) return;
+
+            const startValue = isValidCounterReminderTime(startInput.value)
+                ? startInput.value : DEFAULT_COUNTER_CHECK_REMINDER_START;
+            const endValue = isValidCounterReminderTime(endInput.value)
+                ? endInput.value : DEFAULT_COUNTER_CHECK_REMINDER_END;
+
+            startInput.value = startValue;
+            endInput.value = endValue;
+            localStorage.setItem(COUNTER_CHECK_REMINDER_START_KEY, startValue);
+            localStorage.setItem(COUNTER_CHECK_REMINDER_END_KEY, endValue);
+            syncCounterCheckReminder();
+        }
+
+        function counterReminderTimeToMinutes(value) {
+            const [hours, minutes] = value.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        function formatCounterReminderTime(value) {
+            const [hours, minutes] = value.split(':').map(Number);
+            const hour12 = hours % 12 || 12;
+            return `${hour12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`;
+        }
+
+        function syncCounterCheckReminder(date = new Date()) {
+            const trigger = document.getElementById('counterCheckBtn');
+            if (!trigger) return;
+
+            const savedStart = localStorage.getItem(COUNTER_CHECK_REMINDER_START_KEY);
+            const savedEnd = localStorage.getItem(COUNTER_CHECK_REMINDER_END_KEY);
+            const startValue = isValidCounterReminderTime(savedStart) ? savedStart : DEFAULT_COUNTER_CHECK_REMINDER_START;
+            const endValue = isValidCounterReminderTime(savedEnd) ? savedEnd : DEFAULT_COUNTER_CHECK_REMINDER_END;
+            const startMinutes = counterReminderTimeToMinutes(startValue);
+            const endMinutes = counterReminderTimeToMinutes(endValue);
+            const localMinutes = date.getHours() * 60 + date.getMinutes();
+
+            // Equal start/end times disable the reminder. Overnight ranges are supported.
+            const reminderActive = startMinutes === endMinutes ? false : startMinutes < endMinutes
+                ? localMinutes >= startMinutes && localMinutes < endMinutes
+                : localMinutes >= startMinutes || localMinutes < endMinutes;
+
+            trigger.classList.toggle('reminder-active', reminderActive);
+            trigger.title = reminderActive
+                ? `Reminder: counter-check today’s total sets (${formatCounterReminderTime(startValue)}–${formatCounterReminderTime(endValue)} local time)`
+                : 'Open daily counter details';
+        }
+
+        function startCounterCheckReminder() {
+            loadCounterCheckReminderSettings();
+            syncCounterCheckReminder();
+            if (counterCheckReminderTimer !== null) clearInterval(counterCheckReminderTimer);
+
+            // Re-check periodically so the glow starts/stops even if the page stays open.
+            counterCheckReminderTimer = setInterval(syncCounterCheckReminder, 15000);
+
+            // Re-check immediately when the user returns after the browser was inactive.
+            window.addEventListener('focus', syncCounterCheckReminder);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) syncCounterCheckReminder();
+            });
+        }
+
         function getRushIDLocalDateKey(date = new Date()) {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -2812,6 +2934,7 @@
 
         function startDailyStatsReset() {
             syncDailyStats();
+            startCounterCheckReminder();
 
             // Browser timers may be throttled in background tabs; re-check when returning.
             window.addEventListener('focus', syncDailyStats);
@@ -2823,6 +2946,10 @@
             window.addEventListener('storage', event => {
                 if (event.key === 'rushid_stats_date' || RUSHID_STAT_KEYS.includes(event.key)) {
                     loadStats();
+                }
+                if (event.key === COUNTER_CHECK_REMINDER_START_KEY || event.key === COUNTER_CHECK_REMINDER_END_KEY) {
+                    loadCounterCheckReminderSettings();
+                    syncCounterCheckReminder();
                 }
             });
         }
