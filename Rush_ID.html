@@ -585,18 +585,51 @@
         .topbar-preset-shell select { padding-right:25px; }
         .total-sets-trigger { min-width:105px; padding:0 11px; font-variant-numeric:tabular-nums; }
         .total-sets-trigger span { font-size:.7rem; font-weight:700; }
-        /* A quiet reminder glow: shadow only, with no text or border color change. */
-        .total-sets-trigger.reminder-active {
-            animation: total-sets-reminder-glow 2.8s ease-in-out infinite;
+        /* A subtle moving border highlight that travels around Total Sets. */
+        @property --counter-snake-angle {
+            syntax: "<angle>";
+            inherits: false;
+            initial-value: 0deg;
         }
-        @keyframes total-sets-reminder-glow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
-            50% { box-shadow: 0 0 0 2px rgba(37,99,235,.10), 0 0 10px rgba(37,99,235,.16); }
+        .total-sets-trigger {
+            position: relative;
+            isolation: isolate;
+        }
+        .total-sets-trigger > span {
+            position: relative;
+            z-index: 2;
+        }
+        .total-sets-trigger.reminder-active::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            z-index: 1;
+            padding: 1.5px;
+            border-radius: inherit;
+            pointer-events: none;
+            background: conic-gradient(
+                from var(--counter-snake-angle),
+                transparent 0deg 292deg,
+                rgba(37, 99, 235, .06) 310deg,
+                rgba(37, 99, 235, .22) 328deg,
+                rgba(59, 130, 246, .72) 346deg,
+                rgba(219, 234, 254, .98) 354deg,
+                rgba(59, 130, 246, .72) 360deg
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 2px rgba(59, 130, 246, .42));
+            animation: total-sets-border-snake 2.6s linear infinite;
+        }
+        @keyframes total-sets-border-snake {
+            to { --counter-snake-angle: 360deg; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .total-sets-trigger.reminder-active {
+            .total-sets-trigger.reminder-active::before {
                 animation: none;
-                box-shadow: 0 0 0 1px rgba(37,99,235,.12), 0 0 7px rgba(37,99,235,.12);
+                --counter-snake-angle: 0deg;
             }
         }
         @media (max-width:900px) { .topbar-preset-shell { width:145px; } }
