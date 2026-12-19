@@ -2230,6 +2230,19 @@ details > summary:hover { color: var(--text-main); }
   background: var(--bg-panel) !important;
   color: var(--text-muted) !important;
 }
+
+
+/* Apply actions: hover always moves to a deeper blue in both themes. */
+.btn-primary:hover:not(:disabled),
+.btn-apply-perspective:hover:not(:disabled),
+.edit-panel-apply:hover:not(:disabled),
+.edit-crop-actions .btn-apply-crop:hover:not(:disabled),
+.btn-done:hover:not(:disabled) {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+  color: #fff !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
