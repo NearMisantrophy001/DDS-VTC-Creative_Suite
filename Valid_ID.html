@@ -416,29 +416,7 @@ details > summary:hover { color: var(--text-main); }
 .auto-layout-help svg { width: 16px; height: 16px; display: block; }
 .match-tile-ratio-divider { margin: 1px 0 8px; border: 0; border-top: 1px solid var(--border); }
 .match-tile-ratio-row { width: 100%; margin: 0 0 14px; }
-/* Clear, accessible on/off switch for Match Original Ratio. */
-.match-tile-ratio-btn {
-  width: 100%; min-width: 0; min-height: 34px; padding: 7px 9px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  border: 1px solid var(--border); border-radius: 6px; background: var(--bg-panel);
-  color: var(--text-main); font-size: .72rem; font-weight: 650;
-  line-height: 1.35; text-align: left; white-space: nowrap; cursor: pointer;
-  box-shadow: none; transition: background .15s ease;
-  -webkit-appearance: none; appearance: none;
-}
-.match-tile-ratio-btn:hover { background: var(--hover-bg); }
-.match-ratio-switch {
-  position: relative; display: inline-block; width: 31px; height: 18px; flex: 0 0 31px;
-  border-radius: 999px; background: var(--border); transition: background .18s ease;
-}
-.match-ratio-switch::after {
-  content: ; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
-  border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.22);
-  transition: transform .18s ease;
-}
-.match-tile-ratio-btn.active .match-ratio-switch { background: var(--primary); }
-.match-tile-ratio-btn.active .match-ratio-switch::after { transform: translateX(13px); }
-.match-tile-ratio-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.match-original-check { margin: 0; }
 .adjust-layout-divider { margin: 10px 0; border: 0; border-top: 1px solid var(--border); }
 .drop-zone {
   border: 2px dashed var(--border); border-radius: 7px;
@@ -2304,14 +2282,11 @@ details > summary:hover { color: var(--text-main); }
             <optgroup label="Landscape">
               <option value="standard-landscape" selected>Standard ID</option>
               <option value="large-landscape">Large ID</option>
-              <option value="custom-landscape">Custom ID</option>
             </optgroup>
             <optgroup label="Portrait">
               <option value="standard-portrait">Standard ID</option>
               <option value="large-portrait">Large ID</option>
-              <option value="custom-portrait">Custom ID</option>
             </optgroup>
-            <option value="custom">Custom (manual)</option>
           </select>
         </span>
       </label>
@@ -2621,9 +2596,9 @@ details > summary:hover { color: var(--text-main); }
         <div class="auto-layout-dimension-row">
           <span class="setting-label">Dimension (in)</span>
           <div class="auto-layout-dimension-fields">
-            <label><span>W</span><input class="scrub-input" type="number" id="validIdCardWidth" min="0.39" max="8.66" step="0.01" value="3.37" oninput="onValidIdDimensionInput('w')" onchange="updateValidIdDimensions()" aria-label="ID width in inches"></label>
+            <label><span>W</span><input class="scrub-input" type="number" id="validIdCardWidth" min="0.39" max="8.66" step="0.01" value="3.37" onchange="updateValidIdDimensions()" aria-label="ID width in inches"></label>
             <span class="auto-layout-dimension-times">×</span>
-            <label><span>H</span><input class="scrub-input" type="number" id="validIdCardHeight" min="0.39" max="11.81" step="0.01" value="2.13" oninput="onValidIdDimensionInput('h')" onchange="updateValidIdDimensions()" aria-label="ID height in inches"></label>
+            <label><span>H</span><input class="scrub-input" type="number" id="validIdCardHeight" min="0.39" max="11.81" step="0.01" value="2.13" onchange="updateValidIdDimensions()" aria-label="ID height in inches"></label>
           </div>
         </div>
         <div class="auto-layout-flow-row">
@@ -2665,13 +2640,10 @@ details > summary:hover { color: var(--text-main); }
         </div>
         <hr class="match-tile-ratio-divider" aria-hidden="true">
         <div class="match-tile-ratio-row">
-          <button type="button" class="match-tile-ratio-btn" id="matchTileRatioBtn"
-            onclick="setMatchOriginalRatio(!state.config.matchOriginalRatio)"
-            title="Match the ID dimensions to the original image ratio"
-            aria-label="Match Original Ratio" aria-pressed="false">
-            <span>Match Original Ratio</span>
-            <span class="match-ratio-switch" aria-hidden="true"></span>
-          </button>
+          <label class="toggle-label printer-check match-original-check" title="Match each ID's shape to its original image ratio">
+            <input type="checkbox" id="matchOriginalRatioToggle" onchange="setMatchOriginalRatio(this.checked)" aria-label="Match Original Ratio">
+            Match Original Ratio
+          </label>
         </div>
       </div>
     </details>
@@ -3018,13 +2990,13 @@ function layoutCapacity(l, page = getActivePage()) {
 
 const FORCED_VERTICAL_LAYOUTS = new Set(['3', '4', '5']);
 
+// Presets are starting templates only. The width and height fields remain
+// independent, so users can freely customize either dimension afterward.
 const CARD_PRESETS = {
   'standard-landscape': { w: 3.37, h: 2.13, label: 'Standard ID – Landscape' },
   'standard-portrait':  { w: 2.13, h: 3.37, label: 'Standard ID – Portrait' },
   'large-landscape':    { w: 3.54, h: 2.36, label: 'Large ID – Landscape' },
-  'large-portrait':     { w: 2.36, h: 3.54, label: 'Large ID – Portrait' },
-  'custom-landscape':   { w: 3.50, h: 2.50, label: 'Custom ID – Landscape' },
-  'custom-portrait':    { w: 2.50, h: 3.50, label: 'Custom ID – Portrait' }
+  'large-portrait':     { w: 2.36, h: 3.54, label: 'Large ID – Portrait' }
 };
 
 const PAGE_DEFAULTS = {
@@ -3324,7 +3296,18 @@ function loadPreferences() {
     if (Object.prototype.hasOwnProperty.call(PAPER, cfg.paper)) state.config.paper = cfg.paper;
     if (Number.isFinite(Number(cfg.cardWIn)) && Number(cfg.cardWIn) > 0 && Number(cfg.cardWIn) <= 12) state.config.cardWIn = Number(cfg.cardWIn);
     if (Number.isFinite(Number(cfg.cardHIn)) && Number(cfg.cardHIn) > 0 && Number(cfg.cardHIn) <= 12) state.config.cardHIn = Number(cfg.cardHIn);
-    if (typeof cfg.cardPreset === 'string' && (cfg.cardPreset === 'custom' || Object.prototype.hasOwnProperty.call(CARD_PRESETS, cfg.cardPreset))) state.config.cardPreset = cfg.cardPreset;
+    if (typeof cfg.cardPreset === 'string') {
+      if (Object.prototype.hasOwnProperty.call(CARD_PRESETS, cfg.cardPreset)) {
+        state.config.cardPreset = cfg.cardPreset;
+      } else if (cfg.cardPreset === 'custom-landscape') {
+        state.config.cardPreset = 'standard-landscape';
+      } else if (cfg.cardPreset === 'custom-portrait') {
+        state.config.cardPreset = 'standard-portrait';
+      } else if (cfg.cardPreset === 'custom') {
+        state.config.cardPreset = Number(state.config.cardHIn) > Number(state.config.cardWIn)
+          ? 'standard-portrait' : 'standard-landscape';
+      }
+    }
     if (Number.isFinite(Number(cfg.cardScale))) state.config.cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale)));
     // Older builds saved "cover" as the default without recording a user choice.
     // Migrate that implicit default to Fit so corrected IDs are not cropped again.
@@ -4122,14 +4105,15 @@ function syncSettingsUI() {
   document.getElementById('fitCoverBtn').classList.toggle('active', cfg.fit === 'cover');
   document.getElementById('fitContainBtn').classList.toggle('active', cfg.fit === 'contain');
   const matchRatioEnabled = cfg.matchOriginalRatio === true;
-  const matchRatioBtn = document.getElementById('matchTileRatioBtn');
-  if (matchRatioBtn) {
-    matchRatioBtn.classList.toggle('active', matchRatioEnabled);
-    matchRatioBtn.setAttribute('aria-pressed', String(matchRatioEnabled));
-  }
+  const matchRatioToggle = document.getElementById('matchOriginalRatioToggle');
+  if (matchRatioToggle) matchRatioToggle.checked = matchRatioEnabled;
   document.getElementById('validIdCardWidth').value = cfg.cardWIn;
   document.getElementById('validIdCardHeight').value = cfg.cardHIn;
-  document.getElementById('validIdDimensionPreset').value = cfg.cardPreset || 'custom';
+  const dimensionPreset = document.getElementById('validIdDimensionPreset');
+  const selectedTemplate = Object.prototype.hasOwnProperty.call(CARD_PRESETS, cfg.cardPreset)
+    ? cfg.cardPreset
+    : (Number(cfg.cardHIn) > Number(cfg.cardWIn) ? 'standard-portrait' : 'standard-landscape');
+  if (dimensionPreset) dimensionPreset.value = selectedTemplate;
   const scaleInput = document.getElementById('validIdScaleInput');
   const scaleDownBtn = document.getElementById('validIdScaleDownBtn');
   const scaleUpBtn = document.getElementById('validIdScaleUpBtn');
@@ -4555,25 +4539,11 @@ function changeValidIdScale(direction) {
 }
 
 function onValidIdDimensionPresetChange(v) {
-  // Match Original Ratio derives each card's shape from its own image crop.
-  // A fixed Portrait preset therefore cannot be applied at the same time.
-  if (state.config.matchOriginalRatio && /-portrait$/.test(String(v))) {
-    const presetSelect = document.getElementById('validIdDimensionPreset');
-    const previousPreset = state.config.cardPreset || 'standard-landscape';
-    if (presetSelect) {
-      const hasPreviousOption = Array.from(presetSelect.options).some(option => option.value === previousPreset);
-      presetSelect.value = hasPreviousOption ? previousPreset : 'custom';
-    }
-    showAlert(
-      'Portrait preset unavailable',
-      'Match Original Ratio is enabled, so each ID follows the proportions of its scanned or cropped image. Fixed Portrait presets cannot be applied while this mode is on. Turn off Match Original Ratio first, then select a Portrait preset.'
-    );
-    return;
-  }
-
-  if (v === 'custom') { state.config.cardPreset = 'custom'; savePreferences(); return; }
+  // A preset only applies its starter dimensions. Users can freely change
+  // width and height independently immediately afterward.
   const preset = CARD_PRESETS[v];
   if (!preset) return;
+
   state.config.cardPreset = v;
   state.config.cardWIn = preset.w;
   state.config.cardHIn = preset.h;
@@ -4590,64 +4560,7 @@ function onValidIdDimensionPresetChange(v) {
   }
 
   renderAll();
-  showToast(`${preset.label} · ${preset.w} × ${preset.h} in`);
-}
-function markValidIdDimensionCustom() {
-  state.config.cardPreset = 'custom';
-  const sel = document.getElementById('validIdDimensionPreset');
-  if (sel) sel.value = 'custom';
-  savePreferences();
-}
-
-// Custom landscape/portrait dimensions scale proportionally, like resizing a
-// Figma frame from a corner. The ratio comes from the selected custom orientation.
-function onValidIdDimensionInput(axis) {
-  const presetSelect = document.getElementById('validIdDimensionPreset');
-  const presetKey = presetSelect ? presetSelect.value : state.config.cardPreset;
-  const ratioPreset = (presetKey === 'custom-landscape' || presetKey === 'custom-portrait')
-    ? CARD_PRESETS[presetKey]
-    : null;
-
-  if (!ratioPreset) {
-    markValidIdDimensionCustom();
-    return;
-  }
-
-  const widthInput = document.getElementById('validIdCardWidth');
-  const heightInput = document.getElementById('validIdCardHeight');
-  const ratio = ratioPreset.w / ratioPreset.h;
-  const minW = Number(widthInput.min) || 0.39;
-  const maxW = Number(widthInput.max) || 8.66;
-  const minH = Number(heightInput.min) || 0.39;
-  const maxH = Number(heightInput.max) || 11.81;
-  const round2 = value => Math.round(value * 100) / 100;
-  // Keep both dimensions inside their input limits without ever breaking the ratio.
-  const minRatioWidth = Math.max(minW, minH * ratio);
-  const maxRatioWidth = Math.min(maxW, maxH * ratio);
-  const minRatioHeight = Math.max(minH, minW / ratio);
-  const maxRatioHeight = Math.min(maxH, maxW / ratio);
-
-  if (axis === 'w') {
-    const typedWidth = parseFloat(widthInput.value);
-    if (!Number.isFinite(typedWidth) || typedWidth <= 0) return;
-    const width = round2(Math.min(maxRatioWidth, Math.max(minRatioWidth, typedWidth)));
-    const height = round2(width / ratio);
-    widthInput.value = width.toFixed(2);
-    heightInput.value = height.toFixed(2);
-  } else {
-    const typedHeight = parseFloat(heightInput.value);
-    if (!Number.isFinite(typedHeight) || typedHeight <= 0) return;
-    const height = round2(Math.min(maxRatioHeight, Math.max(minRatioHeight, typedHeight)));
-    const width = round2(height * ratio);
-    heightInput.value = height.toFixed(2);
-    widthInput.value = width.toFixed(2);
-  }
-
-  // Keep the custom orientation selected so subsequent edits use the same ratio.
-  state.config.cardPreset = presetKey;
-  state.config.cardWIn = parseFloat(widthInput.value);
-  state.config.cardHIn = parseFloat(heightInput.value);
-  savePreferences();
+  showToast(`${preset.label} template applied · ${preset.w} × ${preset.h} in`);
 }
 
 function updateValidIdDimensions() {
@@ -4741,10 +4654,9 @@ function getEditOutputSize(sourceW, sourceH) {
 }
 
 function updateEditRatioLabel() {
-  const preset = CARD_PRESETS[state.config.cardPreset];
   const ratioName = document.getElementById('editRatioName');
   const ratioSize = document.getElementById('editRatioSize');
-  if (ratioName) ratioName.textContent = preset ? preset.label : 'Custom ID size';
+  if (ratioName) ratioName.textContent = 'Current ID dimensions';
   if (ratioSize) ratioSize.textContent = `${state.config.cardWIn.toFixed(2)} × ${state.config.cardHIn.toFixed(2)} in · ${getEditRatio().toFixed(3)}:1`;
 }
 
