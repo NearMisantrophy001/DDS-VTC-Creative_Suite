@@ -2208,22 +2208,27 @@ details > summary:hover { color: var(--text-main); }
 .edit-panel-apply:hover,
 .edit-crop-actions .btn-apply-crop:hover { color: #fff !important; }
 
-/* Edit modal active controls: neutral dark fill with a clear white outline and label. */
+/* Edit modal active controls: quiet, theme-aware gray selection with no bright outline. */
 .edit-modal .edit-tool-tab.active,
-.edit-modal .edit-tool-tab.active:hover,
+.edit-modal .edit-tool-tab.active:hover {
+  background: var(--hover-bg) !important;
+  border-color: transparent !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
 .edit-modal .icon-btn.active,
 .edit-modal .icon-btn.active:hover,
 .edit-modal .edit-perspective-action.active,
 .edit-modal .edit-perspective-action.active:hover {
-  background: #30343B !important;
-  border: 1px solid rgba(255,255,255,.92) !important;
-  color: #FFFFFF !important;
+  background: var(--hover-bg) !important;
+  border-color: var(--border) !important;
+  color: var(--text-main) !important;
   box-shadow: none !important;
 }
 .edit-modal .edit-tool-tab.active kbd {
-  border-color: rgba(255,255,255,.72) !important;
-  background: rgba(255,255,255,.10) !important;
-  color: #FFFFFF !important;
+  border-color: var(--border) !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-muted) !important;
 }
 </style>
 </head>
