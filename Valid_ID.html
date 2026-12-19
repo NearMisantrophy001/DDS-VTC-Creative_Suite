@@ -2207,6 +2207,24 @@ details > summary:hover { color: var(--text-main); }
 .btn-apply-perspective:hover,
 .edit-panel-apply:hover,
 .edit-crop-actions .btn-apply-crop:hover { color: #fff !important; }
+
+/* Edit modal active controls: neutral dark fill with a clear white outline and label. */
+.edit-modal .edit-tool-tab.active,
+.edit-modal .edit-tool-tab.active:hover,
+.edit-modal .icon-btn.active,
+.edit-modal .icon-btn.active:hover,
+.edit-modal .edit-perspective-action.active,
+.edit-modal .edit-perspective-action.active:hover {
+  background: #30343B !important;
+  border: 1px solid rgba(255,255,255,.92) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+.edit-modal .edit-tool-tab.active kbd {
+  border-color: rgba(255,255,255,.72) !important;
+  background: rgba(255,255,255,.10) !important;
+  color: #FFFFFF !important;
+}
 </style>
 </head>
 <body data-theme="dark">
