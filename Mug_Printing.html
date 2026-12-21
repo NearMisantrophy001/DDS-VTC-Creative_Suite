@@ -2666,6 +2666,30 @@
 
 
 
+
+/* Toolbar order: Adjustment, zoom, Fit, then Edit. Keep everything on one row. */
+.workspace-topbar {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 6px;
+  overflow: visible;
+}
+.workspace-topbar > .toolbar-tools-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.mug-edit-popover { left: 0 !important; right: auto !important; }
+@media (max-width: 680px) {
+  .workspace-topbar { overflow-x: auto; }
+  .workspace-topbar > .toolbar-tools-left { width: max-content; min-width: 100%; }
+  .mug-edit-popover { left: 0 !important; right: auto !important; }
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2739,20 +2763,11 @@
 
     <!-- ============ CENTER WORKSPACE ============ -->
     <div class="workspace" id="workspaceArea">
-        <div class="workspace-topbar" role="toolbar" aria-label="Canvas controls">
-            <div class="toolbar-group toolbar-tools-left" aria-label="Image tools">
-                <button type="button" class="tool-btn edit-image-tool-btn" id="editImageBtn" title="Edit selected layer (E)" aria-label="Edit selected layer" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="editModal" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Edit
-                </button>
-            </div>
-            <div class="toolbar-group topbar-actions" aria-label="Canvas zoom">
-                <button type="button" class="tool-btn zoom-step-btn" id="zoomOutBtn" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
-                <span class="zoom-readout" id="zoomLevelLabel">100%</span>
-                <button type="button" class="tool-btn zoom-step-btn" id="zoomInBtn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
-                <button type="button" class="tool-btn" id="fitZoomBtn" title="Fit canvas (Ctrl + 0)">Fit</button>
+        <div class="workspace-topbar" role="toolbar" aria-label="Canvas and image controls">
+            <div class="toolbar-group toolbar-tools-left" aria-label="Canvas and image tools">
                 <div class="mug-edit-anchor" id="editMenuAnchor">
-                    <button type="button" class="tool-btn mug-edit-toggle" id="editToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" title="Open Adjustment (A)" aria-keyshortcuts="A">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>Adjustment
+                    <button type="button" class="tool-btn mug-edit-toggle" id="editToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" title="Open Adjustment (A)" aria-label="Adjustment" aria-keyshortcuts="A">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 5 5L8 21H3v-5L15 4Z"/><path d="m13 6 5 5"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 14v4"/><path d="M17 16h4"/></svg>Adjustment
                     </button>
                     <div class="mug-edit-popover" id="editorModal" role="dialog" aria-modal="false" aria-label="Adjustment" aria-hidden="true">
                         <section class="mug-edit-panel">
@@ -2786,6 +2801,13 @@
                         </section>
                     </div>
                 </div>
+                <button type="button" class="tool-btn zoom-step-btn" id="zoomOutBtn" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
+                <span class="zoom-readout" id="zoomLevelLabel">100%</span>
+                <button type="button" class="tool-btn zoom-step-btn" id="zoomInBtn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
+                <button type="button" class="tool-btn" id="fitZoomBtn" title="Fit canvas (Ctrl + 0)">Fit</button>
+                <button type="button" class="tool-btn edit-image-tool-btn" id="editImageBtn" title="Edit selected layer (E)" aria-label="Edit selected layer" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="editModal" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Edit
+                </button>
             </div>
         </div>
         <div class="workspace-canvas" id="workspaceCanvas">
@@ -3245,6 +3267,7 @@
     let layers = [];
     let selectedIds = new Set();
     let lastSelectedId = null;
+    let activeSelectedLayerId = null;
     let idCounter = 0;
     let currentPageIndex = 0;
     let viewZoom = 1;
@@ -3463,13 +3486,13 @@
     /* ============ GLOBAL UNDO HISTORY ============ */
     const UNDO_HISTORY_LIMIT=40;
     let undoHistory=[], pendingUndoSnapshot=null, undoCaptureTimer=null, undoPointerActive=false, undoRestoring=false;
-    function captureStateSnapshot(){return {layers:layers.map(l=>({...l})),settings:{...settings},selectedIds:Array.from(selectedIds),lastSelectedId,currentPageIndex};}
+    function captureStateSnapshot(){return {layers:layers.map(l=>({...l})),settings:{...settings},selectedIds:Array.from(selectedIds),lastSelectedId,activeSelectedLayerId,currentPageIndex};}
     function stateSignature(v){return JSON.stringify(v);}
     function updateUndoButton(){const b=document.getElementById('undoActionBtn');if(!b)return;const yes=undoHistory.length>0||!!pendingUndoSnapshot;b.disabled=!yes;b.title=yes?'Undo (Ctrl+Z)':'Nothing to undo';}
     function recordUndoSnapshot(v){if(!v||undoRestoring)return;undoHistory.push(v);if(undoHistory.length>UNDO_HISTORY_LIMIT)undoHistory.shift();updateUndoButton();}
     function finalizeUndoCapture(){if(undoCaptureTimer){clearTimeout(undoCaptureTimer);undoCaptureTimer=null;}if(!pendingUndoSnapshot)return;const before=pendingUndoSnapshot;pendingUndoSnapshot=null;undoPointerActive=false;if(stateSignature(before)!==stateSignature(captureStateSnapshot()))recordUndoSnapshot(before);else updateUndoButton();}
     function beginUndoCapture(delay=240){if(undoRestoring)return;if(!pendingUndoSnapshot)pendingUndoSnapshot=captureStateSnapshot();if(undoCaptureTimer)clearTimeout(undoCaptureTimer);if(!undoPointerActive)undoCaptureTimer=setTimeout(finalizeUndoCapture,delay);updateUndoButton();}
-    function restoreStateSnapshot(v){if(!v)return;undoRestoring=true;try{layers=v.layers.map(l=>({...l}));Object.assign(settings,v.settings||{});selectedIds=new Set(v.selectedIds||[]);lastSelectedId=v.lastSelectedId||null;currentPageIndex=v.currentPageIndex||0;syncLayoutControlsFromSettings();applyPaperSize();applyTheme();document.documentElement.style.setProperty('--gap-h',settings.gapH+'mm');document.documentElement.style.setProperty('--gap-v',settings.gapV+'mm');document.documentElement.style.setProperty('--border-w',settings.borderW+'px');document.documentElement.style.setProperty('--border-r',settings.borderR+'px');document.documentElement.style.setProperty('--border-c',settings.borderC);saveSettings();const active=getActivePages();currentPageIndex=Math.max(0,Math.min(currentPageIndex,Math.max(0,active.length-1)));renderLayerList();renderCanvas();updateFrameControls();fitToViewport();}finally{undoRestoring=false;updateUndoButton();}}
+    function restoreStateSnapshot(v){if(!v)return;undoRestoring=true;try{layers=v.layers.map(l=>({...l}));Object.assign(settings,v.settings||{});selectedIds=new Set(v.selectedIds||[]);lastSelectedId=v.lastSelectedId||null;activeSelectedLayerId=v.activeSelectedLayerId||lastSelectedId||null;currentPageIndex=v.currentPageIndex||0;syncLayoutControlsFromSettings();applyPaperSize();applyTheme();document.documentElement.style.setProperty('--gap-h',settings.gapH+'mm');document.documentElement.style.setProperty('--gap-v',settings.gapV+'mm');document.documentElement.style.setProperty('--border-w',settings.borderW+'px');document.documentElement.style.setProperty('--border-r',settings.borderR+'px');document.documentElement.style.setProperty('--border-c',settings.borderC);saveSettings();const active=getActivePages();currentPageIndex=Math.max(0,Math.min(currentPageIndex,Math.max(0,active.length-1)));renderLayerList();renderCanvas();updateFrameControls();fitToViewport();}finally{undoRestoring=false;updateUndoButton();}}
     function undoAction(){finalizeUndoCapture();const snapshot=undoHistory.pop();if(!snapshot){updateUndoButton();return;}restoreStateSnapshot(snapshot);}
     function installUndoHistory(){
         const inEditor=el=>!!el?.closest?.('.sidebar,.right-sidebar');
@@ -3487,7 +3510,7 @@
     let imageEditCommitPromise = Promise.resolve();
     function imageFilterString(values){return `brightness(${values.brightness}%) contrast(${values.contrast}%) hue-rotate(${values.hue}deg) saturate(${values.saturation}%)`;}
     function getEditTargets(){return layers.filter(layer=>selectedIds.has(layer.id));}
-    function updateEditButtonState(){const hasTargets=!!getEditTargets().length;const hasActivePageImage=!!(getActivePages()[currentPageIndex]||[]).some(layer=>layer.visible);const adjustmentButton=document.getElementById('editToggleBtn');const editButton=document.getElementById('editImageBtn');if(adjustmentButton)adjustmentButton.disabled=!hasTargets;if(editButton)editButton.disabled=!(hasTargets||hasActivePageImage);}
+    function updateEditButtonState(){const hasTargets=layers.some(layer=>selectedIds.has(layer.id)&&!!layer.imgSrc);const adjustmentButton=document.getElementById('editToggleBtn');const editButton=document.getElementById('editImageBtn');if(adjustmentButton)adjustmentButton.disabled=!hasTargets;if(editButton)editButton.disabled=!hasTargets;}
     function updateEditPanelControls(){
       if(!imageEditSession)return;
       const v=imageEditSession.values;
@@ -3996,13 +4019,15 @@ async function openEditImage(layerId) {
 }
 
 function openEditForSelection() {
-  const selectedLayerId = (lastSelectedId && selectedIds.has(lastSelectedId))
-    ? lastSelectedId
-    : layers.find(layer => selectedIds.has(layer.id))?.id;
-  const activePageLayer = (getActivePages()[currentPageIndex] || []).find(layer => layer.visible);
-  const targetId = selectedLayerId || activePageLayer?.id;
-  if (!targetId) { showToast('Select an image layer to edit.'); return; }
-  openEditImage(targetId);
+  const selectedLayer =
+    layers.find(layer => layer.id === activeSelectedLayerId && selectedIds.has(layer.id) && !!layer.imgSrc) ||
+    layers.find(layer => layer.id === lastSelectedId && selectedIds.has(layer.id) && !!layer.imgSrc) ||
+    [...layers].reverse().find(layer => selectedIds.has(layer.id) && !!layer.imgSrc);
+  if (!selectedLayer) {
+    showToast('Select an image layer first.');
+    return;
+  }
+  openEditImage(selectedLayer.id);
 }
 
 function saveEditModalChanges() {
@@ -4075,6 +4100,16 @@ function getEditLayerPagerState() {
   const targets = getEditableLayerTargets();
   const currentIndex = targets.findIndex(target => target.id === editState.layerId);
   return { targets, currentIndex, total: targets.length };
+}
+
+function isEditPerspectiveDirty() {
+  if (!editPerspectiveMode || !Array.isArray(editPerspectivePoints)) return false;
+  const baseline = makeEditPerspectivePoints(editPerspectiveCount);
+  if (editPerspectivePoints.length !== baseline.length) return true;
+  return editPerspectivePoints.some((point, index) => {
+    const initial = baseline[index];
+    return !initial || Math.abs(point.x - initial.x) > 0.0005 || Math.abs(point.y - initial.y) > 0.0005;
+  });
 }
 
 function syncEditLayerPager() {
@@ -5264,6 +5299,7 @@ function setupEditModalDrag() {
                     selectedIds.clear();
                     selectedIds.add(layer.id);
                     lastSelectedId = layer.id;
+                    activeSelectedLayerId = layer.id;
 
                     if (--remaining === 0) {
                         const totalVisible = layers.filter(l => l.visible).length;
@@ -5498,6 +5534,12 @@ function setupEditModalDrag() {
             lastSelectedId = id;
         }
 
+        if (selectedIds.has(id)) {
+            activeSelectedLayerId = id;
+        } else if (!selectedIds.has(activeSelectedLayerId)) {
+            activeSelectedLayerId = Array.from(selectedIds).pop() || null;
+        }
+
         const targetLayer = layers.find(l => l.id === id);
         if (targetLayer && targetLayer.visible) {
             const index = layers.findIndex(l => l.id === targetLayer.id);
@@ -5533,6 +5575,7 @@ function setupEditModalDrag() {
         beginUndoCapture();
         layers = layers.filter(l => l.id !== id);
         selectedIds.delete(id);
+        if (activeSelectedLayerId === id) activeSelectedLayerId = Array.from(selectedIds).pop() || null;
         
         const activePages = getActivePages();
         if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
@@ -5565,6 +5608,7 @@ function setupEditModalDrag() {
         layers = [];
         selectedIds.clear();
         lastSelectedId = null;
+        activeSelectedLayerId = null;
         currentPageIndex = 0;
         renderLayerList();
         renderCanvas();
@@ -5615,6 +5659,7 @@ function setupEditModalDrag() {
         selectedIds.clear();
         newIds.forEach(id => selectedIds.add(id));
         lastSelectedId = newIds[0] || null;
+        activeSelectedLayerId = newIds[0] || null;
 
         currentPageIndex = Math.ceil(layers.length / getPageCapacity()) - 1;
         if (currentPageIndex < 0) currentPageIndex = 0;
@@ -6572,6 +6617,7 @@ function setupEditModalDrag() {
             e.preventDefault(); beginUndoCapture(); selectedIds.clear();
             layers.forEach(layer => selectedIds.add(layer.id));
             lastSelectedId = layers[0]?.id || null;
+            activeSelectedLayerId = lastSelectedId;
             renderLayerList(); renderCanvas(); updateFrameControls(); finalizeUndoCapture(); return;
         }
         if (mod && (key === 'd' || key === 'j')) { e.preventDefault(); duplicateSelected(); return; }
