@@ -2756,11 +2756,22 @@
   color: var(--text-main);
   text-decoration: underline;
 }
-.layers-header-actions { display:flex; align-items:center; gap:12px; }
+.layers-header-actions { display:flex; align-items:center; gap:8px; }
 .sidebar.sidebar-left .section-head .group-layers-btn { display:inline-flex; align-items:center; gap:4px; color:var(--text-main); font-size:.66rem; font-weight:650; text-decoration:none; }
 .sidebar.sidebar-left .section-head .group-layers-btn svg { width:13px; height:13px; flex:0 0 auto; }
 .sidebar.sidebar-left .section-head .group-layers-btn:hover:not(:disabled) { color:var(--primary); text-decoration:none; }
 .sidebar.sidebar-left .section-head .group-layers-btn:disabled { color:var(--text-muted); opacity:.42; cursor:not-allowed; text-decoration:none; }
+.sidebar.sidebar-left .section-head .ungroup-layers-btn { display:inline-flex; align-items:center; gap:4px; color:var(--text-muted); font-size:.66rem; font-weight:650; text-decoration:none; }
+.sidebar.sidebar-left .section-head .ungroup-layers-btn svg { width:13px; height:13px; flex:0 0 auto; }
+.sidebar.sidebar-left .section-head .ungroup-layers-btn:hover:not(:disabled) { color:var(--primary); text-decoration:none; }
+.sidebar.sidebar-left .section-head .ungroup-layers-btn:disabled { opacity:.42; cursor:not-allowed; }
+.layer-group-tag { flex:0 0 auto; margin-left:5px; padding:2px 5px; border:1px solid var(--border); border-radius:4px; color:var(--text-muted); font-size:9px; font-weight:750; line-height:1.2; letter-spacing:.04em; }
+.mug-layout-group { position:relative; display:flex; flex-direction:row; align-items:stretch; gap:0; flex:0 0 auto; overflow:hidden; background:#fff; box-sizing:border-box; pointer-events:none; border-radius:var(--border-r,0px); }
+.mug-layout-group > .mug-frame { flex:0 0 50%; width:50% !important; height:100% !important; min-width:0; overflow:hidden; border-radius:0 !important; }
+.mug-layout-group > .mug-frame .mug-frame-viewport { border-radius:0 !important; }
+.mug-layout-group > .mug-frame.is-selected { z-index:4; }
+.mug-layout-group-stroke { position:absolute; inset:0; z-index:8; pointer-events:none; box-sizing:border-box; }
+.mug-layout-group-empty { flex:0 0 50%; width:50%; height:100%; background:transparent; pointer-events:none; }
 .sidebar.sidebar-left .layer-list {
   display: flex;
   flex-direction: column;
@@ -3147,6 +3158,10 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M10 12h4m-2-2 2 2-2 2"/></svg>
                             <span>Group</span>
                         </button>
+                        <button type="button" class="text-btn ungroup-layers-btn" id="ungroupLayersBtn" onclick="ungroupSelectedImages()" disabled title="Select a grouped mug layout to restore its two editable layers">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M12 12H8m2-2-2 2 2 2m4-2h4m-2-2 2 2-2 2"/></svg>
+                            <span>Ungroup</span>
+                        </button>
                         <button class="text-btn text-muted" onclick="clearAllLayers()">Clear all</button>
                     </div>
                 </div>
@@ -3483,7 +3498,7 @@
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd>/<kbd>↓</kbd></span><span>Move the selected layer up or down.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>D</kbd></span><span>Duplicate the selected layer.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Delete</kbd></span><span>Delete the selected layer.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>G</kbd></span><span>Group exactly two selected images into one left/right mug layout.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>G</kbd></span><span>Group or ungroup two editable layers as one left/right mug layout.</span></div>
           <div class="shortcut-note">Inside Edit Image, use the Previous and Next buttons in the footer to move between layers on the active page.</div>
         </section>
         <section class="shortcuts-panel" id="shortcutPanelHistory" role="tabpanel" aria-labelledby="shortcutTabHistory" data-shortcut-panel="history" hidden>
@@ -3643,6 +3658,7 @@
     let lastSelectedId = null;
     let activeSelectedLayerId = null;
     let idCounter = 0;
+    let groupCounter = 0;
     let currentPageIndex = 0;
     let viewZoom = 1;
     let baseFitScale = 1;
@@ -6003,8 +6019,7 @@ function setupEditModalDrag() {
                 created.forEach(layer => selectedIds.add(layer.id));
                 lastSelectedId = created[created.length - 1].id;
                 activeSelectedLayerId = lastSelectedId;
-                const totalVisible = layers.filter(layer => layer.visible).length;
-                currentPageIndex = Math.max(0, Math.ceil(totalVisible / getPageCapacity()) - 1);
+                currentPageIndex = Math.max(0, getActivePages().length - 1);
             }
             renderLayerList();
             renderCanvas();
@@ -6051,29 +6066,44 @@ function setupEditModalDrag() {
     function getGroupSelectionState() {
         const selected = layers.filter(layer => selectedIds.has(layer.id) && !!layer.imgSrc);
         if (selected.length !== 2 || selectedIds.size !== 2) {
-            return { enabled: false, message: 'Select exactly two image layers to create a left/right mug layout.' };
+            return { enabled: false, message: 'Select exactly two image layers to group them into a left/right mug layout.' };
         }
-        const indexes = selected.map(layer => layers.findIndex(item => item.id === layer.id));
+        if (selected.some(layer => layer.groupId)) {
+            return { enabled: false, message: 'Ungroup the existing layout before grouping these images.' };
+        }
         if (selected.some(layer => !layer.visible)) {
             return { enabled: false, message: 'Show both image layers before grouping them.' };
         }
-        return { enabled: true, selected, indexes };
+        return { enabled: true, selected, indexes: selected.map(layer => layers.findIndex(item => item.id === layer.id)) };
+    }
+
+    function getSelectedGroupIds() {
+        return new Set(layers.filter(layer => selectedIds.has(layer.id) && layer.groupId).map(layer => layer.groupId));
     }
 
     function updateGroupButtonState() {
         const button = document.getElementById('groupLayersBtn');
-        if (!button) return;
+        const ungroupButton = document.getElementById('ungroupLayersBtn');
         const state = getGroupSelectionState();
-        button.disabled = !state.enabled;
-        button.title = state.enabled
-            ? 'Combine the selected images into one left/right mug layout (Ctrl+G)'
-            : state.message;
+        if (button) {
+            button.disabled = !state.enabled;
+            button.title = state.enabled
+                ? 'Arrange the two selected editable layers as a left/right mug layout (Ctrl+G)'
+                : state.message;
+        }
+        const groupIds = getSelectedGroupIds();
+        const canUngroup = groupIds.size === 1;
+        if (ungroupButton) {
+            ungroupButton.disabled = !canUngroup;
+            ungroupButton.title = canUngroup
+                ? 'Restore the two grouped images as independent layers (Ctrl+G)'
+                : 'Select either image in a grouped mug layout to ungroup it';
+        }
     }
 
     function renderLayerList() {
         const list = document.getElementById('layerList');
         list.innerHTML = '';
-
         document.getElementById('layerCountBadge').innerText = layers.length;
 
         if (layers.length === 0) {
@@ -6084,58 +6114,54 @@ function setupEditModalDrag() {
         }
 
         let currentVisualPage = 0;
+        const units = getLayoutUnits();
+        const pageByLayerId = new Map();
+        units.forEach((unit, unitIndex) => {
+            const pageNum = Math.floor(unitIndex / getPageCapacity()) + 1;
+            unit.layers.forEach(layer => pageByLayerId.set(layer.id, pageNum));
+        });
 
-        layers.forEach((layer, index) => {
-            const pageNum = Math.floor(index / getPageCapacity()) + 1;
+        layers.forEach(layer => {
+            const pageNum = pageByLayerId.get(layer.id) || 1;
             if (pageNum !== currentVisualPage) {
                 currentVisualPage = pageNum;
-                
-                const pageLayers = layers.slice((pageNum - 1) * getPageCapacity(), pageNum * getPageCapacity());
-                const allHidden = pageLayers.every(l => !l.visible);
+                const pageLayers = units.slice((pageNum - 1) * getPageCapacity(), pageNum * getPageCapacity()).flatMap(unit => unit.layers);
+                const allHidden = pageLayers.every(item => !item.visible);
 
                 const pageHeader = document.createElement('div');
                 pageHeader.className = 'page-divider' + (allHidden ? ' hidden-page' : '');
-                
                 const pageChevron = document.createElement('span');
                 pageChevron.className = 'page-chevron';
                 pageChevron.textContent = collapsedLayerPages.has(pageNum) ? '▸' : '▾';
-
                 const pageTitle = document.createElement('span');
                 pageTitle.className = 'page-label';
                 pageTitle.innerText = 'Page ' + pageNum;
-
                 const actions = document.createElement('div');
                 actions.className = 'page-actions';
-                
+
                 const btnHide = document.createElement('button');
                 btnHide.innerHTML = allHidden ? eyeOffIcon : eyeIcon;
-                btnHide.title = allHidden ? "Show Page" : "Hide Page";
-                btnHide.onclick = (e) => {
+                btnHide.title = allHidden ? 'Show Page' : 'Hide Page';
+                btnHide.onclick = e => {
                     e.stopPropagation();
-                    const targetState = allHidden;
-                    pageLayers.forEach(l => l.visible = targetState);
-                    
-                    if (!targetState) {
-                         const activePages = getActivePages();
-                         if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
+                    pageLayers.forEach(item => item.visible = allHidden);
+                    if (!allHidden) {
+                        const activePages = getActivePages();
+                        if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
                     }
-
                     renderLayerList();
                     renderCanvas();
                     fitToViewport();
                 };
-                
+
                 const btnDel = document.createElement('button');
                 btnDel.className = 'del';
                 btnDel.innerHTML = trashIcon;
-                btnDel.title = "Delete Page";
-                btnDel.onclick = (e) => {
-                    e.stopPropagation();
-                    deletePage(pageNum);
-                };
-
+                btnDel.title = 'Delete Page';
+                btnDel.onclick = e => { e.stopPropagation(); deletePage(pageNum); };
                 actions.appendChild(btnHide);
                 actions.appendChild(btnDel);
+
                 pageHeader.classList.toggle('collapsed', collapsedLayerPages.has(pageNum));
                 pageHeader.setAttribute('role', 'button');
                 pageHeader.setAttribute('tabindex', '0');
@@ -6143,7 +6169,6 @@ function setupEditModalDrag() {
                 pageHeader.appendChild(pageChevron);
                 pageHeader.appendChild(pageTitle);
                 pageHeader.appendChild(actions);
-
                 const togglePageGroup = () => {
                     if (collapsedLayerPages.has(pageNum)) collapsedLayerPages.delete(pageNum);
                     else collapsedLayerPages.add(pageNum);
@@ -6154,14 +6179,11 @@ function setupEditModalDrag() {
                     if (e.target !== pageHeader) return;
                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePageGroup(); }
                 });
-
                 list.appendChild(pageHeader);
             }
 
             const row = document.createElement('div');
-            row.className = 'layer-item'
-                + (selectedIds.has(layer.id) ? ' selected' : '')
-                + (layer.visible ? '' : ' is-hidden');
+            row.className = 'layer-item' + (selectedIds.has(layer.id) ? ' selected' : '') + (layer.visible ? '' : ' is-hidden');
             row.dataset.id = layer.id;
             row.dataset.pageGroup = String(pageNum);
             row.hidden = collapsedLayerPages.has(pageNum);
@@ -6170,7 +6192,6 @@ function setupEditModalDrag() {
             const handle = document.createElement('div');
             handle.className = 'layer-handle';
             handle.textContent = '⠿';
-            
             const thumb = document.createElement('div');
             thumb.className = 'layer-thumb';
             const timg = document.createElement('img');
@@ -6178,7 +6199,10 @@ function setupEditModalDrag() {
             timg.draggable = false;
             thumb.appendChild(timg);
             const editLayerBtn = document.createElement('button');
-            editLayerBtn.type = 'button'; editLayerBtn.className = 'layer-crop-overlay'; editLayerBtn.title = 'Edit this image'; editLayerBtn.setAttribute('aria-label', `Edit ${layer.name}`);
+            editLayerBtn.type = 'button';
+            editLayerBtn.className = 'layer-crop-overlay';
+            editLayerBtn.title = 'Edit this image';
+            editLayerBtn.setAttribute('aria-label', `Edit ${layer.name}`);
             editLayerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
             editLayerBtn.addEventListener('click', e => { e.stopPropagation(); openEditImage(layer.id); });
             thumb.appendChild(editLayerBtn);
@@ -6186,15 +6210,19 @@ function setupEditModalDrag() {
             const name = document.createElement('div');
             name.className = 'layer-name';
             name.textContent = layer.name;
-            name.addEventListener('dblclick', (e) => {
-                e.stopPropagation();
-                startRename(layer.id, row);
-            });
+            if (layer.groupId) {
+                const groupTag = document.createElement('span');
+                groupTag.className = 'layer-group-tag';
+                groupTag.textContent = layer.groupSide === 'left' ? 'LEFT' : 'RIGHT';
+                groupTag.title = 'Editable member of a grouped mug layout';
+                name.appendChild(groupTag);
+            }
+            name.addEventListener('dblclick', e => { e.stopPropagation(); startRename(layer.id, row); });
 
             const eye = document.createElement('button');
             eye.className = 'icon-btn layer-eye';
             eye.innerHTML = layer.visible ? eyeIcon : eyeOffIcon;
-            eye.onclick = (e) => {
+            eye.onclick = e => {
                 e.stopPropagation();
                 layer.visible = !layer.visible;
                 renderLayerList();
@@ -6205,80 +6233,36 @@ function setupEditModalDrag() {
             const del = document.createElement('button');
             del.className = 'icon-btn del';
             del.innerHTML = trashIcon;
-            del.onclick = (e) => {
-                e.stopPropagation();
-                deleteLayer(layer.id);
-            };
+            del.onclick = e => { e.stopPropagation(); deleteLayer(layer.id); };
 
             row.appendChild(handle);
             row.appendChild(thumb);
             row.appendChild(name);
             row.appendChild(eye);
             row.appendChild(del);
-
-            row.addEventListener('click', (e) => selectLayer(layer.id, e));
+            row.addEventListener('click', e => selectLayer(layer.id, e));
             list.appendChild(row);
         });
         updateEditButtonState();
         updateGroupButtonState();
     }
 
-    function loadImageForMugGroup(src) {
-        return new Promise((resolve, reject) => {
-            const image = new Image();
-            image.onload = () => image.naturalWidth && image.naturalHeight
-                ? resolve(image)
-                : reject(new Error('One of the selected images has no usable dimensions.'));
-            image.onerror = () => reject(new Error('One of the selected images could not be opened.'));
-            image.src = src;
-            if (image.complete && image.naturalWidth) resolve(image);
-        });
+    function getGroupMembers(groupId, source = layers) {
+        return source.filter(layer => layer.groupId === groupId)
+            .sort((a, b) => (a.groupSide === 'left' ? 0 : 1) - (b.groupSide === 'left' ? 0 : 1));
     }
 
-    async function buildTwoImageMugLayout(selectedLayers) {
-        // The two selected layers are ordered as they appear in the layer stack:
-        // first layer becomes the left half and second layer becomes the right half.
-        const images = await Promise.all(selectedLayers.map(layer => loadImageForMugGroup(layer.imgSrc)));
-        const frameW = clamp(Number(selectedLayers[0].wIn) || Number(settings.frameW) || DEFAULT_FRAME.wIn, 1, 8.5);
-        const frameH = clamp(Number(selectedLayers[0].hIn) || Number(settings.frameH) || DEFAULT_FRAME.hIn, .5, 13);
-        const halfAspect = frameW / (2 * frameH);
-        const minimumHalfWidth = frameW * 150; // 300 DPI across the complete wrap.
-        const requiredHalfWidth = Math.max(...images.map(image => Math.max(image.naturalWidth, image.naturalHeight * halfAspect)));
-        const requestedHalfWidth = Math.max(minimumHalfWidth, requiredHalfWidth);
-        const maxHalfWidth = Math.min(16000, 16000 * halfAspect);
-        const halfWidth = Math.max(1, Math.floor(Math.min(maxHalfWidth, requestedHalfWidth)));
-        const halfHeight = halfWidth / halfAspect;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(2, halfWidth * 2);
-        canvas.height = Math.max(1, Math.round(halfHeight));
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('Could not prepare the left/right mug layout.');
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-
-        images.forEach((image, index) => {
-            const layer = selectedLayers[index];
-            const panelX = index * halfWidth;
-            const panelWidth = halfWidth;
-            const scale = Math.min(panelWidth / image.naturalWidth, canvas.height / image.naturalHeight);
-            const drawWidth = image.naturalWidth * scale;
-            const drawHeight = image.naturalHeight * scale;
-            const drawX = panelX + (panelWidth - drawWidth) / 2;
-            const drawY = (canvas.height - drawHeight) / 2;
-
-            context.save();
-            context.beginPath();
-            context.rect(Math.round(panelX), 0, Math.ceil(panelWidth), canvas.height);
-            context.clip();
-            if (layer.mirrorX) {
-                context.translate(panelX + panelWidth / 2, 0);
-                context.scale(-1, 1);
-                context.translate(-(panelX + panelWidth / 2), 0);
-            }
-            context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
-            context.restore();
-        });
-        return { src: canvas.toDataURL('image/png'), frameW, frameH };
+    function normalizeLayerAfterUngroup(layer) {
+        const restoreW = Number(layer.ungroupWIn) || Number(layer.groupFrameW) || DEFAULT_FRAME.wIn;
+        const restoreH = Number(layer.ungroupHIn) || Number(layer.groupFrameH) || DEFAULT_FRAME.hIn;
+        layer.wIn = restoreW;
+        layer.hIn = restoreH;
+        delete layer.groupId;
+        delete layer.groupSide;
+        delete layer.groupFrameW;
+        delete layer.groupFrameH;
+        delete layer.ungroupWIn;
+        delete layer.ungroupHIn;
     }
 
     async function groupSelectedImages() {
@@ -6291,51 +6275,75 @@ function setupEditModalDrag() {
             return;
         }
 
-        const button = document.getElementById('groupLayersBtn');
-        if (button) button.disabled = true;
-        try {
-            const selectedLayers = [...state.selected];
-            const firstIndex = Math.min(...state.indexes);
-            const { src, frameW, frameH } = await buildTwoImageMugLayout(selectedLayers);
-            const groupedLayer = {
-                id: 'L' + (++idCounter),
-                name: 'Mug Layout',
-                imgSrc: src,
-                visible: true,
-                wIn: frameW,
-                hIn: frameH,
-                fit: 'contain',
-                zoom: DEFAULT_FRAME.zoom,
-                ox: DEFAULT_FRAME.ox,
-                oy: DEFAULT_FRAME.oy,
-                mirrorX: false,
-                isMugLayout: true
-            };
+        const selectedLayers = [...state.selected];
+        const firstIndex = Math.min(...state.indexes);
+        const groupW = clamp(Number(selectedLayers[0].wIn) || Number(settings.frameW) || DEFAULT_FRAME.wIn, 1, 8.5);
+        const groupH = clamp(Number(selectedLayers[0].hIn) || Number(settings.frameH) || DEFAULT_FRAME.hIn, .5, 13);
+        const groupId = 'G' + (++groupCounter);
 
-            beginUndoCapture();
-            const selectedSet = new Set(selectedLayers.map(layer => layer.id));
-            layers = layers.filter(layer => !selectedSet.has(layer.id));
-            layers.splice(Math.min(firstIndex, layers.length), 0, groupedLayer);
-            selectedIds.clear();
-            selectedIds.add(groupedLayer.id);
-            lastSelectedId = groupedLayer.id;
-            activeSelectedLayerId = groupedLayer.id;
+        beginUndoCapture();
+        selectedLayers.forEach((layer, index) => {
+            layer.ungroupWIn = Number(layer.wIn) || groupW;
+            layer.ungroupHIn = Number(layer.hIn) || groupH;
+            layer.groupId = groupId;
+            layer.groupSide = index === 0 ? 'left' : 'right';
+            layer.groupFrameW = groupW;
+            layer.groupFrameH = groupH;
+            layer.wIn = groupW / 2;
+            layer.hIn = groupH;
+            // Start each side centered with its full artwork visible; the sides can be adjusted independently after grouping.
+            layer.fit = 'contain';
+            layer.zoom = DEFAULT_FRAME.zoom;
+            layer.ox = DEFAULT_FRAME.ox;
+            layer.oy = DEFAULT_FRAME.oy;
+        });
 
-            const activePages = getActivePages();
-            const pageIndex = activePages.findIndex(page => page.some(layer => layer.id === groupedLayer.id));
-            currentPageIndex = Math.max(0, pageIndex);
-            renderLayerList();
-            renderCanvas();
-            updateFrameControls();
-            fitToViewport();
-            finalizeUndoCapture();
-            showToast('Two images grouped into one left/right mug layout.');
-        } catch (error) {
-            console.error(error);
-            showAlert('Unable to Group Images', error.message || 'Please check the selected images and try again.');
-        } finally {
+        // Keep the two children adjacent in the layer stack without flattening either source.
+        const selectedSet = new Set(selectedLayers.map(layer => layer.id));
+        layers = layers.filter(layer => !selectedSet.has(layer.id));
+        layers.splice(Math.min(firstIndex, layers.length), 0, ...selectedLayers);
+        selectedIds.clear();
+        selectedIds.add(selectedLayers[0].id);
+        lastSelectedId = selectedLayers[0].id;
+        activeSelectedLayerId = selectedLayers[0].id;
+
+        const activePages = getActivePages();
+        const pageIndex = activePages.findIndex(page => page.some(layer => layer.groupId === groupId));
+        currentPageIndex = Math.max(0, pageIndex);
+        renderLayerList();
+        renderCanvas();
+        updateFrameControls();
+        fitToViewport();
+        finalizeUndoCapture();
+        showToast('Grouped as one layout. Both images remain individually editable.');
+    }
+
+    function ungroupSelectedImages() {
+        const groupIds = getSelectedGroupIds();
+        if (groupIds.size !== 1) {
+            showToast('Select either image in a grouped mug layout to ungroup it.');
             updateGroupButtonState();
+            return;
         }
+        const groupId = [...groupIds][0];
+        const members = getGroupMembers(groupId);
+        if (members.length !== 2) {
+            showToast('This layout does not contain exactly two editable images.');
+            return;
+        }
+        beginUndoCapture();
+        const selectedMember = members.find(layer => selectedIds.has(layer.id)) || members[0];
+        members.forEach(normalizeLayerAfterUngroup);
+        selectedIds.clear();
+        selectedIds.add(selectedMember.id);
+        lastSelectedId = selectedMember.id;
+        activeSelectedLayerId = selectedMember.id;
+        renderLayerList();
+        renderCanvas();
+        updateFrameControls();
+        fitToViewport();
+        finalizeUndoCapture();
+        showToast('Ungrouped. Both images are independent layers again.');
     }
 
     function startRename(id, row) {
@@ -6370,13 +6378,37 @@ function setupEditModalDrag() {
         input.addEventListener('click', (e) => e.stopPropagation());
     }
 
-    function getActivePages() {
-        const activePages = [];
-        for (let i = 0; i < layers.length; i += getPageCapacity()) {
-            const chunk = layers.slice(i, i + getPageCapacity());
-            if (chunk.some(l => l.visible)) {
-                activePages.push(chunk);
+    function getLayoutUnits(sourceLayers = layers) {
+        const units = [];
+        const grouped = new Map();
+        sourceLayers.forEach(layer => {
+            if (layer.groupId) {
+                let unit = grouped.get(layer.groupId);
+                if (!unit) {
+                    unit = { type: 'group', groupId: layer.groupId, layers: [] };
+                    grouped.set(layer.groupId, unit);
+                    units.push(unit);
+                }
+                unit.layers.push(layer);
+            } else {
+                units.push({ type: 'layer', layers: [layer] });
             }
+        });
+        units.forEach(unit => {
+            if (unit.type === 'group') {
+                unit.layers.sort((a, b) => (a.groupSide === 'left' ? 0 : 1) - (b.groupSide === 'left' ? 0 : 1));
+            }
+        });
+        return units;
+    }
+
+    function getActivePages() {
+        const units = getLayoutUnits();
+        const capacity = getPageCapacity();
+        const activePages = [];
+        for (let i = 0; i < units.length; i += capacity) {
+            const pageLayers = units.slice(i, i + capacity).flatMap(unit => unit.layers);
+            if (pageLayers.some(layer => layer.visible)) activePages.push(pageLayers);
         }
         return activePages;
     }
@@ -6449,6 +6481,11 @@ function setupEditModalDrag() {
 
     function deleteLayer(id) {
         beginUndoCapture();
+        const deleting = layers.find(layer => layer.id === id);
+        if (deleting?.groupId) {
+            const groupId = deleting.groupId;
+            layers.filter(layer => layer.groupId === groupId && layer.id !== id).forEach(normalizeLayerAfterUngroup);
+        }
         layers = layers.filter(l => l.id !== id);
         selectedIds.delete(id);
         if (activeSelectedLayerId === id) activeSelectedLayerId = Array.from(selectedIds).pop() || null;
@@ -6464,8 +6501,11 @@ function setupEditModalDrag() {
 
     function deletePage(pageNum) {
         beginUndoCapture();
-        const startIdx = (pageNum - 1) * getPageCapacity();
-        layers.splice(startIdx, getPageCapacity());
+        const units = getLayoutUnits();
+        const pageUnits = units.slice((pageNum - 1) * getPageCapacity(), pageNum * getPageCapacity());
+        const removeIds = new Set(pageUnits.flatMap(unit => unit.layers.map(layer => layer.id)));
+        layers = layers.filter(layer => !removeIds.has(layer.id));
+        removeIds.forEach(id => selectedIds.delete(id));
         
         const activePages = getActivePages();
         if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
@@ -6516,30 +6556,37 @@ function setupEditModalDrag() {
     function duplicateSelected() {
         if (selectedIds.size === 0) return;
         beginUndoCapture();
-        
+
+        const selectedGroupIds = new Set(layers.filter(layer => selectedIds.has(layer.id) && layer.groupId).map(layer => layer.groupId));
+        const newGroupIds = new Map();
         const duplicates = [];
         const newIds = [];
 
-        layers.forEach(l => {
-            if (selectedIds.has(l.id)) {
-                const copy = JSON.parse(JSON.stringify(l));
-                copy.id = 'L' + (++idCounter);
-                copy.name = getNextCopyName(l.name);
-                duplicates.push(copy);
-                newIds.push(copy.id);
+        layers.forEach(layer => {
+            if (!selectedIds.has(layer.id)) return;
+            const copy = JSON.parse(JSON.stringify(layer));
+            copy.id = 'L' + (++idCounter);
+            copy.name = getNextCopyName(layer.name);
+            if (layer.groupId) {
+                const allMembers = getGroupMembers(layer.groupId);
+                const allSelected = allMembers.length === 2 && allMembers.every(member => selectedIds.has(member.id));
+                if (allSelected) {
+                    if (!newGroupIds.has(layer.groupId)) newGroupIds.set(layer.groupId, 'G' + (++groupCounter));
+                    copy.groupId = newGroupIds.get(layer.groupId);
+                } else {
+                    normalizeLayerAfterUngroup(copy);
+                }
             }
+            duplicates.push(copy);
+            newIds.push(copy.id);
         });
 
         layers = [...duplicates, ...layers];
-        
         selectedIds.clear();
         newIds.forEach(id => selectedIds.add(id));
         lastSelectedId = newIds[0] || null;
         activeSelectedLayerId = newIds[0] || null;
-
-        currentPageIndex = Math.ceil(layers.length / getPageCapacity()) - 1;
-        if (currentPageIndex < 0) currentPageIndex = 0;
-        
+        currentPageIndex = Math.max(0, getActivePages().length - 1);
         renderLayerList();
         renderCanvas();
         updateFrameControls();
@@ -6569,19 +6616,9 @@ function setupEditModalDrag() {
         if (!changed) return false;
         beginUndoCapture();
         layers = reordered;
-        const selectedPrimaryIndex = layers.findIndex(l => l.id === lastSelectedId && l.visible);
-        if (selectedPrimaryIndex >= 0) {
-            let visiblePage = 0;
-            for (let start = 0; start < layers.length; start += getPageCapacity()) {
-                const chunk = layers.slice(start, start + getPageCapacity());
-                if (!chunk.some(l => l.visible)) continue;
-                if (selectedPrimaryIndex >= start && selectedPrimaryIndex < start + getPageCapacity()) {
-                    currentPageIndex = visiblePage;
-                    break;
-                }
-                visiblePage++;
-            }
-        }
+        const activePagesAfterMove = getActivePages();
+        const selectedPageIndex = activePagesAfterMove.findIndex(page => page.some(layer => selectedIds.has(layer.id)));
+        if (selectedPageIndex >= 0) currentPageIndex = selectedPageIndex;
         renderLayerList(); renderCanvas(); updateFrameControls(); fitToViewport(); finalizeUndoCapture();
         return true;
     }
@@ -6668,8 +6705,8 @@ function setupEditModalDrag() {
     function updateFrameControls() {
         const selected = getSelectedImageLayers();
         const layer = selected[0] || null;
-        document.getElementById('frameW').value = round2(layer ? layer.wIn : settings.frameW);
-        document.getElementById('frameH').value = round2(layer ? layer.hIn : settings.frameH);
+        document.getElementById('frameW').value = round2(layer ? (layer.groupId ? layer.groupFrameW : layer.wIn) : settings.frameW);
+        document.getElementById('frameH').value = round2(layer ? (layer.groupId ? layer.groupFrameH : layer.hIn) : settings.frameH);
         const fit = layer ? layer.fit : settings.frameFit;
         document.getElementById('fitFill').classList.toggle('active', fit === 'cover');
         document.getElementById('fitFit').classList.toggle('active', fit === 'contain');
@@ -6694,11 +6731,25 @@ function setupEditModalDrag() {
 
     function updateSelectedFramesDOM() {
         const selected = getSelectedImageLayers();
+        const touchedGroups = new Set();
         selected.forEach(layer => {
+            if (layer.groupId) {
+                const group = document.querySelector(`.mug-layout-group[data-group-id="${layer.groupId}"]`);
+                if (group) {
+                    group.style.width = (Number(layer.groupFrameW) || DEFAULT_FRAME.wIn) + 'in';
+                    group.style.height = (Number(layer.groupFrameH) || DEFAULT_FRAME.hIn) + 'in';
+                }
+                touchedGroups.add(layer.groupId);
+            }
             const frameEl = document.querySelector(`.mug-frame[data-id="${layer.id}"]`);
             if (frameEl) {
-                frameEl.style.width = layer.wIn + 'in';
-                frameEl.style.height = layer.hIn + 'in';
+                if (layer.groupId) {
+                    frameEl.style.width = '50%';
+                    frameEl.style.height = '100%';
+                } else {
+                    frameEl.style.width = layer.wIn + 'in';
+                    frameEl.style.height = layer.hIn + 'in';
+                }
                 const img = frameEl.querySelector('img');
                 if (img) {
                     img.style.objectFit = layer.fit;
@@ -6714,9 +6765,24 @@ function setupEditModalDrag() {
         const h = parseFloat(document.getElementById('frameH').value);
         beginUndoCapture(500);
         if (selected.length) {
+            const handledGroups = new Set();
             selected.forEach(layer => {
-                if (!Number.isNaN(w)) layer.wIn = clamp(w, 1, 8.5);
-                if (!Number.isNaN(h)) layer.hIn = clamp(h, .5, 13);
+                if (layer.groupId) {
+                    if (handledGroups.has(layer.groupId)) return;
+                    handledGroups.add(layer.groupId);
+                    const members = getGroupMembers(layer.groupId);
+                    const nextW = !Number.isNaN(w) ? clamp(w, 1, 8.5) : (Number(layer.groupFrameW) || DEFAULT_FRAME.wIn);
+                    const nextH = !Number.isNaN(h) ? clamp(h, .5, 13) : (Number(layer.groupFrameH) || DEFAULT_FRAME.hIn);
+                    members.forEach(member => {
+                        member.groupFrameW = nextW;
+                        member.groupFrameH = nextH;
+                        member.wIn = nextW / 2;
+                        member.hIn = nextH;
+                    });
+                } else {
+                    if (!Number.isNaN(w)) layer.wIn = clamp(w, 1, 8.5);
+                    if (!Number.isNaN(h)) layer.hIn = clamp(h, .5, 13);
+                }
             });
             updateSelectedFramesDOM();
         } else {
@@ -6724,7 +6790,9 @@ function setupEditModalDrag() {
             if (!Number.isNaN(h)) settings.frameH = clamp(h, .5, 13);
             saveSettings();
         }
+        updateFrameControls();
     }
+
     function setFit(mode) {
         const selected = getSelectedImageLayers();
         const fit = mode === 'contain' ? 'contain' : 'cover';
@@ -6737,7 +6805,23 @@ function setupEditModalDrag() {
         const selected = getSelectedImageLayers();
         beginUndoCapture();
         if (selected.length) {
-            selected.forEach(layer => Object.assign(layer,{wIn:DEFAULT_FRAME.wIn,hIn:DEFAULT_FRAME.hIn,fit:DEFAULT_FRAME.fit,zoom:DEFAULT_FRAME.zoom,ox:DEFAULT_FRAME.ox,oy:DEFAULT_FRAME.oy,mirrorX:false}));
+            const resetGroups = new Set();
+            selected.forEach(layer => {
+                if (layer.groupId) {
+                    if (!resetGroups.has(layer.groupId)) {
+                        resetGroups.add(layer.groupId);
+                        getGroupMembers(layer.groupId).forEach(member => {
+                            member.groupFrameW = DEFAULT_FRAME.wIn;
+                            member.groupFrameH = DEFAULT_FRAME.hIn;
+                            member.wIn = DEFAULT_FRAME.wIn / 2;
+                            member.hIn = DEFAULT_FRAME.hIn;
+                        });
+                    }
+                    Object.assign(layer, { fit: DEFAULT_FRAME.fit, zoom: DEFAULT_FRAME.zoom, ox: DEFAULT_FRAME.ox, oy: DEFAULT_FRAME.oy, mirrorX: false });
+                } else {
+                    Object.assign(layer, { wIn: DEFAULT_FRAME.wIn, hIn: DEFAULT_FRAME.hIn, fit: DEFAULT_FRAME.fit, zoom: DEFAULT_FRAME.zoom, ox: DEFAULT_FRAME.ox, oy: DEFAULT_FRAME.oy, mirrorX: false });
+                }
+            });
         } else {
             settings.frameW = DEFAULT_FRAME.wIn; settings.frameH = DEFAULT_FRAME.hIn; settings.frameFit = DEFAULT_FRAME.fit; saveSettings();
         }
@@ -6803,11 +6887,7 @@ function setupEditModalDrag() {
                 stack.style.alignItems = settings.alignH === 'left' ? 'flex-start' : (settings.alignH === 'right' ? 'flex-end' : 'center');
                 if (settings.spacePreset === 'between') { stack.style.flex = '1 1 auto'; stack.style.width = '100%'; stack.style.justifyContent = 'space-between'; }
 
-                pageLayers.forEach(layer => {
-                    if (layer.visible) {
-                        stack.appendChild(buildFrame(layer));
-                    }
-                });
+                appendLayerLayoutItems(stack, pageLayers, true);
                 page.appendChild(stack);
             }
 
@@ -6826,6 +6906,51 @@ function setupEditModalDrag() {
         requestAnimationFrame(applyPreviewZoom);
     }
 
+    function appendLayerLayoutItems(container, pageLayers, includeSelection = true) {
+        const handledGroups = new Set();
+        pageLayers.forEach(layer => {
+            if (layer.groupId) {
+                if (handledGroups.has(layer.groupId)) return;
+                handledGroups.add(layer.groupId);
+                const members = getGroupMembers(layer.groupId, pageLayers);
+                if (members.length === 2) {
+                    const group = document.createElement('div');
+                    group.className = 'mug-layout-group';
+                    group.dataset.groupId = layer.groupId;
+                    group.style.width = (Number(members[0].groupFrameW) || DEFAULT_FRAME.wIn) + 'in';
+                    group.style.height = (Number(members[0].groupFrameH) || DEFAULT_FRAME.hIn) + 'in';
+                    group.style.borderRadius = settings.borderR + 'px';
+                    members.forEach(member => {
+                        if (member.visible) {
+                            const frame = buildFrame(member, includeSelection, { grouped: true, noStroke: true });
+                            frame.style.width = '50%';
+                            frame.style.height = '100%';
+                            group.appendChild(frame);
+                        } else {
+                            const blank = document.createElement('div');
+                            blank.className = 'mug-layout-group-empty';
+                            blank.setAttribute('aria-hidden', 'true');
+                            group.appendChild(blank);
+                        }
+                    });
+                    const strokeWidth = Math.max(0, Number(settings.borderW) || 0);
+                    if (strokeWidth > 0) {
+                        const stroke = document.createElement('div');
+                        stroke.className = 'mug-layout-group-stroke mug-frame-stroke';
+                        const outside = settings.borderPosition === 'outside';
+                        stroke.style.inset = outside ? `-${strokeWidth}px` : '0';
+                        stroke.style.border = `${strokeWidth}px ${settings.borderStyle || 'solid'} ${settings.borderC || '#9CA3AF'}`;
+                        stroke.style.borderRadius = `${Math.max(0, Number(settings.borderR) || 0) + (outside ? strokeWidth : 0)}px`;
+                        group.appendChild(stroke);
+                    }
+                    container.appendChild(group);
+                    return;
+                }
+            }
+            if (layer.visible) container.appendChild(buildFrame(layer, includeSelection));
+        });
+    }
+
     function changePage(delta) {
         const totalPages = getActivePages().length;
         const nextIndex = Math.max(0, Math.min(Math.max(0, totalPages - 1), currentPageIndex + delta));
@@ -6835,12 +6960,12 @@ function setupEditModalDrag() {
         fitToViewport();
     }
 
-    function buildFrame(layer, includeSelection = true) {
+    function buildFrame(layer, includeSelection = true, options = {}) {
         const el = document.createElement('div');
         el.className = 'mug-frame' + (includeSelection && selectedIds.has(layer.id) ? ' is-selected' : '');
-        el.style.width = layer.wIn + 'in';
-        el.style.height = layer.hIn + 'in';
-        el.style.borderRadius = settings.borderR + 'px';
+        el.style.width = options.grouped ? '50%' : layer.wIn + 'in';
+        el.style.height = options.grouped ? '100%' : layer.hIn + 'in';
+        el.style.borderRadius = options.grouped ? '0' : settings.borderR + 'px';
         el.dataset.id = layer.id;
 
         el.addEventListener('click', (e) => {
@@ -6850,7 +6975,7 @@ function setupEditModalDrag() {
 
         const viewport = document.createElement('div');
         viewport.className = 'mug-frame-viewport';
-        viewport.style.borderRadius = settings.borderR + 'px';
+        viewport.style.borderRadius = options.grouped ? '0' : settings.borderR + 'px';
 
         const img = document.createElement('img');
         img.src = layer.imgSrc;
@@ -6861,7 +6986,7 @@ function setupEditModalDrag() {
         viewport.appendChild(img);
         el.appendChild(viewport);
 
-        const strokeWidth = Math.max(0, Number(settings.borderW) || 0);
+        const strokeWidth = options.noStroke ? 0 : Math.max(0, Number(settings.borderW) || 0);
         if (strokeWidth > 0) {
             const stroke = document.createElement('div');
             stroke.className = 'mug-frame-stroke';
@@ -7041,9 +7166,7 @@ function setupEditModalDrag() {
             stack.style.width = '100%';
             stack.style.justifyContent = 'space-between';
         }
-        pageLayers.forEach(layer => {
-            if (layer.visible) stack.appendChild(buildFrame(layer, false));
-        });
+        appendLayerLayoutItems(stack, pageLayers, false);
         pageEl.appendChild(stack);
         return pageEl;
     }
@@ -7084,20 +7207,33 @@ function setupEditModalDrag() {
 
     function getPdfImagePayload(layer, imgEl) {
         const src = layer.imgSrc || imgEl.src;
-        const mime = (src.match(/^data:(image\/[a-z0-9.+-]+)[;,]/i) || [])[1]?.toLowerCase() || '';
-        if (mime === 'image/jpeg' || mime === 'image/jpg') return { data: src, format: 'JPEG' };
-        if (mime === 'image/png') return { data: src, format: 'PNG' };
-        if (mime === 'image/webp') return { data: src, format: 'WEBP' };
-
-        // Formats not natively supported by jsPDF are converted at their native
-        // decoded pixel dimensions. This does not downscale the source artwork.
-        const canvas = document.createElement('canvas');
-        canvas.width = imgEl.naturalWidth;
-        canvas.height = imgEl.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Could not prepare original image for PDF export.');
-        ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
-        return { data: canvas.toDataURL('image/png'), format: 'PNG' };
+        const mime = (src.match(/^data:(image\/[^;]+)[;,]/i) || [])[1]?.toLowerCase() || '';
+        let payload;
+        if (mime === 'image/jpeg' || mime === 'image/jpg') payload = { data: src, format: 'JPEG' };
+        else if (mime === 'image/png') payload = { data: src, format: 'PNG' };
+        else if (mime === 'image/webp') payload = { data: src, format: 'WEBP' };
+        else {
+            // Convert unsupported formats at native dimensions, never at preview size.
+            const canvas = document.createElement('canvas');
+            canvas.width = imgEl.naturalWidth;
+            canvas.height = imgEl.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Could not prepare original image for PDF export.');
+            ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+            payload = { data: canvas.toDataURL('image/png'), format: 'PNG' };
+        }
+        if (layer.mirrorX) {
+            const flipped = document.createElement('canvas');
+            flipped.width = imgEl.naturalWidth;
+            flipped.height = imgEl.naturalHeight;
+            const ctx = flipped.getContext('2d');
+            if (!ctx) throw new Error('Could not prepare mirrored image for PDF export.');
+            ctx.translate(flipped.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(imgEl, 0, 0, flipped.width, flipped.height);
+            payload = { data: flipped.toDataURL('image/png'), format: 'PNG' };
+        }
+        return payload;
     }
 
     function getImagePlacement(frame, imgEl, layer) {
@@ -7224,6 +7360,12 @@ function setupEditModalDrag() {
             ctx.clip();
             const imageFilter = getComputedStyle(imgEl).filter;
             if ('filter' in ctx) ctx.filter = imageFilter && imageFilter !== 'none' ? imageFilter : 'none';
+            if (layer.mirrorX) {
+                const centerX = frameX + frameWidth / 2;
+                ctx.translate(centerX, 0);
+                ctx.scale(-1, 1);
+                ctx.translate(-centerX, 0);
+            }
             ctx.drawImage(
                 imgEl,
                 frameX + placement.x,
@@ -7235,6 +7377,7 @@ function setupEditModalDrag() {
 
             drawExportFrameStroke(ctx, pageRect, frame);
         }
+        pageEl.querySelectorAll('.mug-layout-group').forEach(group => drawExportFrameStroke(ctx, pageRect, group));
 
         return canvas;
     }
@@ -7257,6 +7400,32 @@ function setupEditModalDrag() {
         match = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
         if (match) return [Number(match[1]), Number(match[2]), Number(match[3])];
         return [156, 163, 175];
+    }
+
+    function addFrameStrokeToPdf(pdf, pageEl, frame, pxToMm) {
+        const stroke = frame.querySelector('.mug-frame-stroke');
+        if (!stroke) return;
+        const pageRect = pageEl.getBoundingClientRect();
+        const r = stroke.getBoundingClientRect();
+        const style = getComputedStyle(stroke);
+        const lineWidthPx = Math.max(0, parseFloat(style.borderTopWidth) || 0);
+        if (lineWidthPx <= 0) return;
+        const lineWidth = lineWidthPx * pxToMm;
+        const x = (r.left - pageRect.left) * pxToMm + lineWidth / 2;
+        const y = (r.top - pageRect.top) * pxToMm + lineWidth / 2;
+        const w = Math.max(0, r.width * pxToMm - lineWidth);
+        const h = Math.max(0, r.height * pxToMm - lineWidth);
+        const strokeRadiusPx = Math.max(0, parseFloat(style.borderTopLeftRadius) || 0);
+        const strokeRadius = Math.max(0, strokeRadiusPx * pxToMm - lineWidth / 2);
+        const [cr, cg, cb] = parsePdfColor(style.borderTopColor);
+        pdf.setDrawColor(cr, cg, cb);
+        pdf.setLineWidth(lineWidth);
+        if (style.borderTopStyle === 'dashed') pdf.setLineDashPattern([lineWidth * 3, lineWidth * 2], 0);
+        else if (style.borderTopStyle === 'dotted') pdf.setLineDashPattern([Math.max(lineWidth, 0.12), Math.max(lineWidth, 0.12)], 0);
+        else pdf.setLineDashPattern([], 0);
+        if (strokeRadius > 0) pdf.roundedRect(x, y, w, h, Math.min(strokeRadius, w / 2, h / 2), Math.min(strokeRadius, w / 2, h / 2), 'S');
+        else pdf.rect(x, y, w, h, 'S');
+        pdf.setLineDashPattern([], 0);
     }
 
     function addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm) {
@@ -7287,33 +7456,9 @@ function setupEditModalDrag() {
         pdf.discardPath();
         pdf.addImage(payload.data, payload.format, imageX, imageY, imageW, imageH, `layer_${layer.id}`, 'NONE');
         pdf.restoreGraphicsState();
+        addFrameStrokeToPdf(pdf, pageEl, frame, pxToMm);
 
-        // The configured frame border is intentional artwork. The dark selection
-        // highlight is an editor overlay and is never built into export pages.
-        const stroke = frame.querySelector('.mug-frame-stroke');
-        if (stroke) {
-            const r = stroke.getBoundingClientRect();
-            const style = getComputedStyle(stroke);
-            const lineWidthPx = Math.max(0, parseFloat(style.borderTopWidth) || 0);
-            if (lineWidthPx > 0) {
-                const lineWidth = lineWidthPx * pxToMm;
-                const x = (r.left - pageRect.left) * pxToMm + lineWidth / 2;
-                const y = (r.top - pageRect.top) * pxToMm + lineWidth / 2;
-                const w = Math.max(0, r.width * pxToMm - lineWidth);
-                const h = Math.max(0, r.height * pxToMm - lineWidth);
-                const strokeRadiusPx = Math.max(0, parseFloat(style.borderTopLeftRadius) || 0);
-                const strokeRadius = Math.max(0, strokeRadiusPx * pxToMm - lineWidth / 2);
-                const [cr, cg, cb] = parsePdfColor(style.borderTopColor);
-                pdf.setDrawColor(cr, cg, cb);
-                pdf.setLineWidth(lineWidth);
-                if (style.borderTopStyle === 'dashed') pdf.setLineDashPattern([lineWidth * 3, lineWidth * 2], 0);
-                else if (style.borderTopStyle === 'dotted') pdf.setLineDashPattern([Math.max(lineWidth, 0.12), Math.max(lineWidth, 0.12)], 0);
-                else pdf.setLineDashPattern([], 0);
-                if (strokeRadius > 0) pdf.roundedRect(x, y, w, h, Math.min(strokeRadius, w / 2, h / 2), Math.min(strokeRadius, w / 2, h / 2), 'S');
-                else pdf.rect(x, y, w, h, 'S');
-                pdf.setLineDashPattern([], 0);
-            }
-        }
+        // Borders are handled separately so grouped layouts receive one outer stroke.
     }
 
     async function exportFile() {
@@ -7362,6 +7507,7 @@ function setupEditModalDrag() {
                         const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
                         if (layer) addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm);
                     }
+                    pageEl.querySelectorAll('.mug-layout-group').forEach(group => addFrameStrokeToPdf(pdf, pageEl, group, pxToMm));
                     pageEl.remove();
                 }
                 setLoadingText('Saving original-resolution PDF...');
@@ -7462,7 +7608,10 @@ function setupEditModalDrag() {
         }
 
         if (mod && !e.altKey && key === 'g' && !typing && !editModalOpen && !cropOpen) {
-            e.preventDefault(); e.stopPropagation(); groupSelectedImages(); return;
+            e.preventDefault(); e.stopPropagation();
+            if (getSelectedGroupIds().size === 1) ungroupSelectedImages();
+            else groupSelectedImages();
+            return;
         }
 
         if (mod && !e.altKey && !typing) {
