@@ -2950,6 +2950,63 @@
   .workspace-canvas { padding: 12px; }
 }
 
+
+
+/* Mug-print specific controls and left/right layout editor. */
+.mirror-setting-row{display:flex;align-items:center;gap:9px;margin-top:13px;padding:9px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-panel);color:var(--text-main);font-size:.73rem;font-weight:600;cursor:pointer;user-select:none}
+.mirror-setting-row input{width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:pointer}
+.mirror-setting-row input:disabled{cursor:not-allowed}
+.mirror-setting-row:has(input:disabled){opacity:.5;cursor:not-allowed}
+.mug-layout-tool-btn svg{width:15px;height:15px}
+.mug-layout-overlay{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.mug-layout-overlay.active{opacity:1;visibility:visible}
+.mug-layout-modal{width:min(96vw,1160px);max-height:94vh;display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid var(--border);border-radius:13px;background:var(--bg-panel);color:var(--text-main);box-shadow:0 24px 72px rgba(0,0,0,.58);transform:translateY(16px);transition:transform .2s;overflow:hidden}
+.mug-layout-overlay.active .mug-layout-modal{transform:translateY(0)}
+.mug-layout-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto}
+.mug-layout-head h2{font-size:1.02rem;font-weight:700;letter-spacing:-.02em}
+.mug-layout-head p{margin-top:5px;color:var(--text-muted);font-size:.72rem;line-height:1.4}
+.mug-layout-body{display:grid;grid-template-columns:258px minmax(0,1fr);gap:20px;min-height:0;flex:1 1 auto}
+.mug-layout-sidebar{display:flex;flex-direction:column;gap:17px;min-width:0;overflow:auto;padding:2px 4px 4px 0}
+.mug-layout-section-title{color:var(--text-muted);font-size:.65rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.mug-layout-side-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid var(--border);border-radius:7px;background:var(--bg-workspace)}
+.mug-layout-side-tabs button{height:32px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--text-muted);font-size:.72rem;font-weight:650;cursor:pointer}
+.mug-layout-side-tabs button:hover{background:var(--hover-bg);color:var(--text-main)}
+.mug-layout-side-tabs button.active{border-color:var(--border);background:var(--bg-panel);color:var(--text-main);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mug-layout-upload-card{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--border);border-radius:7px;background:var(--bg-workspace)}
+.mug-layout-upload-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mug-layout-upload-heading strong{font-size:.76rem;font-weight:700}
+.mug-layout-upload-heading span{overflow:hidden;color:var(--text-muted);font-size:.65rem;text-overflow:ellipsis;white-space:nowrap}
+.mug-layout-upload-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid var(--border);border-radius:5px;background:var(--bg-panel);color:var(--text-main);font-size:.72rem;font-weight:650;cursor:pointer}
+.mug-layout-upload-btn:hover,.mug-layout-remove-btn:hover,.mug-layout-reset-btn:hover{background:var(--hover-bg)}
+.mug-layout-upload-btn svg{width:16px;height:16px}
+.mug-layout-remove-btn,.mug-layout-reset-btn{min-height:30px;padding:0 9px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text-muted);font-size:.68rem;font-weight:600;cursor:pointer}
+.mug-layout-remove-btn[hidden]{display:none}
+.mug-layout-includes{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.mug-layout-includes label{display:flex;align-items:center;gap:8px;color:var(--text-main);font-size:.73rem;font-weight:550;cursor:pointer}
+.mug-layout-includes input{width:15px;height:15px;margin:0;accent-color:var(--primary)}
+.mug-layout-control{display:flex;flex-direction:column;gap:8px}
+.mug-layout-control-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text-muted);font-size:.72rem}
+.mug-layout-control-head strong,.mug-layout-control-head output{color:var(--text-main);font-size:.7rem;font-weight:650;font-variant-numeric:tabular-nums}
+.mug-layout-control p{color:var(--text-muted);font-size:.66rem;line-height:1.45}
+.mug-layout-control .edit-slider{width:100%;margin:0}
+.mug-layout-editor{display:flex;flex-direction:column;min-width:0;min-height:0;gap:9px}
+.mug-layout-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:320px;max-height:min(65vh,620px);overflow:hidden;border:1px solid #3A3D43;border-radius:9px;background-color:#1D2025;background-image:linear-gradient(45deg,#282B31 25%,transparent 25%),linear-gradient(-45deg,#282B31 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#282B31 75%),linear-gradient(-45deg,transparent 75%,#282B31 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
+.mug-layout-stage img{position:absolute;display:block;max-width:none;max-height:none;object-fit:fill;user-select:none;pointer-events:none}
+.mug-layout-crop-frame{position:absolute;z-index:2;border:1.5px solid rgba(255,255,255,.98);outline:1px solid rgba(14,165,233,.85);box-shadow:0 0 0 9999px rgba(0,0,0,.38);cursor:grab;touch-action:none}
+.mug-layout-crop-frame:active{cursor:grabbing}
+.mug-layout-crop-handle{position:absolute;width:13px;height:13px;border:2px solid #fff;border-radius:3px;background:#0ea5e9;box-shadow:0 0 0 1px #0369a1;transform:translate(-50%,-50%);touch-action:none}
+.mug-layout-crop-handle.nw{left:0;top:0;cursor:nwse-resize}.mug-layout-crop-handle.n{left:50%;top:0;cursor:ns-resize}.mug-layout-crop-handle.ne{left:100%;top:0;cursor:nesw-resize}.mug-layout-crop-handle.e{left:100%;top:50%;cursor:ew-resize}.mug-layout-crop-handle.se{left:100%;top:100%;cursor:nwse-resize}.mug-layout-crop-handle.s{left:50%;top:100%;cursor:ns-resize}.mug-layout-crop-handle.sw{left:0;top:100%;cursor:nesw-resize}.mug-layout-crop-handle.w{left:0;top:50%;cursor:ew-resize}
+.mug-layout-empty{max-width:260px;padding:20px;color:#D1D5DB;text-align:center;font-size:.8rem;line-height:1.5;pointer-events:none}.mug-layout-empty strong{color:#fff}
+.mug-layout-editor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text-muted);font-size:.65rem}
+.mug-layout-editor-foot>span:first-child{display:flex;align-items:center;gap:7px}.mug-layout-editor-foot i{width:7px;height:7px;border-radius:50%;background:#0ea5e9}
+.mug-layout-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:15px;border-top:1px solid var(--border);flex:0 0 auto}
+.mug-layout-footer-note{color:var(--text-muted);font-size:.67rem;line-height:1.4}
+.mug-layout-footer-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.mug-layout-footer-actions .btn{min-height:38px;padding:8px 13px;font-size:.75rem}
+.mug-layout-footer-actions .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.mug-layout-modal{width:96vw;max-height:96vh;padding:16px;gap:14px;overflow:auto}.mug-layout-body{grid-template-columns:minmax(0,1fr);gap:15px}.mug-layout-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:11px;overflow:visible}.mug-layout-section-title{grid-column:1/-1}.mug-layout-includes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.mug-layout-includes .mug-layout-section-title{grid-column:1/-1}.mug-layout-stage{min-height:260px;max-height:42vh}.mug-layout-footer{align-items:flex-start;flex-direction:column}.mug-layout-footer-actions{width:100%;justify-content:flex-end}}
+@media(max-width:480px){.mug-layout-sidebar{grid-template-columns:1fr}.mug-layout-includes{grid-template-columns:1fr 1fr}.mug-layout-footer-actions .btn{flex:1}}
+@media print{.mug-layout-overlay{display:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3027,6 +3084,9 @@
             <div class="toolbar-group toolbar-tools-left" aria-label="Selected layer tools">
                 <button type="button" class="tool-btn edit-image-tool-btn" id="editImageBtn" title="Edit selected layer (E)" aria-label="Edit selected layer" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="editModal" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Edit
+                </button>
+                <button type="button" class="tool-btn mug-layout-tool-btn" id="mugLayoutBtn" title="Build a left and right mug layout" aria-label="Mug Layout" aria-haspopup="dialog" aria-controls="mugLayoutModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M7 8h.01M17 8h.01"/></svg>Mug Layout
                 </button>
             </div>
             <div class="toolbar-group topbar-actions" aria-label="Adjustment and canvas zoom">
@@ -3227,6 +3287,10 @@
                                 <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameH" step="0.01" min="0.5" max="13" data-scrub-step="0.01" value="3.74" oninput="applyFrameInputs()" aria-label="Height in inches" title="Drag left or right to adjust"></div>
                             </div>
                         </div>
+                        <label class="mirror-setting-row" for="mirrorImageToggle">
+                            <input type="checkbox" id="mirrorImageToggle" onchange="toggleMirrorSelected(this.checked)" disabled>
+                            <span>Mirror image</span>
+                        </label>
                     </div>
                 </div>
             </details>
@@ -3506,6 +3570,74 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- MUG LAYOUT MODAL -->
+<div id="mugLayoutModal" class="mug-layout-overlay" aria-hidden="true">
+  <section class="mug-layout-modal" role="dialog" aria-modal="true" aria-labelledby="mugLayoutTitle">
+    <header class="mug-layout-head">
+      <div>
+        <h2 id="mugLayoutTitle">Mug Layout</h2>
+        <p>Upload and position separate artwork for each side of the mug.</p>
+      </div>
+      <button type="button" class="edit-modal-close" onclick="closeMugLayoutModal()" aria-label="Close Mug Layout" title="Close">✕</button>
+    </header>
+    <div class="mug-layout-body">
+      <aside class="mug-layout-sidebar">
+        <div class="mug-layout-section-title">Side to edit</div>
+        <div class="mug-layout-side-tabs" role="group" aria-label="Choose mug side">
+          <button type="button" class="active" id="mugLayoutLeftTab" onclick="setMugLayoutSide('left')">Left side</button>
+          <button type="button" id="mugLayoutRightTab" onclick="setMugLayoutSide('right')">Right side</button>
+        </div>
+        <div class="mug-layout-upload-card">
+          <div class="mug-layout-upload-heading"><strong id="mugLayoutSlotTitle">Left side image</strong><span id="mugLayoutSlotStatus">No image uploaded</span></div>
+          <input type="file" id="mugLayoutFileInput" accept="image/*" hidden onchange="uploadMugLayoutImage(this.files && this.files[0])">
+          <button type="button" class="mug-layout-upload-btn" id="mugLayoutUploadBtn" onclick="document.getElementById('mugLayoutFileInput').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload image
+          </button>
+          <button type="button" class="mug-layout-remove-btn" id="mugLayoutRemoveBtn" onclick="clearMugLayoutImage()" hidden>Remove image</button>
+        </div>
+        <div class="mug-layout-includes">
+          <div class="mug-layout-section-title">Include in print</div>
+          <label><input type="checkbox" id="mugLayoutIncludeLeft" checked onchange="setMugLayoutInclude('left',this.checked)"><span>Left side</span></label>
+          <label><input type="checkbox" id="mugLayoutIncludeRight" checked onchange="setMugLayoutInclude('right',this.checked)"><span>Right side</span></label>
+        </div>
+        <div class="mug-layout-control">
+          <div class="mug-layout-control-head"><label for="mugLayoutScale">Image scale</label><output id="mugLayoutScaleValue">100%</output></div>
+          <input class="edit-slider" type="range" id="mugLayoutScale" min="60" max="140" step="1" value="100" oninput="setMugLayoutScale(this.value)">
+        </div>
+        <div class="mug-layout-control">
+          <div class="mug-layout-control-head"><span>Crop mode</span><strong>Free Form</strong></div>
+          <p>Drag the crop area or its handles to set the visible image area.</p>
+          <button type="button" class="mug-layout-reset-btn" onclick="resetMugLayoutCrop()">Reset crop</button>
+        </div>
+      </aside>
+      <main class="mug-layout-editor">
+        <div class="mug-layout-stage" id="mugLayoutStage">
+          <img id="mugLayoutPreviewImage" alt="Mug side image preview" draggable="false" hidden>
+          <div class="mug-layout-crop-frame" id="mugLayoutCropFrame" hidden aria-label="Free form crop selection">
+            <span class="mug-layout-crop-handle nw" data-mug-handle="nw"></span>
+            <span class="mug-layout-crop-handle n" data-mug-handle="n"></span>
+            <span class="mug-layout-crop-handle ne" data-mug-handle="ne"></span>
+            <span class="mug-layout-crop-handle e" data-mug-handle="e"></span>
+            <span class="mug-layout-crop-handle se" data-mug-handle="se"></span>
+            <span class="mug-layout-crop-handle s" data-mug-handle="s"></span>
+            <span class="mug-layout-crop-handle sw" data-mug-handle="sw"></span>
+            <span class="mug-layout-crop-handle w" data-mug-handle="w"></span>
+          </div>
+          <div class="mug-layout-empty" id="mugLayoutEmpty">Upload an image for the <strong>left side</strong> to start editing.</div>
+        </div>
+        <div class="mug-layout-editor-foot"><span><i></i> Free Form crop</span><span id="mugLayoutDimensions">Image area · —</span></div>
+      </main>
+    </div>
+    <footer class="mug-layout-footer">
+      <div class="mug-layout-footer-note">The selected sides will be combined into one mug-print layout.</div>
+      <div class="mug-layout-footer-actions">
+        <button type="button" class="btn" onclick="closeMugLayoutModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="applyMugLayoutBtn" onclick="applyMugLayout()" disabled>Apply Mug Layout</button>
+      </div>
+    </footer>
+  </section>
 </div>
 
 <script>
@@ -5203,6 +5335,296 @@ function setupEditModalDrag() {
 
 
     /* =========================================================
+       MUG LAYOUT BUILDER — separate left/right images with free-form crop
+       ========================================================= */
+    const mugLayoutState = {
+        activeSide: 'left',
+        includeLeft: true,
+        includeRight: true,
+        sides: {
+            left: { src: '', name: '', naturalW: 0, naturalH: 0, crop: { x: .06, y: .06, w: .88, h: .88 }, scale: 1 },
+            right: { src: '', name: '', naturalW: 0, naturalH: 0, crop: { x: .06, y: .06, w: .88, h: .88 }, scale: 1 }
+        },
+        drag: null
+    };
+
+    function openMugLayoutModal() {
+        const modal = document.getElementById('mugLayoutModal');
+        if (!modal) return;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        document.getElementById('mugLayoutBtn')?.setAttribute('aria-expanded', 'true');
+        renderMugLayoutSide();
+        requestAnimationFrame(renderMugLayoutPreview);
+    }
+
+    function closeMugLayoutModal() {
+        const modal = document.getElementById('mugLayoutModal');
+        if (!modal) return;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        document.getElementById('mugLayoutBtn')?.setAttribute('aria-expanded', 'false');
+        mugLayoutState.drag = null;
+    }
+
+    function setMugLayoutSide(side) {
+        if (!['left', 'right'].includes(side)) return;
+        mugLayoutState.activeSide = side;
+        renderMugLayoutSide();
+        renderMugLayoutPreview();
+    }
+
+    function getActiveMugLayoutSide() { return mugLayoutState.sides[mugLayoutState.activeSide]; }
+
+    function renderMugLayoutSide() {
+        const side = mugLayoutState.activeSide;
+        const data = getActiveMugLayoutSide();
+        document.getElementById('mugLayoutLeftTab')?.classList.toggle('active', side === 'left');
+        document.getElementById('mugLayoutRightTab')?.classList.toggle('active', side === 'right');
+        const title = document.getElementById('mugLayoutSlotTitle');
+        const status = document.getElementById('mugLayoutSlotStatus');
+        const upload = document.getElementById('mugLayoutUploadBtn');
+        const remove = document.getElementById('mugLayoutRemoveBtn');
+        if (title) title.textContent = side === 'left' ? 'Left side image' : 'Right side image';
+        if (status) status.textContent = data.src ? data.name : 'No image uploaded';
+        if (upload) upload.textContent = data.src ? 'Replace image' : 'Upload image';
+        if (remove) remove.hidden = !data.src;
+        const leftInclude = document.getElementById('mugLayoutIncludeLeft');
+        const rightInclude = document.getElementById('mugLayoutIncludeRight');
+        if (leftInclude) leftInclude.checked = mugLayoutState.includeLeft;
+        if (rightInclude) rightInclude.checked = mugLayoutState.includeRight;
+        const scale = document.getElementById('mugLayoutScale');
+        const scaleValue = document.getElementById('mugLayoutScaleValue');
+        if (scale) scale.value = Math.round((data.scale || 1) * 100);
+        if (scaleValue) scaleValue.textContent = `${Math.round((data.scale || 1) * 100)}%`;
+        updateMugLayoutApplyState();
+    }
+
+    function setMugLayoutInclude(side, checked) {
+        if (side === 'left') mugLayoutState.includeLeft = !!checked;
+        if (side === 'right') mugLayoutState.includeRight = !!checked;
+        updateMugLayoutApplyState();
+    }
+
+    function updateMugLayoutApplyState() {
+        const hasLeft = mugLayoutState.includeLeft && !!mugLayoutState.sides.left.src;
+        const hasRight = mugLayoutState.includeRight && !!mugLayoutState.sides.right.src;
+        const button = document.getElementById('applyMugLayoutBtn');
+        if (button) button.disabled = !(hasLeft || hasRight);
+    }
+
+    function uploadMugLayoutImage(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const src = String(reader.result || '');
+            const image = new Image();
+            image.onload = () => {
+                const data = getActiveMugLayoutSide();
+                data.src = src;
+                data.name = file.name || 'Mug image';
+                data.naturalW = image.naturalWidth;
+                data.naturalH = image.naturalHeight;
+                data.crop = { x: .06, y: .06, w: .88, h: .88 };
+                data.scale = 1;
+                renderMugLayoutSide();
+                renderMugLayoutPreview();
+            };
+            image.onerror = () => showToast('This image could not be opened.');
+            image.src = src;
+        };
+        reader.onerror = () => showToast('Unable to read the selected image.');
+        reader.readAsDataURL(file);
+        const input = document.getElementById('mugLayoutFileInput');
+        if (input) input.value = '';
+    }
+
+    function clearMugLayoutImage() {
+        const side = getActiveMugLayoutSide();
+        Object.assign(side, { src: '', name: '', naturalW: 0, naturalH: 0, crop: { x: .06, y: .06, w: .88, h: .88 }, scale: 1 });
+        renderMugLayoutSide();
+        renderMugLayoutPreview();
+    }
+
+    function setMugLayoutScale(value) {
+        const side = getActiveMugLayoutSide();
+        side.scale = clamp(Number(value) / 100, .6, 1.4);
+        const output = document.getElementById('mugLayoutScaleValue');
+        if (output) output.textContent = `${Math.round(side.scale * 100)}%`;
+        renderMugLayoutPreview();
+    }
+
+    function resetMugLayoutCrop() {
+        const side = getActiveMugLayoutSide();
+        side.crop = { x: .06, y: .06, w: .88, h: .88 };
+        side.scale = 1;
+        renderMugLayoutSide();
+        renderMugLayoutPreview();
+    }
+
+    function getMugLayoutImageBounds() {
+        const stage = document.getElementById('mugLayoutStage');
+        const side = getActiveMugLayoutSide();
+        if (!stage || !side.src || !side.naturalW || !side.naturalH) return null;
+        const width = stage.clientWidth, height = stage.clientHeight;
+        const maxW = Math.max(40, (width - 48) / 1.4), maxH = Math.max(40, (height - 48) / 1.4);
+        const scale = Math.min(maxW / side.naturalW, maxH / side.naturalH) * (side.scale || 1);
+        const imageW = side.naturalW * scale, imageH = side.naturalH * scale;
+        return { left: (width - imageW) / 2, top: (height - imageH) / 2, width: imageW, height: imageH };
+    }
+
+    function renderMugLayoutPreview() {
+        const side = getActiveMugLayoutSide();
+        const image = document.getElementById('mugLayoutPreviewImage');
+        const frame = document.getElementById('mugLayoutCropFrame');
+        const empty = document.getElementById('mugLayoutEmpty');
+        const dimensions = document.getElementById('mugLayoutDimensions');
+        if (!image || !frame || !empty) return;
+        if (!side.src || !side.naturalW || !side.naturalH) {
+            image.hidden = true; frame.hidden = true; empty.hidden = false;
+            empty.innerHTML = `Upload an image for the <strong>${mugLayoutState.activeSide} side</strong> to start editing.`;
+            if (dimensions) dimensions.textContent = 'Image area · —';
+            return;
+        }
+        empty.hidden = true; image.hidden = false; frame.hidden = false; if (image.src !== side.src) image.src = side.src;
+        const bounds = getMugLayoutImageBounds();
+        if (!bounds) return;
+        image.style.left = `${bounds.left}px`; image.style.top = `${bounds.top}px`;
+        image.style.width = `${bounds.width}px`; image.style.height = `${bounds.height}px`;
+        const crop = side.crop;
+        frame.style.left = `${bounds.left + crop.x * bounds.width}px`;
+        frame.style.top = `${bounds.top + crop.y * bounds.height}px`;
+        frame.style.width = `${crop.w * bounds.width}px`;
+        frame.style.height = `${crop.h * bounds.height}px`;
+        if (dimensions) dimensions.textContent = `${side.naturalW} × ${side.naturalH} px`;
+    }
+
+    function initMugLayoutCropInteraction() {
+        const stage = document.getElementById('mugLayoutStage');
+        const frame = document.getElementById('mugLayoutCropFrame');
+        if (!stage || !frame) return;
+        frame.addEventListener('pointerdown', event => {
+            const bounds = getMugLayoutImageBounds();
+            const side = getActiveMugLayoutSide();
+            if (!bounds || !side.src) return;
+            const handle = event.target.closest('[data-mug-handle]')?.dataset.mugHandle || '';
+            mugLayoutState.drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, startCrop: { ...side.crop }, bounds, handle };
+            frame.setPointerCapture?.(event.pointerId);
+            event.preventDefault();
+        });
+        frame.addEventListener('pointermove', event => {
+            const drag = mugLayoutState.drag;
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            const dx = (event.clientX - drag.startX) / Math.max(1, drag.bounds.width);
+            const dy = (event.clientY - drag.startY) / Math.max(1, drag.bounds.height);
+            const c = { ...drag.startCrop };
+            const minSize = .06;
+            if (!drag.handle) {
+                c.x = clamp(c.x + dx, 0, 1 - c.w);
+                c.y = clamp(c.y + dy, 0, 1 - c.h);
+            } else {
+                let left = c.x, top = c.y, right = c.x + c.w, bottom = c.y + c.h;
+                if (drag.handle.includes('w')) left = clamp(left + dx, 0, right - minSize);
+                if (drag.handle.includes('e')) right = clamp(right + dx, left + minSize, 1);
+                if (drag.handle.includes('n')) top = clamp(top + dy, 0, bottom - minSize);
+                if (drag.handle.includes('s')) bottom = clamp(bottom + dy, top + minSize, 1);
+                c.x = left; c.y = top; c.w = right - left; c.h = bottom - top;
+            }
+            getActiveMugLayoutSide().crop = c;
+            renderMugLayoutPreview();
+            event.preventDefault();
+        });
+        const stop = event => { if (mugLayoutState.drag && event.pointerId === mugLayoutState.drag.pointerId) mugLayoutState.drag = null; };
+        frame.addEventListener('pointerup', stop);
+        frame.addEventListener('pointercancel', stop);
+        window.addEventListener('resize', renderMugLayoutPreview);
+    }
+
+    async function compositeMugLayout() {
+        const left = mugLayoutState.includeLeft ? mugLayoutState.sides.left : null;
+        const right = mugLayoutState.includeRight ? mugLayoutState.sides.right : null;
+        const sides = [left, right];
+        if (!sides.some(side => side && side.src)) throw new Error('Upload an image and select at least one side to print.');
+        const width = Math.max(1, Math.round(clamp(Number(settings.frameW) || DEFAULT_FRAME.wIn, 1, 8.5) * 300));
+        const height = Math.max(1, Math.round(clamp(Number(settings.frameH) || DEFAULT_FRAME.hIn, .5, 13) * 300));
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Could not prepare the mug layout.');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        for (let index = 0; index < 2; index++) {
+            const side = sides[index];
+            if (!side || !side.src) continue;
+            const image = new Image();
+            image.src = side.src;
+            if (image.decode) await image.decode();
+            else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+            const crop = side.crop || { x: 0, y: 0, w: 1, h: 1 };
+            const sx = clamp(crop.x, 0, 1) * image.naturalWidth;
+            const sy = clamp(crop.y, 0, 1) * image.naturalHeight;
+            const sw = Math.max(1, Math.min(image.naturalWidth - sx, crop.w * image.naturalWidth));
+            const sh = Math.max(1, Math.min(image.naturalHeight - sy, crop.h * image.naturalHeight));
+            const panelX = index * (width / 2);
+            const padX = width * .035, padY = height * .06;
+            const availableW = width / 2 - padX * 2, availableH = height - padY * 2;
+            const fitScale = Math.min(availableW / sw, availableH / sh);
+            const scale = fitScale * clamp(Number(side.scale) || 1, .6, 1.4);
+            const drawW = sw * scale, drawH = sh * scale;
+            const drawX = panelX + (width / 2 - drawW) / 2;
+            const drawY = (height - drawH) / 2;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(panelX, 0, width / 2, height); ctx.clip();
+            ctx.drawImage(image, sx, sy, sw, sh, drawX, drawY, drawW, drawH);
+            ctx.restore();
+        }
+        return canvas.toDataURL('image/png');
+    }
+
+    async function applyMugLayout() {
+        const button = document.getElementById('applyMugLayoutBtn');
+        if (button) { button.disabled = true; button.textContent = 'Creating layout…'; }
+        try {
+            const src = await compositeMugLayout();
+            const selectedNames = [];
+            if (mugLayoutState.includeLeft && mugLayoutState.sides.left.src) selectedNames.push('Left');
+            if (mugLayoutState.includeRight && mugLayoutState.sides.right.src) selectedNames.push('Right');
+            beginUndoCapture();
+            const layer = {
+                id: 'L' + (++idCounter),
+                name: `Mug Layout · ${selectedNames.join(' + ')}`,
+                imgSrc: src, visible: true,
+                wIn: clamp(Number(settings.frameW) || DEFAULT_FRAME.wIn, 1, 8.5),
+                hIn: clamp(Number(settings.frameH) || DEFAULT_FRAME.hIn, .5, 13),
+                fit: 'contain', zoom: DEFAULT_FRAME.zoom, ox: DEFAULT_FRAME.ox, oy: DEFAULT_FRAME.oy, mirrorX: false
+            };
+            layers.push(layer);
+            selectedIds.clear(); selectedIds.add(layer.id);
+            lastSelectedId = layer.id; activeSelectedLayerId = layer.id;
+            const activePages = getActivePages();
+            const pageIndex = activePages.findIndex(page => page.some(item => item.id === layer.id));
+            currentPageIndex = Math.max(0, pageIndex);
+            renderLayerList(); renderCanvas(); updateFrameControls(); fitToViewport();
+            finalizeUndoCapture();
+            closeMugLayoutModal();
+            showToast('Mug layout added to the canvas.');
+        } catch (error) {
+            console.error(error);
+            showAlert('Unable to Create Mug Layout', error.message || 'Please check the uploaded images and try again.');
+        } finally {
+            if (button) { button.textContent = 'Apply Mug Layout'; updateMugLayoutApplyState(); }
+        }
+    }
+
+    function initMugLayout() {
+        document.getElementById('mugLayoutBtn')?.addEventListener('click', openMugLayoutModal);
+        document.getElementById('mugLayoutModal')?.addEventListener('click', event => {
+            if (event.target.id === 'mugLayoutModal') closeMugLayoutModal();
+        });
+        initMugLayoutCropInteraction();
+        renderMugLayoutSide();
+    }
+
+    /* =========================================================
        THEME
        ========================================================= */
     const moonIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
@@ -5556,7 +5978,8 @@ function setupEditModalDrag() {
                         fit: settings.frameFit,
                         zoom: DEFAULT_FRAME.zoom,
                         ox: DEFAULT_FRAME.ox,
-                        oy: DEFAULT_FRAME.oy
+                        oy: DEFAULT_FRAME.oy,
+                        mirrorX: false
                     };
                     layers.push(layer);
                     selectedIds.clear();
@@ -6070,6 +6493,11 @@ function setupEditModalDrag() {
     function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
     function round2(n) { return Math.round(n * 100) / 100; }
 
+    function getLayerImageTransform(layer) {
+        const mirror = layer && layer.mirrorX ? ' scaleX(-1)' : '';
+        return `translate(${Number(layer?.ox) || 0}%, ${Number(layer?.oy) || 0}%)${mirror} scale(${Number(layer?.zoom) || 1})`;
+    }
+
     function updateFrameControls() {
         const selected = getSelectedImageLayers();
         const layer = selected[0] || null;
@@ -6078,6 +6506,23 @@ function setupEditModalDrag() {
         const fit = layer ? layer.fit : settings.frameFit;
         document.getElementById('fitFill').classList.toggle('active', fit === 'cover');
         document.getElementById('fitFit').classList.toggle('active', fit === 'contain');
+        const mirrorToggle = document.getElementById('mirrorImageToggle');
+        if (mirrorToggle) {
+            mirrorToggle.disabled = selected.length === 0;
+            const mirroredCount = selected.filter(item => !!item.mirrorX).length;
+            mirrorToggle.checked = selected.length > 0 && mirroredCount === selected.length;
+            mirrorToggle.indeterminate = mirroredCount > 0 && mirroredCount < selected.length;
+        }
+    }
+
+    function toggleMirrorSelected(mirrored) {
+        const selected = getSelectedImageLayers();
+        if (!selected.length) { updateFrameControls(); return; }
+        beginUndoCapture();
+        selected.forEach(layer => { layer.mirrorX = !!mirrored; });
+        updateSelectedFramesDOM();
+        updateFrameControls();
+        finalizeUndoCapture();
     }
 
     function updateSelectedFramesDOM() {
@@ -6090,7 +6535,7 @@ function setupEditModalDrag() {
                 const img = frameEl.querySelector('img');
                 if (img) {
                     img.style.objectFit = layer.fit;
-                    img.style.transform = 'translate(' + layer.ox + '%, ' + layer.oy + '%) scale(' + layer.zoom + ')';
+                    img.style.transform = getLayerImageTransform(layer);
                 }
             }
         });
@@ -6125,7 +6570,7 @@ function setupEditModalDrag() {
         const selected = getSelectedImageLayers();
         beginUndoCapture();
         if (selected.length) {
-            selected.forEach(layer => Object.assign(layer,{wIn:DEFAULT_FRAME.wIn,hIn:DEFAULT_FRAME.hIn,fit:DEFAULT_FRAME.fit,zoom:DEFAULT_FRAME.zoom,ox:DEFAULT_FRAME.ox,oy:DEFAULT_FRAME.oy}));
+            selected.forEach(layer => Object.assign(layer,{wIn:DEFAULT_FRAME.wIn,hIn:DEFAULT_FRAME.hIn,fit:DEFAULT_FRAME.fit,zoom:DEFAULT_FRAME.zoom,ox:DEFAULT_FRAME.ox,oy:DEFAULT_FRAME.oy,mirrorX:false}));
         } else {
             settings.frameW = DEFAULT_FRAME.wIn; settings.frameH = DEFAULT_FRAME.hIn; settings.frameFit = DEFAULT_FRAME.fit; saveSettings();
         }
@@ -6244,7 +6689,7 @@ function setupEditModalDrag() {
         img.src = layer.imgSrc;
         img.draggable = false;
         img.style.objectFit = layer.fit;
-        img.style.transform = 'translate(' + layer.ox + '%, ' + layer.oy + '%) scale(' + layer.zoom + ')';
+        img.style.transform = getLayerImageTransform(layer);
         if(imageEditSession && !imageEditSession.closing && imageEditSession.layerIds.includes(layer.id)) img.style.filter = imageFilterString(imageEditSession.values);
         viewport.appendChild(img);
         el.appendChild(viewport);
@@ -6824,6 +7269,7 @@ function setupEditModalDrag() {
         const editModalOpen = !!document.getElementById('editModal')?.classList.contains('active');
         const shortcutsModal = document.getElementById('shortcutsModal');
         const shortcutsOpen = !!shortcutsModal?.classList.contains('open');
+        const mugLayoutOpen = !!document.getElementById('mugLayoutModal')?.classList.contains('active');
         const key = e.key.toLowerCase();
 
         if (shortcutsOpen) {
@@ -6831,6 +7277,11 @@ function setupEditModalDrag() {
                 e.preventDefault(); closeShortcutsModal(); return;
             }
             if (e.key === 'Tab') { e.preventDefault(); document.getElementById('closeShortcutsBtn')?.focus(); return; }
+            return;
+        }
+
+        if (mugLayoutOpen) {
+            if (e.key === 'Escape') { e.preventDefault(); closeMugLayoutModal(); }
             return;
         }
 
@@ -6993,6 +7444,7 @@ function setupEditModalDrag() {
     initSpacingSettingsPopover();
     initBorderPopover();
     initWorkspaceToolbar();
+    initMugLayout();
     initEditPopover();
     setupEditModalDrag();
     initAccordions();
