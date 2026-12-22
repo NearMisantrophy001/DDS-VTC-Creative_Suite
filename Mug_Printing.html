@@ -3277,13 +3277,38 @@
   background-size:24px 24px !important;
 }
 /* The editor stage is the clipping boundary. Artwork outside it stays in the layer source. */
-#editPreview { overflow:hidden !important; contain:paint; clip-path:inset(0); background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+#editPreview {
+  overflow:hidden !important;
+  contain:paint;
+  clip-path:inset(0);
+  box-sizing:border-box !important;
+  background:transparent !important;
+  /* This strong edge is the real clip boundary: anything beyond it is hidden
+     in the preview but remains in the editable source image. */
+  border:1px solid rgba(255,255,255,.92) !important;
+  outline:1px solid rgba(15,23,42,.82) !important;
+  outline-offset:-3px;
+  border-radius:2px !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.32), 0 0 0 1px rgba(255,255,255,.18) !important;
+}
 #editPreviewWrap { overflow:hidden !important; }
 #editPreviewImg { transform-origin:center center !important; }
+
+/* The Adjust Layout Mirror checkbox previews the same whole-sheet horizontal
+   reflection that export and the printer driver receive. Only printable
+   artwork is reflected; page labels, selection chrome, and safe-zone UI stay put. */
+#captureArea.mirror-preview-output .paper-page .mug-stack {
+  transform:scaleX(-1);
+  transform-origin:center center;
+}
 @media print {
   body.mirror-print-output .paper-page {
     transform:scaleX(-1) !important;
     transform-origin:center center !important;
+  }
+  /* Avoid double reflection: print flips the whole page, not its stack alone. */
+  body.mirror-print-output #captureArea .paper-page .mug-stack {
+    transform:none !important;
   }
 }
 
@@ -4045,9 +4070,11 @@
         settings.mirrorPrint = !!enabled;
         const toggle = document.getElementById('mirrorPrintToggle');
         if (toggle) toggle.checked = settings.mirrorPrint;
-        // Keep the print-media class in sync with the saved preference. The
-        // rule only affects @media print, so the workspace preview stays normal.
+        // Mirror the printable artwork in the workspace immediately, while
+        // keeping the layer source data and layer editing orientation unchanged.
         document.body.classList.toggle('mirror-print-output', settings.mirrorPrint);
+        const captureArea = document.getElementById('captureArea');
+        if (captureArea) captureArea.classList.toggle('mirror-preview-output', settings.mirrorPrint);
         saveSettings();
     }
 
@@ -4067,6 +4094,8 @@
         const mirrorPrintToggle = document.getElementById('mirrorPrintToggle');
         if (mirrorPrintToggle) mirrorPrintToggle.checked = Boolean(settings.mirrorPrint);
         document.body.classList.toggle('mirror-print-output', Boolean(settings.mirrorPrint));
+        const captureArea = document.getElementById('captureArea');
+        if (captureArea) captureArea.classList.toggle('mirror-preview-output', Boolean(settings.mirrorPrint));
         const paperSelect = document.getElementById('paperSizeSelect');
         if (paperSelect) paperSelect.value = settings.paperSize || 'a4';
         syncAlignmentControls();
@@ -7448,7 +7477,9 @@ function setupEditModalDrag() {
        ========================================================= */
     function renderCanvas() {
         const captureArea = document.getElementById('captureArea');
-        captureArea.innerHTML = ''; 
+        captureArea.innerHTML = '';
+        // Re-apply the visual mirror after each workspace redraw.
+        captureArea.classList.toggle('mirror-preview-output', Boolean(settings.mirrorPrint));
 
         const activePages = getActivePages();
         const totalPages = activePages.length;
