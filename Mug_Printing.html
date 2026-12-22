@@ -3397,6 +3397,38 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style id="transform-checkbox-bottom-cleanup">
+  /* Keep the group-only option at the bottom of Transform, separated from controls. */
+  #editPanelTransform .edit-apply-both-wrap {
+    margin: 16px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  #editPanelTransform .edit-apply-both-wrap label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-main);
+    font-size: .76rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  #editPanelTransform .edit-apply-both-wrap input[type="checkbox"] {
+    background: #111 !important;
+    border-color: #111 !important;
+    box-shadow: none !important;
+  }
+  #editPanelTransform .edit-apply-both-wrap input[type="checkbox"]:checked {
+    background: #111 !important;
+    border-color: #111 !important;
+  }
+  #editPanelTransform .edit-apply-both-wrap input[type="checkbox"]::after {
+    border-color: #fff !important;
+  }
+</style>
+
 </head>
 <body data-theme="dark">
 
@@ -3873,12 +3905,6 @@
       <aside class="edit-controls" id="editControlsPanel" aria-label="Selected image tool settings">
         <section class="edit-tool-panel" id="editPanelTransform" data-edit-panel="transform" role="tabpanel" aria-labelledby="editPanelTabTransform" hidden>
           <div class="edit-panel-title">Transform</div>
-          <div class="edit-apply-both-wrap" id="editApplyBothWrap" hidden>
-            <label for="editApplyBothLayers">
-              <input type="checkbox" id="editApplyBothLayers" onchange="setEditApplyToBothLayers(this.checked)">
-              <span>Apply to both layers</span>
-            </label>
-          </div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editTransformMode">Transform mode</label>
             <select class="edit-tool-select" id="editTransformMode" onchange="setEditTransformMode(this.value)">
@@ -3891,7 +3917,6 @@
               <label class="edit-control-label" for="editScaleUniform">Scale</label>
               <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',-1)" aria-label="Decrease scale" title="Decrease">−</button><input type="number" class="edit-number-input" id="editScaleUniform" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleUniform" aria-label="Proportional image scale" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',1)" aria-label="Increase scale" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('scaleUniform')" aria-label="Reset scale" title="Reset scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
             </div>
-            <div class="edit-tool-hint">Resize proportionally. Width and height stay linked.</div>
           </div>
           <div class="edit-transform-controls" id="editFreeTransformControls" hidden>
             <div class="edit-control-group">
@@ -3902,7 +3927,6 @@
               <label class="edit-control-label" for="editScaleHeight">Height</label>
               <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',-1)" aria-label="Decrease height" title="Decrease">−</button><input type="number" class="edit-number-input" id="editScaleHeight" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleHeight" aria-label="Free transform height" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',1)" aria-label="Increase height" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('scaleHeight')" aria-label="Reset height" title="Reset height"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
             </div>
-            <div class="edit-tool-hint">Drag the blue handles around the image to resize freely.</div>
           </div>
 
           <div class="edit-panel-subtitle" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">POSITION</div>
@@ -3913,6 +3937,12 @@
           <div class="edit-control-group">
             <label class="edit-control-label" for="editRepositionY">Vertical</label>
             <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',-1)" aria-label="Move image up" title="Decrease">−</button><input type="number" class="edit-number-input" id="editRepositionY" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionY" aria-label="Vertical image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',1)" aria-label="Move image down" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('positionY')" aria-label="Reset vertical position" title="Reset vertical position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
+          </div>
+          <div class="edit-apply-both-wrap" id="editApplyBothWrap" hidden>
+            <label for="editApplyBothLayers">
+              <input type="checkbox" id="editApplyBothLayers" onchange="setEditApplyToBothLayers(this.checked)">
+              <span>Apply to both layers</span>
+            </label>
           </div>
         </section>
 
