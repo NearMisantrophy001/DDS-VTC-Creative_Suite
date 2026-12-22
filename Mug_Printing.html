@@ -3447,6 +3447,11 @@
                         <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
                         Show Printer Safe Zone
                     </label>
+                    <label class="toggle-label safe-zone-toggle print-mirror-toggle" title="Flip the complete page horizontally for transfer printing">
+                        <input type="checkbox" id="mirrorPrintToggle" onchange="setPrintMirror(this.checked)">
+                        Mirror print output
+                    </label>
+                    <p class="print-mirror-help">Mirrors the whole page when printing or exporting, like a printer-driver mirror setting.</p>
                 </div>
             </details>
 
@@ -3546,10 +3551,6 @@
                                 <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameH" step="0.01" min="0.5" max="13" data-scrub-step="0.01" value="3.74" oninput="applyFrameInputs()" aria-label="Height in inches" title="Drag left or right to adjust"></div>
                             </div>
                         </div>
-                        <label class="mirror-setting-row" for="mirrorImageToggle">
-                            <input type="checkbox" id="mirrorImageToggle" onchange="toggleMirrorSelected(this.checked)" disabled>
-                            <span>Mirror image</span>
-                        </label>
                     </div>
                 </div>
             </details>
@@ -3901,7 +3902,7 @@
     const settings = {
         gapH: 0, gapV: 2.1, spacePreset: 'default', borderW: 1, borderR: 0,
         borderStyle: 'solid', borderPosition: 'inside', borderC: '#9CA3AF',
-        alignH: 'center', alignV: 'top', safeZone: true, theme: 'dark',
+        alignH: 'center', alignV: 'top', safeZone: true, mirrorPrint: false, theme: 'dark',
         paperSize: 'a4', frameW: DEFAULT_FRAME.wIn, frameH: DEFAULT_FRAME.hIn, frameFit: DEFAULT_FRAME.fit
     };
 
@@ -4017,6 +4018,11 @@
         try { localStorage.setItem('mug_settings', JSON.stringify(settings)); } catch (e) {}
     }
 
+    function setPrintMirror(enabled) {
+        settings.mirrorPrint = !!enabled;
+        saveSettings();
+    }
+
     const MM_TO_PX = 3.7795275591;
     function syncLayoutControlsFromSettings() {
         document.getElementById('numGapH').value = Math.round((settings.gapH || 0) * MM_TO_PX);
@@ -4030,6 +4036,8 @@
         document.getElementById('borderColorPicker').value = settings.borderC || '#9CA3AF';
         document.getElementById('borderHex').value = (settings.borderC || '#9CA3AF').toUpperCase();
         document.getElementById('safeZoneToggle').checked = Boolean(settings.safeZone);
+        const mirrorPrintToggle = document.getElementById('mirrorPrintToggle');
+        if (mirrorPrintToggle) mirrorPrintToggle.checked = Boolean(settings.mirrorPrint);
         const paperSelect = document.getElementById('paperSizeSelect');
         if (paperSelect) paperSelect.value = settings.paperSize || 'a4';
         syncAlignmentControls();
@@ -4065,6 +4073,7 @@
         if (Number(settings.borderW) === 0.1) settings.borderW = 1;
         if (['#D1D5DB','#E5E7EB'].includes(String(settings.borderC || '').toUpperCase())) settings.borderC = '#9CA3AF';
         if (!PAPER_SIZES[settings.paperSize]) settings.paperSize = 'a4';
+        settings.mirrorPrint = Boolean(settings.mirrorPrint);
         if (!Number.isFinite(Number(settings.frameW))) settings.frameW = DEFAULT_FRAME.wIn;
         if (!Number.isFinite(Number(settings.frameH))) settings.frameH = DEFAULT_FRAME.hIn;
         if (!['cover','contain'].includes(settings.frameFit)) settings.frameFit = DEFAULT_FRAME.fit;
@@ -4473,29 +4482,57 @@ function setEditSource(src, afterLoad) {
 }
 
 
-function renderEditStageCanvas() {
+function renderEditStageCanvas(expandToArtwork = false) {
   const image = document.getElementById('editPreviewImg');
   const { width: stageW, height: stageH } = getEditStageSize();
   if (!image || !image.complete || !image.naturalWidth || !stageW || !stageH) {
     throw new Error('The image preview is not ready.');
   }
-  // Export a transparent canvas in the mug print-area ratio. The checkerboard
-  // is only a preview aid and is deliberately never painted into this canvas.
-  const outputSize = getEditOutputSize(editNaturalWidth || image.naturalWidth, editNaturalHeight || image.naturalHeight);
+
+  const fit = getEditImageFitSize(stageW, stageH);
+  const zoom = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
+  const scaleX = Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1));
+  const scaleY = Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1));
+  const centerX = stageW / 2 + (Number(editCrop.offsetX) || 0) * stageW / 100;
+  const centerY = stageH / 2 + (Number(editCrop.offsetY) || 0) * stageH / 100;
+  const drawnW = fit.width * zoom * scaleX;
+  const drawnH = fit.height * zoom * scaleY;
+
+  // Ordinary save/Transform uses the union of the original image bounds and
+  // the transformed artwork bounds. Scaling therefore expands the result
+  // instead of clipping it to the preview viewport as though it were a crop.
+  let bounds = { left: 0, top: 0, right: stageW, bottom: stageH };
+  if (expandToArtwork) {
+    const originalLeft = (stageW - fit.width) / 2;
+    const originalTop = (stageH - fit.height) / 2;
+    const transformedLeft = centerX - drawnW / 2;
+    const transformedTop = centerY - drawnH / 2;
+    bounds = {
+      left: Math.min(originalLeft, transformedLeft),
+      top: Math.min(originalTop, transformedTop),
+      right: Math.max(originalLeft + fit.width, transformedLeft + drawnW),
+      bottom: Math.max(originalTop + fit.height, transformedTop + drawnH)
+    };
+  }
+
+  // Preserve the source pixel density. The preview itself can be any modal
+  // size/aspect ratio; the final transparent raster follows the actual artwork.
+  const pixelScale = Math.max(.01, Math.min(image.naturalWidth / fit.width, image.naturalHeight / fit.height));
+  let outW = Math.max(1, Math.round((bounds.right - bounds.left) * pixelScale));
+  let outH = Math.max(1, Math.round((bounds.bottom - bounds.top) * pixelScale));
+  [outW, outH] = editLimitCanvasSize(outW, outH);
+  const scaleOutX = outW / Math.max(1, bounds.right - bounds.left);
+  const scaleOutY = outH / Math.max(1, bounds.bottom - bounds.top);
+
   const output = document.createElement('canvas');
-  output.width = Math.max(1, outputSize.width);
-  output.height = Math.max(1, outputSize.height);
+  output.width = outW;
+  output.height = outH;
   const ctx = output.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Could not prepare the image canvas.');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.setTransform(output.width / stageW, 0, 0, output.height / stageH, 0, 0);
-  ctx.translate(stageW / 2 + (Number(editCrop.offsetX) || 0) * stageW / 100,
-                stageH / 2 + (Number(editCrop.offsetY) || 0) * stageH / 100);
-  const zoom = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
-  const scaleX = Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1));
-  const scaleY = Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1));
-  const fit = getEditImageFitSize(stageW, stageH);
+  ctx.setTransform(scaleOutX, 0, 0, scaleOutY, -bounds.left * scaleOutX, -bounds.top * scaleOutY);
+  ctx.translate(centerX, centerY);
   ctx.scale(zoom * scaleX, zoom * scaleY);
   ctx.filter = 'none';
   ctx.drawImage(image, -fit.width / 2, -fit.height / 2, fit.width, fit.height);
@@ -4540,7 +4577,7 @@ function commitEditRaster(canvas, message, options = {}) {
 
 function applyEditTransform() {
   try {
-    const raster = renderEditStageCanvas(false);
+    const raster = renderEditStageCanvas(true);
     commitEditRaster(raster, 'Transform applied');
   } catch (error) {
     console.error(error);
@@ -4555,7 +4592,7 @@ function applyEditRotation() {
   }
   rebuildEditTransformedSource(() => {
     try {
-      const raster = renderEditStageCanvas(false);
+      const raster = renderEditStageCanvas(true);
       commitEditRaster(raster, 'Rotation applied', { resetCropBox: true });
     } catch (error) {
       console.error(error);
@@ -4700,7 +4737,7 @@ function saveEditModalChanges() {
   }
   try {
     const { width: stageW, height: stageH } = getEditStageSize();
-    let resultCanvas = renderEditStageCanvas();
+    let resultCanvas = renderEditStageCanvas(!editCropPending);
 
     // A pending crop is committed once on Done if Apply Crop was not used first.
     if (editCropPending && editCropBox && stageW > 0 && stageH > 0) {
@@ -4822,21 +4859,16 @@ function sizeEditPreview() {
   const preview = document.getElementById('editPreview');
   if (!wrap || !preview || !editNaturalWidth || !editNaturalHeight) return;
   const oldSize = getEditStageSize();
-  const availableW = Math.max(100, wrap.clientWidth - 44);
-  const availableH = Math.max(100, wrap.clientHeight - 88);
-  // The editor always represents the mug print area. The image is a movable
-  // object inside that transparent stage, so portrait/landscape uploads no
-  // longer resize or distort the canvas itself.
-  const ratio = Math.max(.1, Math.min(10, Number(getEditRatio()) || 1));
-  let w = availableW;
-  let h = w / ratio;
-  if (h > availableH) { h = availableH; w = h * ratio; }
-  w = Math.max(80, Math.round(w));
-  h = Math.max(80, Math.round(h));
+  // The checkerboard editing canvas fills the complete available modal area.
+  // It is no longer constrained by the selected mug frame's aspect ratio.
+  const wrapStyle = getComputedStyle(wrap);
+  const horizontalPadding = (parseFloat(wrapStyle.paddingLeft) || 0) + (parseFloat(wrapStyle.paddingRight) || 0);
+  const verticalPadding = (parseFloat(wrapStyle.paddingTop) || 0) + (parseFloat(wrapStyle.paddingBottom) || 0);
+  const w = Math.max(100, Math.round(wrap.clientWidth - horizontalPadding));
+  const h = Math.max(100, Math.round(wrap.clientHeight - verticalPadding));
   preview.style.width = `${w}px`;
   preview.style.height = `${h}px`;
   if (editCropBox && oldSize.width && oldSize.height) {
-    const next = getEditStageSize();
     const sx = w / oldSize.width, sy = h / oldSize.height;
     editCropBox = { x: editCropBox.x * sx, y: editCropBox.y * sy, w: editCropBox.w * sx, h: editCropBox.h * sy };
   }
@@ -7232,8 +7264,9 @@ function setupEditModalDrag() {
     function round2(n) { return Math.round(n * 100) / 100; }
 
     function getLayerImageTransform(layer) {
-        const mirror = layer && layer.mirrorX ? ' scaleX(-1)' : '';
-        return `translate(${Number(layer?.ox) || 0}%, ${Number(layer?.oy) || 0}%)${mirror} scale(${Number(layer?.zoom) || 1})`;
+        // Image-level mirroring is intentionally not applied here. Mirror is a
+        // printer/output option that flips the complete page, like a driver setting.
+        return `translate(${Number(layer?.ox) || 0}%, ${Number(layer?.oy) || 0}%) scale(${Number(layer?.zoom) || 1})`;
     }
 
     function updateFrameControls() {
@@ -7244,23 +7277,6 @@ function setupEditModalDrag() {
         const fit = layer ? layer.fit : settings.frameFit;
         document.getElementById('fitFill').classList.toggle('active', fit === 'cover');
         document.getElementById('fitFit').classList.toggle('active', fit === 'contain');
-        const mirrorToggle = document.getElementById('mirrorImageToggle');
-        if (mirrorToggle) {
-            mirrorToggle.disabled = selected.length === 0;
-            const mirroredCount = selected.filter(item => !!item.mirrorX).length;
-            mirrorToggle.checked = selected.length > 0 && mirroredCount === selected.length;
-            mirrorToggle.indeterminate = mirroredCount > 0 && mirroredCount < selected.length;
-        }
-    }
-
-    function toggleMirrorSelected(mirrored) {
-        const selected = getSelectedImageLayers();
-        if (!selected.length) { updateFrameControls(); return; }
-        beginUndoCapture();
-        selected.forEach(layer => { layer.mirrorX = !!mirrored; });
-        updateSelectedFramesDOM();
-        updateFrameControls();
-        finalizeUndoCapture();
     }
 
     function updateSelectedFramesDOM() {
@@ -7616,8 +7632,13 @@ function setupEditModalDrag() {
         applyPaperSize();
         showLoading('Preparing print...');
         await new Promise(r => setTimeout(r, 80));
-        window.print();
-        hideLoading();
+        if (settings.mirrorPrint) document.body.classList.add('mirror-print-output');
+        try {
+            window.print();
+        } finally {
+            document.body.classList.remove('mirror-print-output');
+            hideLoading();
+        }
     }
 
     // Export clone cleanup: remove editor-only selection visuals explicitly.
@@ -7756,17 +7777,6 @@ function setupEditModalDrag() {
             ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
             payload = { data: canvas.toDataURL('image/png'), format: 'PNG' };
         }
-        if (layer.mirrorX) {
-            const flipped = document.createElement('canvas');
-            flipped.width = imgEl.naturalWidth;
-            flipped.height = imgEl.naturalHeight;
-            const ctx = flipped.getContext('2d');
-            if (!ctx) throw new Error('Could not prepare mirrored image for PDF export.');
-            ctx.translate(flipped.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(imgEl, 0, 0, flipped.width, flipped.height);
-            payload = { data: flipped.toDataURL('image/png'), format: 'PNG' };
-        }
         return payload;
     }
 
@@ -7872,6 +7882,12 @@ function setupEditModalDrag() {
         ctx.imageSmoothingQuality = 'high';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, layoutWidth, layoutHeight);
+        if (settings.mirrorPrint) {
+            // Emulate a printer driver's Mirror Image option: mirror the complete
+            // sheet, including the relative positions of all layers and borders.
+            ctx.translate(layoutWidth, 0);
+            ctx.scale(-1, 1);
+        }
 
         const pageRect = pageEl.getBoundingClientRect();
         const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
@@ -7894,12 +7910,6 @@ function setupEditModalDrag() {
             ctx.clip();
             const imageFilter = getComputedStyle(imgEl).filter;
             if ('filter' in ctx) ctx.filter = imageFilter && imageFilter !== 'none' ? imageFilter : 'none';
-            if (layer.mirrorX) {
-                const centerX = frameX + frameWidth / 2;
-                ctx.translate(centerX, 0);
-                ctx.scale(-1, 1);
-                ctx.translate(-centerX, 0);
-            }
             ctx.drawImage(
                 imgEl,
                 frameX + placement.x,
@@ -8036,12 +8046,17 @@ function setupEditModalDrag() {
                     pdf.setFillColor(255, 255, 255);
                     pdf.rect(0, 0, paper.widthMm, paper.heightMm, 'F');
 
-                    const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
-                    for (const frame of frames) {
-                        const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
-                        if (layer) addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm);
+                    if (settings.mirrorPrint) {
+                        const mirroredPage = await renderRasterExportCanvas(pageEl);
+                        pdf.addImage(mirroredPage.toDataURL('image/png'), 'PNG', 0, 0, paper.widthMm, paper.heightMm, `mirrored_page_${i + 1}`, 'FAST');
+                    } else {
+                        const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
+                        for (const frame of frames) {
+                            const layer = layers.find(item => String(item.id) === String(frame.dataset.id));
+                            if (layer) addFrameImageToPdf(pdf, pageEl, frame, layer, pxToMm);
+                        }
+                        pageEl.querySelectorAll('.mug-layout-group').forEach(group => addFrameStrokeToPdf(pdf, pageEl, group, pxToMm));
                     }
-                    pageEl.querySelectorAll('.mug-layout-group').forEach(group => addFrameStrokeToPdf(pdf, pageEl, group, pxToMm));
                     pageEl.remove();
                 }
                 setLoadingText('Saving original-resolution PDF...');
@@ -8323,3 +8338,31 @@ function setupEditModalDrag() {
 </script>
 </body>
 </html>
+
+/* Final editor and printer refinements. */
+.edit-preview-wrap {
+  background-color: #f4f4f4 !important;
+  background-image:
+    linear-gradient(45deg, #d7d7d7 25%, transparent 25%, transparent 75%, #d7d7d7 75%, #d7d7d7),
+    linear-gradient(45deg, #d7d7d7 25%, transparent 25%, transparent 75%, #d7d7d7 75%, #d7d7d7) !important;
+  background-position: 0 0, 12px 12px !important;
+  background-size: 24px 24px !important;
+}
+#editPreview {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.print-mirror-help {
+  margin: 5px 0 0 25px;
+  color: var(--text-muted);
+  font-size: .64rem;
+  line-height: 1.4;
+}
+@media print {
+  body.mirror-print-output .paper-page {
+    transform: scaleX(-1) !important;
+    transform-origin: center center !important;
+  }
+}
