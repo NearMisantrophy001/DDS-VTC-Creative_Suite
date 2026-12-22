@@ -2049,10 +2049,21 @@
 .edit-crop-close { width: 38px; min-width: 38px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-main); }
 .edit-crop-close svg { width: 16px; height: 16px; }
 .edit-crop-close:hover { background: var(--hover-bg); }
-.edit-modal-footer .btn-done { background: transparent !important; border: 1px solid rgba(255,255,255,.82) !important; color: #fff !important; box-shadow: none !important; }
-.edit-modal-footer .btn-done:hover { background: rgba(255,255,255,.09) !important; }
-[data-theme="light"] .edit-modal-footer .btn-done { border-color: #9CA3AF !important; color: var(--text-main) !important; }
-[data-theme="light"] .edit-modal-footer .btn-done:hover { background: var(--hover-bg) !important; }
+/* Done is the primary action in the editor, in both themes. */
+.edit-modal-footer .btn-done {
+  background: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.edit-modal-footer .btn-done:hover {
+  background: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+}
+.edit-modal-footer .btn-done:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px;
+}
 
 
 
@@ -3196,7 +3207,14 @@
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-thumb { width: 38px; height: 27px; flex-basis: 38px; }
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-name { font-size: .67rem; }
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-group-tag { margin-left: 4px; font-size: 8px; }
-.sidebar.sidebar-left .layer-order-item.dragging { opacity: .4; }
+.sidebar.sidebar-left .layer-order-item.dragging { opacity: .38; cursor: grabbing; }
+.sidebar.sidebar-left .layer-item.layer-order-item { cursor: grab; }
+.sidebar.sidebar-left .layer-item.layer-order-item:active,
+.sidebar.sidebar-left .layer-group-heading:active { cursor: grabbing; }
+.sidebar.sidebar-left .layer-order-item.drop-before { box-shadow: inset 0 2px 0 var(--primary); }
+.sidebar.sidebar-left .layer-order-item.drop-after { box-shadow: inset 0 -2px 0 var(--primary); }
+.sidebar.sidebar-left .layer-group-heading { cursor: grab; }
+.sidebar.sidebar-left .layer-handle { cursor: grab; }
 
 
 /* Transform + Reposition tools for Edit Image. */
@@ -3298,7 +3316,42 @@
   display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none;
   color:var(--text-main); font-size:.76rem; font-weight:600;
 }
-.edit-apply-both-wrap input { width:15px; height:15px; margin:0; accent-color:var(--primary); cursor:pointer; }
+.edit-apply-both-wrap input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 16px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #aeb7c4;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.08);
+  cursor: pointer;
+}
+.edit-apply-both-wrap input[type="checkbox"]::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: 2px solid #fff;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform .1s ease;
+}
+.edit-apply-both-wrap input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: none;
+}
+.edit-apply-both-wrap input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+.edit-apply-both-wrap input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .edit-modal-footer .reset-footer-btn {
   width:auto !important; min-width:104px; height:42px; padding:0 13px !important;
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
@@ -6885,10 +6938,12 @@ function setupEditModalDrag() {
             if (!nested) row.dataset.layerIds = layer.id;
             row.hidden = collapsedLayerPages.has(pageNum);
             row.draggable = !nested;
+            if (!nested) row.title = `Drag to reorder ${layer.name}`;
 
             const handle = document.createElement('div');
             handle.className = 'layer-handle';
             handle.textContent = '⠿';
+            handle.title = nested ? 'Part of this mug layout' : 'Drag to reorder';
             const thumb = document.createElement('div');
             thumb.className = 'layer-thumb';
             const timg = document.createElement('img');
@@ -6970,6 +7025,7 @@ function setupEditModalDrag() {
                 const header = document.createElement('div');
                 header.className = 'layer-group-heading';
                 header.draggable = true;
+                header.title = 'Drag to reorder this Mug Layout';
                 header.setAttribute('role', 'button');
                 header.setAttribute('tabindex', '0');
                 header.setAttribute('aria-expanded', String(!collapsedLayerGroups.has(unit.groupId)));
@@ -7426,37 +7482,59 @@ function setupEditModalDrag() {
     }
 
     /* =========================================================
-       DRAG TO REORDER
+       DRAG TO REORDER LAYERS (groups move as one unit)
        ========================================================= */
     const layerListEl = document.getElementById('layerList');
     let draggingEl = null;
+    let dragUndoStarted = false;
+
+    function clearLayerDropIndicators() {
+        layerListEl.querySelectorAll('.drop-before,.drop-after').forEach(el => {
+            el.classList.remove('drop-before', 'drop-after');
+        });
+    }
 
     layerListEl.addEventListener('dragstart', (e) => {
         const item = e.target.closest('.layer-order-item');
-        if (!item) return;
+        if (!item || !layerListEl.contains(item)) {
+            e.preventDefault();
+            return;
+        }
         draggingEl = item;
-        
-        setTimeout(() => item.classList.add('dragging'), 0);
-        
-        e.dataTransfer.effectAllowed = 'move';
-        try { e.dataTransfer.setData('text/plain', item.dataset.id); } catch (err) {}
+        dragUndoStarted = true;
+        undoPointerActive = true;
+        beginUndoCapture(1200);
+
+        item.classList.add('dragging');
+        clearLayerDropIndicators();
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', item.dataset.layerIds || item.dataset.id || item.dataset.groupId || 'layer'); } catch (err) {}
+        }
     });
 
     layerListEl.addEventListener('dragover', (e) => {
         if (!draggingEl) return;
         e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
 
         const afterEl = getDragAfterElement(layerListEl, e.clientY);
-        
         if (afterEl == null) {
-            layerListEl.appendChild(draggingEl);
+            const ordered = [...layerListEl.querySelectorAll('.layer-order-item:not(.dragging)')];
+            const last = ordered[ordered.length - 1];
+            if (last) last.after(draggingEl);
+            else layerListEl.appendChild(draggingEl);
+            clearLayerDropIndicators();
+            if (last) last.classList.add('drop-after');
         } else if (afterEl !== draggingEl) {
             layerListEl.insertBefore(draggingEl, afterEl);
+            clearLayerDropIndicators();
+            afterEl.classList.add('drop-before');
         }
     });
 
     layerListEl.addEventListener('drop', (e) => {
+        if (!draggingEl) return;
         e.preventDefault();
     });
 
@@ -7464,27 +7542,42 @@ function setupEditModalDrag() {
         if (!draggingEl) return;
         draggingEl.classList.remove('dragging');
         draggingEl = null;
+        clearLayerDropIndicators();
 
+        // Each visible root row represents one stack unit. A grouped Mug Layout
+        // contributes both child IDs together, preserving their LEFT/RIGHT order.
         const items = [...layerListEl.querySelectorAll('.layer-order-item')];
         const order = items.flatMap(el => (el.dataset.layerIds || el.dataset.id || '').split(',').filter(Boolean));
         const orderIndex = new Map(order.map((id, index) => [id, index]));
-        layers.sort((a, b) => (orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER));
-        
-        renderLayerList();
-        renderCanvas();
-        updateFrameControls();
-        fitToViewport();
+        const beforeOrder = layers.map(layer => layer.id).join('|');
+        const reordered = layers.slice().sort((a, b) =>
+            (orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER)
+        );
+        const afterOrder = reordered.map(layer => layer.id).join('|');
+        if (afterOrder !== beforeOrder) {
+            layers = reordered;
+            const activePagesAfterMove = getActivePages();
+            const selectedPageIndex = activePagesAfterMove.findIndex(page => page.some(layer => selectedIds.has(layer.id)));
+            if (selectedPageIndex >= 0) currentPageIndex = selectedPageIndex;
+            renderLayerList();
+            renderCanvas();
+            updateFrameControls();
+            fitToViewport();
+        }
+
+        if (dragUndoStarted) {
+            dragUndoStarted = false;
+            undoPointerActive = false;
+            finalizeUndoCapture();
+        }
     });
 
     function getDragAfterElement(container, y) {
         const elements = [...container.querySelectorAll('.layer-order-item:not(.dragging)')];
-        
         return elements.reduce((closest, child) => {
             const box = child.getBoundingClientRect();
             const offset = y - box.top - box.height / 2;
-            if (offset < 0 && offset > closest.offset) {
-                return { offset: offset, element: child };
-            }
+            if (offset < 0 && offset > closest.offset) return { offset, element: child };
             return closest;
         }, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
     }
