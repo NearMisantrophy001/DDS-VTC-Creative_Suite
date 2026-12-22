@@ -3254,6 +3254,30 @@
 .edit-tool-select:focus { border-color:var(--primary); }
 .edit-tool-hint { padding:9px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-workspace); color:var(--text-muted); font-size:.67rem; line-height:1.45; }
 .edit-tool-reset { min-height:32px; padding:0 10px; align-self:flex-start; }
+.edit-number-stepper {
+  display:grid; grid-template-columns:32px minmax(0,1fr) 32px auto; gap:6px; align-items:center;
+  width:100%; min-width:0;
+}
+.edit-stepper-btn {
+  width:32px; height:32px; display:grid; place-items:center; padding:0;
+  border:1px solid var(--border); border-radius:6px; background:var(--bg-panel);
+  color:var(--text-main); font-size:18px; line-height:1; font-weight:500; cursor:pointer;
+  transition:background .14s,border-color .14s;
+}
+.edit-stepper-btn:hover { background:var(--hover-bg); border-color:var(--text-muted); }
+.edit-stepper-btn:active { background:var(--bg-workspace); }
+.edit-number-input {
+  width:100%; min-width:0; height:32px; box-sizing:border-box; padding:0 8px;
+  border:1px solid var(--border); border-radius:6px; background:var(--bg-panel);
+  color:var(--text-main); font-family:inherit; font-size:.82rem; font-weight:600; line-height:1; font-variant-numeric:tabular-nums;
+  text-align:center; outline:none;
+}
+.edit-number-input:focus { border-color:var(--primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 17%,transparent); }
+.edit-number-input::-webkit-inner-spin-button,.edit-number-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+.edit-number-input { -moz-appearance:textfield; }
+.edit-number-suffix { color:var(--text-muted); font-size:.75rem; min-width:12px; }
+.edit-apply-both-wrap { margin:2px 0 12px; min-height:24px; }
+.edit-apply-both-wrap[hidden] { display:none !important; }
 .edit-reposition-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; align-items:center; }
 .edit-reposition-row output { color:var(--text-muted); font-size:.72rem; font-variant-numeric:tabular-nums; text-align:right; }
 
@@ -3755,7 +3779,7 @@
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Switch to Transform to resize the selected image.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop when that tool is active.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Save edits and close Edit Image (same as Done).</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused numeric values by the larger shift increment.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused number fields by 10 instead of 1.</span></div>
         </section>
         <section class="shortcuts-panel" id="shortcutPanelPages" role="tabpanel" aria-labelledby="shortcutTabPages" data-shortcut-panel="pages" hidden>
           <div class="shortcuts-panel-head"><h3>Layers</h3><p>Select, reorder, duplicate, or remove image layers.</p></div>
@@ -3786,13 +3810,6 @@
       <div class="edit-modal-head-actions">
         <button class="edit-modal-close" onclick="closeEditModal(false)" title="Close" aria-label="Close image editor">✕</button>
       </div>
-    </div>
-
-    <div class="edit-apply-both-wrap" id="editApplyBothWrap" hidden>
-      <label for="editApplyBothLayers">
-        <input type="checkbox" id="editApplyBothLayers" onchange="setEditApplyToBothLayers(this.checked)">
-        <span>Apply to both layers</span>
-      </label>
     </div>
 
     <div class="edit-modal-body">
@@ -3847,6 +3864,12 @@
       <aside class="edit-controls" id="editControlsPanel" aria-label="Selected image tool settings">
         <section class="edit-tool-panel" id="editPanelTransform" data-edit-panel="transform" role="tabpanel" aria-labelledby="editPanelTabTransform" hidden>
           <div class="edit-panel-title">Transform</div>
+          <div class="edit-apply-both-wrap" id="editApplyBothWrap" hidden>
+            <label for="editApplyBothLayers">
+              <input type="checkbox" id="editApplyBothLayers" onchange="setEditApplyToBothLayers(this.checked)">
+              <span>Apply to both layers</span>
+            </label>
+          </div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editTransformMode">Transform mode</label>
             <select class="edit-tool-select" id="editTransformMode" onchange="setEditTransformMode(this.value)">
@@ -3856,19 +3879,34 @@
           </div>
           <div class="edit-transform-controls" id="editScaleModeControls">
             <div class="edit-control-group">
-              <div class="edit-control-label-row"><label class="edit-control-label" for="editScaleUniform">Scale</label><output class="edit-control-value" id="editScaleUniformValue">100%</output></div>
-              <input type="range" class="edit-slider" id="editScaleUniform" min="10" max="400" step="1" value="100" oninput="setEditScaleUniform(this.value)" aria-label="Proportional image scale">
+              <label class="edit-control-label" for="editScaleUniform">Scale</label>
+              <div class="edit-number-stepper">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',1)" aria-label="Increase scale" title="Increase">+</button>
+                <input type="number" class="edit-number-input" id="editScaleUniform" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleUniform" aria-label="Proportional image scale" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',-1)" aria-label="Decrease scale" title="Decrease">−</button>
+                <span class="edit-number-suffix">%</span>
+              </div>
             </div>
             <div class="edit-tool-hint">Resize proportionally. Width and height stay linked.</div>
           </div>
           <div class="edit-transform-controls" id="editFreeTransformControls" hidden>
             <div class="edit-control-group">
-              <div class="edit-control-label-row"><label class="edit-control-label" for="editScaleWidth">Width</label><output class="edit-control-value" id="editScaleWidthValue">100%</output></div>
-              <input type="range" class="edit-slider" id="editScaleWidth" min="10" max="400" step="1" value="100" oninput="setEditScaleAxis('x',this.value)" aria-label="Free transform width">
+              <label class="edit-control-label" for="editScaleWidth">Width</label>
+              <div class="edit-number-stepper">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',1)" aria-label="Increase width" title="Increase">+</button>
+                <input type="number" class="edit-number-input" id="editScaleWidth" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleWidth" aria-label="Free transform width" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',-1)" aria-label="Decrease width" title="Decrease">−</button>
+                <span class="edit-number-suffix">%</span>
+              </div>
             </div>
             <div class="edit-control-group">
-              <div class="edit-control-label-row"><label class="edit-control-label" for="editScaleHeight">Height</label><output class="edit-control-value" id="editScaleHeightValue">100%</output></div>
-              <input type="range" class="edit-slider" id="editScaleHeight" min="10" max="400" step="1" value="100" oninput="setEditScaleAxis('y',this.value)" aria-label="Free transform height">
+              <label class="edit-control-label" for="editScaleHeight">Height</label>
+              <div class="edit-number-stepper">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',1)" aria-label="Increase height" title="Increase">+</button>
+                <input type="number" class="edit-number-input" id="editScaleHeight" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleHeight" aria-label="Free transform height" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
+                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',-1)" aria-label="Decrease height" title="Decrease">−</button>
+                <span class="edit-number-suffix">%</span>
+              </div>
             </div>
             <div class="edit-tool-hint">Drag the blue handles around the image to resize freely.</div>
           </div>
@@ -3876,12 +3914,22 @@
 
           <div class="edit-panel-subtitle" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">POSITION</div>
           <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionX">Horizontal</label><output id="editRepositionXValue">0%</output></div>
-            <div class="edit-reposition-row"><input type="range" class="edit-slider" id="editRepositionX" min="-100" max="100" step="1" value="0" oninput="setEditTransform('offsetX',this.value)" aria-label="Horizontal image position"></div>
+            <label class="edit-control-label" for="editRepositionX">Horizontal</label>
+            <div class="edit-number-stepper">
+              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',1)" aria-label="Move image right" title="Increase">+</button>
+              <input type="number" class="edit-number-input" id="editRepositionX" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionX" aria-label="Horizontal image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
+              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',-1)" aria-label="Move image left" title="Decrease">−</button>
+              <span class="edit-number-suffix">%</span>
+            </div>
           </div>
           <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionY">Vertical</label><output id="editRepositionYValue">0%</output></div>
-            <div class="edit-reposition-row"><input type="range" class="edit-slider" id="editRepositionY" min="-100" max="100" step="1" value="0" oninput="setEditTransform('offsetY',this.value)" aria-label="Vertical image position"></div>
+            <label class="edit-control-label" for="editRepositionY">Vertical</label>
+            <div class="edit-number-stepper">
+              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',1)" aria-label="Move image down" title="Increase">+</button>
+              <input type="number" class="edit-number-input" id="editRepositionY" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionY" aria-label="Vertical image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
+              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',-1)" aria-label="Move image up" title="Decrease">−</button>
+              <span class="edit-number-suffix">%</span>
+            </div>
           </div>
           <button type="button" class="btn edit-tool-reset" onclick="resetEditPosition()">Reset position</button>
         </section>
@@ -4470,8 +4518,8 @@ function makeEditCropSpec() {
       zoom: Number(editCrop.zoom) || 1,
       offsetX: Number(editCrop.offsetX) || 0,
       offsetY: Number(editCrop.offsetY) || 0,
-      scaleX: Number(editCrop.scaleX) || 1,
-      scaleY: Number(editCrop.scaleY) || 1,
+      scaleX: (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1),
+      scaleY: (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1),
       rotation: Number(editCrop.rotation) || 0,
       flipH: !!editCrop.flipH,
       flipV: !!editCrop.flipV
@@ -4613,8 +4661,8 @@ function initializeEditCropBox() {
     // stage. This keeps the transparent checkerboard outside the crop handles.
     const fit = getEditImageFitSize(width, height);
     const zoom = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
-    const sx = Math.max(.1, Number(editCrop.scaleX) || 1);
-    const sy = Math.max(.1, Number(editCrop.scaleY) || 1);
+    const sx = Math.max(0, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1));
+    const sy = Math.max(0, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1));
     const imageW = fit.width * zoom * sx;
     const imageH = fit.height * zoom * sy;
     const centerX = width / 2 + (Number(editCrop.offsetX) || 0) * width / 100;
@@ -4690,8 +4738,8 @@ function renderEditStageCanvas(expandToArtwork = false) {
 
   const fit = getEditImageFitSize(stageW, stageH);
   const zoom = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
-  const scaleX = Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1));
-  const scaleY = Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1));
+  const scaleX = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1)));
+  const scaleY = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1)));
   const centerX = stageW / 2 + (Number(editCrop.offsetX) || 0) * stageW / 100;
   const centerY = stageH / 2 + (Number(editCrop.offsetY) || 0) * stageH / 100;
   const drawnW = fit.width * zoom * scaleX;
@@ -4869,8 +4917,8 @@ async function openEditImage(layerId) {
     zoom: Math.max(.1, Number(layer.zoom) || 1),
     offsetX: Number(layer.ox) || 0,
     offsetY: Number(layer.oy) || 0,
-    scaleX: Math.max(.1, Number(layer.editScaleX) || 1),
-    scaleY: Math.max(.1, Number(layer.editScaleY) || 1),
+    scaleX: Math.max(0, Number.isFinite(Number(layer.editScaleX)) ? Number(layer.editScaleX) : 1),
+    scaleY: Math.max(0, Number.isFinite(Number(layer.editScaleY)) ? Number(layer.editScaleY) : 1),
     rotation: Number(layer.editRotation) || 0,
     flipH: !!layer.editFlipH,
     flipV: !!layer.editFlipV
@@ -4948,8 +4996,8 @@ async function saveEditModalChanges() {
       zoom: Math.max(.1, Number(editCrop.zoom) || 1),
       ox: Math.max(-100, Math.min(100, Number(editCrop.offsetX) || 0)),
       oy: Math.max(-100, Math.min(100, Number(editCrop.offsetY) || 0)),
-      editScaleX: Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1)),
-      editScaleY: Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1)),
+      editScaleX: Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1))),
+      editScaleY: Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1))),
       editRotation: Number(editCrop.rotation) || 0,
       editFlipH: !!editCrop.flipH,
       editFlipV: !!editCrop.flipV
@@ -4994,8 +5042,8 @@ async function saveEditModalChanges() {
       Math.abs((Number(layer.zoom) || 1) - nextTransform.zoom) > .0001 ||
       Math.abs((Number(layer.ox) || 0) - nextTransform.ox) > .0001 ||
       Math.abs((Number(layer.oy) || 0) - nextTransform.oy) > .0001 ||
-      Math.abs((Number(layer.editScaleX) || 1) - nextTransform.editScaleX) > .0001 ||
-      Math.abs((Number(layer.editScaleY) || 1) - nextTransform.editScaleY) > .0001 ||
+      Math.abs((Number.isFinite(Number(layer.editScaleX)) ? Number(layer.editScaleX) : 1) - nextTransform.editScaleX) > .0001 ||
+      Math.abs((Number.isFinite(Number(layer.editScaleY)) ? Number(layer.editScaleY) : 1) - nextTransform.editScaleY) > .0001 ||
       Math.abs((Number(layer.editRotation) || 0) - nextTransform.editRotation) > .0001 ||
       !!layer.editFlipH !== nextTransform.editFlipH || !!layer.editFlipV !== nextTransform.editFlipV;
     const pairedChanged = !!pairedLayer && (
@@ -5003,8 +5051,8 @@ async function saveEditModalChanges() {
       Math.abs((Number(pairedLayer.zoom) || 1) - nextTransform.zoom) > .0001 ||
       Math.abs((Number(pairedLayer.ox) || 0) - nextTransform.ox) > .0001 ||
       Math.abs((Number(pairedLayer.oy) || 0) - nextTransform.oy) > .0001 ||
-      Math.abs((Number(pairedLayer.editScaleX) || 1) - nextTransform.editScaleX) > .0001 ||
-      Math.abs((Number(pairedLayer.editScaleY) || 1) - nextTransform.editScaleY) > .0001 ||
+      Math.abs((Number.isFinite(Number(pairedLayer.editScaleX)) ? Number(pairedLayer.editScaleX) : 1) - nextTransform.editScaleX) > .0001 ||
+      Math.abs((Number.isFinite(Number(pairedLayer.editScaleY)) ? Number(pairedLayer.editScaleY) : 1) - nextTransform.editScaleY) > .0001 ||
       Math.abs((Number(pairedLayer.editRotation) || 0) - nextTransform.editRotation) > .0001 ||
       !!pairedLayer.editFlipH !== nextTransform.editFlipH || !!pairedLayer.editFlipV !== nextTransform.editFlipV
     );
@@ -5203,47 +5251,41 @@ function syncEditToolControls() {
   if (x) x.value = String(editCrop.offsetX ?? 0);
   if (y) y.value = String(editCrop.offsetY ?? 0);
   if (angle) angle.value = String(Math.round((Number(editCrop.rotation) || 0) * 10) / 10);
-  const scaleOut = document.getElementById('editTransformScaleValue');
-  const xOut = document.getElementById('editTransformXValue');
-  const yOut = document.getElementById('editTransformYValue');
   const cropZoom = document.getElementById('editCropZoomInput');
   const cropZoomValue = document.getElementById('editCropZoomValue');
   const zoomPercent = Math.round((Number(editCrop.zoom) || 1) * 100);
-  const scaleX = Math.round((Number(editCrop.scaleX) || 1) * 100);
-  const scaleY = Math.round((Number(editCrop.scaleY) || 1) * 100);
-  const uniformScale = document.getElementById('editScaleUniform');
-  const uniformScaleValue = document.getElementById('editScaleUniformValue');
-  const widthScale = document.getElementById('editScaleWidth');
-  const widthScaleValue = document.getElementById('editScaleWidthValue');
-  const heightScale = document.getElementById('editScaleHeight');
-  const heightScaleValue = document.getElementById('editScaleHeightValue');
-  const repositionX = document.getElementById('editRepositionX');
-  const repositionY = document.getElementById('editRepositionY');
-  const repositionXValue = document.getElementById('editRepositionXValue');
-  const repositionYValue = document.getElementById('editRepositionYValue');
+  const scaleXValue = Math.max(0, Math.min(400, Math.round((Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1) * 100)));
+  const scaleYValue = Math.max(0, Math.min(400, Math.round((Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1) * 100)));
+  const numericValues = {
+    scaleUniform: scaleXValue,
+    scaleWidth: scaleXValue,
+    scaleHeight: scaleYValue,
+    positionX: Math.round(Number(editCrop.offsetX) || 0),
+    positionY: Math.round(Number(editCrop.offsetY) || 0)
+  };
+  Object.entries(numericValues).forEach(([field, value]) => {
+    const input = document.querySelector(`[data-edit-numeric="${field}"]`);
+    if (!input) return;
+    if (document.activeElement !== input) input.value = String(value);
+    input.dataset.lastValid = String(value);
+  });
   const modeSelect = document.getElementById('editTransformMode');
   if (modeSelect) modeSelect.value = editTransformMode;
-  if (uniformScale) uniformScale.value = String(scaleX);
-  if (uniformScaleValue) uniformScaleValue.textContent = `${scaleX}%`;
-  if (widthScale) widthScale.value = String(scaleX);
-  if (widthScaleValue) widthScaleValue.textContent = `${scaleX}%`;
-  if (heightScale) heightScale.value = String(scaleY);
-  if (heightScaleValue) heightScaleValue.textContent = `${scaleY}%`;
-  if (repositionX) repositionX.value = String(Number(editCrop.offsetX) || 0);
-  if (repositionY) repositionY.value = String(Number(editCrop.offsetY) || 0);
-  if (repositionXValue) repositionXValue.textContent = `${Math.round(Number(editCrop.offsetX) || 0)}%`;
-  if (repositionYValue) repositionYValue.textContent = `${Math.round(Number(editCrop.offsetY) || 0)}%`;
   const scaleModeControls = document.getElementById('editScaleModeControls');
   const freeModeControls = document.getElementById('editFreeTransformControls');
   if (scaleModeControls) scaleModeControls.hidden = editTransformMode !== 'scale';
   if (freeModeControls) freeModeControls.hidden = editTransformMode !== 'free';
-  [uniformScale, widthScale, heightScale, repositionX, repositionY].forEach(updateEditRangeProgress);
-  if (scaleOut) scaleOut.textContent = `${zoomPercent}%`;
-  if (cropZoom) cropZoom.value = String(zoomPercent);
+  if (cropZoom) {
+    cropZoom.value = String(zoomPercent);
+    updateEditRangeProgress(cropZoom);
+  }
   if (cropZoomValue) cropZoomValue.textContent = `${zoomPercent}%`;
+  const scaleOut = document.getElementById('editTransformScaleValue');
+  const xOut = document.getElementById('editTransformXValue');
+  const yOut = document.getElementById('editTransformYValue');
+  if (scaleOut) scaleOut.textContent = `${zoomPercent}%`;
   if (xOut) xOut.textContent = `${Number(editCrop.offsetX) || 0}%`;
   if (yOut) yOut.textContent = `${Number(editCrop.offsetY) || 0}%`;
-  [x, y, cropZoom].forEach(updateEditRangeProgress);
 }
 
 function updateEditModeControls() {
@@ -5267,10 +5309,93 @@ function setEditTransformMode(mode) {
   updateEditPreview();
 }
 
+function getEditNumericConfig(field) {
+  const configs = {
+    scaleUniform: { min: 0, max: 400, value: () => (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1) * 100 },
+    scaleWidth: { min: 0, max: 400, value: () => (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1) * 100 },
+    scaleHeight: { min: 0, max: 400, value: () => (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1) * 100 },
+    positionX: { min: -100, max: 100, value: () => Number(editCrop.offsetX) || 0 },
+    positionY: { min: -100, max: 100, value: () => Number(editCrop.offsetY) || 0 }
+  };
+  return configs[field] || null;
+}
+
+function applyEditNumericValue(field, rawValue) {
+  const config = getEditNumericConfig(field);
+  const parsed = Number(rawValue);
+  if (!config || !Number.isFinite(parsed)) return false;
+  const value = Math.max(config.min, Math.min(config.max, Math.round(parsed)));
+  if (field === 'scaleUniform') setEditScaleUniform(value);
+  else if (field === 'scaleWidth') setEditScaleAxis('x', value);
+  else if (field === 'scaleHeight') setEditScaleAxis('y', value);
+  else if (field === 'positionX') setEditTransform('offsetX', value);
+  else if (field === 'positionY') setEditTransform('offsetY', value);
+  return true;
+}
+
+function onEditNumericInput(input) {
+  if (!input) return;
+  const field = input.dataset.editNumeric;
+  if (!field) return;
+  const config = getEditNumericConfig(field);
+  if (input.value === '') {
+    if (config && config.min >= 0) { input.value = '0'; input.dataset.lastValid = '0'; applyEditNumericValue(field, 0); }
+    return; // Signed position fields may be temporarily blank while entering a negative number.
+  }
+  const parsed = Number(input.value);
+  if (!config || !Number.isFinite(parsed)) return;
+  const value = Math.max(config.min, Math.min(config.max, Math.round(parsed)));
+  input.value = String(value);
+  input.dataset.lastValid = String(value);
+  applyEditNumericValue(field, value);
+}
+
+function commitEditNumericInput(input) {
+  if (!input) return;
+  const field = input.dataset.editNumeric;
+  const config = getEditNumericConfig(field);
+  if (!config) return;
+  const fallback = Number(input.dataset.lastValid);
+  const parsed = input.value === '' ? fallback : Number(input.value);
+  const value = Math.max(config.min, Math.min(config.max, Number.isFinite(parsed) ? Math.round(parsed) : config.value()));
+  input.value = String(value);
+  input.dataset.lastValid = String(value);
+  applyEditNumericValue(field, value);
+}
+
+function handleEditNumericKeydown(event) {
+  const input = event.currentTarget;
+  const field = input?.dataset?.editNumeric;
+  const config = getEditNumericConfig(field);
+  if (!config) return;
+  if (!event.ctrlKey && !event.metaKey && !event.altKey && ['e','E','+'].includes(event.key)) {
+    event.preventDefault();
+    return;
+  }
+  if (config.min >= 0 && event.key === '-') {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    event.preventDefault();
+    const amount = event.shiftKey ? 10 : 1;
+    const direction = event.key === 'ArrowUp' ? 1 : -1;
+    stepEditNumeric(field, direction * amount);
+  }
+}
+
+function stepEditNumeric(field, amount) {
+  const config = getEditNumericConfig(field);
+  if (!config) return;
+  const current = Number(config.value());
+  const next = Math.max(config.min, Math.min(config.max, Math.round(current + Number(amount || 0))));
+  applyEditNumericValue(field, next);
+}
+
 function setEditScaleUniform(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return;
-  const scale = Math.max(.1, Math.min(4, number / 100));
+  const scale = Math.max(0, Math.min(4, number / 100));
   editCrop.scaleX = scale;
   editCrop.scaleY = scale;
   syncEditToolControls();
@@ -5281,7 +5406,7 @@ function setEditScaleAxis(axis, value) {
   if (!['x', 'y'].includes(axis)) return;
   const number = Number(value);
   if (!Number.isFinite(number)) return;
-  editCrop[axis === 'x' ? 'scaleX' : 'scaleY'] = Math.max(.1, Math.min(4, number / 100));
+  editCrop[axis === 'x' ? 'scaleX' : 'scaleY'] = Math.max(0, Math.min(4, number / 100));
   syncEditToolControls();
   updateEditPreview();
 }
@@ -5305,8 +5430,8 @@ function updateEditTransformFrameUI() {
   if (!frame) return;
   const { width, height } = getEditStageSize();
   const zoom = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
-  const scaleX = Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1));
-  const scaleY = Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1));
+  const scaleX = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1)));
+  const scaleY = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1)));
   const effectiveX = zoom * scaleX, effectiveY = zoom * scaleY;
   const fit = getEditImageFitSize(width, height);
   const centerX = width / 2 + (Number(editCrop.offsetX) || 0) * width / 100;
@@ -5463,8 +5588,11 @@ function clampEditImageToCrop() {
   if (!editCropBox) return;
   const { width, height } = getEditStageSize();
   if (!width || !height) return;
-  const scaleX = Math.max(.1, Number(editCrop.scaleX) || 1);
-  const scaleY = Math.max(.1, Number(editCrop.scaleY) || 1);
+  const scaleX = Math.max(0, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1));
+  const scaleY = Math.max(0, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1));
+  // A zero-sized image cannot be forced to fill a crop box. Keep its current
+  // zero scale until the user increases it again in Transform.
+  if (scaleX === 0 || scaleY === 0) return;
   const fit = getEditImageFitSize(width, height);
   const minZoom = Math.max(.5, editCropBox.w / (fit.width * scaleX), editCropBox.h / (fit.height * scaleY));
   const zoom = Math.max(minZoom, Math.min(4, Number(editCrop.zoom) || 1));
@@ -5777,8 +5905,8 @@ function updateEditPreview() {
   previewImg.style.objectFit = 'fill';
   if (editToolMode === 'crop') clampEditImageToCrop();
   const viewScale = Math.max(.5, Math.min(4, Number(editCrop.zoom) || 1));
-  const scaleX = Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1));
-  const scaleY = Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1));
+  const scaleX = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1)));
+  const scaleY = Math.max(0, Math.min(4, (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1)));
   const offsetX = Number(editCrop.offsetX) || 0;
   const offsetY = Number(editCrop.offsetY) || 0;
   // Offset in stage pixels so the image's movement matches the exported
@@ -5909,7 +6037,7 @@ function setupEditModalDrag() {
         editInteraction = {
           mode: 'free-transform', handle: handle.dataset.transformHandle,
           startClientX: e.clientX, startClientY: e.clientY,
-          scaleX: Number(editCrop.scaleX) || 1, scaleY: Number(editCrop.scaleY) || 1,
+          scaleX: (Number.isFinite(Number(editCrop.scaleX)) ? Number(editCrop.scaleX) : 1), scaleY: (Number.isFinite(Number(editCrop.scaleY)) ? Number(editCrop.scaleY) : 1),
           zoom: Math.max(.5, Number(editCrop.zoom) || 1)
         };
       } else {
@@ -5993,10 +6121,10 @@ function setupEditModalDrag() {
       const dx = (e.clientX - editInteraction.startClientX) / Math.max(.5, editViewZoom);
       const dy = (e.clientY - editInteraction.startClientY) / Math.max(.5, editViewZoom);
       const handle = editInteraction.handle;
-      if (handle.includes('e')) editCrop.scaleX = Math.max(.1, Math.min(4, editInteraction.scaleX + (dx * 2) / Math.max(1, fit.width * editInteraction.zoom)));
-      if (handle.includes('w')) editCrop.scaleX = Math.max(.1, Math.min(4, editInteraction.scaleX - (dx * 2) / Math.max(1, fit.width * editInteraction.zoom)));
-      if (handle.includes('s')) editCrop.scaleY = Math.max(.1, Math.min(4, editInteraction.scaleY + (dy * 2) / Math.max(1, fit.height * editInteraction.zoom)));
-      if (handle.includes('n')) editCrop.scaleY = Math.max(.1, Math.min(4, editInteraction.scaleY - (dy * 2) / Math.max(1, fit.height * editInteraction.zoom)));
+      if (handle.includes('e')) editCrop.scaleX = Math.max(0, Math.min(4, editInteraction.scaleX + (dx * 2) / Math.max(1, fit.width * editInteraction.zoom)));
+      if (handle.includes('w')) editCrop.scaleX = Math.max(0, Math.min(4, editInteraction.scaleX - (dx * 2) / Math.max(1, fit.width * editInteraction.zoom)));
+      if (handle.includes('s')) editCrop.scaleY = Math.max(0, Math.min(4, editInteraction.scaleY + (dy * 2) / Math.max(1, fit.height * editInteraction.zoom)));
+      if (handle.includes('n')) editCrop.scaleY = Math.max(0, Math.min(4, editInteraction.scaleY - (dy * 2) / Math.max(1, fit.height * editInteraction.zoom)));
       syncEditToolControls();
       updateEditPreview();
       return;
@@ -7592,8 +7720,8 @@ function setupEditModalDrag() {
         // Keep source pixels intact; scale, move, rotate, and flip the rendered
         // image inside its clipped frame.
         const zoom = Math.max(.01, Number(layer?.zoom) || 1);
-        const scaleX = Math.max(.01, Number(layer?.editScaleX) || 1);
-        const scaleY = Math.max(.01, Number(layer?.editScaleY) || 1);
+        const scaleX = Math.max(0, (Number.isFinite(Number(layer?.editScaleX)) ? Number(layer.editScaleX) : 1));
+        const scaleY = Math.max(0, (Number.isFinite(Number(layer?.editScaleY)) ? Number(layer.editScaleY) : 1));
         const rotation = Number(layer?.editRotation) || 0;
         const flipX = layer?.editFlipH ? -1 : 1;
         const flipY = layer?.editFlipV ? -1 : 1;
@@ -8128,8 +8256,8 @@ function setupEditModalDrag() {
         }
 
         const zoom = Math.max(.0001, Number(layer.zoom) || 1);
-        const scaleX = Math.max(.0001, Number(layer.editScaleX) || 1);
-        const scaleY = Math.max(.0001, Number(layer.editScaleY) || 1);
+        const scaleX = Math.max(0, Number.isFinite(Number(layer.editScaleX)) ? Number(layer.editScaleX) : 1);
+        const scaleY = Math.max(0, Number.isFinite(Number(layer.editScaleY)) ? Number(layer.editScaleY) : 1);
         const width = drawW * zoom * scaleX;
         const height = drawH * zoom * scaleY;
         const centerX = boxW / 2 + (Number(layer.ox) || 0) * boxW / 100;
@@ -8365,8 +8493,8 @@ function setupEditModalDrag() {
                     pdf.rect(0, 0, paper.widthMm, paper.heightMm, 'F');
 
                     const pageHasEditTransforms = activePages[i].some(layer =>
-                        Math.abs((Number(layer.editScaleX) || 1) - 1) > .0001 ||
-                        Math.abs((Number(layer.editScaleY) || 1) - 1) > .0001 ||
+                        Math.abs((Number.isFinite(Number(layer.editScaleX)) ? Number(layer.editScaleX) : 1) - 1) > .0001 ||
+                        Math.abs((Number.isFinite(Number(layer.editScaleY)) ? Number(layer.editScaleY) : 1) - 1) > .0001 ||
                         Math.abs(Number(layer.editRotation) || 0) > .0001 ||
                         !!layer.editFlipH || !!layer.editFlipV
                     );
