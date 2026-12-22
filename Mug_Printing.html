@@ -3090,6 +3090,118 @@
   .edit-layout-preview { min-height: 220px; }
 }
 
+
+/* Cleaner contextual grouping controls and a true parent/child layer presentation. */
+.sidebar.sidebar-left .section-head .layers-header-actions { gap: 9px; }
+.sidebar.sidebar-left .section-head .group-layers-btn {
+  min-height: 27px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-workspace);
+  color: var(--text-main);
+  gap: 5px;
+  font-size: .68rem;
+  font-weight: 650;
+  line-height: 1;
+  transition: background .12s, border-color .12s, color .12s, opacity .12s;
+}
+.sidebar.sidebar-left .section-head .group-layers-btn:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+.sidebar.sidebar-left .section-head .group-layers-btn:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.sidebar.sidebar-left .section-head .group-layers-btn svg { width: 13px; height: 13px; }
+.sidebar.sidebar-left .section-head .group-layers-btn.is-ungroup-action { background: transparent; }
+.sidebar.sidebar-left .layer-group-wrap {
+  width: calc(100% - 22px);
+  margin: 2px 0 3px 22px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-workspace);
+  overflow: hidden;
+  transition: border-color .12s, background .12s;
+}
+.sidebar.sidebar-left .layer-group-wrap:hover { border-color: var(--border); }
+.sidebar.sidebar-left .layer-group-wrap.has-selected-child { border-color: rgba(37,99,235,.48); }
+.sidebar.sidebar-left .layer-group-heading {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.sidebar.sidebar-left .layer-group-heading:hover { background: var(--hover-bg); }
+.sidebar.sidebar-left .layer-group-chevron {
+  width: 10px;
+  flex: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-align: center;
+}
+.sidebar.sidebar-left .layer-group-preview {
+  display: flex;
+  width: 46px;
+  height: 30px;
+  flex: 0 0 46px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+}
+.sidebar.sidebar-left .layer-group-preview img {
+  display: block;
+  width: 50%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+  background: #fff;
+}
+.sidebar.sidebar-left .layer-group-preview img + img { border-left: 1px solid #e5e7eb; }
+.sidebar.sidebar-left .layer-group-title-block { min-width: 0; flex: 1; }
+.sidebar.sidebar-left .layer-group-title {
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: .71rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar.sidebar-left .layer-group-subtitle {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: .61rem;
+  line-height: 1.2;
+}
+.sidebar.sidebar-left .layer-group-children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 7px 6px 17px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+.sidebar.sidebar-left .layer-group-children[hidden] { display: none !important; }
+.sidebar.sidebar-left .layer-item.layer-child-item {
+  width: 100%;
+  min-height: 35px;
+  margin: 0;
+  padding: 3px 5px;
+  gap: 7px;
+}
+.sidebar.sidebar-left .layer-item.layer-child-item::before { display: none; }
+.sidebar.sidebar-left .layer-item.layer-child-item .layer-thumb { width: 38px; height: 27px; flex-basis: 38px; }
+.sidebar.sidebar-left .layer-item.layer-child-item .layer-name { font-size: .67rem; }
+.sidebar.sidebar-left .layer-item.layer-child-item .layer-group-tag { margin-left: 4px; font-size: 8px; }
+.sidebar.sidebar-left .layer-order-item.dragging { opacity: .4; }
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3154,13 +3266,9 @@
                 <div class="section-head">
                     <div class="section-title">Layers <span class="layer-count-badge" id="layerCountBadge">0</span></div>
                     <div class="layers-header-actions">
-                        <button type="button" class="text-btn group-layers-btn" id="groupLayersBtn" onclick="groupSelectedImages()" disabled title="Select exactly two visible image layers to group them into one left/right mug layout" aria-keyshortcuts="Control+G Meta+G">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M10 12h4m-2-2 2 2-2 2"/></svg>
-                            <span>Group</span>
-                        </button>
-                        <button type="button" class="text-btn ungroup-layers-btn" id="ungroupLayersBtn" onclick="ungroupSelectedImages()" disabled title="Select a grouped mug layout to restore its two editable layers">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M12 12H8m2-2-2 2 2 2m4-2h4m-2-2 2 2-2 2"/></svg>
-                            <span>Ungroup</span>
+                        <button type="button" class="text-btn group-layers-btn" id="groupLayersBtn" onclick="handleGroupAction()" disabled title="Select exactly two image layers to create a mug layout" aria-keyshortcuts="Control+G Meta+G">
+                            <svg class="group-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M10 12h4m-2-2 2 2-2 2"/></svg>
+                            <span id="groupLayersBtnLabel">Group</span>
                         </button>
                         <button class="text-btn text-muted" onclick="clearAllLayers()">Clear all</button>
                     </div>
@@ -3654,6 +3762,7 @@
 
     let layers = [];
     const collapsedLayerPages = new Set();
+    const collapsedLayerGroups = new Set();
     let selectedIds = new Set();
     let lastSelectedId = null;
     let activeSelectedLayerId = null;
@@ -6083,22 +6192,40 @@ function setupEditModalDrag() {
 
     function updateGroupButtonState() {
         const button = document.getElementById('groupLayersBtn');
-        const ungroupButton = document.getElementById('ungroupLayersBtn');
+        const label = document.getElementById('groupLayersBtnLabel');
+        if (!button) return;
+
+        const selected = layers.filter(layer => selectedIds.has(layer.id));
+        const groupIds = getSelectedGroupIds();
+        const selectedGroupId = groupIds.size === 1 ? [...groupIds][0] : null;
+        const selectionIsOnlyOneGroup = !!selectedGroupId && selected.length > 0 && selected.every(layer => layer.groupId === selectedGroupId);
         const state = getGroupSelectionState();
-        if (button) {
+
+        if (selectionIsOnlyOneGroup) {
+            button.dataset.action = 'ungroup';
+            button.disabled = false;
+            button.title = 'Ungroup this mug layout and keep both images editable (Ctrl+G)';
+            if (label) label.textContent = 'Ungroup';
+            const icon = button.querySelector('svg');
+            if (icon) icon.innerHTML = '<rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M12 12H8m2-2-2 2 2 2m4-2h4m-2-2 2 2-2 2"/>';
+            button.classList.add('is-ungroup-action');
+        } else {
+            button.dataset.action = 'group';
             button.disabled = !state.enabled;
             button.title = state.enabled
-                ? 'Arrange the two selected editable layers as a left/right mug layout (Ctrl+G)'
+                ? 'Create one left/right mug layout from the two selected images (Ctrl+G)'
                 : state.message;
+            if (label) label.textContent = 'Group';
+            const icon = button.querySelector('svg');
+            if (icon) icon.innerHTML = '<rect x="3" y="5" width="7" height="14" rx="1.3"/><rect x="14" y="5" width="7" height="14" rx="1.3"/><path d="M10 12h4m-2-2 2 2-2 2"/>';
+            button.classList.remove('is-ungroup-action');
         }
-        const groupIds = getSelectedGroupIds();
-        const canUngroup = groupIds.size === 1;
-        if (ungroupButton) {
-            ungroupButton.disabled = !canUngroup;
-            ungroupButton.title = canUngroup
-                ? 'Restore the two grouped images as independent layers (Ctrl+G)'
-                : 'Select either image in a grouped mug layout to ungroup it';
-        }
+    }
+
+    function handleGroupAction() {
+        const button = document.getElementById('groupLayersBtn');
+        if (button?.dataset.action === 'ungroup') ungroupSelectedImages();
+        else groupSelectedImages();
     }
 
     function renderLayerList() {
@@ -6113,81 +6240,75 @@ function setupEditModalDrag() {
             return;
         }
 
-        let currentVisualPage = 0;
         const units = getLayoutUnits();
-        const pageByLayerId = new Map();
-        units.forEach((unit, unitIndex) => {
-            const pageNum = Math.floor(unitIndex / getPageCapacity()) + 1;
-            unit.layers.forEach(layer => pageByLayerId.set(layer.id, pageNum));
-        });
+        let currentVisualPage = 0;
 
-        layers.forEach(layer => {
-            const pageNum = pageByLayerId.get(layer.id) || 1;
-            if (pageNum !== currentVisualPage) {
-                currentVisualPage = pageNum;
-                const pageLayers = units.slice((pageNum - 1) * getPageCapacity(), pageNum * getPageCapacity()).flatMap(unit => unit.layers);
-                const allHidden = pageLayers.every(item => !item.visible);
+        const makePageHeader = (pageNum, pageUnits) => {
+            const pageLayers = pageUnits.flatMap(unit => unit.layers);
+            const allHidden = pageLayers.every(item => !item.visible);
+            const pageHeader = document.createElement('div');
+            pageHeader.className = 'page-divider' + (allHidden ? ' hidden-page' : '');
+            const pageChevron = document.createElement('span');
+            pageChevron.className = 'page-chevron';
+            pageChevron.textContent = collapsedLayerPages.has(pageNum) ? '▸' : '▾';
+            const pageTitle = document.createElement('span');
+            pageTitle.className = 'page-label';
+            pageTitle.innerText = 'Page ' + pageNum;
+            const actions = document.createElement('div');
+            actions.className = 'page-actions';
 
-                const pageHeader = document.createElement('div');
-                pageHeader.className = 'page-divider' + (allHidden ? ' hidden-page' : '');
-                const pageChevron = document.createElement('span');
-                pageChevron.className = 'page-chevron';
-                pageChevron.textContent = collapsedLayerPages.has(pageNum) ? '▸' : '▾';
-                const pageTitle = document.createElement('span');
-                pageTitle.className = 'page-label';
-                pageTitle.innerText = 'Page ' + pageNum;
-                const actions = document.createElement('div');
-                actions.className = 'page-actions';
+            const btnHide = document.createElement('button');
+            btnHide.innerHTML = allHidden ? eyeOffIcon : eyeIcon;
+            btnHide.title = allHidden ? 'Show Page' : 'Hide Page';
+            btnHide.onclick = e => {
+                e.stopPropagation();
+                pageLayers.forEach(item => item.visible = allHidden);
+                if (!allHidden) {
+                    const activePages = getActivePages();
+                    if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
+                }
+                renderLayerList();
+                renderCanvas();
+                fitToViewport();
+            };
 
-                const btnHide = document.createElement('button');
-                btnHide.innerHTML = allHidden ? eyeOffIcon : eyeIcon;
-                btnHide.title = allHidden ? 'Show Page' : 'Hide Page';
-                btnHide.onclick = e => {
-                    e.stopPropagation();
-                    pageLayers.forEach(item => item.visible = allHidden);
-                    if (!allHidden) {
-                        const activePages = getActivePages();
-                        if (currentPageIndex >= activePages.length) currentPageIndex = Math.max(0, activePages.length - 1);
-                    }
-                    renderLayerList();
-                    renderCanvas();
-                    fitToViewport();
-                };
+            const btnDel = document.createElement('button');
+            btnDel.className = 'del';
+            btnDel.innerHTML = trashIcon;
+            btnDel.title = 'Delete Page';
+            btnDel.onclick = e => { e.stopPropagation(); deletePage(pageNum); };
+            actions.appendChild(btnHide);
+            actions.appendChild(btnDel);
 
-                const btnDel = document.createElement('button');
-                btnDel.className = 'del';
-                btnDel.innerHTML = trashIcon;
-                btnDel.title = 'Delete Page';
-                btnDel.onclick = e => { e.stopPropagation(); deletePage(pageNum); };
-                actions.appendChild(btnHide);
-                actions.appendChild(btnDel);
+            pageHeader.classList.toggle('collapsed', collapsedLayerPages.has(pageNum));
+            pageHeader.setAttribute('role', 'button');
+            pageHeader.setAttribute('tabindex', '0');
+            pageHeader.setAttribute('aria-expanded', String(!collapsedLayerPages.has(pageNum)));
+            pageHeader.appendChild(pageChevron);
+            pageHeader.appendChild(pageTitle);
+            pageHeader.appendChild(actions);
+            const togglePageGroup = () => {
+                if (collapsedLayerPages.has(pageNum)) collapsedLayerPages.delete(pageNum);
+                else collapsedLayerPages.add(pageNum);
+                renderLayerList();
+            };
+            pageHeader.addEventListener('click', togglePageGroup);
+            pageHeader.addEventListener('keydown', e => {
+                if (e.target !== pageHeader) return;
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePageGroup(); }
+            });
+            list.appendChild(pageHeader);
+        };
 
-                pageHeader.classList.toggle('collapsed', collapsedLayerPages.has(pageNum));
-                pageHeader.setAttribute('role', 'button');
-                pageHeader.setAttribute('tabindex', '0');
-                pageHeader.setAttribute('aria-expanded', String(!collapsedLayerPages.has(pageNum)));
-                pageHeader.appendChild(pageChevron);
-                pageHeader.appendChild(pageTitle);
-                pageHeader.appendChild(actions);
-                const togglePageGroup = () => {
-                    if (collapsedLayerPages.has(pageNum)) collapsedLayerPages.delete(pageNum);
-                    else collapsedLayerPages.add(pageNum);
-                    renderLayerList();
-                };
-                pageHeader.addEventListener('click', togglePageGroup);
-                pageHeader.addEventListener('keydown', e => {
-                    if (e.target !== pageHeader) return;
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePageGroup(); }
-                });
-                list.appendChild(pageHeader);
-            }
-
+        const makeLayerRow = (layer, pageNum, nested = false) => {
             const row = document.createElement('div');
-            row.className = 'layer-item' + (selectedIds.has(layer.id) ? ' selected' : '') + (layer.visible ? '' : ' is-hidden');
+            row.className = 'layer-item' + (nested ? ' layer-child-item' : ' layer-order-item') +
+                (selectedIds.has(layer.id) ? ' selected' : '') + (layer.visible ? '' : ' is-hidden');
             row.dataset.id = layer.id;
             row.dataset.pageGroup = String(pageNum);
+            if (!nested) row.dataset.layerIds = layer.id;
             row.hidden = collapsedLayerPages.has(pageNum);
-            row.draggable = true;
+            row.draggable = !nested;
 
             const handle = document.createElement('div');
             handle.className = 'layer-handle';
@@ -6198,6 +6319,7 @@ function setupEditModalDrag() {
             timg.src = layer.imgSrc;
             timg.draggable = false;
             thumb.appendChild(timg);
+
             const editLayerBtn = document.createElement('button');
             editLayerBtn.type = 'button';
             editLayerBtn.className = 'layer-crop-overlay';
@@ -6214,7 +6336,7 @@ function setupEditModalDrag() {
                 const groupTag = document.createElement('span');
                 groupTag.className = 'layer-group-tag';
                 groupTag.textContent = layer.groupSide === 'left' ? 'LEFT' : 'RIGHT';
-                groupTag.title = 'Editable member of a grouped mug layout';
+                groupTag.title = 'Editable side of this mug layout';
                 name.appendChild(groupTag);
             }
             name.addEventListener('dblclick', e => { e.stopPropagation(); startRename(layer.id, row); });
@@ -6222,6 +6344,7 @@ function setupEditModalDrag() {
             const eye = document.createElement('button');
             eye.className = 'icon-btn layer-eye';
             eye.innerHTML = layer.visible ? eyeIcon : eyeOffIcon;
+            eye.title = layer.visible ? 'Hide image' : 'Show image';
             eye.onclick = e => {
                 e.stopPropagation();
                 layer.visible = !layer.visible;
@@ -6233,6 +6356,7 @@ function setupEditModalDrag() {
             const del = document.createElement('button');
             del.className = 'icon-btn del';
             del.innerHTML = trashIcon;
+            del.title = 'Delete image';
             del.onclick = e => { e.stopPropagation(); deleteLayer(layer.id); };
 
             row.appendChild(handle);
@@ -6241,8 +6365,106 @@ function setupEditModalDrag() {
             row.appendChild(eye);
             row.appendChild(del);
             row.addEventListener('click', e => selectLayer(layer.id, e));
-            list.appendChild(row);
+            return row;
+        };
+
+        units.forEach((unit, unitIndex) => {
+            const pageNum = Math.floor(unitIndex / getPageCapacity()) + 1;
+            if (pageNum !== currentVisualPage) {
+                currentVisualPage = pageNum;
+                const pageStart = (pageNum - 1) * getPageCapacity();
+                makePageHeader(pageNum, units.slice(pageStart, pageStart + getPageCapacity()));
+            }
+
+            if (unit.type === 'group') {
+                const members = getGroupMembers(unit.groupId, layers);
+                if (members.length !== 2) {
+                    members.forEach(layer => list.appendChild(makeLayerRow(layer, pageNum, false)));
+                    return;
+                }
+
+                const wrap = document.createElement('div');
+                wrap.className = 'layer-group-wrap layer-order-item' + (members.some(layer => selectedIds.has(layer.id)) ? ' has-selected-child' : '');
+                wrap.dataset.groupId = unit.groupId;
+                wrap.dataset.layerIds = members.map(layer => layer.id).join(',');
+                wrap.dataset.pageGroup = String(pageNum);
+                wrap.draggable = false;
+                wrap.hidden = collapsedLayerPages.has(pageNum);
+
+                const header = document.createElement('div');
+                header.className = 'layer-group-heading';
+                header.draggable = true;
+                header.setAttribute('role', 'button');
+                header.setAttribute('tabindex', '0');
+                header.setAttribute('aria-expanded', String(!collapsedLayerGroups.has(unit.groupId)));
+
+                const chevron = document.createElement('span');
+                chevron.className = 'layer-group-chevron';
+                chevron.textContent = collapsedLayerGroups.has(unit.groupId) ? '▸' : '▾';
+
+                const preview = document.createElement('div');
+                preview.className = 'layer-group-preview';
+                members.forEach(member => {
+                    const image = document.createElement('img');
+                    image.src = member.imgSrc;
+                    image.alt = '';
+                    preview.appendChild(image);
+                });
+
+                const titleBlock = document.createElement('div');
+                titleBlock.className = 'layer-group-title-block';
+                const title = document.createElement('div');
+                title.className = 'layer-group-title';
+                title.textContent = 'Mug Layout';
+                const subtitle = document.createElement('div');
+                subtitle.className = 'layer-group-subtitle';
+                subtitle.textContent = '2 editable images · Left + Right';
+                titleBlock.appendChild(title);
+                titleBlock.appendChild(subtitle);
+
+                header.appendChild(chevron);
+                header.appendChild(preview);
+                header.appendChild(titleBlock);
+
+                const children = document.createElement('div');
+                children.className = 'layer-group-children';
+                children.hidden = collapsedLayerGroups.has(unit.groupId) || collapsedLayerPages.has(pageNum);
+                members.forEach(member => children.appendChild(makeLayerRow(member, pageNum, true)));
+
+                const toggleGroup = () => {
+                    if (collapsedLayerGroups.has(unit.groupId)) collapsedLayerGroups.delete(unit.groupId);
+                    else collapsedLayerGroups.add(unit.groupId);
+                    renderLayerList();
+                };
+                const selectWholeGroup = () => {
+                    selectedIds.clear();
+                    members.forEach(member => selectedIds.add(member.id));
+                    lastSelectedId = members[0].id;
+                    activeSelectedLayerId = members[0].id;
+                    renderLayerList();
+                    renderCanvas();
+                    updateFrameControls();
+                };
+                header.addEventListener('click', e => {
+                    if (e.target.closest('.layer-group-chevron')) { toggleGroup(); return; }
+                    selectWholeGroup();
+                });
+                header.addEventListener('keydown', e => {
+                    if (e.target !== header) return;
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectWholeGroup(); }
+                });
+
+                wrap.appendChild(header);
+                wrap.appendChild(children);
+                list.appendChild(wrap);
+            } else {
+                const layer = unit.layers[0];
+                const row = makeLayerRow(layer, pageNum, false);
+                row.hidden = collapsedLayerPages.has(pageNum);
+                list.appendChild(row);
+            }
         });
+
         updateEditButtonState();
         updateGroupButtonState();
     }
@@ -6634,7 +6856,7 @@ function setupEditModalDrag() {
     let draggingEl = null;
 
     layerListEl.addEventListener('dragstart', (e) => {
-        const item = e.target.closest('.layer-item');
+        const item = e.target.closest('.layer-order-item');
         if (!item) return;
         draggingEl = item;
         
@@ -6667,10 +6889,10 @@ function setupEditModalDrag() {
         draggingEl.classList.remove('dragging');
         draggingEl = null;
 
-        const items = [...layerListEl.querySelectorAll('.layer-item')];
-        const order = items.map(el => el.dataset.id);
-        
-        layers.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        const items = [...layerListEl.querySelectorAll('.layer-order-item')];
+        const order = items.flatMap(el => (el.dataset.layerIds || el.dataset.id || '').split(',').filter(Boolean));
+        const orderIndex = new Map(order.map((id, index) => [id, index]));
+        layers.sort((a, b) => (orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER));
         
         renderLayerList();
         renderCanvas();
@@ -6679,7 +6901,7 @@ function setupEditModalDrag() {
     });
 
     function getDragAfterElement(container, y) {
-        const elements = [...container.querySelectorAll('.layer-item:not(.dragging)')];
+        const elements = [...container.querySelectorAll('.layer-order-item:not(.dragging)')];
         
         return elements.reduce((closest, child) => {
             const box = child.getBoundingClientRect();
@@ -7609,8 +7831,7 @@ function setupEditModalDrag() {
 
         if (mod && !e.altKey && key === 'g' && !typing && !editModalOpen && !cropOpen) {
             e.preventDefault(); e.stopPropagation();
-            if (getSelectedGroupIds().size === 1) ungroupSelectedImages();
-            else groupSelectedImages();
+            handleGroupAction();
             return;
         }
 
