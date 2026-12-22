@@ -3679,7 +3679,6 @@
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate and rotate the image 90° clockwise.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Switch to Transform to resize the selected image.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Open Transform and focus the horizontal position slider.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop when that tool is active.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Save edits and close Edit Image (same as Done).</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused numeric values by the larger shift increment.</span></div>
@@ -8228,12 +8227,6 @@ function setupEditModalDrag() {
                 e.preventDefault();
                 setEditToolMode(toolByKey[key]);
                 document.activeElement?.blur?.();
-                return;
-            }
-            if (key === 'g') {
-                e.preventDefault();
-                setEditToolMode('transform');
-                document.getElementById('editRepositionX')?.focus({ preventScroll: true });
                 return;
             }
             if (e.key === 'Enter' && !['button', 'select', 'input', 'textarea'].includes(tag)) {
