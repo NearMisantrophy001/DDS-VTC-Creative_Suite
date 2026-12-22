@@ -3223,10 +3223,9 @@
 .edit-transform-handle.s { left:50%; bottom:0; transform:translate(-50%,50%); cursor:ns-resize; }
 .edit-transform-handle.sw { left:0; bottom:0; transform:translate(-50%,50%); cursor:nesw-resize; }
 .edit-transform-handle.w { left:0; top:50%; transform:translate(-50%,-50%); cursor:ew-resize; }
-.edit-preview.reposition-tool-active { cursor:grab; }
-.edit-preview.reposition-tool-active:active { cursor:grabbing; }
-.edit-preview.reposition-tool-active .edit-crop-frame,
-.edit-preview.reposition-tool-active .edit-transform-frame { pointer-events:none; }
+.edit-preview.transform-tool-active { cursor:grab; }
+.edit-preview.transform-tool-active:active { cursor:grabbing; }
+.edit-preview.transform-tool-active .edit-crop-frame { pointer-events:none; }
 .edit-transform-controls { display:flex; flex-direction:column; gap:14px; }
 .edit-transform-controls[hidden] { display:none !important; }
 .edit-tool-select {
@@ -3680,7 +3679,7 @@
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate and rotate the image 90° clockwise.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Switch to Transform to resize the selected image.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to Reposition to move the selected image.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Open Transform and focus the horizontal position slider.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop when that tool is active.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Save edits and close Edit Image (same as Done).</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused numeric values by the larger shift increment.</span></div>
@@ -3732,10 +3731,6 @@
       <button type="button" class="edit-tool-tab" id="editPanelTabTransform" data-edit-tool="transform" role="tab" aria-selected="false" aria-controls="editPanelTransform" tabindex="-1" onclick="setEditToolMode('transform')" title="Resize and scale image (T)" aria-keyshortcuts="T">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6M4 4v6M20 20h-6M20 20v-6M4 10V7a3 3 0 0 1 3-3h3M20 14v3a3 3 0 0 1-3 3h-3"/><path d="M8 8h8v8H8z"/></svg>
         <span class="edit-tool-tab-label">Transform</span><kbd>T</kbd>
-      </button>
-      <button type="button" class="edit-tool-tab" id="editPanelTabReposition" data-edit-tool="reposition" role="tab" aria-selected="false" aria-controls="editPanelReposition" tabindex="-1" onclick="setEditToolMode('reposition')" title="Move image within its frame (G)" aria-keyshortcuts="G">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M21 12l-3-3m3 3-3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3"/></svg>
-        <span class="edit-tool-tab-label">Reposition</span><kbd>G</kbd>
       </button>
     </nav>
       <div class="edit-preview-wrap" id="editPreviewWrap">
@@ -3840,19 +3835,16 @@
             <div class="edit-tool-hint">Drag the blue handles around the image to resize freely.</div>
           </div>
           <button type="button" class="btn edit-tool-reset" onclick="resetEditScale()">Reset size</button>
-        </section>
 
-        <section class="edit-tool-panel" id="editPanelReposition" data-edit-panel="reposition" role="tabpanel" aria-labelledby="editPanelTabReposition" hidden>
-          <div class="edit-panel-title">Reposition</div>
+          <div class="edit-panel-subtitle" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">POSITION</div>
           <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionX">Horizontal position</label><output id="editRepositionXValue">0%</output></div>
+            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionX">Horizontal</label><output id="editRepositionXValue">0%</output></div>
             <div class="edit-reposition-row"><input type="range" class="edit-slider" id="editRepositionX" min="-100" max="100" step="1" value="0" oninput="setEditTransform('offsetX',this.value)" aria-label="Horizontal image position"></div>
           </div>
           <div class="edit-control-group">
-            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionY">Vertical position</label><output id="editRepositionYValue">0%</output></div>
+            <div class="edit-control-label-row"><label class="edit-control-label" for="editRepositionY">Vertical</label><output id="editRepositionYValue">0%</output></div>
             <div class="edit-reposition-row"><input type="range" class="edit-slider" id="editRepositionY" min="-100" max="100" step="1" value="0" oninput="setEditTransform('offsetY',this.value)" aria-label="Vertical image position"></div>
           </div>
-          <div class="edit-tool-hint">Drag the image directly in the preview to move it. Use the sliders for precise positioning.</div>
           <button type="button" class="btn edit-tool-reset" onclick="resetEditPosition()">Reset position</button>
         </section>
 
@@ -4920,9 +4912,10 @@ function toggleEditCropTool() {
 }
 
 function setEditToolMode(mode) {
-  const validModes = ['none', 'rotate', 'crop', 'transform', 'reposition'];
+  // Positioning is part of Transform now; map any legacy reposition request to Transform.
+  if (mode === 'reposition') mode = 'transform';
+  const validModes = ['none', 'rotate', 'crop', 'transform'];
   if (!validModes.includes(mode) || !editState.layerId) return;
-
 
   editPerspectiveMode = false;
   editPerspectivePoints = null;
@@ -4943,7 +4936,7 @@ function setEditToolMode(mode) {
   if (preview) {
     preview.classList.toggle('crop-tool-active', mode === 'crop');
     preview.classList.toggle('transform-free-mode', mode === 'transform' && editTransformMode === 'free');
-    preview.classList.toggle('reposition-tool-active', mode === 'reposition');
+    preview.classList.toggle('transform-tool-active', mode === 'transform');
     preview.classList.remove('perspective-mode');
   }
   if (previewWrap) previewWrap.classList.remove('layout-mode');
@@ -5015,7 +5008,7 @@ function updateEditModeControls() {
     preview.classList.toggle('crop-tool-active', editToolMode === 'crop');
     preview.classList.toggle('perspective-mode', editToolMode === 'perspective' && !!editPerspectiveMode);
     preview.classList.toggle('transform-free-mode', editToolMode === 'transform' && editTransformMode === 'free');
-    preview.classList.toggle('reposition-tool-active', editToolMode === 'reposition');
+    preview.classList.toggle('transform-tool-active', editToolMode === 'transform');
   }
   syncEditToolControls();
 }
@@ -5664,20 +5657,22 @@ function setupEditModalDrag() {
     const point = getEditStagePoint(e.clientX, e.clientY);
     if (e.button === 1 || editSpacePan) {
       editInteraction = { mode: 'view-pan', startClientX: e.clientX, startClientY: e.clientY, panX: editViewPanX, panY: editViewPanY };
-    } else if (editToolMode === 'reposition') {
-      editInteraction = {
-        mode: 'reposition-image', startClientX: e.clientX, startClientY: e.clientY,
-        offsetX: Number(editCrop.offsetX) || 0, offsetY: Number(editCrop.offsetY) || 0
-      };
-    } else if (editToolMode === 'transform' && editTransformMode === 'free') {
+    } else if (editToolMode === 'transform') {
       const handle = e.target.closest('.edit-transform-handle[data-transform-handle]');
-      if (!handle) return;
-      editInteraction = {
-        mode: 'free-transform', handle: handle.dataset.transformHandle,
-        startClientX: e.clientX, startClientY: e.clientY,
-        scaleX: Number(editCrop.scaleX) || 1, scaleY: Number(editCrop.scaleY) || 1,
-        zoom: Math.max(.5, Number(editCrop.zoom) || 1)
-      };
+      if (editTransformMode === 'free' && handle) {
+        editInteraction = {
+          mode: 'free-transform', handle: handle.dataset.transformHandle,
+          startClientX: e.clientX, startClientY: e.clientY,
+          scaleX: Number(editCrop.scaleX) || 1, scaleY: Number(editCrop.scaleY) || 1,
+          zoom: Math.max(.5, Number(editCrop.zoom) || 1)
+        };
+      } else {
+        // Drag anywhere on the image preview to reposition without leaving Transform.
+        editInteraction = {
+          mode: 'reposition-image', startClientX: e.clientX, startClientY: e.clientY,
+          offsetX: Number(editCrop.offsetX) || 0, offsetY: Number(editCrop.offsetY) || 0
+        };
+      }
     } else if (editToolMode !== 'crop') {
       return;
     } else {
@@ -8228,11 +8223,17 @@ function setupEditModalDrag() {
                 document.activeElement?.blur?.();
                 return;
             }
-            const toolByKey = { c: 'crop', t: 'transform', g: 'reposition' };
+            const toolByKey = { c: 'crop', t: 'transform' };
             if (toolByKey[key]) {
                 e.preventDefault();
                 setEditToolMode(toolByKey[key]);
                 document.activeElement?.blur?.();
+                return;
+            }
+            if (key === 'g') {
+                e.preventDefault();
+                setEditToolMode('transform');
+                document.getElementById('editRepositionX')?.focus({ preventScroll: true });
                 return;
             }
             if (e.key === 'Enter' && !['button', 'select', 'input', 'textarea'].includes(tag)) {
