@@ -8339,30 +8339,3 @@ function setupEditModalDrag() {
 </body>
 </html>
 
-/* Final editor and printer refinements. */
-.edit-preview-wrap {
-  background-color: #f4f4f4 !important;
-  background-image:
-    linear-gradient(45deg, #d7d7d7 25%, transparent 25%, transparent 75%, #d7d7d7 75%, #d7d7d7),
-    linear-gradient(45deg, #d7d7d7 25%, transparent 25%, transparent 75%, #d7d7d7 75%, #d7d7d7) !important;
-  background-position: 0 0, 12px 12px !important;
-  background-size: 24px 24px !important;
-}
-#editPreview {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-.print-mirror-help {
-  margin: 5px 0 0 25px;
-  color: var(--text-muted);
-  font-size: .64rem;
-  line-height: 1.4;
-}
-@media print {
-  body.mirror-print-output .paper-page {
-    transform: scaleX(-1) !important;
-    transform-origin: center center !important;
-  }
-}
