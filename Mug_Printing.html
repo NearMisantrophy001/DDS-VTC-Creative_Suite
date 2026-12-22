@@ -3207,6 +3207,10 @@
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-thumb { width: 38px; height: 27px; flex-basis: 38px; }
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-name { font-size: .67rem; }
 .sidebar.sidebar-left .layer-item.layer-child-item .layer-group-tag { margin-left: 4px; font-size: 8px; }
+.sidebar.sidebar-left .layer-item.layer-child-item { cursor: grab; }
+.sidebar.sidebar-left .layer-item.layer-child-item:active { cursor: grabbing; }
+.sidebar.sidebar-left .layer-child-item.dragging { opacity: .42; cursor: grabbing; }
+.sidebar.sidebar-left .layer-child-item.drop-swap { outline: 1px solid var(--primary); outline-offset: -1px; background: var(--surface-hover); }
 .sidebar.sidebar-left .layer-order-item.dragging { opacity: .38; cursor: grabbing; }
 .sidebar.sidebar-left .layer-item.layer-order-item { cursor: grab; }
 .sidebar.sidebar-left .layer-item.layer-order-item:active,
@@ -3416,13 +3420,14 @@
     user-select: none;
   }
   #editPanelTransform .edit-apply-both-wrap input[type="checkbox"] {
-    background: #111 !important;
-    border-color: #111 !important;
+    background: var(--input-bg) !important;
+    border-color: var(--border) !important;
     box-shadow: none !important;
+    transition: background-color .15s ease, border-color .15s ease;
   }
   #editPanelTransform .edit-apply-both-wrap input[type="checkbox"]:checked {
-    background: #111 !important;
-    border-color: #111 !important;
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
   }
   #editPanelTransform .edit-apply-both-wrap input[type="checkbox"]::after {
     border-color: #fff !important;
@@ -7122,14 +7127,23 @@ function setupEditModalDrag() {
             row.dataset.id = layer.id;
             row.dataset.pageGroup = String(pageNum);
             if (!nested) row.dataset.layerIds = layer.id;
+            if (nested && layer.groupId) {
+                row.dataset.groupId = layer.groupId;
+                row.dataset.groupSide = layer.groupSide || '';
+            }
             row.hidden = collapsedLayerPages.has(pageNum);
-            row.draggable = !nested;
-            if (!nested) row.title = `Drag to reorder ${layer.name}`;
+            // Root layers reorder the stack; grouped child layers can be dragged
+            // only within their own group to swap the LEFT and RIGHT mug positions.
+            row.draggable = true;
+            row.title = nested
+                ? `Drag to swap this image to the ${layer.groupSide === 'left' ? 'right' : 'left'} side`
+                : `Drag to reorder ${layer.name}`;
+            if (nested) row.setAttribute('aria-description', 'Drag this image onto its sibling to swap Left and Right positions.');
 
             const handle = document.createElement('div');
             handle.className = 'layer-handle';
             handle.textContent = '⠿';
-            handle.title = nested ? 'Part of this mug layout' : 'Drag to reorder';
+            handle.title = nested ? 'Drag to swap Left / Right position' : 'Drag to reorder';
             const thumb = document.createElement('div');
             thumb.className = 'layer-thumb';
             const timg = document.createElement('img');
@@ -7673,14 +7687,35 @@ function setupEditModalDrag() {
     const layerListEl = document.getElementById('layerList');
     let draggingEl = null;
     let dragUndoStarted = false;
+    let draggingGroupChildEl = null;
+    let groupChildDropTarget = null;
+    let groupChildUndoStarted = false;
+    let groupChildSwapApplied = false;
 
     function clearLayerDropIndicators() {
-        layerListEl.querySelectorAll('.drop-before,.drop-after').forEach(el => {
-            el.classList.remove('drop-before', 'drop-after');
+        layerListEl.querySelectorAll('.drop-before,.drop-after,.drop-swap').forEach(el => {
+            el.classList.remove('drop-before', 'drop-after', 'drop-swap');
         });
     }
 
     layerListEl.addEventListener('dragstart', (e) => {
+        const child = e.target.closest('.layer-child-item');
+        if (child && layerListEl.contains(child) && child.dataset.groupId) {
+            draggingGroupChildEl = child;
+            groupChildDropTarget = null;
+            groupChildSwapApplied = false;
+            groupChildUndoStarted = true;
+            undoPointerActive = true;
+            beginUndoCapture(1200);
+            child.classList.add('dragging');
+            clearLayerDropIndicators();
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', child.dataset.id || 'group-child'); } catch (err) {}
+            }
+            return;
+        }
+
         const item = e.target.closest('.layer-order-item');
         if (!item || !layerListEl.contains(item)) {
             e.preventDefault();
@@ -7700,6 +7735,17 @@ function setupEditModalDrag() {
     });
 
     layerListEl.addEventListener('dragover', (e) => {
+        if (draggingGroupChildEl) {
+            const target = e.target.closest('.layer-child-item');
+            if (!target || target === draggingGroupChildEl || target.dataset.groupId !== draggingGroupChildEl.dataset.groupId) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            clearLayerDropIndicators();
+            target.classList.add('drop-swap');
+            groupChildDropTarget = target;
+            return;
+        }
+
         if (!draggingEl) return;
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
@@ -7720,18 +7766,58 @@ function setupEditModalDrag() {
     });
 
     layerListEl.addEventListener('drop', (e) => {
+        if (draggingGroupChildEl) {
+            const target = e.target.closest('.layer-child-item') || groupChildDropTarget;
+            if (!target || target === draggingGroupChildEl || target.dataset.groupId !== draggingGroupChildEl.dataset.groupId) return;
+            e.preventDefault();
+
+            const sourceLayer = layers.find(layer => layer.id === draggingGroupChildEl.dataset.id);
+            const targetLayer = layers.find(layer => layer.id === target.dataset.id);
+            if (!sourceLayer || !targetLayer || sourceLayer.groupId !== targetLayer.groupId) return;
+            const sourceSide = sourceLayer.groupSide;
+            sourceLayer.groupSide = targetLayer.groupSide;
+            targetLayer.groupSide = sourceSide;
+            groupChildSwapApplied = true;
+            return;
+        }
         if (!draggingEl) return;
         e.preventDefault();
     });
 
     layerListEl.addEventListener('dragend', () => {
+        if (draggingGroupChildEl) {
+            draggingGroupChildEl.classList.remove('dragging');
+            draggingGroupChildEl = null;
+            if (groupChildDropTarget) groupChildDropTarget.classList.remove('drop-swap');
+            groupChildDropTarget = null;
+            clearLayerDropIndicators();
+
+            if (groupChildSwapApplied) {
+                // groupSide is the authoritative LEFT/RIGHT assignment. Rendering
+                // again updates the child labels, thumbnails, canvas positions,
+                // print order, and editor targets without merging either image.
+                renderLayerList();
+                renderCanvas();
+                updateFrameControls();
+                fitToViewport();
+                showToast('Mug sides swapped. Both images remain individually editable.');
+            }
+            groupChildSwapApplied = false;
+            if (groupChildUndoStarted) {
+                groupChildUndoStarted = false;
+                undoPointerActive = false;
+                finalizeUndoCapture();
+            }
+            return;
+        }
+
         if (!draggingEl) return;
         draggingEl.classList.remove('dragging');
         draggingEl = null;
         clearLayerDropIndicators();
 
         // Each visible root row represents one stack unit. A grouped Mug Layout
-        // contributes both child IDs together, preserving their LEFT/RIGHT order.
+        // contributes both child IDs together, preserving their LEFT/RIGHT assignment.
         const items = [...layerListEl.querySelectorAll('.layer-order-item')];
         const order = items.flatMap(el => (el.dataset.layerIds || el.dataset.id || '').split(',').filter(Boolean));
         const orderIndex = new Map(order.map((id, index) => [id, index]));
