@@ -3255,17 +3255,26 @@
 .edit-tool-hint { padding:9px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-workspace); color:var(--text-muted); font-size:.67rem; line-height:1.45; }
 .edit-tool-reset { min-height:32px; padding:0 10px; align-self:flex-start; }
 .edit-number-stepper {
-  display:grid; grid-template-columns:32px minmax(0,1fr) 32px auto; gap:6px; align-items:center;
+  display:grid; grid-template-columns:30px minmax(0,1fr) 30px auto 28px; gap:5px; align-items:center;
   width:100%; min-width:0;
 }
 .edit-stepper-btn {
-  width:32px; height:32px; display:grid; place-items:center; padding:0;
+  width:30px; height:32px; display:grid; place-items:center; padding:0;
   border:1px solid var(--border); border-radius:6px; background:var(--bg-panel);
   color:var(--text-main); font-size:18px; line-height:1; font-weight:500; cursor:pointer;
   transition:background .14s,border-color .14s;
 }
 .edit-stepper-btn:hover { background:var(--hover-bg); border-color:var(--text-muted); }
 .edit-stepper-btn:active { background:var(--bg-workspace); }
+.edit-number-reset {
+  width:28px; height:32px; display:grid; place-items:center; padding:0;
+  border:1px solid transparent; border-radius:6px; background:transparent;
+  color:var(--text-muted); cursor:pointer; transition:background .14s,color .14s,border-color .14s;
+}
+.edit-number-reset:hover { background:var(--hover-bg); border-color:var(--border); color:var(--text-main); }
+.edit-number-reset:active { background:var(--bg-workspace); }
+.edit-number-reset svg { width:14px; height:14px; display:block; }
+
 .edit-number-input {
   width:100%; min-width:0; height:32px; box-sizing:border-box; padding:0 8px;
   border:1px solid var(--border); border-radius:6px; background:var(--bg-panel);
@@ -3880,58 +3889,31 @@
           <div class="edit-transform-controls" id="editScaleModeControls">
             <div class="edit-control-group">
               <label class="edit-control-label" for="editScaleUniform">Scale</label>
-              <div class="edit-number-stepper">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',1)" aria-label="Increase scale" title="Increase">+</button>
-                <input type="number" class="edit-number-input" id="editScaleUniform" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleUniform" aria-label="Proportional image scale" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',-1)" aria-label="Decrease scale" title="Decrease">−</button>
-                <span class="edit-number-suffix">%</span>
-              </div>
+              <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',-1)" aria-label="Decrease scale" title="Decrease">−</button><input type="number" class="edit-number-input" id="editScaleUniform" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleUniform" aria-label="Proportional image scale" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleUniform',1)" aria-label="Increase scale" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('scaleUniform')" aria-label="Reset scale" title="Reset scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
             </div>
             <div class="edit-tool-hint">Resize proportionally. Width and height stay linked.</div>
           </div>
           <div class="edit-transform-controls" id="editFreeTransformControls" hidden>
             <div class="edit-control-group">
               <label class="edit-control-label" for="editScaleWidth">Width</label>
-              <div class="edit-number-stepper">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',1)" aria-label="Increase width" title="Increase">+</button>
-                <input type="number" class="edit-number-input" id="editScaleWidth" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleWidth" aria-label="Free transform width" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',-1)" aria-label="Decrease width" title="Decrease">−</button>
-                <span class="edit-number-suffix">%</span>
-              </div>
+              <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',-1)" aria-label="Decrease width" title="Decrease">−</button><input type="number" class="edit-number-input" id="editScaleWidth" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleWidth" aria-label="Free transform width" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleWidth',1)" aria-label="Increase width" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('scaleWidth')" aria-label="Reset width" title="Reset width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
             </div>
             <div class="edit-control-group">
               <label class="edit-control-label" for="editScaleHeight">Height</label>
-              <div class="edit-number-stepper">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',1)" aria-label="Increase height" title="Increase">+</button>
-                <input type="number" class="edit-number-input" id="editScaleHeight" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleHeight" aria-label="Free transform height" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
-                <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',-1)" aria-label="Decrease height" title="Decrease">−</button>
-                <span class="edit-number-suffix">%</span>
-              </div>
+              <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',-1)" aria-label="Decrease height" title="Decrease">−</button><input type="number" class="edit-number-input" id="editScaleHeight" min="0" max="400" step="1" value="100" inputmode="numeric" required data-edit-numeric="scaleHeight" aria-label="Free transform height" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('scaleHeight',1)" aria-label="Increase height" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('scaleHeight')" aria-label="Reset height" title="Reset height"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
             </div>
             <div class="edit-tool-hint">Drag the blue handles around the image to resize freely.</div>
           </div>
-          <button type="button" class="btn edit-tool-reset" onclick="resetEditScale()">Reset size</button>
 
           <div class="edit-panel-subtitle" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">POSITION</div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editRepositionX">Horizontal</label>
-            <div class="edit-number-stepper">
-              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',1)" aria-label="Move image right" title="Increase">+</button>
-              <input type="number" class="edit-number-input" id="editRepositionX" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionX" aria-label="Horizontal image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
-              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',-1)" aria-label="Move image left" title="Decrease">−</button>
-              <span class="edit-number-suffix">%</span>
-            </div>
+            <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',-1)" aria-label="Move image left" title="Decrease">−</button><input type="number" class="edit-number-input" id="editRepositionX" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionX" aria-label="Horizontal image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionX',1)" aria-label="Move image right" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('positionX')" aria-label="Reset horizontal position" title="Reset horizontal position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
           </div>
           <div class="edit-control-group">
             <label class="edit-control-label" for="editRepositionY">Vertical</label>
-            <div class="edit-number-stepper">
-              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',1)" aria-label="Move image down" title="Increase">+</button>
-              <input type="number" class="edit-number-input" id="editRepositionY" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionY" aria-label="Vertical image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)">
-              <button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',-1)" aria-label="Move image up" title="Decrease">−</button>
-              <span class="edit-number-suffix">%</span>
-            </div>
+            <div class="edit-number-stepper"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',-1)" aria-label="Move image up" title="Decrease">−</button><input type="number" class="edit-number-input" id="editRepositionY" min="-100" max="100" step="1" value="0" inputmode="numeric" required data-edit-numeric="positionY" aria-label="Vertical image position" oninput="onEditNumericInput(this)" onblur="commitEditNumericInput(this)" title="Arrow ↑/↓: 1 · Shift + ↑/↓: 10" onkeydown="handleEditNumericKeydown(event)"><button type="button" class="edit-stepper-btn" onclick="stepEditNumeric('positionY',1)" aria-label="Move image down" title="Increase">+</button><span class="edit-number-suffix">%</span><button type="button" class="edit-number-reset" onclick="resetEditNumeric('positionY')" aria-label="Reset vertical position" title="Reset vertical position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5"/><path d="M20 4v7h-7"/></svg></button></div>
           </div>
-          <button type="button" class="btn edit-tool-reset" onclick="resetEditPosition()">Reset position</button>
         </section>
 
         <section class="edit-tool-panel" id="editPanelCrop" data-edit-panel="crop" role="tabpanel" aria-labelledby="editPanelTabCrop" hidden>
@@ -5266,8 +5248,9 @@ function syncEditToolControls() {
   Object.entries(numericValues).forEach(([field, value]) => {
     const input = document.querySelector(`[data-edit-numeric="${field}"]`);
     if (!input) return;
-    if (document.activeElement !== input) input.value = String(value);
-    input.dataset.lastValid = String(value);
+    const displayValue = String(value);
+    if (input.value !== displayValue) input.value = displayValue;
+    input.dataset.lastValid = displayValue;
   });
   const modeSelect = document.getElementById('editTransformMode');
   if (modeSelect) modeSelect.value = editTransformMode;
@@ -5336,18 +5319,34 @@ function applyEditNumericValue(field, rawValue) {
 function onEditNumericInput(input) {
   if (!input) return;
   const field = input.dataset.editNumeric;
-  if (!field) return;
   const config = getEditNumericConfig(field);
+  if (!field || !config) return;
+
+  // A number field can be temporarily empty while a signed position is being
+  // entered. Non-negative fields always have a visible zero minimum.
   if (input.value === '') {
-    if (config && config.min >= 0) { input.value = '0'; input.dataset.lastValid = '0'; applyEditNumericValue(field, 0); }
-    return; // Signed position fields may be temporarily blank while entering a negative number.
+    if (config.min >= 0) {
+      input.value = '0';
+      input.dataset.lastValid = '0';
+      applyEditNumericValue(field, 0);
+    }
+    return;
   }
+
   const parsed = Number(input.value);
-  if (!config || !Number.isFinite(parsed)) return;
+  if (!Number.isFinite(parsed)) return;
   const value = Math.max(config.min, Math.min(config.max, Math.round(parsed)));
-  input.value = String(value);
-  input.dataset.lastValid = String(value);
+  const normalized = String(value);
+  if (input.value !== normalized) input.value = normalized;
+  input.dataset.lastValid = normalized;
   applyEditNumericValue(field, value);
+  // Keep the visible control in lockstep with the actual layer transform.
+  const latest = getEditNumericConfig(field);
+  if (latest) {
+    const displayValue = String(Math.round(latest.value()));
+    if (input.value !== displayValue) input.value = displayValue;
+    input.dataset.lastValid = displayValue;
+  }
 }
 
 function commitEditNumericInput(input) {
@@ -5356,11 +5355,13 @@ function commitEditNumericInput(input) {
   const config = getEditNumericConfig(field);
   if (!config) return;
   const fallback = Number(input.dataset.lastValid);
-  const parsed = input.value === '' ? fallback : Number(input.value);
+  const parsed = input.value === '' ? (Number.isFinite(fallback) ? fallback : config.value()) : Number(input.value);
   const value = Math.max(config.min, Math.min(config.max, Number.isFinite(parsed) ? Math.round(parsed) : config.value()));
-  input.value = String(value);
-  input.dataset.lastValid = String(value);
   applyEditNumericValue(field, value);
+  const latest = getEditNumericConfig(field);
+  const displayValue = String(Math.round(latest ? latest.value() : value));
+  input.value = displayValue;
+  input.dataset.lastValid = displayValue;
 }
 
 function handleEditNumericKeydown(event) {
@@ -5368,7 +5369,7 @@ function handleEditNumericKeydown(event) {
   const field = input?.dataset?.editNumeric;
   const config = getEditNumericConfig(field);
   if (!config) return;
-  if (!event.ctrlKey && !event.metaKey && !event.altKey && ['e','E','+'].includes(event.key)) {
+  if (!event.ctrlKey && !event.metaKey && !event.altKey && ['e','E','+','.'].includes(event.key)) {
     event.preventDefault();
     return;
   }
@@ -5387,9 +5388,36 @@ function handleEditNumericKeydown(event) {
 function stepEditNumeric(field, amount) {
   const config = getEditNumericConfig(field);
   if (!config) return;
-  const current = Number(config.value());
+  const input = document.querySelector(`[data-edit-numeric="${field}"]`);
+  const inputValue = input && input.value !== '' ? Number(input.value) : Number(config.value());
+  const current = Number.isFinite(inputValue) ? inputValue : Number(config.value());
   const next = Math.max(config.min, Math.min(config.max, Math.round(current + Number(amount || 0))));
   applyEditNumericValue(field, next);
+  const latest = getEditNumericConfig(field);
+  const displayValue = String(Math.round(latest ? latest.value() : next));
+  if (input) {
+    input.value = displayValue;
+    input.dataset.lastValid = displayValue;
+  }
+}
+
+function resetEditNumeric(field) {
+  const defaults = {
+    scaleUniform: 100,
+    scaleWidth: 100,
+    scaleHeight: 100,
+    positionX: 0,
+    positionY: 0
+  };
+  if (!Object.prototype.hasOwnProperty.call(defaults, field)) return;
+  applyEditNumericValue(field, defaults[field]);
+  const input = document.querySelector(`[data-edit-numeric="${field}"]`);
+  const latest = getEditNumericConfig(field);
+  const displayValue = String(Math.round(latest ? latest.value() : defaults[field]));
+  if (input) {
+    input.value = displayValue;
+    input.dataset.lastValid = displayValue;
+  }
 }
 
 function setEditScaleUniform(value) {
