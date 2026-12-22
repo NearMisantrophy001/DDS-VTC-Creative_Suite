@@ -2969,10 +2969,6 @@
 
 
 /* Mug-print specific controls and left/right layout editor. */
-.mirror-setting-row{display:flex;align-items:center;gap:9px;margin-top:13px;padding:9px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-panel);color:var(--text-main);font-size:.73rem;font-weight:600;cursor:pointer;user-select:none}
-.mirror-setting-row input{width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:pointer}
-.mirror-setting-row input:disabled{cursor:not-allowed}
-.mirror-setting-row:has(input:disabled){opacity:.5;cursor:not-allowed}
 .mug-layout-tool-btn svg{width:15px;height:15px}
 .mug-layout-overlay{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .mug-layout-overlay.active{opacity:1;visibility:visible}
@@ -3264,8 +3260,6 @@
 }
 
 
-/* Mirror is a plain checkbox in Adjust Layout. */
-.mirror-output-toggle { margin-top: 12px; }
 /* Keep the checkerboard across the complete modal preview area. The image
    layer itself stays transparent and clips all artwork at the preview boundary. */
 .edit-preview-wrap {
@@ -3293,24 +3287,6 @@
 }
 #editPreviewWrap { overflow:hidden !important; }
 #editPreviewImg { transform-origin:center center !important; }
-
-/* The Adjust Layout Mirror checkbox previews the same whole-sheet horizontal
-   reflection that export and the printer driver receive. Only printable
-   artwork is reflected; page labels, selection chrome, and safe-zone UI stay put. */
-#captureArea.mirror-preview-output .paper-page .mug-stack {
-  transform:scaleX(-1);
-  transform-origin:center center;
-}
-@media print {
-  body.mirror-print-output .paper-page {
-    transform:scaleX(-1) !important;
-    transform-origin:center center !important;
-  }
-  /* Avoid double reflection: print flips the whole page, not its stack alone. */
-  body.mirror-print-output #captureArea .paper-page .mug-stack {
-    transform:none !important;
-  }
-}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -3596,10 +3572,6 @@
                             </div>
                         </div>
                     </div>
-                    <label class="toggle-label safe-zone-toggle mirror-output-toggle">
-                        <input type="checkbox" id="mirrorPrintToggle" onchange="setPrintMirror(this.checked)" aria-label="Mirror">
-                        Mirror
-                    </label>
                 </div>
             </details>
         </div>
@@ -3950,7 +3922,7 @@
     const settings = {
         gapH: 0, gapV: 2.1, spacePreset: 'default', borderW: 1, borderR: 0,
         borderStyle: 'solid', borderPosition: 'inside', borderC: '#9CA3AF',
-        alignH: 'center', alignV: 'top', safeZone: true, mirrorPrint: false, theme: 'dark',
+        alignH: 'center', alignV: 'top', safeZone: true, theme: 'dark',
         paperSize: 'a4', frameW: DEFAULT_FRAME.wIn, frameH: DEFAULT_FRAME.hIn, frameFit: DEFAULT_FRAME.fit
     };
 
@@ -4066,18 +4038,6 @@
         try { localStorage.setItem('mug_settings', JSON.stringify(settings)); } catch (e) {}
     }
 
-    function setPrintMirror(enabled) {
-        settings.mirrorPrint = !!enabled;
-        const toggle = document.getElementById('mirrorPrintToggle');
-        if (toggle) toggle.checked = settings.mirrorPrint;
-        // Mirror the printable artwork in the workspace immediately, while
-        // keeping the layer source data and layer editing orientation unchanged.
-        document.body.classList.toggle('mirror-print-output', settings.mirrorPrint);
-        const captureArea = document.getElementById('captureArea');
-        if (captureArea) captureArea.classList.toggle('mirror-preview-output', settings.mirrorPrint);
-        saveSettings();
-    }
-
     const MM_TO_PX = 3.7795275591;
     function syncLayoutControlsFromSettings() {
         document.getElementById('numGapH').value = Math.round((settings.gapH || 0) * MM_TO_PX);
@@ -4091,11 +4051,6 @@
         document.getElementById('borderColorPicker').value = settings.borderC || '#9CA3AF';
         document.getElementById('borderHex').value = (settings.borderC || '#9CA3AF').toUpperCase();
         document.getElementById('safeZoneToggle').checked = Boolean(settings.safeZone);
-        const mirrorPrintToggle = document.getElementById('mirrorPrintToggle');
-        if (mirrorPrintToggle) mirrorPrintToggle.checked = Boolean(settings.mirrorPrint);
-        document.body.classList.toggle('mirror-print-output', Boolean(settings.mirrorPrint));
-        const captureArea = document.getElementById('captureArea');
-        if (captureArea) captureArea.classList.toggle('mirror-preview-output', Boolean(settings.mirrorPrint));
         const paperSelect = document.getElementById('paperSizeSelect');
         if (paperSelect) paperSelect.value = settings.paperSize || 'a4';
         syncAlignmentControls();
@@ -4131,7 +4086,8 @@
         if (Number(settings.borderW) === 0.1) settings.borderW = 1;
         if (['#D1D5DB','#E5E7EB'].includes(String(settings.borderC || '').toUpperCase())) settings.borderC = '#9CA3AF';
         if (!PAPER_SIZES[settings.paperSize]) settings.paperSize = 'a4';
-        settings.mirrorPrint = Boolean(settings.mirrorPrint);
+        // Discard the retired print-mirror preference from older saved settings.
+        delete settings.mirrorPrint;
         if (!Number.isFinite(Number(settings.frameW))) settings.frameW = DEFAULT_FRAME.wIn;
         if (!Number.isFinite(Number(settings.frameH))) settings.frameH = DEFAULT_FRAME.hIn;
         if (!['cover','contain'].includes(settings.frameFit)) settings.frameFit = DEFAULT_FRAME.fit;
@@ -7353,7 +7309,7 @@ function setupEditModalDrag() {
 
     function getLayerImageTransform(layer) {
         // Keep source pixels intact; scale, move, rotate, and flip the rendered
-        // image inside its clipped frame. Printer Mirror remains page-level.
+        // image inside its clipped frame.
         const zoom = Math.max(.01, Number(layer?.zoom) || 1);
         const scaleX = Math.max(.01, Number(layer?.editScaleX) || 1);
         const scaleY = Math.max(.01, Number(layer?.editScaleY) || 1);
@@ -7478,9 +7434,6 @@ function setupEditModalDrag() {
     function renderCanvas() {
         const captureArea = document.getElementById('captureArea');
         captureArea.innerHTML = '';
-        // Re-apply the visual mirror after each workspace redraw.
-        captureArea.classList.toggle('mirror-preview-output', Boolean(settings.mirrorPrint));
-
         const activePages = getActivePages();
         const totalPages = activePages.length;
         
@@ -7975,13 +7928,6 @@ function setupEditModalDrag() {
         ctx.imageSmoothingQuality = 'high';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, layoutWidth, layoutHeight);
-        if (settings.mirrorPrint) {
-            // Emulate a printer driver's Mirror Image option: mirror the complete
-            // sheet, including the relative positions of all layers and borders.
-            ctx.translate(layoutWidth, 0);
-            ctx.scale(-1, 1);
-        }
-
         const pageRect = pageEl.getBoundingClientRect();
         const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
         for (const frame of frames) {
@@ -8143,7 +8089,7 @@ function setupEditModalDrag() {
                         Math.abs(Number(layer.editRotation) || 0) > .0001 ||
                         !!layer.editFlipH || !!layer.editFlipV
                     );
-                    if (settings.mirrorPrint || pageHasEditTransforms) {
+                    if (pageHasEditTransforms) {
                         const renderedPage = await renderRasterExportCanvas(pageEl);
                         pdf.addImage(renderedPage.toDataURL('image/png'), 'PNG', 0, 0, paper.widthMm, paper.heightMm, `rendered_page_${i + 1}`, 'FAST');
                     } else {
