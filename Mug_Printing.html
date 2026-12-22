@@ -3263,6 +3263,30 @@
   transform-origin: center center !important;
 }
 
+
+/* Mirror is a plain checkbox in Adjust Layout. */
+.mirror-output-toggle { margin-top: 12px; }
+/* Keep the checkerboard across the complete modal preview area. The image
+   layer itself stays transparent and clips all artwork at the preview boundary. */
+.edit-preview-wrap {
+  background-color:#f4f4f4 !important;
+  background-image:
+    linear-gradient(45deg,#d7d7d7 25%,transparent 25%,transparent 75%,#d7d7d7 75%,#d7d7d7),
+    linear-gradient(45deg,#d7d7d7 25%,transparent 25%,transparent 75%,#d7d7d7 75%,#d7d7d7) !important;
+  background-position:0 0,12px 12px !important;
+  background-size:24px 24px !important;
+}
+/* The editor stage is the clipping boundary. Artwork outside it stays in the layer source. */
+#editPreview { overflow:hidden !important; contain:paint; clip-path:inset(0); background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+#editPreviewWrap { overflow:hidden !important; }
+#editPreviewImg { transform-origin:center center !important; }
+@media print {
+  body.mirror-print-output .paper-page {
+    transform:scaleX(-1) !important;
+    transform-origin:center center !important;
+  }
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3447,11 +3471,6 @@
                         <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
                         Show Printer Safe Zone
                     </label>
-                    <label class="toggle-label safe-zone-toggle print-mirror-toggle" title="Flip the complete page horizontally for transfer printing">
-                        <input type="checkbox" id="mirrorPrintToggle" onchange="setPrintMirror(this.checked)">
-                        Mirror print output
-                    </label>
-                    <p class="print-mirror-help">Mirrors the whole page when printing or exporting, like a printer-driver mirror setting.</p>
                 </div>
             </details>
 
@@ -3552,6 +3571,10 @@
                             </div>
                         </div>
                     </div>
+                    <label class="toggle-label safe-zone-toggle mirror-output-toggle">
+                        <input type="checkbox" id="mirrorPrintToggle" onchange="setPrintMirror(this.checked)" aria-label="Mirror">
+                        Mirror
+                    </label>
                 </div>
             </details>
         </div>
@@ -4020,6 +4043,11 @@
 
     function setPrintMirror(enabled) {
         settings.mirrorPrint = !!enabled;
+        const toggle = document.getElementById('mirrorPrintToggle');
+        if (toggle) toggle.checked = settings.mirrorPrint;
+        // Keep the print-media class in sync with the saved preference. The
+        // rule only affects @media print, so the workspace preview stays normal.
+        document.body.classList.toggle('mirror-print-output', settings.mirrorPrint);
         saveSettings();
     }
 
@@ -4038,6 +4066,7 @@
         document.getElementById('safeZoneToggle').checked = Boolean(settings.safeZone);
         const mirrorPrintToggle = document.getElementById('mirrorPrintToggle');
         if (mirrorPrintToggle) mirrorPrintToggle.checked = Boolean(settings.mirrorPrint);
+        document.body.classList.toggle('mirror-print-output', Boolean(settings.mirrorPrint));
         const paperSelect = document.getElementById('paperSizeSelect');
         if (paperSelect) paperSelect.value = settings.paperSize || 'a4';
         syncAlignmentControls();
@@ -4533,7 +4562,8 @@ function renderEditStageCanvas(expandToArtwork = false) {
   ctx.imageSmoothingQuality = 'high';
   ctx.setTransform(scaleOutX, 0, 0, scaleOutY, -bounds.left * scaleOutX, -bounds.top * scaleOutY);
   ctx.translate(centerX, centerY);
-  ctx.scale(zoom * scaleX, zoom * scaleY);
+  ctx.rotate((Number(editCrop.rotation) || 0) * Math.PI / 180);
+  ctx.scale(zoom * scaleX * (editCrop.flipH ? -1 : 1), zoom * scaleY * (editCrop.flipV ? -1 : 1));
   ctx.filter = 'none';
   ctx.drawImage(image, -fit.width / 2, -fit.height / 2, fit.width, fit.height);
   return output;
@@ -4576,13 +4606,11 @@ function commitEditRaster(canvas, message, options = {}) {
 }
 
 function applyEditTransform() {
-  try {
-    const raster = renderEditStageCanvas(true);
-    commitEditRaster(raster, 'Transform applied');
-  } catch (error) {
-    console.error(error);
-    if (typeof showToast === 'function') showToast(error.message || 'Could not apply transform.');
-  }
+  // Transform and Reposition are stored as layer metadata on Done; never
+  // rasterize the visible clipped portion back into the source image.
+  syncEditToolControls();
+  updateEditPreview();
+  if (typeof showToast === 'function') showToast('Transform preview updated. Click Done to save.');
 }
 
 function applyEditRotation() {
@@ -4590,15 +4618,9 @@ function applyEditRotation() {
     if (typeof showToast === 'function') showToast('Set a rotation angle first.');
     return;
   }
-  rebuildEditTransformedSource(() => {
-    try {
-      const raster = renderEditStageCanvas(true);
-      commitEditRaster(raster, 'Rotation applied', { resetCropBox: true });
-    } catch (error) {
-      console.error(error);
-      if (typeof showToast === 'function') showToast(error.message || 'Could not apply rotation.');
-    }
-  });
+  syncEditToolControls();
+  updateEditPreview();
+  if (typeof showToast === 'function') showToast('Rotation preview updated. Click Done to save.');
 }
 
 function applyEditCrop() {
@@ -4667,7 +4689,16 @@ async function openEditImage(layerId) {
 
   editState = { layerId: layer.id };
   resetMugLayoutState();
-  editCrop = Object.assign({}, EDIT_CROP_DEFAULTS);
+  editCrop = Object.assign({}, EDIT_CROP_DEFAULTS, {
+    zoom: Math.max(.1, Number(layer.zoom) || 1),
+    offsetX: Number(layer.ox) || 0,
+    offsetY: Number(layer.oy) || 0,
+    scaleX: Math.max(.1, Number(layer.editScaleX) || 1),
+    scaleY: Math.max(.1, Number(layer.editScaleY) || 1),
+    rotation: Number(layer.editRotation) || 0,
+    flipH: !!layer.editFlipH,
+    flipV: !!layer.editFlipV
+  });
   originalEditCrop = Object.assign({}, editCrop);
   editTransformMode = 'scale';
   const transformModeSelect = document.getElementById('editTransformMode');
@@ -4729,22 +4760,34 @@ function openEditForSelection() {
 
 function saveEditModalChanges() {
   const layer = layers.find(item => item.id === editState.layerId);
-  const preview = document.getElementById('editPreview');
   const image = document.getElementById('editPreviewImg');
-  if (!layer || !preview || !image || !image.complete || !image.naturalWidth) {
+  if (!layer || !image || !image.complete || !image.naturalWidth) {
     showToast('The image is not ready to save yet.');
     return false;
   }
   try {
-    const { width: stageW, height: stageH } = getEditStageSize();
-    let resultCanvas = renderEditStageCanvas(!editCropPending);
+    let updatedSource = editBaseSourceSrc || editOriginalSourceSrc || layer.imgSrc;
+    let nextTransform = {
+      zoom: Math.max(.1, Number(editCrop.zoom) || 1),
+      ox: Math.max(-100, Math.min(100, Number(editCrop.offsetX) || 0)),
+      oy: Math.max(-100, Math.min(100, Number(editCrop.offsetY) || 0)),
+      editScaleX: Math.max(.1, Math.min(4, Number(editCrop.scaleX) || 1)),
+      editScaleY: Math.max(.1, Math.min(4, Number(editCrop.scaleY) || 1)),
+      editRotation: Number(editCrop.rotation) || 0,
+      editFlipH: !!editCrop.flipH,
+      editFlipV: !!editCrop.flipV
+    };
 
-    // A pending crop is committed once on Done if Apply Crop was not used first.
-    if (editCropPending && editCropBox && stageW > 0 && stageH > 0) {
-      const sx = Math.max(0, Math.min(resultCanvas.width - 1, (editCropBox.x / stageW) * resultCanvas.width));
-      const sy = Math.max(0, Math.min(resultCanvas.height - 1, (editCropBox.y / stageH) * resultCanvas.height));
-      const sw = Math.max(1, Math.min(resultCanvas.width - sx, (editCropBox.w / stageW) * resultCanvas.width));
-      const sh = Math.max(1, Math.min(resultCanvas.height - sy, (editCropBox.h / stageH) * resultCanvas.height));
+    // Only an explicit Crop operation writes a clipped raster. Transform and
+    // Reposition save metadata, leaving the complete original source available
+    // when the layer is opened again. The canvas/frame performs the clipping.
+    if (editCropPending && editCropBox) {
+      const { width: stageW, height: stageH } = getEditStageSize();
+      const stageCanvas = renderEditStageCanvas(false);
+      const sx = Math.max(0, Math.min(stageCanvas.width - 1, (editCropBox.x / stageW) * stageCanvas.width));
+      const sy = Math.max(0, Math.min(stageCanvas.height - 1, (editCropBox.y / stageH) * stageCanvas.height));
+      const sw = Math.max(1, Math.min(stageCanvas.width - sx, (editCropBox.w / stageW) * stageCanvas.width));
+      const sh = Math.max(1, Math.min(stageCanvas.height - sy, (editCropBox.h / stageH) * stageCanvas.height));
       const outputSize = editCropMode === 'preset'
         ? getEditOutputSize(sw, sh)
         : { width: Math.max(1, Math.round(sw)), height: Math.max(1, Math.round(sh)) };
@@ -4752,17 +4795,27 @@ function saveEditModalChanges() {
       croppedCanvas.width = outputSize.width;
       croppedCanvas.height = outputSize.height;
       const context = croppedCanvas.getContext('2d');
-      if (!context) throw new Error('Could not prepare the edited image.');
+      if (!context) throw new Error('Could not prepare the cropped image.');
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
-      context.drawImage(resultCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
-      resultCanvas = croppedCanvas;
+      context.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outputSize.width, outputSize.height);
+      updatedSource = croppedCanvas.toDataURL('image/png');
+      nextTransform = { zoom: 1, ox: 0, oy: 0, editScaleX: 1, editScaleY: 1, editRotation: 0, editFlipH: false, editFlipV: false };
     }
 
-    const updatedSource = resultCanvas.toDataURL('image/png');
-    if (updatedSource !== layer.imgSrc) {
+    const changed = updatedSource !== layer.imgSrc ||
+      Math.abs((Number(layer.zoom) || 1) - nextTransform.zoom) > .0001 ||
+      Math.abs((Number(layer.ox) || 0) - nextTransform.ox) > .0001 ||
+      Math.abs((Number(layer.oy) || 0) - nextTransform.oy) > .0001 ||
+      Math.abs((Number(layer.editScaleX) || 1) - nextTransform.editScaleX) > .0001 ||
+      Math.abs((Number(layer.editScaleY) || 1) - nextTransform.editScaleY) > .0001 ||
+      Math.abs((Number(layer.editRotation) || 0) - nextTransform.editRotation) > .0001 ||
+      !!layer.editFlipH !== nextTransform.editFlipH || !!layer.editFlipV !== nextTransform.editFlipV;
+
+    if (changed) {
       beginUndoCapture(30000);
       layer.imgSrc = updatedSource;
+      Object.assign(layer, nextTransform);
       finalizeUndoCapture();
     }
     editCropPending = false;
@@ -5036,10 +5089,13 @@ function updateEditTransformFrameUI() {
   const fit = getEditImageFitSize(width, height);
   const centerX = width / 2 + (Number(editCrop.offsetX) || 0) * width / 100;
   const centerY = height / 2 + (Number(editCrop.offsetY) || 0) * height / 100;
+  const rawW = Math.max(1, fit.width * effectiveX);
+  const rawH = Math.max(1, fit.height * effectiveY);
   frame.style.left = `${centerX}px`;
   frame.style.top = `${centerY}px`;
-  frame.style.width = `${Math.max(1, fit.width * effectiveX)}px`;
-  frame.style.height = `${Math.max(1, fit.height * effectiveY)}px`;
+  frame.style.width = `${rawW}px`;
+  frame.style.height = `${rawH}px`;
+  frame.style.transform = `translate(-50%, -50%) rotate(${Number(editCrop.rotation) || 0}deg)`;
 }
 
 function setEditTransform(property, value) {
@@ -5074,8 +5130,9 @@ function setEditRotationAngle(value) {
   const angle = Math.max(-360, Math.min(360, parsed));
   editCrop.rotation = Math.round(angle * 10) / 10;
   editCropBox = null;
+  editCropPending = false;
   syncEditToolControls();
-  rebuildEditTransformedSource();
+  updateEditPreview();
 }
 
 function cancelEditCrop() {
@@ -5504,7 +5561,10 @@ function updateEditPreview() {
   const offsetY = Number(editCrop.offsetY) || 0;
   // Offset in stage pixels so the image's movement matches the exported
   // canvas even when its natural aspect ratio leaves checkerboard margins.
-  previewImg.style.transform = `translate(calc(-50% + ${offsetX * stageSize.width / 100}px), calc(-50% + ${offsetY * stageSize.height / 100}px)) scale(${viewScale * scaleX}, ${viewScale * scaleY})`;
+  const rotation = Number(editCrop.rotation) || 0;
+  const flipX = editCrop.flipH ? -1 : 1;
+  const flipY = editCrop.flipV ? -1 : 1;
+  previewImg.style.transform = `translate(calc(-50% + ${offsetX * stageSize.width / 100}px), calc(-50% + ${offsetY * stageSize.height / 100}px)) rotate(${rotation}deg) scale(${viewScale * scaleX}, ${viewScale * scaleY}) scale(${flipX}, ${flipY})`;
   previewImg.style.filter = 'none';
   updateEditCropBoxUI();
   updateEditTransformFrameUI();
@@ -5576,7 +5636,6 @@ function undoEditChanges() {
   document.getElementById('editCropMode').value = editCropMode;
   resetEditViewZoom();
   syncEditInputs();
-  rebuildEditTransformedSource();
 }
 
 function resetEditAll() {
@@ -7264,9 +7323,15 @@ function setupEditModalDrag() {
     function round2(n) { return Math.round(n * 100) / 100; }
 
     function getLayerImageTransform(layer) {
-        // Image-level mirroring is intentionally not applied here. Mirror is a
-        // printer/output option that flips the complete page, like a driver setting.
-        return `translate(${Number(layer?.ox) || 0}%, ${Number(layer?.oy) || 0}%) scale(${Number(layer?.zoom) || 1})`;
+        // Keep source pixels intact; scale, move, rotate, and flip the rendered
+        // image inside its clipped frame. Printer Mirror remains page-level.
+        const zoom = Math.max(.01, Number(layer?.zoom) || 1);
+        const scaleX = Math.max(.01, Number(layer?.editScaleX) || 1);
+        const scaleY = Math.max(.01, Number(layer?.editScaleY) || 1);
+        const rotation = Number(layer?.editRotation) || 0;
+        const flipX = layer?.editFlipH ? -1 : 1;
+        const flipY = layer?.editFlipV ? -1 : 1;
+        return `translate(${Number(layer?.ox) || 0}%, ${Number(layer?.oy) || 0}%) rotate(${rotation}deg) scale(${zoom * scaleX}, ${zoom * scaleY}) scale(${flipX}, ${flipY})`;
     }
 
     function updateFrameControls() {
@@ -7632,11 +7697,9 @@ function setupEditModalDrag() {
         applyPaperSize();
         showLoading('Preparing print...');
         await new Promise(r => setTimeout(r, 80));
-        if (settings.mirrorPrint) document.body.classList.add('mirror-print-output');
         try {
             window.print();
         } finally {
-            document.body.classList.remove('mirror-print-output');
             hideLoading();
         }
     }
@@ -7788,32 +7851,31 @@ function setupEditModalDrag() {
         if (!boxW || !boxH || !imageW || !imageH) return null;
 
         const fit = layer.fit || imgEl.style.objectFit || 'cover';
-        let fitScale;
-        if (fit === 'contain') fitScale = Math.min(boxW / imageW, boxH / imageH);
-        else if (fit === 'fill') fitScale = null;
-        else fitScale = Math.max(boxW / imageW, boxH / imageH);
-
-        let drawW, drawH, drawX, drawY;
+        let drawW, drawH;
         if (fit === 'fill') {
-            drawW = boxW;
-            drawH = boxH;
-            drawX = 0;
-            drawY = 0;
+            drawW = boxW; drawH = boxH;
         } else {
+            const fitScale = fit === 'contain'
+                ? Math.min(boxW / imageW, boxH / imageH)
+                : Math.max(boxW / imageW, boxH / imageH);
             drawW = imageW * fitScale;
             drawH = imageH * fitScale;
-            drawX = (boxW - drawW) / 2;
-            drawY = (boxH - drawH) / 2;
         }
 
-        const zoom = Math.max(0.0001, Number(layer.zoom) || 1);
-        const offsetX = (Number(layer.ox) || 0) * boxW / 100;
-        const offsetY = (Number(layer.oy) || 0) * boxH / 100;
-        drawX = boxW / 2 + (drawX - boxW / 2) * zoom + offsetX;
-        drawY = boxH / 2 + (drawY - boxH / 2) * zoom + offsetY;
-        drawW *= zoom;
-        drawH *= zoom;
-        return { x: drawX, y: drawY, width: drawW, height: drawH, boxW, boxH };
+        const zoom = Math.max(.0001, Number(layer.zoom) || 1);
+        const scaleX = Math.max(.0001, Number(layer.editScaleX) || 1);
+        const scaleY = Math.max(.0001, Number(layer.editScaleY) || 1);
+        const width = drawW * zoom * scaleX;
+        const height = drawH * zoom * scaleY;
+        const centerX = boxW / 2 + (Number(layer.ox) || 0) * boxW / 100;
+        const centerY = boxH / 2 + (Number(layer.oy) || 0) * boxH / 100;
+        return {
+            x: centerX - width / 2, y: centerY - height / 2,
+            width, height, baseWidth: drawW, baseHeight: drawH,
+            centerX, centerY, boxW, boxH, zoom, scaleX, scaleY,
+            rotation: Number(layer.editRotation) || 0,
+            flipX: !!layer.editFlipH, flipY: !!layer.editFlipV
+        };
     }
 
     // Draw the print page directly to a high-resolution canvas. This avoids
@@ -7910,13 +7972,11 @@ function setupEditModalDrag() {
             ctx.clip();
             const imageFilter = getComputedStyle(imgEl).filter;
             if ('filter' in ctx) ctx.filter = imageFilter && imageFilter !== 'none' ? imageFilter : 'none';
-            ctx.drawImage(
-                imgEl,
-                frameX + placement.x,
-                frameY + placement.y,
-                placement.width,
-                placement.height
-            );
+            ctx.translate(frameX + placement.centerX, frameY + placement.centerY);
+            ctx.rotate((Number(placement.rotation) || 0) * Math.PI / 180);
+            ctx.scale(placement.zoom * placement.scaleX, placement.zoom * placement.scaleY);
+            ctx.scale(placement.flipX ? -1 : 1, placement.flipY ? -1 : 1);
+            ctx.drawImage(imgEl, -placement.baseWidth / 2, -placement.baseHeight / 2, placement.baseWidth, placement.baseHeight);
             ctx.restore();
 
             drawExportFrameStroke(ctx, pageRect, frame);
@@ -8046,9 +8106,15 @@ function setupEditModalDrag() {
                     pdf.setFillColor(255, 255, 255);
                     pdf.rect(0, 0, paper.widthMm, paper.heightMm, 'F');
 
-                    if (settings.mirrorPrint) {
-                        const mirroredPage = await renderRasterExportCanvas(pageEl);
-                        pdf.addImage(mirroredPage.toDataURL('image/png'), 'PNG', 0, 0, paper.widthMm, paper.heightMm, `mirrored_page_${i + 1}`, 'FAST');
+                    const pageHasEditTransforms = activePages[i].some(layer =>
+                        Math.abs((Number(layer.editScaleX) || 1) - 1) > .0001 ||
+                        Math.abs((Number(layer.editScaleY) || 1) - 1) > .0001 ||
+                        Math.abs(Number(layer.editRotation) || 0) > .0001 ||
+                        !!layer.editFlipH || !!layer.editFlipV
+                    );
+                    if (settings.mirrorPrint || pageHasEditTransforms) {
+                        const renderedPage = await renderRasterExportCanvas(pageEl);
+                        pdf.addImage(renderedPage.toDataURL('image/png'), 'PNG', 0, 0, paper.widthMm, paper.heightMm, `rendered_page_${i + 1}`, 'FAST');
                     } else {
                         const frames = Array.from(pageEl.querySelectorAll('.mug-frame'));
                         for (const frame of frames) {
@@ -8338,4 +8404,3 @@ function setupEditModalDrag() {
 </script>
 </body>
 </html>
-
