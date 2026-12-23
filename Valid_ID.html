@@ -3047,8 +3047,8 @@ const PAGE_DEFAULTS = {
 
 const AUTO_PRESETS = {
   '1img': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 0, gapV: 0, borderR: 0, alignH: 'center', alignV: 'center' },
-  '1': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
-  '2': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
+  '1': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
+  '2': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
   '3': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'center' },
   '4': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 15, gapV: 15, borderR: 0, alignH: 'center', alignV: 'center' },
   '5': { flow: 'vertical', padT: 10, padR: 10, padB: 10, padL: 10, gapH: 5, gapV: 5, borderR: 0, alignH: 'center', alignV: 'center' }
@@ -3154,47 +3154,36 @@ function compactSlots(page) {
 }
 
 function enforcePortraitPageCapacity() {
-  // Keep each page's existing image order and layout settings intact. The old
-  // implementation flattened every page into one list, then rebuilt the whole
-  // document in portrait-sized batches. That unexpectedly moved images between
-  // pages and reset padding/alignment whenever Match Original Ratio was toggled.
-  const overflowItems = [];
+  if (!isPortraitCardSize(getActivePage())) return;
+  const slotLimit = PORTRAIT_MAX_SLOTS_PER_PAGE;
+  const previousActivePageId = state.activePageId;
+  const items = state.pages.flatMap(page => page.slots.filter(slot => slot.imageId));
+  const requiredPages = Math.max(1, Math.ceil(items.length / slotLimit));
+  while (state.pages.length < requiredPages) state.pages.push(createPage('1'));
 
-  state.pages.slice().forEach(page => {
-    if (!isPortraitCardSize(page)) return;
-
-    const filled = page.slots.filter(slot => slot && slot.imageId);
-    if (!filled.length) return;
-    if (filled.length > PORTRAIT_MAX_SLOTS_PER_PAGE) {
-      overflowItems.push(...filled.slice(PORTRAIT_MAX_SLOTS_PER_PAGE));
-      const retained = filled.slice(0, PORTRAIT_MAX_SLOTS_PER_PAGE);
-      page.slots = retained.concat(
-        Array.from({ length: MAX_SLOTS - retained.length }, () => ({ imageId: null, crop: null, hidden: false }))
-      );
-    }
-
-    const visibleCount = page.slots.filter(slot => slot && slot.imageId).length;
-    // Portrait pages support up to three IDs. Only correct an invalid layout
-    // selection; do not re-apply its preset, which would overwrite user spacing,
-    // padding, alignment, and flow choices.
-    if (['4', '5'].includes(page.layout) || layoutCapacity(page.layout, page) < visibleCount) {
-      page.layout = getLayoutForCount(visibleCount, page);
-    }
+  state.pages.forEach(page => {
+    page.slots = Array.from({ length: MAX_SLOTS }, () => ({ imageId: null, crop: null, hidden: false }));
+  });
+  items.forEach((slot, index) => {
+    const page = state.pages[Math.floor(index / slotLimit)];
+    if (page) page.slots[index % slotLimit] = slot;
   });
 
-  // Preserve every overflow image by placing it on new pages at the end rather
-  // than shifting the contents of existing pages around.
-  for (let offset = 0; offset < overflowItems.length; offset += PORTRAIT_MAX_SLOTS_PER_PAGE) {
-    const chunk = overflowItems.slice(offset, offset + PORTRAIT_MAX_SLOTS_PER_PAGE);
-    const page = createPage('1');
-    page.slots = chunk.concat(
-      Array.from({ length: MAX_SLOTS - chunk.length }, () => ({ imageId: null, crop: null, hidden: false }))
-    );
-    page.layout = getLayoutForCount(chunk.length, page);
-    // A new page has no user styling to preserve, so its own default preset is
-    // safe to orient after its portrait images have been assigned.
-    if (state.autoLayout) applyLayoutPreset(page);
-    state.pages.push(page);
+  state.pages.forEach(page => {
+    const filled = page.slots.slice(0, slotLimit).filter(slot => slot.imageId).length;
+    if (state.autoLayout || ['4', '5'].includes(page.layout) || layoutCapacity(page.layout, page) < filled) {
+      autoFitLayout(page);
+      if (state.autoLayout) applyLayoutPreset(page);
+    }
+    if (page.layout !== '1img') page.flow = 'vertical';
+  });
+
+  // Repacking can move all remaining IDs onto an earlier page. Never leave
+  // the canvas focused on a now-empty page after enabling portrait sizing.
+  const previousActive = state.pages.find(page => page.id === previousActivePageId);
+  if (!previousActive || !previousActive.slots.some(slot => slot.imageId)) {
+    const firstPopulatedPage = state.pages.find(page => page.slots.some(slot => slot.imageId));
+    if (firstPopulatedPage) state.activePageId = firstPopulatedPage.id;
   }
 }
 
@@ -3202,21 +3191,23 @@ function applyLayoutPreset(page) {
   const preset = AUTO_PRESETS[page.layout];
   if (!preset) return;
   const portrait = isPortraitCardSize(page);
+  page.gapH = preset.gapH;
+  page.gapV = preset.gapV;
 
-  // Presets are authored for landscape flow. Portrait flow rotates the layout
-  // axes, so the horizontal and vertical gaps must rotate with the padding.
-  // Without this swap, the 1-ID preset keeps its 100px vertical gap after the
-  // pair changes from side-by-side to a top-to-bottom stack.
-  page.gapH = portrait ? preset.gapV : preset.gapH;
-  page.gapV = portrait ? preset.gapH : preset.gapV;
-
-  // Page padding belongs to the paper edges, not the ID orientation.
-  // Keep each side anchored to the same page edge; never rotate top padding
-  // into a large left/right inset when Match Original Ratio changes.
-  page.padT = preset.padT;
-  page.padR = preset.padR;
-  page.padB = preset.padB;
-  page.padL = preset.padL;
+  // Auto Layout presets are authored in landscape coordinates. For a portrait
+  // ID, rotate the padding sides clockwise so the reserved top margin becomes
+  // a right-side margin. This keeps the preset visually aligned to the ID.
+  if (portrait) {
+    page.padT = preset.padL;
+    page.padR = preset.padT;
+    page.padB = preset.padR;
+    page.padL = preset.padB;
+  } else {
+    page.padT = preset.padT;
+    page.padR = preset.padR;
+    page.padB = preset.padB;
+    page.padL = preset.padL;
+  }
 
   page.borderR = preset.borderR;
   page.alignH = preset.alignH;
@@ -3393,12 +3384,6 @@ function loadPreferences() {
 function applyRestoredPagePreferences(page) {
   if (!page || !restoredPagePreferences) return;
   const saved = { ...restoredPagePreferences };
-  // Migrate the old Auto Layout preset's accidental 150px top margin. Earlier
-  // builds rotated this value across page edges when portrait mode was toggled,
-  // leaving a huge left/right inset in saved preferences.
-  ['padT', 'padR', 'padB', 'padL'].forEach(key => {
-    if (Number(saved[key]) === 150) saved[key] = 0;
-  });
   // Keep the fresh-page default at 1 ID (front/back) regardless of the last session.
   page.layout = '1';
   Object.assign(page, saved);
@@ -3796,10 +3781,11 @@ function moveImage(srcPageId, srcSlotIdx, tgtPageId, tgtSlotIdx) {
    RENDER
    ========================================================= */
 function renderAll() {
-  // Do not clamp the user's saved scale here. Match Original Ratio can make a
-  // portrait card temporarily need a smaller fitScale, but permanently
-  // shrinking cardScale means switching the option off never restores size.
-  // getEffectiveCardSize() already applies a per-render fitScale safely.
+  const activePage = getActivePage();
+  if (activePage) {
+    const maxScale = getMaxCardScaleForPage(activePage);
+    state.config.cardScale = Math.max(.05, Math.min(Number(state.config.cardScale) || 1, maxScale));
+  }
   renderPagesList();
   renderCanvas();
   renderLayoutMenu();
@@ -4168,11 +4154,8 @@ function syncSettingsUI() {
   const scaleDownBtn = document.getElementById('validIdScaleDownBtn');
   const scaleUpBtn = document.getElementById('validIdScaleUpBtn');
   const scaleResetBtn = document.getElementById('validIdScaleResetBtn');
-  const requestedCardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale) || 1));
+  const cardScale = Math.max(.05, Math.min(3, Number(cfg.cardScale) || 1));
   const maxCardScale = page ? getMaxCardScaleForPage(page) : 3;
-  // Show the currently fitted scale while retaining the original requested
-  // value internally. Turning Match Original Ratio off can then restore it.
-  const cardScale = Math.min(requestedCardScale, maxCardScale);
   if (scaleInput) scaleInput.value = String(Math.round(cardScale * 100));
   if (scaleDownBtn) scaleDownBtn.disabled = cardScale <= .05 + .001;
   if (scaleUpBtn) scaleUpBtn.disabled = cardScale >= maxCardScale - .001;
@@ -4506,45 +4489,31 @@ function setFit(v) {
   renderAll();
 }
 
-function rotatePageLayoutForOrientation(page, wasPortrait, isPortrait) {
-  if (!page || wasPortrait === isPortrait) return;
-
-  // Rotate the layout gap axes when the arrangement changes direction, but
-  // keep page padding attached to its physical paper edge. Padding must never
-  // jump from top to left/right just because the ID shape became portrait.
-  [page.gapH, page.gapV] = [page.gapV, page.gapH];
-
-  if (page.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
-    page.flow = isPortrait ? 'vertical' : 'horizontal';
-  }
-}
-
 function setMatchOriginalRatio(enabled) {
   const next = enabled === true;
   if (state.config.matchOriginalRatio === next) return;
-  const previousOrientations = new Map(
-    state.pages.map(page => [page.id, isPortraitCardSize(page)])
-  );
   pushUndo();
   state.config.matchOriginalRatio = next;
 
-  // When Auto Layout is active, rotate the current layout values instead of
-  // replacing them with preset defaults. This fixes portrait stacking while
-  // preserving user-adjusted gaps and margins, and makes toggling reversible.
-  if (state.autoLayout) {
-    state.pages.forEach(page => {
-      const wasPortrait = previousOrientations.get(page.id);
-      const isPortrait = isPortraitCardSize(page);
-      if (typeof wasPortrait === 'boolean') {
-        rotatePageLayoutForOrientation(page, wasPortrait, isPortrait);
-      }
-    });
-  }
-
   if (next) {
-    // Portrait overflow is moved to additional pages without disturbing other
-    // pages or reordering their existing images.
-    enforcePortraitPageCapacity();
+    const activePage = getActivePage();
+    if (activePage && isPortraitCardSize(activePage)) {
+      // Portrait scans need the portrait capacity and front/back flow rules,
+      // even when the configured paper ID preset itself is landscape.
+      enforcePortraitPageCapacity();
+      state.pages.forEach(page => {
+        if (!isPortraitCardSize(page) || page.layout === '1img') return;
+        if (['4', '5'].includes(page.layout) || layoutCapacity(page.layout, page) < page.slots.filter(slot => slot.imageId).length) {
+          autoFitLayout(page);
+        }
+        page.flow = 'vertical';
+        if (state.autoLayout) applyLayoutPreset(page);
+      });
+    } else if (state.autoLayout) {
+      state.pages.forEach(page => applyLayoutPreset(page));
+    }
+  } else if (state.autoLayout) {
+    state.pages.forEach(page => applyLayoutPreset(page));
   }
 
   renderAll();
@@ -4594,10 +4563,8 @@ function setValidIdScaleFromInput(value) {
 function changeValidIdScale(direction) {
   const page = getActivePage();
   if (!page || !Number.isFinite(Number(direction)) || Number(direction) === 0) return;
+  const current = Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1));
   const maximum = getMaxCardScaleForPage(page);
-  // When the saved scale is temporarily above the current ratio's fit limit,
-  // step from the visible maximum rather than jumping unpredictably.
-  const current = Math.min(maximum, Math.max(.05, Math.min(3, Number(state.config.cardScale) || 1)));
   const requested = current + Math.sign(Number(direction)) * .05;
   const next = Math.max(.05, Math.min(maximum, requested));
   if (Math.abs(next - current) < .001) {
