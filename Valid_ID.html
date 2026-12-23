@@ -3039,7 +3039,7 @@ const PAGE_DEFAULTS = {
   flow: 'horizontal',
   gapH: 5,
   gapV: 8,
-  padT: 10, padR: 10, padB: 10, padL: 10,
+  padT: 10, padR: 0, padB: 10, padL: 0,
   borderW: 0, borderR: 0, borderStyle: 'solid', borderColor: '#E5E7EB',
   alignH: 'center',
   alignV: 'center'
@@ -3047,11 +3047,11 @@ const PAGE_DEFAULTS = {
 
 const AUTO_PRESETS = {
   '1img': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 0, gapV: 0, borderR: 0, alignH: 'center', alignV: 'center' },
-  '1': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
-  '2': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
+  '1': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'center' },
+  '2': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'center' },
   '3': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'center' },
   '4': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 15, gapV: 15, borderR: 0, alignH: 'center', alignV: 'center' },
-  '5': { flow: 'vertical', padT: 10, padR: 10, padB: 10, padL: 10, gapH: 5, gapV: 5, borderR: 0, alignH: 'center', alignV: 'center' }
+  '5': { flow: 'vertical', padT: 10, padR: 0, padB: 10, padL: 0, gapH: 5, gapV: 5, borderR: 0, alignH: 'center', alignV: 'center' }
 };
 
 const CROP_DEFAULTS = {
@@ -3194,20 +3194,12 @@ function applyLayoutPreset(page) {
   page.gapH = preset.gapH;
   page.gapV = preset.gapV;
 
-  // Auto Layout presets are authored in landscape coordinates. For a portrait
-  // ID, rotate the padding sides clockwise so the reserved top margin becomes
-  // a right-side margin. This keeps the preset visually aligned to the ID.
-  if (portrait) {
-    page.padT = preset.padL;
-    page.padR = preset.padT;
-    page.padB = preset.padR;
-    page.padL = preset.padB;
-  } else {
-    page.padT = preset.padT;
-    page.padR = preset.padR;
-    page.padB = preset.padB;
-    page.padL = preset.padL;
-  }
+  // Keep horizontal page padding at zero in every orientation. Portrait
+  // presets must not rotate top padding into a right-side margin.
+  page.padT = preset.padT;
+  page.padR = 0;
+  page.padB = preset.padB;
+  page.padL = 0;
 
   page.borderR = preset.borderR;
   page.alignH = preset.alignH;
@@ -3293,6 +3285,7 @@ function savePreferences() {
     const page = getActivePage();
     if (!page) return;
     const payload = {
+      version: 2,
       config: {
         paper: state.config.paper,
         cardWIn: state.config.cardWIn,
@@ -3366,6 +3359,12 @@ function loadPreferences() {
       ['gapH','gapV','padT','padR','padB','padL','borderW','borderR'].forEach(key => {
         if (Number.isFinite(Number(page[key]))) clean[key] = Math.max(0, Number(page[key]));
       });
+      // Migrate older saved settings: previous versions could retain an
+      // accidental 150px side margin. Start with zero on both horizontal sides.
+      if (Number(saved.version || 0) < 2) {
+        clean.padL = 0;
+        clean.padR = 0;
+      }
       if (['solid','dashed','dotted','double'].includes(page.borderStyle)) clean.borderStyle = page.borderStyle;
       if (typeof page.borderColor === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(page.borderColor)) clean.borderColor = page.borderColor;
       if (validAlignH.includes(page.alignH)) clean.alignH = page.alignH;
