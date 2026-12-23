@@ -3047,8 +3047,8 @@ const PAGE_DEFAULTS = {
 
 const AUTO_PRESETS = {
   '1img': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 0, gapV: 0, borderR: 0, alignH: 'center', alignV: 'center' },
-  '1': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
-  '2': { flow: 'horizontal', padT: 150, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
+  '1': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 100, borderR: 8, alignH: 'center', alignV: 'top' },
+  '2': { flow: 'horizontal', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'top' },
   '3': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 20, gapV: 20, borderR: 0, alignH: 'center', alignV: 'center' },
   '4': { flow: 'vertical', padT: 0, padR: 0, padB: 0, padL: 0, gapH: 15, gapV: 15, borderR: 0, alignH: 'center', alignV: 'center' },
   '5': { flow: 'vertical', padT: 10, padR: 10, padB: 10, padL: 10, gapH: 5, gapV: 5, borderR: 0, alignH: 'center', alignV: 'center' }
@@ -3202,23 +3202,21 @@ function applyLayoutPreset(page) {
   const preset = AUTO_PRESETS[page.layout];
   if (!preset) return;
   const portrait = isPortraitCardSize(page);
-  page.gapH = preset.gapH;
-  page.gapV = preset.gapV;
 
-  // Auto Layout presets are authored in landscape coordinates. For a portrait
-  // ID, rotate the padding sides clockwise so the reserved top margin becomes
-  // a right-side margin. This keeps the preset visually aligned to the ID.
-  if (portrait) {
-    page.padT = preset.padL;
-    page.padR = preset.padT;
-    page.padB = preset.padR;
-    page.padL = preset.padB;
-  } else {
-    page.padT = preset.padT;
-    page.padR = preset.padR;
-    page.padB = preset.padB;
-    page.padL = preset.padL;
-  }
+  // Presets are authored for landscape flow. Portrait flow rotates the layout
+  // axes, so the horizontal and vertical gaps must rotate with the padding.
+  // Without this swap, the 1-ID preset keeps its 100px vertical gap after the
+  // pair changes from side-by-side to a top-to-bottom stack.
+  page.gapH = portrait ? preset.gapV : preset.gapH;
+  page.gapV = portrait ? preset.gapH : preset.gapV;
+
+  // Page padding belongs to the paper edges, not the ID orientation.
+  // Keep each side anchored to the same page edge; never rotate top padding
+  // into a large left/right inset when Match Original Ratio changes.
+  page.padT = preset.padT;
+  page.padR = preset.padR;
+  page.padB = preset.padB;
+  page.padL = preset.padL;
 
   page.borderR = preset.borderR;
   page.alignH = preset.alignH;
@@ -3395,6 +3393,12 @@ function loadPreferences() {
 function applyRestoredPagePreferences(page) {
   if (!page || !restoredPagePreferences) return;
   const saved = { ...restoredPagePreferences };
+  // Migrate the old Auto Layout preset's accidental 150px top margin. Earlier
+  // builds rotated this value across page edges when portrait mode was toggled,
+  // leaving a huge left/right inset in saved preferences.
+  ['padT', 'padR', 'padB', 'padL'].forEach(key => {
+    if (Number(saved[key]) === 150) saved[key] = 0;
+  });
   // Keep the fresh-page default at 1 ID (front/back) regardless of the last session.
   page.layout = '1';
   Object.assign(page, saved);
@@ -4502,15 +4506,42 @@ function setFit(v) {
   renderAll();
 }
 
+function rotatePageLayoutForOrientation(page, wasPortrait, isPortrait) {
+  if (!page || wasPortrait === isPortrait) return;
+
+  // Rotate the layout gap axes when the arrangement changes direction, but
+  // keep page padding attached to its physical paper edge. Padding must never
+  // jump from top to left/right just because the ID shape became portrait.
+  [page.gapH, page.gapV] = [page.gapV, page.gapH];
+
+  if (page.layout !== '1img' && !FORCED_VERTICAL_LAYOUTS.has(page.layout)) {
+    page.flow = isPortrait ? 'vertical' : 'horizontal';
+  }
+}
+
 function setMatchOriginalRatio(enabled) {
   const next = enabled === true;
   if (state.config.matchOriginalRatio === next) return;
+  const previousOrientations = new Map(
+    state.pages.map(page => [page.id, isPortraitCardSize(page)])
+  );
   pushUndo();
   state.config.matchOriginalRatio = next;
 
+  // When Auto Layout is active, rotate the current layout values instead of
+  // replacing them with preset defaults. This fixes portrait stacking while
+  // preserving user-adjusted gaps and margins, and makes toggling reversible.
+  if (state.autoLayout) {
+    state.pages.forEach(page => {
+      const wasPortrait = previousOrientations.get(page.id);
+      const isPortrait = isPortraitCardSize(page);
+      if (typeof wasPortrait === 'boolean') {
+        rotatePageLayoutForOrientation(page, wasPortrait, isPortrait);
+      }
+    });
+  }
+
   if (next) {
-    // Ratio matching changes card dimensions only. Keep the user's chosen page
-    // flow, padding, gaps, and alignment instead of applying fresh presets.
     // Portrait overflow is moved to additional pages without disturbing other
     // pages or reordering their existing images.
     enforcePortraitPageCapacity();
