@@ -627,6 +627,104 @@
     .sidebar-tool-item.sidebar-fav-item .fav-sidebar-icon {
         color: var(--text-muted) !important;
     }
+
+    /* ---------- TOOL SHORTCUT SETTINGS ---------- */
+    .settings-toggle-btn {
+        display: flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px; background: transparent;
+        border: 1px solid var(--border); border-radius: 6px;
+        color: var(--text-muted); cursor: pointer; flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+    .settings-toggle-btn:hover { background: var(--hover-bg); color: var(--text-main); }
+    .settings-toggle-btn svg { width: 16px; height: 16px; }
+
+    .shortcut-modal-backdrop {
+        position: fixed; inset: 0; z-index: 1000;
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px; background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .shortcut-modal-backdrop[hidden] { display: none !important; }
+    .shortcut-modal {
+        width: min(620px, 100%); max-height: min(82vh, 760px);
+        display: flex; flex-direction: column; overflow: hidden;
+        color: var(--text-main); background: var(--bg-panel);
+        border: 1px solid var(--border); border-radius: 14px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+    .shortcut-modal-header {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 16px; padding: 20px 22px 16px; border-bottom: 1px solid var(--border);
+    }
+    .shortcut-modal-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
+    .shortcut-modal-description { margin-top: 5px; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+    .shortcut-modal-close {
+        width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto;
+        border: 1px solid var(--border); border-radius: 7px;
+        background: transparent; color: var(--text-muted); cursor: pointer;
+        font-size: 1.15rem; line-height: 1;
+    }
+    .shortcut-modal-close:hover { background: var(--hover-bg); color: var(--text-main); }
+    .shortcut-list-heading {
+        display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px;
+        gap: 10px; padding: 12px 22px 8px;
+        color: var(--text-muted); font-size: 0.66rem; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .shortcut-list {
+        min-height: 120px; overflow-y: auto; padding: 0 22px 8px;
+    }
+    .shortcut-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px;
+        align-items: center; gap: 10px; min-height: 52px;
+        border-top: 1px solid var(--border);
+    }
+    .shortcut-tool-name {
+        min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: 0.8rem; font-weight: 600;
+    }
+    .shortcut-key-btn {
+        min-height: 32px; padding: 5px 9px; border: 1px solid var(--border);
+        border-radius: 7px; background: var(--bg-workspace); color: var(--text-main);
+        cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 700;
+    }
+    .shortcut-key-btn:hover, .shortcut-key-btn.is-capturing {
+        border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .shortcut-clear-btn {
+        min-height: 30px; border: 1px solid transparent; border-radius: 6px;
+        background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.72rem;
+    }
+    .shortcut-clear-btn:hover { background: var(--hover-bg); color: var(--text-main); }
+    .shortcut-modal-status {
+        min-height: 22px; padding: 5px 22px 0; color: var(--text-muted);
+        font-size: 0.72rem; line-height: 1.4;
+    }
+    .shortcut-modal-status.error { color: #EF7777; }
+    .shortcut-modal-footer {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 14px 22px 18px; margin-top: 8px;
+        border-top: 1px solid var(--border);
+    }
+    .shortcut-footer-left, .shortcut-footer-right { display: flex; align-items: center; gap: 8px; }
+    .shortcut-action-btn {
+        min-height: 34px; padding: 7px 12px; border: 1px solid var(--border);
+        border-radius: 7px; background: transparent; color: var(--text-main);
+        cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 600;
+    }
+    .shortcut-action-btn:hover { background: var(--hover-bg); }
+    .shortcut-action-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .shortcut-action-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    @media (max-width: 520px) {
+        .shortcut-modal-backdrop { padding: 10px; }
+        .shortcut-modal-header { padding: 17px 16px 13px; }
+        .shortcut-list-heading { padding-left: 16px; padding-right: 16px; }
+        .shortcut-list { padding-left: 16px; padding-right: 16px; }
+        .shortcut-row, .shortcut-list-heading { grid-template-columns: minmax(0, 1fr) 92px 42px; gap: 7px; }
+        .shortcut-modal-footer { padding-left: 16px; padding-right: 16px; }
+        .shortcut-modal-status { padding-left: 16px; padding-right: 16px; }
+    }
 </style>
 </head>
 <body>
@@ -664,6 +762,12 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
             </button>
+            <button class="settings-toggle-btn" id="shortcutSettingsBtn" type="button" title="Keyboard shortcut settings" aria-label="Keyboard shortcut settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.5a2 2 0 0 1-1 1.73l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.73v-.5a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </button>
         </div>
 
         <div class="search-bar">
@@ -688,6 +792,30 @@
             <div id="sidebarToolGroups"></div>
         </div>
     </aside>
+
+    <div class="shortcut-modal-backdrop" id="shortcutModal" hidden>
+        <section class="shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle" aria-describedby="shortcutModalDescription">
+            <header class="shortcut-modal-header">
+                <div>
+                    <h2 class="shortcut-modal-title" id="shortcutModalTitle">Keyboard shortcuts</h2>
+                    <p class="shortcut-modal-description" id="shortcutModalDescription">Assign a single letter or number to open a tool instantly. Shortcuts work when you are not typing in a field.</p>
+                </div>
+                <button class="shortcut-modal-close" id="shortcutModalClose" type="button" aria-label="Close settings">×</button>
+            </header>
+            <div class="shortcut-list-heading"><span>Tool</span><span>Shortcut key</span><span></span></div>
+            <div class="shortcut-list" id="shortcutList"></div>
+            <div class="shortcut-modal-status" id="shortcutStatus" role="status" aria-live="polite">Click a key field, then press the key you want to assign.</div>
+            <footer class="shortcut-modal-footer">
+                <div class="shortcut-footer-left">
+                    <button class="shortcut-action-btn" id="shortcutResetBtn" type="button">Reset defaults</button>
+                </div>
+                <div class="shortcut-footer-right">
+                    <button class="shortcut-action-btn" id="shortcutCancelBtn" type="button">Cancel</button>
+                    <button class="shortcut-action-btn primary" id="shortcutSaveBtn" type="button">Save shortcuts</button>
+                </div>
+            </footer>
+        </section>
+    </div>
 
     <main class="main-content">
         <div class="tabs-bar">
@@ -1071,6 +1199,250 @@
             const emptyState = document.getElementById('emptyState');
             const emptyTitle = emptyState ? emptyState.querySelector('.empty-title') : null;
             const emptySub = emptyState ? emptyState.querySelector('.empty-sub') : null;
+
+            /* ---------------- TOOL KEYBOARD SHORTCUTS ---------------- */
+            const SHORTCUTS_KEY = 'toolKeyboardShortcuts';
+            const shortcutSettingsBtn = document.getElementById('shortcutSettingsBtn');
+            const shortcutModal = document.getElementById('shortcutModal');
+            const shortcutList = document.getElementById('shortcutList');
+            const shortcutStatus = document.getElementById('shortcutStatus');
+            const shortcutModalClose = document.getElementById('shortcutModalClose');
+            const shortcutCancelBtn = document.getElementById('shortcutCancelBtn');
+            const shortcutSaveBtn = document.getElementById('shortcutSaveBtn');
+            const shortcutResetBtn = document.getElementById('shortcutResetBtn');
+
+            function readSavedShortcuts() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(SHORTCUTS_KEY) || '{}');
+                    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+                } catch (error) {
+                    return {};
+                }
+            }
+
+            function getDefaultShortcuts() {
+                const defaults = {};
+                const tools = getSidebarToolRecords();
+                const documentCleanup = tools.find(tool => /document\s*cleanup/i.test(tool.title));
+                const rushId = tools.find(tool => /rush\s*id/i.test(tool.title));
+                if (documentCleanup) defaults[documentCleanup.title] = '4';
+                if (rushId) defaults[rushId.title] = '1';
+                return defaults;
+            }
+
+            function normalizeShortcut(value) {
+                const key = String(value || '').trim();
+                return /^[a-z0-9]$/i.test(key) ? key.toUpperCase() : '';
+            }
+
+            const hasSavedShortcutSettings = localStorage.getItem(SHORTCUTS_KEY) !== null;
+            let savedShortcutMap = hasSavedShortcutSettings ? readSavedShortcuts() : getDefaultShortcuts();
+            let draftShortcutMap = {};
+            let shortcutCaptureTitle = null;
+            let shortcutModalReturnFocus = null;
+
+            function mergeDefaultShortcuts(map) {
+                const merged = { ...map };
+                const defaults = getDefaultShortcuts();
+                Object.entries(defaults).forEach(([title, key]) => {
+                    const alreadyAssigned = Object.entries(merged).some(([otherTitle, otherKey]) =>
+                        otherTitle !== title && normalizeShortcut(otherKey) === key
+                    );
+                    if (!Object.prototype.hasOwnProperty.call(merged, title) && !alreadyAssigned) {
+                        merged[title] = key;
+                    }
+                });
+                return merged;
+            }
+
+            if (!hasSavedShortcutSettings) {
+                savedShortcutMap = mergeDefaultShortcuts(savedShortcutMap);
+                localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(savedShortcutMap));
+            }
+
+            function setShortcutStatus(message, isError = false) {
+                shortcutStatus.textContent = message;
+                shortcutStatus.classList.toggle('error', !!isError);
+            }
+
+            function clearShortcutCapture() {
+                shortcutCaptureTitle = null;
+                shortcutList.querySelectorAll('.shortcut-key-btn').forEach(button => {
+                    button.classList.remove('is-capturing');
+                    const title = button.dataset.toolTitle;
+                    button.textContent = normalizeShortcut(draftShortcutMap[title]) || 'Set key';
+                });
+            }
+
+            function renderShortcutRows() {
+                shortcutList.innerHTML = '';
+                const tools = getSidebarToolRecords();
+                if (!tools.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'shortcut-row';
+                    empty.textContent = 'No tools are currently available.';
+                    shortcutList.appendChild(empty);
+                    return;
+                }
+
+                tools.forEach(tool => {
+                    const row = document.createElement('div');
+                    row.className = 'shortcut-row';
+
+                    const name = document.createElement('span');
+                    name.className = 'shortcut-tool-name';
+                    name.textContent = tool.title;
+
+                    const keyButton = document.createElement('button');
+                    keyButton.type = 'button';
+                    keyButton.className = 'shortcut-key-btn';
+                    keyButton.dataset.toolTitle = tool.title;
+                    const assignedKey = normalizeShortcut(draftShortcutMap[tool.title]);
+                    keyButton.textContent = assignedKey || 'Set key';
+                    keyButton.setAttribute('aria-label', 'Set shortcut for ' + tool.title);
+                    keyButton.addEventListener('click', () => {
+                        clearShortcutCapture();
+                        shortcutCaptureTitle = tool.title;
+                        keyButton.classList.add('is-capturing');
+                        keyButton.textContent = 'Press a key…';
+                        setShortcutStatus('Press one letter or number for “' + tool.title + '”. Press Esc to cancel.');
+                    });
+
+                    const clearButton = document.createElement('button');
+                    clearButton.type = 'button';
+                    clearButton.className = 'shortcut-clear-btn';
+                    clearButton.textContent = 'Clear';
+                    clearButton.setAttribute('aria-label', 'Clear shortcut for ' + tool.title);
+                    clearButton.addEventListener('click', () => {
+                        delete draftShortcutMap[tool.title];
+                        if (shortcutCaptureTitle === tool.title) clearShortcutCapture();
+                        renderShortcutRows();
+                        setShortcutStatus('Shortcut cleared for “' + tool.title + '”. Save to apply the change.');
+                    });
+
+                    row.append(name, keyButton, clearButton);
+                    shortcutList.appendChild(row);
+                });
+            }
+
+            function openShortcutModal() {
+                shortcutModalReturnFocus = document.activeElement;
+                draftShortcutMap = { ...savedShortcutMap };
+                clearShortcutCapture();
+                renderShortcutRows();
+                setShortcutStatus('Click a key field, then press the key you want to assign.');
+                shortcutModal.hidden = false;
+                shortcutModalClose.focus();
+            }
+
+            function closeShortcutModal() {
+                clearShortcutCapture();
+                shortcutModal.hidden = true;
+                if (shortcutModalReturnFocus && typeof shortcutModalReturnFocus.focus === 'function') {
+                    shortcutModalReturnFocus.focus();
+                }
+            }
+
+            shortcutSettingsBtn.addEventListener('click', openShortcutModal);
+            shortcutModalClose.addEventListener('click', closeShortcutModal);
+            shortcutCancelBtn.addEventListener('click', closeShortcutModal);
+            shortcutModal.addEventListener('click', event => {
+                if (event.target === shortcutModal) closeShortcutModal();
+            });
+
+            shortcutResetBtn.addEventListener('click', () => {
+                draftShortcutMap = getDefaultShortcuts();
+                clearShortcutCapture();
+                renderShortcutRows();
+                setShortcutStatus('Default shortcuts restored. Save to apply them.');
+            });
+
+            shortcutSaveBtn.addEventListener('click', () => {
+                const tools = getSidebarToolRecords();
+                const validTitles = new Set(tools.map(tool => tool.title));
+                const nextMap = {};
+                const seenKeys = new Map();
+                Object.entries(draftShortcutMap).forEach(([title, rawKey]) => {
+                    if (!validTitles.has(title)) return;
+                    const key = normalizeShortcut(rawKey);
+                    if (!key) return;
+                    if (seenKeys.has(key)) {
+                        setShortcutStatus('The key “' + key + '” is assigned to both “' + seenKeys.get(key) + '” and “' + title + '”. Use a different key.', true);
+                        return;
+                    }
+                    seenKeys.set(key, title);
+                    nextMap[title] = key;
+                });
+                const duplicateExists = Object.entries(draftShortcutMap).some(([title, rawKey]) => {
+                    const key = normalizeShortcut(rawKey);
+                    return key && Object.entries(draftShortcutMap).some(([otherTitle, otherRawKey]) =>
+                        otherTitle !== title && normalizeShortcut(otherRawKey) === key
+                    );
+                });
+                if (duplicateExists) return;
+
+                savedShortcutMap = nextMap;
+                localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(savedShortcutMap));
+                closeShortcutModal();
+            });
+
+            document.addEventListener('keydown', event => {
+                if (shortcutCaptureTitle) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (event.key === 'Escape') {
+                        clearShortcutCapture();
+                        renderShortcutRows();
+                        setShortcutStatus('Shortcut assignment cancelled.');
+                        return;
+                    }
+                    const pressedKey = normalizeShortcut(event.key);
+                    if (!pressedKey) {
+                        setShortcutStatus('Use one letter (A–Z) or number (0–9).', true);
+                        return;
+                    }
+                    const conflict = Object.entries(draftShortcutMap).find(([title, value]) =>
+                        title !== shortcutCaptureTitle && normalizeShortcut(value) === pressedKey
+                    );
+                    if (conflict) {
+                        setShortcutStatus('“' + pressedKey + '” is already assigned to “' + conflict[0] + '”. Choose another key.', true);
+                        return;
+                    }
+                    draftShortcutMap[shortcutCaptureTitle] = pressedKey;
+                    const assignedTitle = shortcutCaptureTitle;
+                    clearShortcutCapture();
+                    renderShortcutRows();
+                    setShortcutStatus('“' + pressedKey + '” assigned to “' + assignedTitle + '”. Save to apply it.');
+                    return;
+                }
+
+                if (shortcutModal && !shortcutModal.hidden) {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeShortcutModal();
+                    }
+                    return;
+                }
+
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+                const target = event.target;
+                if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+
+                const pressedKey = normalizeShortcut(event.key);
+                if (!pressedKey) return;
+                const match = Object.entries(savedShortcutMap).find(([, value]) => normalizeShortcut(value) === pressedKey);
+                if (!match) return;
+
+                const targetCard = Array.from(cardGrid.querySelectorAll('.card')).find(card => {
+                    const titleNode = card.querySelector('.card-title');
+                    const title = (card.getAttribute('data-title') || (titleNode ? titleNode.textContent : '') || '').trim();
+                    return title === match[0];
+                });
+                if (targetCard) {
+                    event.preventDefault();
+                    targetCard.click();
+                }
+            });
 
             /* ---------------- TAB FILTERING & SMART SEARCH ---------------- */
             let activeTab = (localStorage.getItem('activeTab') || 'favorites').toLowerCase();
