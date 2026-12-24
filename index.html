@@ -393,6 +393,16 @@
     }
     .grid-container.list-view .card-thumb::after { display: none; }
     .grid-container.list-view .card-icon { display: none; }
+    .grid-container.list-view .card[data-shortcut] .card-icon {
+        display: flex;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        width: 48px;
+        height: 48px;
+        justify-self: center;
+        align-self: center;
+    }
+    .grid-container.list-view .card[data-shortcut] .card-thumb img { display: none; }
     .grid-container.list-view .card-desc { display: none; }
 
     .grid-container.list-view .card-title {
@@ -521,6 +531,20 @@
         font-size: 0.85rem; font-weight: 600;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         color: var(--text-main);
+    }
+    /* When assigned, the shortcut becomes the card's logo mark itself. */
+    .card-icon.is-shortcut {
+        background: var(--hover-bg);
+        border-color: var(--border);
+        color: var(--text-main);
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+    }
+    .card-shortcut-logo {
+        display: block;
+        line-height: 1;
+        transform: translateY(-0.5px);
     }
     .card-subtitle { font-size: 0.75rem; color: var(--text-muted); }
 
@@ -1230,6 +1254,38 @@
                 return /^[a-z0-9]$/i.test(key) ? key.toUpperCase() : '';
             }
 
+            function refreshCardShortcutLogos() {
+                cardGrid.querySelectorAll('.card').forEach(card => {
+                    const titleNode = card.querySelector('.card-title');
+                    const iconNode = card.querySelector('.card-icon');
+                    if (!titleNode || !iconNode) return;
+
+                    const title = (card.getAttribute('data-title') || titleNode.textContent || '').trim();
+                    const shortcut = normalizeShortcut(savedShortcutMap[title]);
+
+                    // Preserve the actual logo so removing a shortcut restores it exactly.
+                    if (!Object.prototype.hasOwnProperty.call(iconNode.dataset, 'originalContent')) {
+                        iconNode.dataset.originalContent = iconNode.innerHTML;
+                    }
+
+                    if (shortcut) {
+                        card.setAttribute('data-shortcut', shortcut);
+                        iconNode.classList.add('is-shortcut');
+                        iconNode.innerHTML = '<span class="card-shortcut-logo" aria-hidden="true">' + shortcut + '</span>';
+                        iconNode.setAttribute('role', 'img');
+                        iconNode.setAttribute('aria-label', 'Keyboard shortcut ' + shortcut + ' to open ' + title);
+                        iconNode.title = 'Press ' + shortcut + ' to open ' + title;
+                    } else {
+                        card.removeAttribute('data-shortcut');
+                        iconNode.classList.remove('is-shortcut');
+                        iconNode.innerHTML = iconNode.dataset.originalContent || iconNode.innerHTML;
+                        iconNode.removeAttribute('role');
+                        iconNode.removeAttribute('aria-label');
+                        iconNode.removeAttribute('title');
+                    }
+                });
+            }
+
             const hasSavedShortcutSettings = localStorage.getItem(SHORTCUTS_KEY) !== null;
             let savedShortcutMap = hasSavedShortcutSettings ? readSavedShortcuts() : getDefaultShortcuts();
             let draftShortcutMap = {};
@@ -1376,6 +1432,7 @@
 
                 savedShortcutMap = nextMap;
                 localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(savedShortcutMap));
+                refreshCardShortcutLogos();
                 closeShortcutModal();
             });
 
@@ -1638,6 +1695,7 @@
             listViewBtn.addEventListener('click', () => setView('list'));
 
             /* ---------------- INITIAL STATE ---------------- */
+            refreshCardShortcutLogos();
             refreshFavButtons();
             renderSidebarFavorites();
             renderSidebarToolGroups();
