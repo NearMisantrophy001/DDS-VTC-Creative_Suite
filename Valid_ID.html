@@ -2318,10 +2318,44 @@ details > summary:hover { color: var(--text-main); }
 #acc-paper .printer-check{padding:4px 1px;gap:9px}
 #exportFormat+.pick-btn{width:auto;min-width:84px;flex:none}
 :has(>#exportFormat){width:auto!important;flex:0 0 auto!important;min-width:0}
-.edit-modal .pick-btn{min-height:40px}
+.edit-modal .pick-btn{
+  min-height:42px;padding:9px 12px;border-radius:7px;background:var(--bg-workspace);
+  font-size:.8rem;gap:10px
+}
+.edit-modal .pick-btn:hover,.edit-modal .pick-btn[aria-expanded="true"]{background:var(--hover-bg)}
+.pick-pop[data-picker="editCropMode"],.pick-pop[data-picker="editPerspectivePointCount"]{
+  width:292px;padding:17px
+}
+.pick-pop[data-picker="editCropMode"] .pick-title,
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-title{
+  font-size:.8rem;margin-bottom:14px
+}
+.pick-pop[data-picker="editCropMode"] .pick-grid,
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-grid{gap:11px}
+.pick-pop[data-picker="editCropMode"] .pick-item,
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-item{
+  min-height:76px;padding:13px 10px;gap:10px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg-panel);color:var(--text-main);
+  font-size:.76rem;font-weight:650
+}
+.pick-pop[data-picker="editCropMode"] .pick-item svg,
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-item svg{width:27px;height:27px;color:var(--text-muted)}
+.pick-pop[data-picker="editCropMode"] .pick-item:hover,
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-item:hover{background:var(--hover-bg);border-color:var(--text-muted)}
+.pick-pop[data-picker="editCropMode"] .pick-item[aria-selected="true"],
+.pick-pop[data-picker="editPerspectivePointCount"] .pick-item[aria-selected="true"]{
+  background:var(--hover-bg);border-color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--text-muted)
+}
+.print-paper-select-wrap{width:100%;min-width:0}
+.print-settings-popover .print-paper-select-wrap select{
+  width:100%;height:40px;padding:8px 34px 8px 10px;border:1px solid var(--border);
+  border-radius:7px;background-color:var(--input-bg);color:var(--text-main);
+  font-size:.78rem;font-weight:550
+}
 @media(max-width:700px){
   .pick-pop{max-width:calc(100vw - 16px);padding:14px}
   .pick-pop[data-picker="layoutSelect"],.pick-pop[data-picker="validIdDimensionPreset"]{width:min(326px,calc(100vw - 16px))}
+  .pick-pop[data-picker="editCropMode"],.pick-pop[data-picker="editPerspectivePointCount"]{width:min(292px,calc(100vw - 16px))}
   .pick-item{padding:11px 6px}
 }
 @media(max-width:500px){
@@ -2360,28 +2394,12 @@ details > summary:hover { color: var(--text-main); }
 .print-settings-head .floating-popover-close{flex:0 0 26px;width:26px;height:26px;margin:-3px -4px 0 0}
 .print-settings-field{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
 .print-settings-field>.setting-label{color:var(--text-main);font-size:.76rem;font-weight:700}
-.print-paper-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.print-paper-option{
-  min-width:0;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
-  padding:11px 6px;border:1px solid var(--border);border-radius:9px;
-  background:var(--bg-panel);color:var(--text-main);font-weight:600;font-size:.72rem;line-height:1.3;font-family:inherit;
-  cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s
-}
-.print-paper-option:hover{background:var(--hover-bg);border-color:var(--text-muted)}
-.print-paper-option[aria-pressed="true"]{background:var(--hover-bg);border-color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--text-muted)}
-.print-paper-option svg{width:24px;height:24px;color:var(--text-muted);flex:none}
-.print-paper-option strong{font-size:.72rem;font-weight:650}
-.print-paper-option small{color:var(--text-muted);font-size:.58rem;font-weight:500;line-height:1.2;white-space:nowrap}
-.print-paper-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .print-settings-safe-zone{display:flex;align-items:center;gap:9px;padding:2px 0;margin:0;color:var(--text-main);font-size:.73rem;font-weight:550}
 .print-settings-safe-zone input{width:15px;height:15px;margin:0;accent-color:var(--brand-blue)}
 .print-settings-actions{display:flex;justify-content:flex-end;margin-top:17px;padding-top:13px;border-top:1px solid var(--border)}
 .print-settings-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:7px 13px;font-size:.74rem}
 @media(max-width:500px){
   .print-settings-popover[popover]{width:min(354px,calc(100vw - 16px));padding:14px}
-  .print-paper-options{gap:7px}
-  .print-paper-option{min-height:78px;padding:9px 4px}
-  .print-paper-option small{font-size:.54rem}
 }
 
 </style>
@@ -2571,26 +2589,14 @@ details > summary:hover { color: var(--text-main); }
           <button type="button" class="floating-popover-close" id="closePrintSettingsBtn" aria-label="Close print settings">×</button>
         </div>
         <div class="print-settings-field">
-          <span class="setting-label" id="choosePaperSizeLabel">Choose paper size</span>
-          <div class="print-paper-options" role="group" aria-labelledby="choosePaperSizeLabel">
-            <button type="button" class="print-paper-option" data-paper-size="A4" aria-pressed="true" aria-label="A4, 8.27 by 11.69 inches">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
-              <strong>A4</strong><small>8.27 × 11.69 in</small>
-            </button>
-            <button type="button" class="print-paper-option" data-paper-size="Letter" aria-pressed="false" aria-label="Letter, 8.5 by 11 inches">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
-              <strong>Letter</strong><small>8.5 × 11 in</small>
-            </button>
-            <button type="button" class="print-paper-option" data-paper-size="Legal" aria-pressed="false" aria-label="Legal, 8.5 by 13 inches">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
-              <strong>Legal</strong><small>8.5 × 13 in</small>
-            </button>
+          <label class="setting-label" id="choosePaperSizeLabel" for="paperSelect">Choose paper size</label>
+          <div class="select-wrapper full print-paper-select-wrap">
+            <select id="paperSelect" aria-labelledby="choosePaperSizeLabel" onchange="setPaperSize(this.value)">
+              <option value="A4">A4 · 8.27 × 11.69 in</option>
+              <option value="Letter">Letter · 8.5 × 11 in</option>
+              <option value="Legal">Legal · 8.5 × 13 in</option>
+            </select>
           </div>
-          <select id="paperSelect" class="print-paper-source" aria-hidden="true" tabindex="-1" onchange="setPaperSize(this.value)">
-            <option value="A4">A4 · 8.27 × 11.69 in</option>
-            <option value="Letter">Letter · 8.5 × 11 in</option>
-            <option value="Legal">Legal · 8.5 × 13 in</option>
-          </select>
         </div>
         <label class="toggle-label printer-check print-settings-safe-zone">
           <input type="checkbox" id="safeZoneToggle" onchange="toggleSafeZone()">
@@ -7165,7 +7171,7 @@ function icon(id,v){
 }
 let open=null;
 function close(focus){if(!open)return;const{pop,btn}=open;open=null;pop.hidePopover();btn.setAttribute('aria-expanded','false');if(focus)btn.focus();}
-const names={layoutSelect:'ID layout',validIdDimensionPreset:'ID size',borderStyleSelect:'Stroke style',borderPositionSelect:'Stroke position'};
+const names={layoutSelect:'ID layout',validIdDimensionPreset:'ID size',borderStyleSelect:'Stroke style',borderPositionSelect:'Stroke position',editCropMode:'Crop mode',editPerspectivePointCount:'Perspective points'};
 const paperDimensions={A4:'8.27 × 11.69 in',Letter:'8.5 × 11 in',Legal:'8.5 × 13 in'};
 const idDimensions={
   'standard-landscape':'3.37 × 2.13 in','large-landscape':'3.54 × 2.36 in',
@@ -7192,7 +7198,7 @@ Object.entries(names).forEach(([id,name])=>{
       const triggerLabel=id==='layoutSelect'?'Layout':id==='paperSelect'?'Paper size':'Preset';
       btn.innerHTML=toolbarPickerIcon(id)+`<span>${triggerLabel}</span>`+chevron;
     } else {
-      btn.innerHTML=icon(id,sel.value)+`<span>${escapeText(label)}</span>`+(id==='paperSelect'?chevron:'');
+      btn.innerHTML=icon(id,sel.value)+`<span>${escapeText(label)}</span>`+(['editCropMode','editPerspectivePointCount','paperSelect'].includes(id)?chevron:'');
     }
     btn.disabled=sel.disabled;
     btn.setAttribute('aria-label',id==='paperSelect'?'Paper size':name+': '+(o?o.text+group:''));
@@ -7258,34 +7264,6 @@ Object.entries(names).forEach(([id,name])=>{
     if(changed){sel.value=it.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();}
   });
 });
-
-// Paper-size cards mirror the hidden source select so the existing document settings stay authoritative.
-const paperSelect=document.getElementById('paperSelect');
-const paperOptionButtons=[...document.querySelectorAll('[data-paper-size]')];
-function syncPaperOptionButtons(){
-  if(!paperSelect)return;
-  paperOptionButtons.forEach(button=>{
-    const selected=button.dataset.paperSize===paperSelect.value;
-    button.setAttribute('aria-pressed',selected?'true':'false');
-  });
-}
-if(paperSelect){
-  const nativeSelectValue=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
-  Object.defineProperty(paperSelect,'value',{
-    configurable:true,
-    get(){return nativeSelectValue.get.call(this)},
-    set(value){nativeSelectValue.set.call(this,value);syncPaperOptionButtons()}
-  });
-  paperSelect.addEventListener('change',syncPaperOptionButtons);
-  paperOptionButtons.forEach(button=>button.addEventListener('click',()=>{
-    const value=button.dataset.paperSize;
-    if(!value||paperSelect.value===value)return;
-    paperSelect.value=value;
-    paperSelect.dispatchEvent(new Event('change',{bubbles:true}));
-    syncPaperOptionButtons();
-  }));
-  syncPaperOptionButtons();
-}
 
 // Print settings are grouped under the Print button to keep the sidebar compact.
 const printBtn=document.getElementById('printSettingsTrigger');
