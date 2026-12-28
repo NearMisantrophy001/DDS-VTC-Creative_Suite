@@ -408,12 +408,30 @@ details > summary:hover { color: var(--text-main); }
 .spacing-auto-layout-divider { margin: 2px 0 0; border: 0; border-top: 1px solid var(--border); }
 .auto-layout-popover-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
 .auto-layout-popover-row .auto-layout-toggle {
-  flex: 1 1 auto; min-width: 0; margin: 0; padding: 3px 0;
+  position: relative; flex: 1 1 auto; min-width: 0; margin: 0; padding: 3px 0;
   border: 0; border-radius: 0; background: transparent; color: var(--text-main);
 }
 .auto-layout-popover-row .auto-layout-toggle:hover { background: transparent; color: var(--text-main); }
-.auto-layout-help { cursor: help; }
-.auto-layout-help svg { width: 16px; height: 16px; display: block; }
+/* Explain Auto layout directly on hover/focus; no separate help icon is needed. */
+.auto-layout-toggle::after {
+  content: attr(data-tooltip); position: absolute; left: 0; bottom: calc(100% + 8px);
+  width: min(244px, calc(100vw - 52px)); max-width: 244px; box-sizing: border-box;
+  padding: 9px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 7px;
+  background: #20242b; color: #f9fafb; font-size: .66rem; font-weight: 500;
+  line-height: 1.45; text-align: left; white-space: normal;
+  box-shadow: 0 8px 22px rgba(0,0,0,.32); z-index: 2020;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(3px);
+  transition: opacity .14s, transform .14s, visibility .14s;
+}
+.auto-layout-toggle:hover::after,
+.auto-layout-toggle:focus-within::after {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
+.visually-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
 .match-tile-ratio-divider { margin: 1px 0 8px; border: 0; border-top: 1px solid var(--border); }
 .match-tile-ratio-row { width: 100%; margin: 0 0 14px; }
 .match-original-check { margin: 0; }
@@ -626,11 +644,6 @@ details > summary:hover { color: var(--text-main); }
 .spacing-increment-note { min-width: 0; overflow-wrap: anywhere; }
 .auto-layout-popover-row { width: 100%; }
 .auto-layout-popover-row .auto-layout-toggle { white-space: nowrap; }
-/* Keep the helper tooltip inside this narrow popover so it cannot create horizontal overflow. */
-.auto-layout-help::after {
-  left: auto; right: 0; width: min(220px, calc(100vw - 48px));
-  max-width: 220px; white-space: normal;
-}
 .floating-settings-popover[hidden] { display: none !important; }
 .floating-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 .floating-popover-head strong { font-size: .73rem; font-weight: 700; }
@@ -1732,14 +1745,6 @@ details > summary:hover { color: var(--text-main); }
   opacity:1; visibility:visible; transform:translateY(0);
 }
 
-/* Auto Layout's help icon sits at the far-right edge of the Spacing popover.
-   Anchor its tooltip back toward the left so it stays within the panel. */
-#spacingPopover .auto-layout-help::after {
-  left: auto; right: 0; width: min(220px, calc(100vw - 52px)); max-width: 220px;
-}
-
-
-
 
 /* Keep layer navigation comfortably tappable in narrower editor headers. */
 @media (max-width:560px) {
@@ -2724,18 +2729,14 @@ details > summary:hover { color: var(--text-main); }
         </div>
           <hr class="divider spacing-auto-layout-divider">
           <div class="auto-layout-popover-row">
-            <label class="toggle-label auto-layout-toggle" for="autoLayoutToggle">
+            <label class="toggle-label auto-layout-toggle"
+              for="autoLayoutToggle"
+              data-tooltip="When enabled, changing the ID layout automatically applies recommended Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your custom styling."
+              aria-describedby="autoLayoutHelpText">
               <input type="checkbox" id="autoLayoutToggle" checked onchange="toggleAutoLayout(this.checked)">
               Auto layout
+              <span class="visually-hidden" id="autoLayoutHelpText">When enabled, changing the ID layout automatically applies recommended Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your custom styling.</span>
             </label>
-            <button type="button" class="slot-adjust-help auto-layout-help" id="autoLayoutHelpBtn"
-              data-tooltip="When enabled, changing the ID layout automatically applies its preset Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your own settings while changing the number of IDs."
-              title="When enabled, changing the ID layout applies its preset Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to keep your own settings."
-              aria-label="Auto layout help">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path>
-              </svg>
-            </button>
           </div>
         </div>
         <div class="compact-setting-row floating-settings-row stacked-setting-row border-setting-row">
