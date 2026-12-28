@@ -2291,7 +2291,7 @@ details > summary:hover { color: var(--text-main); }
 .pick-pop[data-picker="paperSelect"]{width:278px;padding:15px;border-radius:10px}
 .pick-pop[data-picker="layoutSelect"] .pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pick-pop[data-picker="validIdDimensionPreset"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.pick-pop[data-picker="paperSelect"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pick-pop[data-picker="paperSelect"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .pick-pop .pick-item.pick-option-card{
   min-height:72px;padding:11px 7px;gap:7px;border:1px solid var(--border);
   border-radius:9px;background:var(--bg-panel);color:var(--text-main);
@@ -2309,9 +2309,9 @@ details > summary:hover { color: var(--text-main); }
 .pick-group-block .pick-group{margin:0 2px 7px}
 /* Paper size opens as a floating popover aligned to the sidebar edge, like Spacing and Border. */
 .pick-pop[data-picker="paperSelect"] .floating-popover-head{margin-bottom:4px;padding-bottom:10px}
-.pick-pop[data-picker="paperSelect"] .pick-item.pick-option-card{min-height:72px}
+.pick-pop[data-picker="paperSelect"] .pick-item.pick-option-card{min-height:76px;padding:12px 8px}
 .pick-pop[data-picker="paperSelect"] .paper-picker-close{font-size:19px}
-#acc-paper .select-wrapper.full .pick-btn{width:100%;min-height:40px;padding:8px 12px;color:var(--text-muted)}
+#acc-paper .select-wrapper.full .pick-btn{width:100%;min-height:42px;padding:10px 13px;color:var(--text-main);gap:10px}
 #acc-paper .printer-options-grid{margin-bottom:16px}
 #acc-paper .printer-paper-picker{gap:0}
 #acc-paper .printer-check{padding:4px 1px;gap:9px}
@@ -7119,7 +7119,7 @@ Object.entries(names).forEach(([id,name])=>{
   const sync=()=>{
     const o=sel.options[sel.selectedIndex];
     const group=id==='validIdDimensionPreset'&&o?' · '+o.parentNode.label:'';
-    const label=o?(id==='paperSelect'?o.value:(o.text+group)):name;
+    const label=o?(id==='paperSelect'?'Paper size':(o.text+group)):name;
     if(toolbarPicker){
       const triggerLabel=id==='layoutSelect'?'Layout':'Preset';
       btn.innerHTML=toolbarPickerIcon(id)+`<span>${triggerLabel}</span>`+chevron;
@@ -7127,7 +7127,8 @@ Object.entries(names).forEach(([id,name])=>{
       btn.innerHTML=icon(id,sel.value)+`<span>${escapeText(label)}</span>`+(id==='paperSelect'?chevron:'');
     }
     btn.disabled=sel.disabled;
-    btn.setAttribute('aria-label',name+': '+(o?o.text+group:''));
+    btn.setAttribute('aria-label',id==='paperSelect'?'Paper size':name+': '+(o?o.text+group:''));
+    if(id==='paperSelect') btn.title='Choose paper size';
   };
   const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
   Object.defineProperty(sel,'value',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);sync()}});
@@ -7155,7 +7156,7 @@ Object.entries(names).forEach(([id,name])=>{
     } else if(id==='layoutSelect'){
       pop.innerHTML=`<p class="pick-title">ID layout</p>${grid([...sel.options],3)}`;
     } else if(id==='paperSelect'){
-      pop.innerHTML=`<div class="floating-popover-head"><strong>Paper Size</strong><button type="button" class="floating-popover-close paper-picker-close" data-picker-close aria-label="Close paper size settings">×</button></div>${grid([...sel.options],2)}`;
+      pop.innerHTML=`<div class="floating-popover-head"><strong>Choose paper size</strong><button type="button" class="floating-popover-close paper-picker-close" data-picker-close aria-label="Close paper size settings">×</button></div>${grid([...sel.options],2)}`;
     } else {
       pop.innerHTML=`<p class="pick-title">${escapeText(name)}</p>`+(groups.length?groups.map(g=>`<p class="pick-group">${escapeText(g.label)}</p>`+grid([...g.children])).join(''):grid([...sel.options]));
     }
