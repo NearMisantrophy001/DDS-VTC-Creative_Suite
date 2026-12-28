@@ -2285,32 +2285,29 @@ details > summary:hover { color: var(--text-main); }
 .pick-item[aria-selected="true"]{background:var(--hover-bg);border-color:var(--text-muted);color:var(--text-main)}
 .pick-item:disabled{opacity:.35;cursor:not-allowed;background:transparent;border-color:transparent}
 
-/* Three-column Layout grid; grouped Preset cards; roomier Paper size options. */
-.pick-pop[data-picker="layoutSelect"]{width:294px}
-.pick-pop[data-picker="validIdDimensionPreset"]{width:294px}
-.pick-pop[data-picker="paperSelect"]{width:278px;padding:15px;border-radius:10px}
-.pick-pop[data-picker="layoutSelect"] .pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pick-pop[data-picker="validIdDimensionPreset"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.pick-pop[data-picker="paperSelect"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+/* Roomier Layout and Preset pickers: clearer cards, calmer spacing, and easier scanning. */
+.pick-pop[data-picker="layoutSelect"]{width:326px;padding:17px}
+.pick-pop[data-picker="validIdDimensionPreset"]{width:326px;padding:17px}
+.pick-pop[data-picker="layoutSelect"] .pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.pick-pop[data-picker="validIdDimensionPreset"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.pick-pop[data-picker="layoutSelect"] .pick-title,
+.pick-pop[data-picker="validIdDimensionPreset"] .pick-title{font-size:.8rem;margin-bottom:15px}
 .pick-pop .pick-item.pick-option-card{
-  min-height:72px;padding:11px 7px;gap:7px;border:1px solid var(--border);
+  min-height:82px;padding:13px 8px;gap:9px;border:1px solid var(--border);
   border-radius:9px;background:var(--bg-panel);color:var(--text-main);
-  font-size:.68rem;font-weight:600;line-height:1.35
+  font-size:.72rem;font-weight:600;line-height:1.4
 }
-.pick-pop[data-picker="validIdDimensionPreset"] .pick-item.pick-option-card{min-height:58px;flex-direction:row;justify-content:flex-start;text-align:left;padding:9px 10px;gap:9px}
-.pick-pop .pick-item.pick-option-card svg{width:23px;height:23px;color:var(--text-muted);flex:none}
+.pick-pop[data-picker="validIdDimensionPreset"] .pick-item.pick-option-card{
+  min-height:70px;flex-direction:row;justify-content:flex-start;text-align:left;padding:11px 12px;gap:11px
+}
+.pick-pop .pick-item.pick-option-card svg{width:25px;height:25px;color:var(--text-muted);flex:none}
 .pick-pop .pick-item.pick-option-card:hover{background:var(--hover-bg);border-color:var(--text-muted)}
 .pick-pop .pick-item.pick-option-card[aria-selected="true"]{background:var(--hover-bg);border-color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--text-muted)}
-.pick-option-copy{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
-.pick-option-copy small{font-size:.61rem;font-weight:500;color:var(--text-muted);line-height:1.25}
+.pick-option-copy{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.pick-option-copy small{font-size:.64rem;font-weight:500;color:var(--text-muted);line-height:1.3}
 .pick-pop[data-picker="validIdDimensionPreset"] .pick-option-copy{align-items:flex-start}
-.pick-pop[data-picker="paperSelect"] .pick-option-copy small{white-space:nowrap}
-.pick-group-block+.pick-group-block{margin-top:12px}
-.pick-group-block .pick-group{margin:0 2px 7px}
-/* Paper size opens as a floating popover aligned to the sidebar edge, like Spacing and Border. */
-.pick-pop[data-picker="paperSelect"] .floating-popover-head{margin-bottom:4px;padding-bottom:10px}
-.pick-pop[data-picker="paperSelect"] .pick-item.pick-option-card{min-height:76px;padding:12px 8px}
-.pick-pop[data-picker="paperSelect"] .paper-picker-close{font-size:19px}
+.pick-group-block+.pick-group-block{margin-top:16px}
+.pick-group-block .pick-group{margin:0 2px 9px;font-size:.69rem}
 /* Paper size uses the same compact toolbar-button treatment as Layout, Preset, and Edit. */
 #acc-paper .printer-options-grid{margin-bottom:16px}
 #acc-paper .printer-paper-picker{display:flex;align-items:center;gap:0}
@@ -2323,15 +2320,16 @@ details > summary:hover { color: var(--text-main); }
 :has(>#exportFormat){width:auto!important;flex:0 0 auto!important;min-width:0}
 .edit-modal .pick-btn{min-height:40px}
 @media(max-width:700px){
-  .pick-pop{max-width:calc(100vw - 16px);padding:12px}
-  .pick-pop[data-picker="layoutSelect"],.pick-pop[data-picker="validIdDimensionPreset"]{width:min(294px,calc(100vw - 16px))}
-  .pick-pop[data-picker="paperSelect"]{width:min(278px,calc(100vw - 16px))}
-  .pick-item{padding:10px 5px}
+  .pick-pop{max-width:calc(100vw - 16px);padding:14px}
+  .pick-pop[data-picker="layoutSelect"],.pick-pop[data-picker="validIdDimensionPreset"]{width:min(326px,calc(100vw - 16px))}
+  .pick-item{padding:11px 6px}
 }
 @media(max-width:500px){
   .topbar-picker-trigger{min-width:0;padding:0 8px;gap:5px}
   .topbar-picker-trigger > svg:first-child{width:13px;height:13px}
   .pick-pop[data-picker="layoutSelect"] .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pick-pop[data-picker="layoutSelect"]{width:min(326px,calc(100vw - 16px))}
+  .pick-pop[data-picker="validIdDimensionPreset"]{width:min(326px,calc(100vw - 16px))}
 }
 /* Subtle dot-grid canvas workspace; the paper remains clean and white. */
 .canvas-scroll{
@@ -2344,31 +2342,47 @@ details > summary:hover { color: var(--text-main); }
 }
 
 
-/* Print settings live in a compact popover attached to the header Print button. */
+/* Print settings popover with selectable paper cards and room to breathe. */
 .print-settings-trigger{display:inline-flex;align-items:center;gap:7px}
 .print-settings-trigger .print-settings-chevron{width:11px;height:11px;opacity:.72}
 .print-settings-trigger[aria-expanded="true"]{background:var(--hover-bg);border-color:var(--text-muted)}
 .print-settings-popover[popover]{
-  position:fixed;inset:auto;margin:0;width:min(292px,calc(100vw - 24px));
-  max-height:calc(100vh - 24px);overflow:auto;padding:15px;
+  position:fixed;inset:auto;margin:0;width:min(354px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px);overflow:auto;padding:17px;
   border:1px solid var(--border);border-radius:10px;
   background:var(--bg-panel);color:var(--text-main);
   box-shadow:0 14px 34px rgba(0,0,0,.32);z-index:1600
 }
 .print-settings-popover::backdrop{background:transparent}
-.print-settings-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px;padding-bottom:11px;border-bottom:1px solid var(--border)}
-.print-settings-head strong{display:block;font-size:.78rem;font-weight:700;color:var(--text-main)}
-.print-settings-head p{margin:4px 0 0;color:var(--text-muted);font-size:.66rem;line-height:1.4}
+.print-settings-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.print-settings-head strong{display:block;font-size:.8rem;font-weight:700;color:var(--text-main)}
+.print-settings-head p{margin:5px 0 0;color:var(--text-muted);font-size:.68rem;line-height:1.45}
 .print-settings-head .floating-popover-close{flex:0 0 26px;width:26px;height:26px;margin:-3px -4px 0 0}
-.print-settings-field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
-.print-settings-field>.setting-label{color:var(--text-muted);font-size:.7rem}
-.print-settings-select{width:100%;min-width:0}
-.print-settings-select select{width:100%;height:36px;padding:7px 28px 7px 9px;border-radius:6px;color:var(--text-main);font-size:.76rem;font-weight:550}
-.print-settings-safe-zone{display:flex;align-items:center;gap:9px;padding:2px 0;margin:0;color:var(--text-main);font-size:.72rem;font-weight:550}
+.print-settings-field{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.print-settings-field>.setting-label{color:var(--text-main);font-size:.76rem;font-weight:700}
+.print-paper-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.print-paper-option{
+  min-width:0;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  padding:11px 6px;border:1px solid var(--border);border-radius:9px;
+  background:var(--bg-panel);color:var(--text-main);font-weight:600;font-size:.72rem;line-height:1.3;font-family:inherit;
+  cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s
+}
+.print-paper-option:hover{background:var(--hover-bg);border-color:var(--text-muted)}
+.print-paper-option[aria-pressed="true"]{background:var(--hover-bg);border-color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--text-muted)}
+.print-paper-option svg{width:24px;height:24px;color:var(--text-muted);flex:none}
+.print-paper-option strong{font-size:.72rem;font-weight:650}
+.print-paper-option small{color:var(--text-muted);font-size:.58rem;font-weight:500;line-height:1.2;white-space:nowrap}
+.print-paper-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.print-settings-safe-zone{display:flex;align-items:center;gap:9px;padding:2px 0;margin:0;color:var(--text-main);font-size:.73rem;font-weight:550}
 .print-settings-safe-zone input{width:15px;height:15px;margin:0;accent-color:var(--brand-blue)}
-.print-settings-actions{display:flex;justify-content:flex-end;margin-top:15px;padding-top:12px;border-top:1px solid var(--border)}
-.print-settings-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 12px;font-size:.73rem}
-@media(max-width:500px){.print-settings-popover[popover]{width:min(292px,calc(100vw - 16px));padding:13px}}
+.print-settings-actions{display:flex;justify-content:flex-end;margin-top:17px;padding-top:13px;border-top:1px solid var(--border)}
+.print-settings-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:7px 13px;font-size:.74rem}
+@media(max-width:500px){
+  .print-settings-popover[popover]{width:min(354px,calc(100vw - 16px));padding:14px}
+  .print-paper-options{gap:7px}
+  .print-paper-option{min-height:78px;padding:9px 4px}
+  .print-paper-option small{font-size:.54rem}
+}
 
 </style>
 </head>
@@ -2557,14 +2571,26 @@ details > summary:hover { color: var(--text-main); }
           <button type="button" class="floating-popover-close" id="closePrintSettingsBtn" aria-label="Close print settings">×</button>
         </div>
         <div class="print-settings-field">
-          <label class="setting-label" for="paperSelect">Paper size</label>
-          <div class="select-wrapper full print-settings-select">
-            <select id="paperSelect" onchange="setPaperSize(this.value)">
-              <option value="A4">A4 · 8.27 × 11.69 in</option>
-              <option value="Letter">Letter · 8.5 × 11 in</option>
-              <option value="Legal">Legal · 8.5 × 13 in</option>
-            </select>
+          <span class="setting-label" id="choosePaperSizeLabel">Choose paper size</span>
+          <div class="print-paper-options" role="group" aria-labelledby="choosePaperSizeLabel">
+            <button type="button" class="print-paper-option" data-paper-size="A4" aria-pressed="true" aria-label="A4, 8.27 by 11.69 inches">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
+              <strong>A4</strong><small>8.27 × 11.69 in</small>
+            </button>
+            <button type="button" class="print-paper-option" data-paper-size="Letter" aria-pressed="false" aria-label="Letter, 8.5 by 11 inches">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
+              <strong>Letter</strong><small>8.5 × 11 in</small>
+            </button>
+            <button type="button" class="print-paper-option" data-paper-size="Legal" aria-pressed="false" aria-label="Legal, 8.5 by 13 inches">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>
+              <strong>Legal</strong><small>8.5 × 13 in</small>
+            </button>
           </div>
+          <select id="paperSelect" class="print-paper-source" aria-hidden="true" tabindex="-1" onchange="setPaperSize(this.value)">
+            <option value="A4">A4 · 8.27 × 11.69 in</option>
+            <option value="Letter">Letter · 8.5 × 11 in</option>
+            <option value="Legal">Legal · 8.5 × 13 in</option>
+          </select>
         </div>
         <label class="toggle-label printer-check print-settings-safe-zone">
           <input type="checkbox" id="safeZoneToggle" onchange="toggleSafeZone()">
@@ -7232,6 +7258,34 @@ Object.entries(names).forEach(([id,name])=>{
     if(changed){sel.value=it.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();}
   });
 });
+
+// Paper-size cards mirror the hidden source select so the existing document settings stay authoritative.
+const paperSelect=document.getElementById('paperSelect');
+const paperOptionButtons=[...document.querySelectorAll('[data-paper-size]')];
+function syncPaperOptionButtons(){
+  if(!paperSelect)return;
+  paperOptionButtons.forEach(button=>{
+    const selected=button.dataset.paperSize===paperSelect.value;
+    button.setAttribute('aria-pressed',selected?'true':'false');
+  });
+}
+if(paperSelect){
+  const nativeSelectValue=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(paperSelect,'value',{
+    configurable:true,
+    get(){return nativeSelectValue.get.call(this)},
+    set(value){nativeSelectValue.set.call(this,value);syncPaperOptionButtons()}
+  });
+  paperSelect.addEventListener('change',syncPaperOptionButtons);
+  paperOptionButtons.forEach(button=>button.addEventListener('click',()=>{
+    const value=button.dataset.paperSize;
+    if(!value||paperSelect.value===value)return;
+    paperSelect.value=value;
+    paperSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    syncPaperOptionButtons();
+  }));
+  syncPaperOptionButtons();
+}
 
 // Print settings are grouped under the Print button to keep the sidebar compact.
 const printBtn=document.getElementById('printSettingsTrigger');
