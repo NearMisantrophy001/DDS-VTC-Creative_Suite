@@ -26,9 +26,9 @@
   --warning-text: #B45309;
   --scrollbar-thumb: #C4C9D2;
   --scrollbar-track: #EEF0F3;
-  --tooltip-bg: #1F2937;
-  --tooltip-text: #F9FAFB;
-  --tooltip-border: #374151;
+  --tooltip-bg: #000000;
+  --tooltip-text: #FFFFFF;
+  --tooltip-border: #333333;
   --tooltip-shadow: 0 10px 26px rgba(15,23,42,.22);
   --paper-width: 210mm;
   --paper-height: 297mm;
@@ -50,9 +50,9 @@
   --warning-text: #FBBF24;
   --scrollbar-thumb: #555B66;
   --scrollbar-track: #292D33;
-  --tooltip-bg: #F9FAFB;
-  --tooltip-text: #111827;
-  --tooltip-border: #D1D5DB;
+  --tooltip-bg: #000000;
+  --tooltip-text: #FFFFFF;
+  --tooltip-border: #333333;
   --tooltip-shadow: 0 10px 28px rgba(0,0,0,.38);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -426,9 +426,9 @@ details > summary:hover { color: var(--text-main); }
   width: max-content; max-width: min(280px, calc(100vw - 20px));
   max-height: min(180px, calc(100vh - 20px)); overflow: auto;
   box-sizing: border-box; padding: 8px 10px;
-  border: 1px solid var(--tooltip-border); border-radius: 7px;
-  background: var(--tooltip-bg); color: var(--tooltip-text);
-  box-shadow: var(--tooltip-shadow);
+  border: 1px solid #333333; border-radius: 7px;
+  background: #000000; color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(0,0,0,.32);
   font-size: .7rem; font-weight: 550; line-height: 1.45;
   white-space: normal; overflow-wrap: anywhere; pointer-events: none;
   opacity: 0; visibility: hidden; transform: translateY(4px);
@@ -7417,6 +7417,9 @@ addEventListener('scroll',e=>{
   let showTimer = null;
   let hideTimer = null;
   let describedTarget = null;
+  // After a click/tap, suppress the same target until the pointer leaves it.
+  // This prevents focusin from immediately reopening the tooltip after activation.
+  let suppressedTarget = null;
 
   const tooltipText = el => (el?.getAttribute('data-tooltip') || '').trim();
 
@@ -7504,21 +7507,45 @@ addEventListener('scroll',e=>{
     if (event.pointerType === 'touch') return;
     const target = event.target.closest?.('[data-tooltip]');
     if (!target || target === activeTarget || target.contains(event.relatedTarget)) return;
+    // Moving onto a different control clears the previous click suppression.
+    if (suppressedTarget && target !== suppressedTarget) suppressedTarget = null;
+    if (target === suppressedTarget) return;
     showTip(target, 320);
   });
   document.addEventListener('pointerout', event => {
     const target = event.target.closest?.('[data-tooltip]');
-    if (!target || target !== activeTarget || target.contains(event.relatedTarget)) return;
-    hideTip();
+    if (!target || target.contains(event.relatedTarget)) return;
+    if (target === suppressedTarget) suppressedTarget = null;
+    if (target === activeTarget) hideTip();
   });
   document.addEventListener('focusin', event => {
     const target = event.target.closest?.('[data-tooltip]');
-    if (target) showTip(target, 0);
+    if (target && target !== suppressedTarget) showTip(target, 0);
   });
   document.addEventListener('focusout', event => {
     const target = event.target.closest?.('[data-tooltip]');
+    if (target && target === suppressedTarget) suppressedTarget = null;
     if (target && target === activeTarget) hideTip();
   });
+  // Dismiss on pointer-down so the tooltip disappears as soon as a control is pressed.
+  // Suppression prevents focusin from making it reappear during the same interaction.
+  document.addEventListener('pointerdown', event => {
+    const target = event.target.closest?.('[data-tooltip]');
+    if (target) suppressedTarget = target;
+    if (activeTarget) hideTip();
+  }, true);
+  // Also dismiss for keyboard activation (Enter/Space) and assistive click activation.
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target.closest?.('[data-tooltip]');
+    if (target) suppressedTarget = target;
+    if (activeTarget) hideTip();
+  }, true);
+  document.addEventListener('click', event => {
+    const target = event.target.closest?.('[data-tooltip]');
+    if (target) suppressedTarget = target;
+    if (activeTarget) hideTip();
+  }, true);
   window.addEventListener('resize', () => { if (activeTarget && tip.classList.contains('is-visible')) positionTip(activeTarget); }, { passive: true });
   window.addEventListener('scroll', () => { if (activeTarget && tip.classList.contains('is-visible')) positionTip(activeTarget); }, true);
 })();
