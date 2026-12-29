@@ -3428,6 +3428,145 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   }
 }
 
+
+
+/* Final consistency pass: matching checkbox rows and a true single-open Adjustment accordion. */
+.slot-adjust-footer .slot-adjust-apply-all-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.slot-adjust-footer .slot-adjust-apply-all,
+.slot-adjust-footer .slot-adjust-apply-all:hover,
+.slot-adjust-footer .slot-adjust-apply-all:focus,
+.slot-adjust-footer .slot-adjust-apply-all:focus-visible,
+.slot-adjust-footer .slot-adjust-apply-all:active {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-main) !important;
+  font-size: .75rem;
+  font-weight: 550;
+  line-height: 1.35;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.slot-adjust-footer .slot-adjust-apply-all input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.slot-adjust-footer .slot-adjust-apply-all input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.slot-adjust-footer .slot-adjust-apply-all input[type="checkbox"]:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.slot-adjust-footer .slot-adjust-apply-all:hover span {
+  color: var(--text-main);
+}
+
+/* Do not trap the user in a nested scroll area: one Adjustment section is open at a time. */
+.slot-adjust-popover,
+.slot-adjust-popover.open {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.slot-adjust-settings {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+  padding: 3px 0 4px !important;
+  scrollbar-width: none !important;
+}
+.slot-adjust-settings::-webkit-scrollbar { display: none !important; }
+.slot-adjust-accordion {
+  margin: 0 0 10px !important;
+  padding: 8px 12px 10px !important;
+  border: 1px solid var(--accordion-outline);
+  border-radius: 9px;
+  background: var(--accordion-surface);
+}
+.slot-adjust-accordion:last-child { margin-bottom: 0 !important; }
+.slot-adjust-accordion > summary {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0 8px !important;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-main);
+  font-size: .76rem !important;
+  font-weight: 650 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  cursor: pointer;
+  list-style: none;
+}
+.slot-adjust-accordion > summary::-webkit-details-marker { display: none; }
+.slot-adjust-accordion > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .16s ease;
+}
+.slot-adjust-accordion:not([open]) > summary { border-bottom-color: transparent; padding-bottom: 3px !important; }
+.slot-adjust-accordion:not([open]) > summary::after { transform: rotate(-45deg) translateY(1px); }
+.slot-adjust-accordion .details-content { padding: 12px 1px 2px !important; }
+.slot-adjust-popover .slot-scan-preset-grid { margin-bottom: 12px !important; }
+.slot-adjust-popover .slot-more-presets { margin-bottom: 5px !important; }
+.slot-adjust-popover .slot-adjust-range { margin-bottom: 15px !important; }
+.slot-adjust-popover .slot-adjust-range:last-child { margin-bottom: 3px !important; }
+
+/* The scale value remains numeric; its percent suffix is intentionally hidden/removed. */
+#acc-adjust-layout .scale-control-group .scale-value { gap: 0; }
+#acc-adjust-layout .scale-control-group input { max-width: 64px; }
+
+@media (max-width: 760px) {
+  .slot-adjust-popover,
+  .slot-adjust-popover.open {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .slot-adjust-settings {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -3541,7 +3680,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
                 </div>
               </div>
             </details>
-            <details id="slot-adjust-appearance" class="slot-adjust-accordion">
+            <details id="slot-adjust-appearance" class="slot-adjust-accordion" open>
               <summary>Appearance</summary>
               <div class="details-content">
                 <div class="slot-adjust-range">
@@ -3565,7 +3704,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
           </div>
           <div class="slot-adjust-footer">
             <div class="slot-adjust-apply-all-wrap">
-              <label class="slot-adjust-apply-all" for="slotAdjustApplyAll"
+              <label class="toggle-label printer-check match-original-check slot-adjust-apply-all" for="slotAdjustApplyAll"
                 data-tooltip="When enabled, every adjustment preset and slider change is applied to all image layers on this page, not just the selected layer.">
                 <input type="checkbox" id="slotAdjustApplyAll" checked>
                 <span>Apply to all</span>
@@ -3847,7 +3986,6 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
               <input id="validIdScaleInput" type="number" min="5" max="300" step="1" value="100"
                 onchange="setValidIdScaleFromInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"
                 aria-label="ID size scale">
-              <span class="scale-unit" aria-hidden="true">%</span>
             </div>
             <button id="validIdScaleUpBtn" type="button" onclick="changeValidIdScale(1)"
               title="Increase ID size by 5% (Alt + +)" aria-label="Increase ID size by 5 percent">+</button>
@@ -7955,15 +8093,37 @@ function setupTopbarControls() {
     const panel = document.getElementById('slotAdjustPopover');
     if (panel?.classList.contains('open') && !e.target.closest('#slotEditAnchor')) closeSlotAdjustments();
   });
-  document.querySelectorAll('#slotAdjustPopover details[id]').forEach(details => {
+  const adjustmentSections = Array.from(document.querySelectorAll('#slotAdjustPopover details.slot-adjust-accordion'));
+  // Restore one expanded section only. Prefer Appearance when old settings have both open.
+  let restoredAdjustmentSection = null;
+  adjustmentSections.forEach(details => {
     const key = 'valid_id_' + details.id;
     try {
-      const saved = localStorage.getItem(key);
-      if (saved === 'true') details.open = true;
-      else if (saved === 'false') details.open = false;
+      if (localStorage.getItem(key) === 'true') {
+        if (!restoredAdjustmentSection || details.id === 'slot-adjust-appearance') {
+          restoredAdjustmentSection = details;
+        }
+      }
     } catch (error) {}
+  });
+  const initialAdjustmentSection = restoredAdjustmentSection || document.getElementById('slot-adjust-appearance');
+  adjustmentSections.forEach(details => { details.open = details === initialAdjustmentSection; });
+  adjustmentSections.forEach(details => {
+    const key = 'valid_id_' + details.id;
     details.addEventListener('toggle', () => {
-      try { localStorage.setItem(key, String(details.open)); } catch (error) {}
+      if (details.open) {
+        adjustmentSections.forEach(other => {
+          if (other !== details && other.open) other.open = false;
+        });
+      }
+      try {
+        localStorage.setItem(key, String(details.open));
+        if (details.open) {
+          adjustmentSections.forEach(other => {
+            if (other !== details) localStorage.setItem('valid_id_' + other.id, 'false');
+          });
+        }
+      } catch (error) {}
     });
   });
   document.addEventListener('keydown', e => {
