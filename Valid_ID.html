@@ -420,6 +420,29 @@ details > summary:hover { color: var(--text-main); }
   border: 0; border-radius: 0; background: transparent; color: var(--text-main);
 }
 .auto-layout-popover-row .auto-layout-toggle:hover { background: transparent; color: var(--text-main); }
+/* Shared fade-in/fade-out tooltips: rendered at the viewport level to avoid panel clipping. */
+#appTooltip {
+  position: fixed; z-index: 99999; left: 0; top: 0;
+  width: max-content; max-width: min(280px, calc(100vw - 20px));
+  max-height: min(180px, calc(100vh - 20px)); overflow: auto;
+  box-sizing: border-box; padding: 8px 10px;
+  border: 1px solid var(--tooltip-border); border-radius: 7px;
+  background: var(--tooltip-bg); color: var(--tooltip-text);
+  box-shadow: var(--tooltip-shadow);
+  font-size: .7rem; font-weight: 550; line-height: 1.45;
+  white-space: normal; overflow-wrap: anywhere; pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+}
+#appTooltip.is-visible {
+  opacity: 1; visibility: visible; transform: translateY(0);
+  transition: opacity .16s ease, transform .16s ease, visibility 0s;
+}
+/* These older pseudo-tooltips are replaced by the shared floating layer. */
+.auto-layout-toggle::after, .topbar-tooltip-target::after, .slot-adjust-help::after { content: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #appTooltip { transition: none; }
+}
 /* Theme-aware, readable tooltips for settings and toolbar controls. */
 .auto-layout-toggle::after {
   content: attr(data-tooltip); position: absolute; left: 0; bottom: calc(100% + 9px);
@@ -2435,115 +2458,25 @@ details > summary:hover { color: var(--text-main); }
 }
 
 
-
-/* Theme-aware neutral accordion cards: grayscale surfaces in both themes. */
+/* Accordion card surfaces: neutral grayscale backgrounds; feature accents remain blue. */
+:root {
+  --accordion-surface: #F3F4F4;
+  --accordion-outline: #E1E3E5;
+}
+body[data-theme="dark"] {
+  --accordion-surface: #2C2C2C;
+  --accordion-outline: #484848;
+}
 #acc-spacing,
 #acc-adjust-layout,
-.slot-adjust-accordion {
-  /* Light theme defaults. Keep all accordion accents neutral, not blue. */
-  --bg-workspace: #eeeeed;
-  --bg-panel: #f8f8f7;
-  --text-main: #303030;
-  --text-muted: #686868;
-  --border: #d9d9d7;
-  --hover-bg: #e7e7e5;
-  --input-bg: #ffffff;
-  --brand-blue: #666666;
-  --primary: #5b5b5b;
-  --primary-hover: #454545;
-  color: var(--text-main);
-  background: linear-gradient(150deg, #fafaf9 0%, #f0f0ef 100%);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .055),
-              inset 0 1px 0 rgba(255, 255, 255, .72);
-  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-
-/* Dark theme uses charcoal rather than a blue-tinted navy. */
-body[data-theme="dark"] #acc-spacing,
-body[data-theme="dark"] #acc-adjust-layout,
-body[data-theme="dark"] .slot-adjust-accordion {
-  --bg-workspace: #242424;
-  --bg-panel: #303030;
-  --text-main: #ededed;
-  --text-muted: #b2b2b2;
-  --border: #484848;
-  --hover-bg: #393939;
-  --input-bg: #202020;
-  --brand-blue: #888888;
-  --primary: #686868;
-  --primary-hover: #555555;
-  background: linear-gradient(150deg, #303030 0%, #282828 100%);
-  border-color: #454545;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .22),
-              inset 0 1px 0 rgba(255, 255, 255, .035);
-}
-
-#acc-spacing,
-#acc-adjust-layout {
+#slotAdjustPopover .slot-adjust-accordion {
+  background-color: var(--accordion-surface);
+  border: 1px solid var(--accordion-outline);
+  border-radius: 8px;
   padding: 12px;
 }
-
-#acc-spacing:hover,
-#acc-adjust-layout:hover,
-.slot-adjust-accordion:hover {
-  border-color: #a5a5a5;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .09),
-              inset 0 1px 0 rgba(255, 255, 255, .48);
-}
-
-body[data-theme="dark"] #acc-spacing:hover,
-body[data-theme="dark"] #acc-adjust-layout:hover,
-body[data-theme="dark"] .slot-adjust-accordion:hover {
-  border-color: #666666;
-  box-shadow: 0 4px 13px rgba(0, 0, 0, .28),
-              inset 0 1px 0 rgba(255, 255, 255, .045);
-}
-
-#acc-spacing[open],
-#acc-adjust-layout[open],
-.slot-adjust-accordion[open] {
-  border-color: #a0a0a0;
-}
-
-body[data-theme="dark"] #acc-spacing[open],
-body[data-theme="dark"] #acc-adjust-layout[open],
-body[data-theme="dark"] .slot-adjust-accordion[open] {
-  border-color: #626262;
-}
-
-#acc-spacing > summary,
-#acc-adjust-layout > summary,
-.slot-adjust-accordion > summary {
-  padding-bottom: 9px;
-  color: var(--text-muted);
-  border-bottom-color: var(--border);
-}
-
-#acc-spacing > summary:hover,
-#acc-adjust-layout > summary:hover,
-.slot-adjust-accordion > summary:hover {
-  color: var(--text-main);
-}
-
-#acc-spacing > summary::after,
-#acc-adjust-layout > summary::after,
-.slot-adjust-accordion > summary::after {
-  color: var(--text-muted);
-}
-
-#acc-spacing .details-content,
-#acc-adjust-layout .details-content {
-  padding: 13px 1px 2px;
-}
-
-.slot-adjust-accordion {
-  padding: 10px;
-}
-
-.slot-adjust-accordion .details-content {
-  padding: 12px 1px 3px;
+#slotAdjustPopover .slot-adjust-accordion {
+  margin-bottom: 10px;
 }
 
 </style>
@@ -2836,7 +2769,7 @@ body[data-theme="dark"] .slot-adjust-accordion[open] {
                 
               </div>
             </div>
-            <button type="button" class="floating-settings-trigger" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
+            <button type="button" class="floating-settings-trigger" id="spacingSettingsTrigger" aria-label="Spacing settings" data-tooltip="Set keyboard step size and page padding." aria-expanded="false" aria-controls="spacingPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
           </div>
         </div>
         <div class="floating-settings-popover" id="spacingPopover" hidden>
@@ -2874,7 +2807,7 @@ body[data-theme="dark"] .slot-adjust-accordion[open] {
           <div class="auto-layout-popover-row">
             <label class="toggle-label auto-layout-toggle"
               for="autoLayoutToggle"
-              data-tooltip="When enabled, changing the ID layout applies recommended Flow, Spacing, Padding, Corner radius, and Alignment. Turn it off to preserve your custom styling."
+              data-tooltip="Auto-adjusts flow, spacing, padding, radius, and alignment when the ID layout changes."
               aria-describedby="autoLayoutHelpText">
               <input type="checkbox" id="autoLayoutToggle" checked onchange="toggleAutoLayout(this.checked)">
               Auto layout
@@ -2899,7 +2832,7 @@ body[data-theme="dark"] .slot-adjust-accordion[open] {
                 
               </div>
             </div>
-            <button type="button" class="floating-settings-trigger" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
+            <button type="button" class="floating-settings-trigger" id="borderPopoverTrigger" aria-label="Border settings" data-tooltip="Choose border color, line style, and position." aria-expanded="false" aria-controls="borderPopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg></button>
           </div>
         </div>
         <div class="floating-settings-popover" id="borderPopover" hidden>
@@ -7470,6 +7403,124 @@ addEventListener('scroll',e=>{
   if(open&&!open.pop.contains(e.target))close();
   if(printPopoverOpen&&!printPop.contains(e.target))closePrintPopover();
 },true);
+})();
+</script>
+<script>
+(() => {
+  const tip = document.createElement('div');
+  tip.id = 'appTooltip';
+  tip.setAttribute('role', 'tooltip');
+  tip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(tip);
+
+  let activeTarget = null;
+  let showTimer = null;
+  let hideTimer = null;
+  let describedTarget = null;
+
+  const tooltipText = el => (el?.getAttribute('data-tooltip') || '').trim();
+
+  function migrateTitle(el) {
+    if (!(el instanceof Element) || !el.hasAttribute('title')) return;
+    const title = (el.getAttribute('title') || '').trim();
+    if (title && !el.hasAttribute('data-tooltip')) el.setAttribute('data-tooltip', title);
+    el.removeAttribute('title');
+  }
+
+  function migrateTitles(root) {
+    if (!(root instanceof Element || root instanceof Document)) return;
+    if (root instanceof Element) migrateTitle(root);
+    root.querySelectorAll?.('[title]').forEach(migrateTitle);
+  }
+
+  function positionTip(target) {
+    const rect = target.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const pad = 10;
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+    let top = rect.top - tipRect.height - 8;
+    if (top < pad) top = rect.bottom + 8;
+    top = Math.max(pad, Math.min(top, window.innerHeight - tipRect.height - pad));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function clearDescription() {
+    if (!describedTarget) return;
+    const ids = (describedTarget.getAttribute('aria-describedby') || '')
+      .split(/\s+/).filter(Boolean).filter(id => id !== tip.id);
+    if (ids.length) describedTarget.setAttribute('aria-describedby', ids.join(' '));
+    else describedTarget.removeAttribute('aria-describedby');
+    describedTarget = null;
+  }
+
+  function hideTip() {
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    tip.classList.remove('is-visible');
+    tip.setAttribute('aria-hidden', 'true');
+    clearDescription();
+    activeTarget = null;
+  }
+
+  function showTip(target, delay = 320) {
+    const text = tooltipText(target);
+    if (!text) return;
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    if (describedTarget && describedTarget !== target) clearDescription();
+    activeTarget = target;
+    showTimer = setTimeout(() => {
+      if (activeTarget !== target || !target.isConnected) return;
+      tip.textContent = text;
+      tip.classList.add('is-visible');
+      tip.setAttribute('aria-hidden', 'false');
+      positionTip(target);
+      const existing = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (!existing.includes(tip.id)) {
+        target.setAttribute('aria-describedby', [...existing, tip.id].join(' '));
+        describedTarget = target;
+      }
+    }, delay);
+  }
+
+  // Convert all current and subsequently-created native title tooltips to the fading UI.
+  migrateTitles(document);
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes' && record.attributeName === 'title') {
+        if (record.target.hasAttribute('title')) migrateTitle(record.target);
+      } else if (record.type === 'childList') {
+        record.addedNodes.forEach(node => {
+          if (node instanceof Element) migrateTitles(node);
+        });
+      }
+    }
+  });
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
+
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const target = event.target.closest?.('[data-tooltip]');
+    if (!target || target === activeTarget || target.contains(event.relatedTarget)) return;
+    showTip(target, 320);
+  });
+  document.addEventListener('pointerout', event => {
+    const target = event.target.closest?.('[data-tooltip]');
+    if (!target || target !== activeTarget || target.contains(event.relatedTarget)) return;
+    hideTip();
+  });
+  document.addEventListener('focusin', event => {
+    const target = event.target.closest?.('[data-tooltip]');
+    if (target) showTip(target, 0);
+  });
+  document.addEventListener('focusout', event => {
+    const target = event.target.closest?.('[data-tooltip]');
+    if (target && target === activeTarget) hideTip();
+  });
+  window.addEventListener('resize', () => { if (activeTarget && tip.classList.contains('is-visible')) positionTip(activeTarget); }, { passive: true });
+  window.addEventListener('scroll', () => { if (activeTarget && tip.classList.contains('is-visible')) positionTip(activeTarget); }, true);
 })();
 </script>
 </body>
