@@ -4543,9 +4543,9 @@ body[data-theme="dark"] {
           <div class="shortcuts-panel-head"><h3>Image editing</h3><p>Open the image editor and switch between its tools.</p></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open Edit Image for the selected layer on the active page, starting in Perspective.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment for the selected layer.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate and rotate the image 90° clockwise.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to Perspective inside Edit Image.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Open Edit Image directly in Crop from the canvas, or switch to Crop inside the editor.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Rotate the selected canvas image 90° clockwise; press four times to cycle through all angles. Inside Edit Image, rotate the working image.</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Open Edit Image directly in Perspective from the canvas, or switch to Perspective inside the editor.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Apply Crop or Perspective when that tool is active.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd></span><span>Change focused numeric values by the larger shift increment.</span></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Drag</kbd></span><span>Scrub numeric values faster.</span></div>
@@ -4553,8 +4553,8 @@ body[data-theme="dark"] {
         <section class="shortcuts-panel" id="shortcutPanelPages" role="tabpanel" aria-labelledby="shortcutTabPages" data-shortcut-panel="pages" hidden>
           <div class="shortcuts-panel-head"><h3>Pages &amp; layers</h3><p>Create pages and manage the active page and its image layers.</p></div>
           <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Add a new page.</span></div>
-          <div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Delete the active page when Edit Image is closed.</span></div>
-          <div class="shortcut-note">Inside Edit Image, <kbd>G</kbd> switches to Perspective instead. Layer navigation is available through the Previous and Next buttons in the editor footer.</div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>G</kbd></span><span>Delete the active page when dialogs are closed.</span></div>
+          <div class="shortcut-note">Press <kbd>G</kbd> on the canvas to open Perspective directly. Layer navigation is available through the Previous and Next buttons in the editor footer.</div>
         </section>
         <section class="shortcuts-panel" id="shortcutPanelHistory" role="tabpanel" aria-labelledby="shortcutTabHistory" data-shortcut-panel="history" hidden>
           <div class="shortcuts-panel-head"><h3>History &amp; export</h3><p>Undo changes, export your work, or close the current dialog.</p></div>
@@ -6898,7 +6898,7 @@ function applySlotAdjustmentFilter(ctx,img,w,h,adjust){
   ctx.putImageData(image,0,0);
 }
 
-function openEditModal(pageId, slotIndex, launchMode = 'edit') {
+function openEditModal(pageId, slotIndex, launchMode = 'edit', initialTool = 'perspective') {
   closeSlotAdjustments();
   const page = state.pages.find(p => p.id === pageId);
   if (!page) return;
@@ -6936,8 +6936,9 @@ function openEditModal(pageId, slotIndex, launchMode = 'edit') {
   if (perspectiveCountSelect) perspectiveCountSelect.value = '4';
   document.getElementById('editCropMode').value = editCropMode;
   document.getElementById('editModalTitle').textContent = 'Edit Image';
-  // Open the editor in Perspective by default; Crop remains available from the sidebar.
-  editToolMode = 'perspective';
+  // Open directly in the requested tool. Perspective remains the default for the
+  // regular Edit Image entry point; keyboard shortcuts can launch Crop directly.
+  editToolMode = ['crop', 'perspective', 'rotate'].includes(initialTool) ? initialTool : 'perspective';
   editCropPending = false;
   editCropApplying = false;
   const cropApplyButton = document.getElementById('applyEditCropBtn');
@@ -8431,7 +8432,30 @@ function resolveLastEditedSlot() {
   const slotIndex = activePage.slots.findIndex(slot => slot.imageId);
   return slotIndex >= 0 ? { pageId: activePage.id, slotIndex } : null;
 }
-async function openSlotCropModal(pageId, slotIndex) {
+
+// Rotate the current canvas layer in place. The slot's existing crop transform
+// is part of the document model, so changing its rotation keeps adjustments,
+// crop data, undo, and export behavior intact without opening the editor.
+function rotateSelectedCanvasLayer() {
+  const target = resolveLastEditedSlot();
+  if (!target) { showToast('Select an image first'); return false; }
+  const page = state.pages.find(item => item.id === target.pageId);
+  const slot = page?.slots[target.slotIndex];
+  if (!slot?.imageId) { showToast('Select an image first'); return false; }
+
+  pushUndo();
+  slot.crop = Object.assign({}, CROP_DEFAULTS, slot.crop || {});
+  const current = ((Number(slot.crop.rotation) || 0) % 360 + 360) % 360;
+  const next = (current + 90) % 360;
+  slot.crop.rotation = next;
+  selectedLayerTarget = { pageId: page.id, slotIndex: target.slotIndex, imageId: slot.imageId };
+  lastEditedSlotTarget = { ...selectedLayerTarget };
+  renderAll();
+  showToast(next === 0 ? 'Rotation reset to 0°' : `Rotated 90° clockwise · ${next}°`);
+  return true;
+}
+
+async function openSlotCropModal(pageId, slotIndex, initialTool = 'perspective') {
   // The same crop trigger toggles the modal closed when it targets the image already being cropped.
   const cropModal = document.getElementById('editModal');
   if (cropModal?.classList.contains('active') && editLaunchMode === 'crop' &&
@@ -8480,14 +8504,14 @@ async function openSlotCropModal(pageId, slotIndex) {
   if (!slot?.imageId) return;
   selectedLayerTarget = { pageId, slotIndex, imageId: slot.imageId };
   lastEditedSlotTarget = { ...selectedLayerTarget };
-  openEditModal(pageId, slotIndex, 'crop');
+  openEditModal(pageId, slotIndex, 'crop', initialTool);
 }
 
-async function openLastEditedSlot(launchMode = 'edit') {
+async function openLastEditedSlot(launchMode = 'edit', initialTool = 'perspective') {
   const target = resolveLastEditedSlot();
   if (!target) { showToast('Add an image to this page first'); return; }
   if (launchMode === 'crop') {
-    await openSlotCropModal(target.pageId, target.slotIndex);
+    await openSlotCropModal(target.pageId, target.slotIndex, initialTool);
   } else {
     openSlotAdjustments(target.pageId, target.slotIndex);
   }
@@ -8713,9 +8737,25 @@ function setupKeyboard() {
       return;
     }
 
-    // Inside Edit Image, C and G switch tools. R also performs a 90-degree
-    // clockwise rotation each time it is pressed, using the same action as the
-    // Rotate panel button rather than merely opening the Rotate category.
+    // Canvas shortcuts launch the editor directly in the requested tool, or
+    // rotate the selected image in place without opening a modal.
+    const focusIsControl = !!target?.closest?.('button, input, select, textarea, a, [contenteditable="true"]');
+    if (!editModalOpen && !standardModalOpen && !isTextEntry && !isSelect && !focusIsControl &&
+        !mod && !e.altKey && !e.shiftKey && !e.repeat) {
+      if (key === 'c' || key === 'g') {
+        e.preventDefault();
+        openLastEditedSlot('crop', key === 'c' ? 'crop' : 'perspective');
+        return;
+      }
+      if (key === 'r') {
+        e.preventDefault();
+        rotateSelectedCanvasLayer();
+        return;
+      }
+    }
+
+    // Inside Edit Image, C and G switch tools. R rotates the working image
+    // 90 degrees clockwise each time it is pressed.
     if (editModalOpen && !isTextEntry && !isSelect && !mod && !e.altKey && !e.shiftKey && !e.repeat) {
       if (key === 'r') {
         e.preventDefault();
@@ -8743,9 +8783,9 @@ function setupKeyboard() {
       return;
     }
 
-    // G deletes the active page through the existing confirmation flow.
-    // Ignore repeats, typing, and open modals to prevent accidental deletion.
-    if (!mod && !e.altKey && !e.shiftKey && key === 'g' && !e.repeat &&
+    // Shift+G deletes the active page through the existing confirmation flow.
+    // G is now reserved for opening Perspective directly from the canvas.
+    if (!mod && !e.altKey && e.shiftKey && key === 'g' && !e.repeat &&
         !isTextEntry && !isSelect && !editModalOpen && !standardModalOpen) {
       e.preventDefault();
       const activePage = getActivePage();
