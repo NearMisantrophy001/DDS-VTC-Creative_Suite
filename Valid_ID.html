@@ -3567,6 +3567,348 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   }
 }
 
+
+
+/* Adjustment popover — independent accordions with compact, comfortable density. */
+#slotAdjustPopover,
+#slotAdjustPopover.open {
+  width: min(376px, calc(100vw - 28px)) !important;
+  max-height: none !important;
+  padding: 15px !important;
+  gap: 10px !important;
+  overflow: visible !important;
+  border-radius: 12px !important;
+}
+#slotAdjustPopover .slot-adjust-head {
+  gap: 10px !important;
+  padding: 0 0 10px !important;
+}
+#slotAdjustPopover .slot-adjust-head strong {
+  font-size: .85rem !important;
+  line-height: 1.25 !important;
+}
+#slotAdjustPopover .slot-adjust-settings {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+}
+#slotAdjustPopover .slot-adjust-settings::-webkit-scrollbar { display: none !important; }
+#slotAdjustPopover .slot-adjust-accordion {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 7px 10px 8px !important;
+  border: 1px solid var(--accordion-outline) !important;
+  border-radius: 9px !important;
+  background: var(--accordion-surface) !important;
+}
+#slotAdjustPopover .slot-adjust-accordion > summary {
+  min-height: 28px !important;
+  padding: 2px 0 6px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  color: var(--text-main) !important;
+  font-size: .74rem !important;
+  line-height: 1.25 !important;
+  font-weight: 650 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+#slotAdjustPopover .slot-adjust-accordion[open] > summary {
+  border-bottom-color: var(--border) !important;
+}
+#slotAdjustPopover .slot-adjust-accordion > summary::after {
+  width: 6px !important;
+  height: 6px !important;
+}
+#slotAdjustPopover .slot-adjust-accordion .details-content {
+  padding: 9px 1px 1px !important;
+}
+#slotAdjustPopover .slot-scan-preset-grid {
+  gap: 7px !important;
+  margin: 0 0 9px !important;
+}
+#slotAdjustPopover .slot-scan-preset {
+  min-height: 51px !important;
+  padding: 7px 8px !important;
+  gap: 8px !important;
+  border-radius: 7px !important;
+}
+#slotAdjustPopover .slot-scan-sphere {
+  width: 30px !important;
+  height: 30px !important;
+  flex-basis: 30px !important;
+}
+#slotAdjustPopover .slot-scan-preset strong {
+  font-size: .69rem !important;
+}
+#slotAdjustPopover .slot-preset-divider {
+  margin: 1px 0 8px !important;
+}
+#slotAdjustPopover .slot-preset-more-label {
+  margin-bottom: 6px !important;
+  font-size: .68rem !important;
+}
+#slotAdjustPopover .slot-more-presets {
+  gap: 6px !important;
+  margin: 0 0 2px !important;
+}
+#slotAdjustPopover .slot-more-presets .preset-btn {
+  min-height: 32px !important;
+  padding: 0 7px !important;
+  border-radius: 6px !important;
+  font-size: .67rem !important;
+}
+#slotAdjustPopover .slot-adjust-range {
+  margin: 0 0 10px !important;
+}
+#slotAdjustPopover .slot-adjust-range:last-child {
+  margin-bottom: 1px !important;
+}
+#slotAdjustPopover .slot-adjust-range-head {
+  margin-bottom: 4px !important;
+}
+#slotAdjustPopover .slot-adjust-range-head label {
+  font-size: .70rem !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"] {
+  display: block !important;
+  height: 5px !important;
+  margin: 0 !important;
+}
+#slotAdjustPopover .slot-adjust-footer {
+  padding-top: 9px !important;
+  gap: 8px !important;
+}
+@media (max-width: 760px) {
+  #slotAdjustPopover,
+  #slotAdjustPopover.open {
+    width: min(360px, calc(100vw - 20px)) !important;
+    padding: 12px !important;
+  }
+  #slotAdjustPopover .slot-adjust-settings { overflow: visible !important; }
+}
+
+
+
+/* Final interaction polish: calm custom adjustment sliders and neutral accordion hover. */
+:root {
+  --slider-track: #D4D6DA;
+}
+body[data-theme="dark"] {
+  --slider-track: #555555;
+}
+
+/* A quiet, precise slider: thin neutral track, restrained blue progress, and a small thumb. */
+#slotAdjustPopover .slot-adjust-range input[type="range"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: block !important;
+  width: 100% !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none;
+  background: transparent !important;
+  accent-color: transparent !important;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--primary) 0 var(--range-progress, 0%),
+    var(--slider-track) var(--range-progress, 0%) 100%
+  );
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 2px solid var(--bg-panel);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 34%, transparent);
+  cursor: grab;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--slider-track);
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bg-panel);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 34%, transparent);
+  cursor: grab;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+/* Spacing & border and Adjust layout summaries stay neutral on hover. */
+#acc-spacing > summary:hover,
+#acc-spacing > summary:focus,
+#acc-adjust-layout > summary:hover,
+#acc-adjust-layout > summary:focus,
+.sidebar-right .sidebar-content > details#acc-spacing > summary:hover,
+.sidebar-right .sidebar-content > details#acc-adjust-layout > summary:hover {
+  color: var(--text-main) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+
+
+/* Final comfort pass: make adjustment sliders easier to grab and keep hover states neutral. */
+:root {
+  --hover-bg: #F1F2F4;
+}
+[data-theme="dark"] {
+  --hover-bg: #3B3B3B;
+}
+
+/* Larger, calmer sliders: generous hit area, clearly grabbable thumb, no motion effects. */
+#slotAdjustPopover .slot-adjust-range input[type="range"] {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 2px !important;
+  margin: 2px 0 0 !important;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:active {
+  cursor: grabbing;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px !important;
+  border-radius: 999px !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-webkit-slider-thumb {
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -6px !important;
+  border-width: 3px !important;
+  box-shadow: 0 0 0 1px rgba(12,136,253,.22) !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:active::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(12,136,253,.16) !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-track,
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-progress {
+  height: 6px !important;
+  border-radius: 999px !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]::-moz-range-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  border-width: 3px !important;
+  box-shadow: 0 0 0 1px rgba(12,136,253,.22) !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:active::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgba(12,136,253,.16) !important;
+}
+#slotAdjustPopover .slot-adjust-range input[type="range"]:focus-visible::-webkit-slider-thumb,
+#slotAdjustPopover .slot-adjust-range input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-main) 24%, transparent) !important;
+}
+
+/* Small controls use a light/gray hover. Blue is reserved for persistent active/selected states. */
+.back-btn:hover,
+.theme-toggle:hover,
+.topbar-icon-btn:hover,
+.topbar-button:hover:not(:disabled),
+.topbar-help-btn:hover,
+.icon-btn:hover:not(.active),
+.reset-btn:hover,
+.slot-adjust-reset:hover,
+.slot-adjust-close:hover,
+.slot-adjust-reset-all:hover,
+.floating-popover-close:hover,
+.floating-popover-reset:hover,
+.shortcuts-close:hover,
+.edit-modal-close:hover,
+.edit-crop-close:hover,
+.edit-rotate-now:hover,
+.edit-transform-step:hover,
+.edit-layer-nav-btn:hover:not(:disabled),
+.layer-slot .layer-btn:hover,
+.add-page-btn:hover,
+.page-header:hover:not(.active),
+.layer-slot:hover,
+.shortcuts-category:hover:not(.active),
+.segmented-control button:hover:not(.active),
+.alignment-group button:hover:not(.active),
+.edit-tool-tab:hover:not(.active),
+.slot-scan-preset:hover:not(.active),
+.slot-more-presets .preset-btn:hover:not(.active),
+.pick-btn:hover,
+.pick-item:hover:not(.active),
+.pick-pop .pick-item.pick-option-card:hover:not(:disabled),
+.auto-layout-toggle:hover,
+.printer-check:hover,
+.toggle-label:hover,
+.print-settings-safe-zone:hover {
+  background: var(--hover-bg) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* Accordion headings remain neutral on hover; open state keeps its normal styling. */
+.sidebar-right .sidebar-content > details > summary:hover,
+.sidebar-right .sidebar-content > details > summary:focus-visible,
+#acc-spacing > summary:hover,
+#acc-border > summary:hover,
+#acc-adjust-layout > summary:hover {
+  background: transparent !important;
+  color: var(--text-main) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* Primary action buttons retain their blue fill instead of shifting to another blue on hover. */
+.btn-primary:hover:not(:disabled),
+.btn-apply-perspective:hover:not(:disabled),
+.edit-panel-apply:hover:not(:disabled),
+.edit-crop-actions .btn-apply-crop:hover:not(:disabled) {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #FFFFFF !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -6201,6 +6543,17 @@ function toggleSlotAdjustments() {
   if (panel?.classList.contains('open')) closeSlotAdjustments();
   else openSlotAdjustments();
 }
+function syncSlotRangeProgress(input) {
+  if (!input) return;
+  const min = input.min === '' ? 0 : Number(input.min);
+  const max = input.max === '' ? 100 : Number(input.max);
+  const value = Number(input.value);
+  const range = max - min;
+  const progress = Number.isFinite(value) && Number.isFinite(range) && range > 0
+    ? Math.min(100, Math.max(0, ((value - min) / range) * 100))
+    : 0;
+  input.style.setProperty('--range-progress', `${progress}%`);
+}
 function syncSlotAdjustmentInputs() {
   if (!slotAdjustmentTarget) return;
   const page = state.pages.find(p => p.id === slotAdjustmentTarget.pageId);
@@ -6215,7 +6568,7 @@ function syncSlotAdjustmentInputs() {
   };
   Object.entries(fields).forEach(([key,[inputId,outId]]) => {
     const input = document.getElementById(inputId), output = document.getElementById(outId);
-    if (input) input.value = String(a[key]);
+    if (input) { input.value = String(a[key]); syncSlotRangeProgress(input); }
     if (output) output.textContent = key === 'whiten' ? `${a[key]}%` : String(a[key]);
   });
   document.querySelectorAll('[data-slot-preset]').forEach(btn => {
@@ -6256,6 +6609,7 @@ function updateSlotAdjustment(key,value) {
   const min = input.min === '' ? -Infinity : Number(input.min);
   const max = input.max === '' ? Infinity : Number(input.max);
   const clamped = Math.min(max,Math.max(min,number));
+  syncSlotRangeProgress(input);
   targets.forEach(({ slot }) => {
     slot.adjust = slotAdjustmentFor(slot);
     slot.adjust[key] = clamped;
@@ -8083,6 +8437,7 @@ function setupTopbarControls() {
     button.addEventListener('click', () => resetSlotAdjustment(button.dataset.slotReset));
   });
   document.querySelectorAll('#slotAdjustPopover input[type="range"]').forEach(input => {
+    syncSlotRangeProgress(input);
     input.addEventListener('pointerup', finishSlotAdjustmentEdit);
     input.addEventListener('pointercancel', finishSlotAdjustmentEdit);
     input.addEventListener('keyup', finishSlotAdjustmentEdit);
@@ -8094,36 +8449,16 @@ function setupTopbarControls() {
     if (panel?.classList.contains('open') && !e.target.closest('#slotEditAnchor')) closeSlotAdjustments();
   });
   const adjustmentSections = Array.from(document.querySelectorAll('#slotAdjustPopover details.slot-adjust-accordion'));
-  // Restore one expanded section only. Prefer Appearance when old settings have both open.
-  let restoredAdjustmentSection = null;
+  // Treat these as independent, native accordions: Presets and Appearance may stay open together.
+  // Keep each section's own state between visits without collapsing its sibling.
   adjustmentSections.forEach(details => {
     const key = 'valid_id_' + details.id;
     try {
-      if (localStorage.getItem(key) === 'true') {
-        if (!restoredAdjustmentSection || details.id === 'slot-adjust-appearance') {
-          restoredAdjustmentSection = details;
-        }
-      }
+      const savedState = localStorage.getItem(key);
+      if (savedState !== null) details.open = savedState === 'true';
     } catch (error) {}
-  });
-  const initialAdjustmentSection = restoredAdjustmentSection || document.getElementById('slot-adjust-appearance');
-  adjustmentSections.forEach(details => { details.open = details === initialAdjustmentSection; });
-  adjustmentSections.forEach(details => {
-    const key = 'valid_id_' + details.id;
     details.addEventListener('toggle', () => {
-      if (details.open) {
-        adjustmentSections.forEach(other => {
-          if (other !== details && other.open) other.open = false;
-        });
-      }
-      try {
-        localStorage.setItem(key, String(details.open));
-        if (details.open) {
-          adjustmentSections.forEach(other => {
-            if (other !== details) localStorage.setItem('valid_id_' + other.id, 'false');
-          });
-        }
-      } catch (error) {}
+      try { localStorage.setItem(key, String(details.open)); } catch (error) {}
     });
   });
   document.addEventListener('keydown', e => {
