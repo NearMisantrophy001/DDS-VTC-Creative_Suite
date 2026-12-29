@@ -2434,6 +2434,118 @@ details > summary:hover { color: var(--text-main); }
   .print-settings-popover[popover]{width:min(354px,calc(100vw - 16px));padding:14px}
 }
 
+
+
+/* Theme-aware neutral accordion cards: grayscale surfaces in both themes. */
+#acc-spacing,
+#acc-adjust-layout,
+.slot-adjust-accordion {
+  /* Light theme defaults. Keep all accordion accents neutral, not blue. */
+  --bg-workspace: #eeeeed;
+  --bg-panel: #f8f8f7;
+  --text-main: #303030;
+  --text-muted: #686868;
+  --border: #d9d9d7;
+  --hover-bg: #e7e7e5;
+  --input-bg: #ffffff;
+  --brand-blue: #666666;
+  --primary: #5b5b5b;
+  --primary-hover: #454545;
+  color: var(--text-main);
+  background: linear-gradient(150deg, #fafaf9 0%, #f0f0ef 100%);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .055),
+              inset 0 1px 0 rgba(255, 255, 255, .72);
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+/* Dark theme uses charcoal rather than a blue-tinted navy. */
+body[data-theme="dark"] #acc-spacing,
+body[data-theme="dark"] #acc-adjust-layout,
+body[data-theme="dark"] .slot-adjust-accordion {
+  --bg-workspace: #242424;
+  --bg-panel: #303030;
+  --text-main: #ededed;
+  --text-muted: #b2b2b2;
+  --border: #484848;
+  --hover-bg: #393939;
+  --input-bg: #202020;
+  --brand-blue: #888888;
+  --primary: #686868;
+  --primary-hover: #555555;
+  background: linear-gradient(150deg, #303030 0%, #282828 100%);
+  border-color: #454545;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .22),
+              inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+#acc-spacing,
+#acc-adjust-layout {
+  padding: 12px;
+}
+
+#acc-spacing:hover,
+#acc-adjust-layout:hover,
+.slot-adjust-accordion:hover {
+  border-color: #a5a5a5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .09),
+              inset 0 1px 0 rgba(255, 255, 255, .48);
+}
+
+body[data-theme="dark"] #acc-spacing:hover,
+body[data-theme="dark"] #acc-adjust-layout:hover,
+body[data-theme="dark"] .slot-adjust-accordion:hover {
+  border-color: #666666;
+  box-shadow: 0 4px 13px rgba(0, 0, 0, .28),
+              inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+
+#acc-spacing[open],
+#acc-adjust-layout[open],
+.slot-adjust-accordion[open] {
+  border-color: #a0a0a0;
+}
+
+body[data-theme="dark"] #acc-spacing[open],
+body[data-theme="dark"] #acc-adjust-layout[open],
+body[data-theme="dark"] .slot-adjust-accordion[open] {
+  border-color: #626262;
+}
+
+#acc-spacing > summary,
+#acc-adjust-layout > summary,
+.slot-adjust-accordion > summary {
+  padding-bottom: 9px;
+  color: var(--text-muted);
+  border-bottom-color: var(--border);
+}
+
+#acc-spacing > summary:hover,
+#acc-adjust-layout > summary:hover,
+.slot-adjust-accordion > summary:hover {
+  color: var(--text-main);
+}
+
+#acc-spacing > summary::after,
+#acc-adjust-layout > summary::after,
+.slot-adjust-accordion > summary::after {
+  color: var(--text-muted);
+}
+
+#acc-spacing .details-content,
+#acc-adjust-layout .details-content {
+  padding: 13px 1px 2px;
+}
+
+.slot-adjust-accordion {
+  padding: 10px;
+}
+
+.slot-adjust-accordion .details-content {
+  padding: 12px 1px 3px;
+}
+
 </style>
 </head>
 <body data-theme="dark">
