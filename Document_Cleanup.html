@@ -2675,6 +2675,16 @@ function initWorkspaceTooltips() {
     'shortcut-tab-history': 'View undo and redo shortcuts'
   };
 
+  // Numeric padding and border fields support a larger keyboard increment.
+  const explicitTooltipNotes = {
+    paddingTop: 'Hold Shift + ↑/↓ to change by 10',
+    paddingRight: 'Hold Shift + ↑/↓ to change by 10',
+    paddingBottom: 'Hold Shift + ↑/↓ to change by 10',
+    paddingLeft: 'Hold Shift + ↑/↓ to change by 10',
+    borderWidth: 'Hold Shift + ↑/↓ to change by 10',
+    borderRadius: 'Hold Shift + ↑/↓ to change by 10'
+  };
+
   function inferHint(element) {
     const id = element.id;
     if (explicitTooltipLabels[id]) return explicitTooltipLabels[id];
@@ -2740,7 +2750,10 @@ function initWorkspaceTooltips() {
 
     element.setAttribute('data-ui-tooltip', hint);
     if (tooltipShortcuts[element.id]) element.setAttribute('data-ui-shortcut', tooltipShortcuts[element.id]);
-    element.setAttribute('aria-description', hint);
+    if (explicitTooltipNotes[element.id]) {
+      element.setAttribute('data-ui-note', explicitTooltipNotes[element.id]);
+    }
+    element.setAttribute('aria-description', explicitTooltipNotes[element.id] ? `${hint}. ${explicitTooltipNotes[element.id]}.` : hint);
     if (element.hasAttribute('title')) element.removeAttribute('title');
   }
 
