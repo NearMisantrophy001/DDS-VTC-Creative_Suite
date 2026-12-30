@@ -903,7 +903,12 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }
-    .shortcut-list { min-height: 120px; overflow-y: auto; padding: 0 26px 8px; }
+    .shortcut-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 26px 8px;
+    }
     .shortcut-row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 120px;
@@ -927,15 +932,23 @@
     }
     .shortcut-key-btn:hover { background: var(--hover-bg); }
     .shortcut-key-btn.is-capturing { border-color: var(--text-muted); box-shadow: 0 0 0 2px rgba(127,127,127,0.16); }
-    .shortcut-modal-status { min-height: 24px; padding: 6px 26px 0; color: var(--text-muted); font-size: 0.72rem; line-height: 1.4; }
+    .shortcut-modal-status {
+        flex: 0 0 auto;
+        min-height: 24px;
+        padding: 6px 26px 0;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
     .shortcut-modal-status.error { color: #EF7777; }
     .shortcut-modal-footer {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         padding: 14px 26px 18px;
-        margin-top: 8px;
+        margin-top: auto;
         border-top: 1px solid var(--border);
     }
     .shortcut-footer-left, .shortcut-footer-right { display: flex; align-items: center; gap: 8px; }
