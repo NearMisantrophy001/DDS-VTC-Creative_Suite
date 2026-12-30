@@ -3831,6 +3831,53 @@
     padding:10px;
   }
 }
+
+
+/* Keep Spacing and Border sections themselves clean; surface only the settings icon buttons. */
+.right-sidebar .sidebar-content .spacing-block,
+.right-sidebar .sidebar-content .border-controls {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.right-sidebar .sidebar-content .border-controls {
+  border-top: 0 !important;
+  gap: 8px !important;
+}
+.spacing-settings-btn,
+.border-settings-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease !important;
+}
+.spacing-settings-btn:hover,
+.border-settings-btn:hover {
+  background: var(--hover-bg) !important;
+  border-color: var(--border) !important;
+  color: var(--text-main) !important;
+}
+.spacing-settings-btn[aria-expanded="true"],
+.border-settings-btn[aria-expanded="true"] {
+  background: var(--hover-bg) !important;
+  border-color: var(--border) !important;
+  color: var(--text-main) !important;
+}
+.spacing-settings-btn svg,
+.border-settings-btn svg,
+.spacing-settings-btn svg path,
+.border-settings-btn svg path {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
 </style>
 </head>
 <body data-theme="dark">
