@@ -223,8 +223,8 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .border-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .border-label{display:block;width:max-content;margin:0;padding:0;color:var(--text-muted);font-size:.7rem;font-weight:700;line-height:1.3}
 .border-input-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;gap:8px}
-.border-settings-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;transition:color .15s,background .15s}
-.border-settings-btn:hover,.border-settings-btn[aria-expanded="true"]{background:var(--hover-bg);border:0;color:var(--text-main)}
+.border-settings-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text-muted);cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+.border-settings-btn:hover,.border-settings-btn[aria-expanded="true"]{background:var(--hover-bg);border:1px solid var(--border);color:var(--text-main)}
 .border-settings-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .border-settings-btn svg{width:17px;height:17px;color:currentColor}
 .border-settings-btn svg path{stroke:currentColor;fill:none}
@@ -643,6 +643,55 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .editor-settings #acc-presets .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:0}
 .editor-settings #acc-presets .preset-btn{min-height:33px}
 .editor-settings #acc-appearance-compact .range-row:last-child{margin-bottom:3px}
+
+/* Disabled canvas-tool hints: compact black/white tooltips that work in both themes. */
+.toolbar-disabled-tooltip{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;vertical-align:middle}
+.toolbar-disabled-tooltip::after{content:attr(data-tooltip);position:absolute;z-index:4000;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);width:max-content;max-width:min(230px,calc(100vw - 28px));padding:7px 9px;border:1px solid #353535;border-radius:6px;background:#000;color:#fff;font:500 12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;white-space:normal;box-shadow:0 5px 18px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+.toolbar-disabled-tooltip.is-disabled:hover::after,.toolbar-disabled-tooltip.is-disabled:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.toolbar-disabled-tooltip.is-disabled.tooltip-dismissed:hover::after{opacity:0;visibility:hidden;transform:translate(-50%,-4px)}
+.toolbar-disabled-tooltip:focus-visible{outline:2px solid var(--border);outline-offset:3px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.toolbar-disabled-tooltip::after{transition:none}}
+
+
+/* Empty-state spacing refinements (kept in the document head). */
+/* Keep the canvas empty state intentionally minimal. */
+.empty-state-card{gap:12px;padding:12px 18px}
+.empty-state-copy{gap:0}
+.empty-state-copy strong{font-size:.92rem;font-weight:600;color:var(--text-muted);letter-spacing:0}
+.empty-state-visual{width:44px;height:44px;opacity:.72}
+.empty-state-visual svg{width:36px;height:36px}
+
+/* Shared hover/focus tooltips for visible workspace controls. */
+#uiTooltip {
+  position: fixed;
+  z-index: 20000;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 7px;
+  background: #080808;
+  color: #fff;
+  font: 550 11px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity .14s ease, transform .14s ease, visibility .14s ease;
+}
+#uiTooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #uiTooltip { transition: none; }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -694,7 +743,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   <div class="sidebar-content">
     <section>
       <div class="section-title" style="margin-bottom:8px">Import Documents</div>
-      <div class="drop-zone" id="dropZone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><div class="main-copy">Drop document images here</div><div class="sub-copy">or <strong>click to browse</strong><br>JPG, PNG, WEBP · Multiple files supported</div><input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple></div>
+      <div class="drop-zone" id="dropZone" data-ui-tooltip="Drop JPG, PNG, or WEBP images here, or click to browse."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><div class="main-copy">Drop document images here</div><div class="sub-copy">or <strong>click to browse</strong><br>JPG, PNG, WEBP · Multiple files supported</div><input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple></div>
     </section>
     <section>
       <div class="section-head"><div class="section-title">Pages <span class="count-badge" id="pageCount" aria-live="polite">0/0</span></div><button class="text-btn" id="clearPagesBtn">Clear all</button></div>
@@ -1101,7 +1150,46 @@ function getTransformFactors(page){const t=getPageTransform(page);return t.mode=
 function createPage(file,dataUrl,img){return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:file.name.replace(/\.[^.]+$/,'')||'Document',type:file.type||'image/jpeg',dataUrl,img,adjust:{brightness:0,contrast:0,whiten:0,threshold:175,mode:'original',preset:'original'},transform:{mode:'scale',scale:100,width:100,height:100,offsetX:0,offsetY:0},history:[],redo:[]}}
 function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url})}
 async function addFiles(fileList){const files=Array.from(fileList||[]).filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));if(!files.length){toast('Choose JPG, PNG or WEBP image files.');return}for(const file of files){try{const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const img=await loadImage(url);state.pages.push(createPage(file,url,img))}catch(e){console.error(e)}}if(state.pages.length){state.selected=state.pages.length-1;renderAll();toast(`${files.length} document${files.length===1?'':'s'} added`)} }
-function renderAll(){renderPageList();renderPreview();syncControls();if(state.transformMode)syncTransformPanel();$('pageCount').textContent=state.pages.length?`${state.selected+1}/${state.pages.length}`:'0/0';$('emptyState').style.display=state.pages.length?'none':'flex';const p=activePage();$('exportInfo').textContent=state.pages.length?`${state.pages.length} page${state.pages.length===1?'':'s'} ready`:'Ready to export';updateHistoryButtons();const hasDocument=!!p;['transformToggleBtn','rotateLeftBtn','cropBtn','perspectiveBtn','zoomOutBtn','zoomInBtn','fitBtn','editToggleBtn'].forEach(id=>{const button=$(id);if(button)button.disabled=!hasDocument});updatePaper();fitPaper()}
+
+const disabledToolHints={
+  transformToggleBtn:'Import an image to enable Transform.',
+  rotateLeftBtn:'Import an image to enable Rotate.',
+  cropBtn:'Import an image to enable Crop.',
+  perspectiveBtn:'Import an image to enable Perspective.',
+  zoomOutBtn:'Import an image to enable Zoom out.',
+  zoomInBtn:'Import an image to enable Zoom in.',
+  fitBtn:'Import an image to enable Fit.',
+  editToggleBtn:'Import an image to open Adjustment.'
+};
+function syncDisabledTooltips(){
+  Object.entries(disabledToolHints).forEach(([id,message])=>{
+    const button=$(id);if(!button)return;
+    let wrapper=button.parentElement;
+    if(!wrapper||!wrapper.classList.contains('toolbar-disabled-tooltip')){
+      wrapper=document.createElement('span');
+      wrapper.className='toolbar-disabled-tooltip';
+      button.parentNode.insertBefore(wrapper,button);
+      wrapper.appendChild(button);
+      wrapper.addEventListener('pointerdown',()=>{if(wrapper.classList.contains('is-disabled'))wrapper.classList.add('tooltip-dismissed')});
+      wrapper.addEventListener('pointerleave',()=>wrapper.classList.remove('tooltip-dismissed'));
+      wrapper.addEventListener('blur',()=>wrapper.classList.remove('tooltip-dismissed'));
+    }
+    wrapper.dataset.tooltip=message;
+    const isDisabled=button.disabled;
+    wrapper.classList.toggle('is-disabled',isDisabled);
+    wrapper.tabIndex=isDisabled?0:-1;
+    if(isDisabled){
+      wrapper.setAttribute('aria-label',message);
+      if(!button.dataset.originalTitle&&button.hasAttribute('title'))button.dataset.originalTitle=button.getAttribute('title');
+      button.removeAttribute('title');
+    }else{
+      wrapper.removeAttribute('aria-label');
+      if(button.dataset.originalTitle)button.setAttribute('title',button.dataset.originalTitle);
+      wrapper.classList.remove('tooltip-dismissed');
+    }
+  });
+}
+function renderAll(){renderPageList();renderPreview();syncControls();if(state.transformMode)syncTransformPanel();$('pageCount').textContent=state.pages.length?`${state.selected+1}/${state.pages.length}`:'0/0';$('emptyState').style.display=state.pages.length?'none':'flex';const p=activePage();$('exportInfo').textContent=state.pages.length?`${state.pages.length} page${state.pages.length===1?'':'s'} ready`:'Ready to export';updateHistoryButtons();const hasDocument=!!p;['transformToggleBtn','rotateLeftBtn','cropBtn','perspectiveBtn','zoomOutBtn','zoomInBtn','fitBtn','editToggleBtn'].forEach(id=>{const button=$(id);if(button)button.disabled=!hasDocument});syncDisabledTooltips();updatePaper();fitPaper()}
 function focusSelectedPageRow(){const row=document.querySelector('.page-item.active');if(row)row.focus({preventScroll:true})}
 function renderPageList(){
   const list=$('pageList');list.innerHTML='';
@@ -2276,6 +2364,245 @@ function handleShortcutTabKeydown(e){
 }
 function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;setShortcutsTab('pages');modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
 function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('shortcutsHelpBtn')?.focus()}
+
+
+/* -------------------------------------------------------------------------
+   Shared feature tooltips
+   - Uses existing title and accessible labels as tooltip copy.
+   - Supplies helpful descriptions for controls without explicit hints.
+   - Supports dynamically-rendered page controls and both color themes.
+   - Clicking dismisses immediately; hover can show it again after re-entry.
+   ------------------------------------------------------------------------- */
+function initWorkspaceTooltips() {
+  if (document.getElementById('uiTooltip')) return;
+
+  const tooltip = document.createElement('div');
+  tooltip.id = 'uiTooltip';
+  tooltip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tooltip);
+
+  let activeTarget = null;
+  let suppressFocusUntil = 0;
+
+  const cleanText = value => String(value || '').replace(/\s+/g, ' ').trim();
+
+  function getLabelText(element) {
+    if (element.labels && element.labels.length) {
+      const text = Array.from(element.labels)
+        .map(label => cleanText(label.textContent))
+        .filter(Boolean)
+        .join(' ');
+      if (text) return text;
+    }
+
+    const parentLabel = element.closest('label');
+    if (parentLabel) {
+      const clone = parentLabel.cloneNode(true);
+      clone.querySelectorAll('input, select, textarea, button, svg').forEach(node => node.remove());
+      const text = cleanText(clone.textContent);
+      if (text) return text;
+    }
+
+    const labelledBy = element.getAttribute('aria-labelledby');
+    if (labelledBy) {
+      const text = labelledBy
+        .split(/\s+/)
+        .map(id => document.getElementById(id))
+        .filter(Boolean)
+        .map(node => cleanText(node.textContent))
+        .join(' ');
+      if (text) return text;
+    }
+
+    return '';
+  }
+
+  function inferHint(element) {
+    const title = cleanText(element.getAttribute('title'));
+    if (title) return title;
+
+    const description = cleanText(element.getAttribute('aria-description'));
+    if (description) return description;
+
+    const ariaLabel = cleanText(element.getAttribute('aria-label'));
+    if (ariaLabel) return ariaLabel;
+
+    const id = element.id;
+    const label = getLabelText(element);
+    const tag = element.tagName.toLowerCase();
+    const type = (element.getAttribute('type') || '').toLowerCase();
+
+    if (element.classList.contains('drop-zone')) {
+      return 'Drop JPG, PNG, or WEBP images here, or click to browse.';
+    }
+    if (element.classList.contains('page-item')) {
+      return cleanText(element.getAttribute('aria-label')) || 'Select this page.';
+    }
+    if (element.matches('summary')) {
+      return `Expand or collapse ${cleanText(element.textContent).toLowerCase()} settings.`;
+    }
+
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+      if (type === 'hidden') return '';
+      const name = label || ariaLabel || id || (type === 'range' ? 'Adjustment' : 'Value');
+      if (type === 'range') return `${name} — drag to adjust.`;
+      if (type === 'checkbox') return `${name} — toggle this setting.`;
+      if (tag === 'select') return `${name} — choose an option.`;
+      if (type === 'color') return `${name} — choose a color.`;
+      if (type === 'number') return `${name} — enter or scrub a value.`;
+      if (type === 'file') return 'Choose image files to import.';
+      return `${name} — enter a value.`;
+    }
+
+    if (tag === 'button' || element.getAttribute('role') === 'button' || element.getAttribute('role') === 'tab') {
+      const text = cleanText(element.innerText || element.textContent);
+      if (id === 'clearPagesBtn') return 'Remove all imported pages.';
+      if (id === 'emptyUploadBtn') return 'Choose an image to add to the canvas.';
+      if (element.classList.contains('preset-btn') || element.classList.contains('scan-preset-btn')) {
+        return `Apply the ${text} preset.`;
+      }
+      if (element.classList.contains('shortcut-tab')) {
+        return `Show ${text.replace(/\d+ shortcuts?/i, '').trim()} shortcuts.`;
+      }
+      if (text) return text;
+    }
+
+    return label;
+  }
+
+  function attachHint(element) {
+    if (!(element instanceof HTMLElement) || element === tooltip) return;
+
+    const hint = cleanText(element.getAttribute('data-ui-tooltip')) || inferHint(element);
+    if (!hint) return;
+
+    element.setAttribute('data-ui-tooltip', hint);
+    if (!element.hasAttribute('aria-description')) {
+      element.setAttribute('aria-description', hint);
+    }
+    if (element.hasAttribute('title')) element.removeAttribute('title');
+  }
+
+  const hintSelector = '[title], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], .drop-zone, .page-item';
+
+  function scan(root) {
+    if (!(root instanceof Element || root instanceof Document)) return;
+    if (root instanceof Element && root.matches(hintSelector)) attachHint(root);
+    root.querySelectorAll?.(hintSelector).forEach(attachHint);
+  }
+
+  const explicitHints = {
+    dropZone: 'Drop JPG, PNG, or WEBP images here, or click to browse.',
+    fileInput: 'Choose one or more JPG, PNG, or WEBP images to import.',
+    clearPagesBtn: 'Remove all imported pages from the workspace.',
+    emptyUploadBtn: 'Choose an image to add to the canvas.',
+    printNowBtn: 'Print all imported pages using the selected paper settings.',
+    borderPopoverTrigger: 'Open border color, position, and stroke style settings.',
+    resetBorderBtn: 'Restore the default border settings.',
+    exportBtn: 'Export the cleaned document in the selected format.',
+    resetAllBtn: 'Reset the document, pages, and workspace settings.',
+    shortcutsHelpBtn: 'Open the keyboard shortcuts reference.'
+  };
+
+  Object.entries(explicitHints).forEach(([id, hint]) => {
+    const element = document.getElementById(id);
+    if (element && !element.hasAttribute('data-ui-tooltip')) {
+      element.setAttribute('data-ui-tooltip', hint);
+    }
+  });
+
+  scan(document);
+
+  function hideTooltip() {
+    if (activeTarget && activeTarget.getAttribute('aria-describedby') === 'uiTooltip') {
+      activeTarget.removeAttribute('aria-describedby');
+    }
+    activeTarget = null;
+    tooltip.classList.remove('is-visible');
+  }
+
+  function showTooltip(target) {
+    if (!target || !target.isConnected || target.matches(':disabled, [disabled], [aria-disabled="true"]')) return;
+    const message = target.getAttribute('data-ui-tooltip');
+    if (!message) return;
+
+    activeTarget = target;
+    tooltip.textContent = message;
+    target.setAttribute('aria-describedby', 'uiTooltip');
+    tooltip.style.left = '0px';
+    tooltip.style.top = '0px';
+    tooltip.classList.add('is-visible');
+
+    const rect = target.getBoundingClientRect();
+    const tipRect = tooltip.getBoundingClientRect();
+    const margin = 10;
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+    let top = rect.top - tipRect.height - 9;
+    if (top < margin) top = Math.min(window.innerHeight - tipRect.height - margin, rect.bottom + 9);
+
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(Math.max(margin, top))}px`;
+  }
+
+  function findHintTarget(node) {
+    if (!(node instanceof Element)) return null;
+    return node.closest('[data-ui-tooltip]');
+  }
+
+  document.addEventListener('pointerover', event => {
+    const target = findHintTarget(event.target);
+    if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
+    showTooltip(target);
+  });
+
+  document.addEventListener('pointerout', event => {
+    const target = findHintTarget(event.target);
+    if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
+    if (activeTarget === target) hideTooltip();
+  });
+
+  document.addEventListener('focusin', event => {
+    if (Date.now() < suppressFocusUntil) {
+      hideTooltip();
+      return;
+    }
+    const target = findHintTarget(event.target);
+    if (target) showTooltip(target);
+  });
+
+  document.addEventListener('focusout', event => {
+    const target = findHintTarget(event.target);
+    if (target && activeTarget === target) hideTooltip();
+  });
+
+  document.addEventListener('pointerdown', () => {
+    suppressFocusUntil = Date.now() + 350;
+    hideTooltip();
+  }, true);
+
+  document.addEventListener('scroll', hideTooltip, true);
+  window.addEventListener('resize', hideTooltip);
+
+  const observer = new MutationObserver(records => {
+    records.forEach(record => {
+      if (record.type === 'attributes') {
+        attachHint(record.target);
+      } else {
+        record.addedNodes.forEach(node => {
+          if (node instanceof Element) scan(node);
+        });
+      }
+    });
+  });
+
+  observer.observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['title', 'aria-label']
+  });
+}
 function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initNumberInputDefaults();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn')?.addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateResetBtn').onclick=()=>setRotateDraft(0);$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('keydown',e=>{if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||!state.rotateMode)return;e.preventDefault();const input=e.currentTarget,raw=input.value.trim(),current=raw===''||raw==='-'?state.rotateDraft:Number(raw),base=Number.isFinite(current)?current:0,direction=e.key==='ArrowUp'?1:-1,next=clamp(Math.round((base+direction*0.1)*10)/10,-360,360);input.value=String(next);setRotateDraft(next,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))setRotateDraft(clamp(n,-360,360));else setRotateDraft(0)});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;document.querySelectorAll('[data-shortcut-tab]').forEach(tab=>{tab.addEventListener('click',()=>setShortcutsTab(tab.dataset.shortcutTab));tab.addEventListener('keydown',handleShortcutTabKeydown)});$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=()=>{$('printPopover').hidden?openPrintPopover():closePrintPopover()};$('printPopoverClose').onclick=closePrintPopover;$('printNowBtn').onclick=()=>{closePrintPopover();printAll()};$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>{const el=$(id);el.addEventListener('input',updateSettingsFromControls);el.addEventListener('change',updateSettingsFromControls)});['Top','Right','Bottom','Left'].forEach(side=>{const id='padding'+side,input=$(id);input.addEventListener('input',()=>updatePagePadding(side.toLowerCase()));input.addEventListener('change',()=>updatePagePadding(side.toLowerCase(),true));input.addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const current=Number(input.value)||0,direction=e.key==='ArrowUp'?1:-1,next=clamp(current+direction*10,0,378);input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))})});$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
   if(e.key==='Escape'){
     if(shortcutsOpen){closeShortcutsModal();return}
@@ -2336,14 +2663,7 @@ function initStartupLoader(){
   else window.addEventListener('load',()=>{clearInterval(timer);finish()},{once:true});
 }
 init();
+initWorkspaceTooltips();
 </script>
 </body>
 </html>
-<style>
-/* Keep the canvas empty state intentionally minimal. */
-.empty-state-card{gap:12px;padding:12px 18px}
-.empty-state-copy{gap:0}
-.empty-state-copy strong{font-size:.92rem;font-weight:600;color:var(--text-muted);letter-spacing:0}
-.empty-state-visual{width:44px;height:44px;opacity:.72}
-.empty-state-visual svg{width:36px;height:36px}
-</style>
