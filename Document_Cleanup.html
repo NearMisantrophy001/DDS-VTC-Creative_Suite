@@ -214,6 +214,9 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .printer-grid-input .select-wrapper select option{color:var(--text-muted);background:var(--bg-panel);}
 .printer-inline-check{display:flex;align-items:center;gap:7px;min-width:0;width:100%;margin:2px 0 5px;color:var(--text-muted);font-size:.69rem;font-weight:550;line-height:1.25;cursor:pointer;user-select:none;}
 .printer-inline-check input{width:14px;height:14px;margin:0;accent-color:var(--primary);cursor:pointer;flex:0 0 14px;}
+.print-quality-row{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.print-quality-row .select-wrapper{width:100%;min-width:0}
+.print-quality-row select{width:100%;height:34px;padding:6px 24px 6px 9px;font-size:.73rem}
 /* Border width is now expressed in CSS pixels, including export conversion at 96 CSS px per inch. */
 #borderWidth{max-width:100%;}
 .border-controls{position:relative;display:flex;flex-direction:column;gap:8px}
@@ -600,8 +603,10 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .print-popover-content .printer-inline-check{margin:5px 0 1px;font-size:.7rem;color:var(--text-main)}
 .print-popover-content .printer-inline-check input{width:15px;height:15px;accent-color:var(--primary)}
 .print-popover-footer{padding-top:12px;margin-top:13px;border-top:1px solid var(--border)}
-.print-now-btn{width:100%;height:37px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);border-radius:6px;background:var(--hover-bg);color:var(--text-main);font-size:.72rem;font-weight:680;cursor:pointer;transition:background .14s,border-color .14s}
-.print-now-btn:hover{background:var(--bg-workspace);border-color:var(--border)}
+.print-now-btn{width:100%;height:37px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--primary);border-radius:6px;background:var(--primary);color:#fff;font-size:.72rem;font-weight:680;cursor:pointer;transition:background .14s,border-color .14s,transform .14s}
+.print-now-btn:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}
+.print-now-btn:active{transform:translateY(1px)}
+.print-now-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .print-now-btn svg{width:15px;height:15px}
 .print-btn:hover{background:var(--hover-bg);border-color:var(--border);color:var(--text-main)}
 
@@ -630,6 +635,14 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   .right-sidebar details#acc-layout,.right-sidebar details#acc-adjust-layout{padding-left:10px;padding-right:10px}
 }
 
+
+/* Presets and Appearance are independent sections inside the same Adjustment popover. */
+.editor-settings #acc-presets .scan-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.editor-settings #acc-presets .scan-preset-btn{min-height:50px;padding:7px 8px}
+.editor-settings #acc-presets .preset-divider{margin:10px 0 9px}
+.editor-settings #acc-presets .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:0}
+.editor-settings #acc-presets .preset-btn{min-height:33px}
+.editor-settings #acc-appearance-compact .range-row:last-child{margin-bottom:3px}
 </style>
 </head>
 <body data-theme="dark">
@@ -704,35 +717,6 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     
     <div class="toolbar-group topbar-actions">
       <button class="tool-btn zoom-step-btn" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">−</button><span class="zoom-readout" id="zoomReadout">100%</span><button class="tool-btn zoom-step-btn" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">+</button><button class="tool-btn" id="fitBtn" type="button" title="Fit page to workspace">Fit</button>
-      <div class="preset-menu-anchor" id="presetMenuAnchor">
-        <button class="tool-btn preset-toggle-btn" id="presetToggleBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="presetPopover" title="Document presets" aria-label="Document presets">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg-panel)"/><circle cx="15" cy="12" r="2" fill="var(--bg-panel)"/><circle cx="8" cy="18" r="2" fill="var(--bg-panel)"/></svg>
-          <span>Presets</span>
-        </button>
-        <div class="action-popover preset-popover" id="presetPopover" hidden role="dialog" aria-label="Document presets">
-          <div class="action-popover-head"><div><strong>Presets</strong><span>Choose a scan look</span></div><button type="button" class="icon-btn" id="presetPopoverClose" aria-label="Close presets">×</button></div>
-          <div class="scan-preset-grid">
-            <button class="scan-preset-btn preset-btn" data-preset="scan" type="button" aria-label="Apply scanned black and white preset">
-              <span class="scan-sphere scan-sphere-bw" aria-hidden="true"></span>
-              <span class="scan-preset-copy"><strong>Scanned B&amp;W</strong></span>
-            </button>
-            <button class="scan-preset-btn preset-btn" data-preset="scan-color" type="button" aria-label="Apply scanned color preset">
-              <span class="scan-sphere scan-sphere-color" aria-hidden="true"></span>
-              <span class="scan-preset-copy"><strong>Scanned Color</strong></span>
-            </button>
-          </div>
-          <div class="preset-divider"></div>
-          <span class="setting-label preset-more-label">More presets</span>
-          <div class="preset-grid">
-            <button class="preset-btn" data-preset="original" type="button">Original</button>
-            <button class="preset-btn" data-preset="grayscale" type="button">Grayscale</button>
-            <button class="preset-btn" data-preset="bw" type="button">B&amp;W</button>
-            <button class="preset-btn" data-preset="contrast" type="button">Contrast</button>
-            <button class="preset-btn" data-preset="paper" type="button">White paper</button>
-            <button class="preset-btn" data-preset="soft" type="button">Soft scan</button>
-          </div>
-        </div>
-      </div>
       <div class="edit-menu-anchor" id="editMenuAnchor">
         <button class="tool-btn edit-toggle-btn" id="editToggleBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" aria-keyshortcuts="A Enter" title="Adjustment panel (A to open · Enter to apply)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Adjustment
@@ -744,7 +728,32 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
               <button type="button" class="editor-close" id="closeEditorBtn" aria-label="Close adjustment panel" title="Close">×</button>
             </div>
             <div class="editor-settings">
-              <details id="acc-appearance-compact" class="editor-accordion">
+              <details id="acc-presets" class="editor-accordion" open>
+                <summary class="editor-section-title">Presets</summary>
+                <div class="details-content">
+                  <div class="scan-preset-grid">
+                    <button class="scan-preset-btn preset-btn" data-preset="scan" type="button" aria-label="Apply scanned black and white preset">
+                      <span class="scan-sphere scan-sphere-bw" aria-hidden="true"></span>
+                      <span class="scan-preset-copy"><strong>Scanned B&amp;W</strong></span>
+                    </button>
+                    <button class="scan-preset-btn preset-btn" data-preset="scan-color" type="button" aria-label="Apply scanned color preset">
+                      <span class="scan-sphere scan-sphere-color" aria-hidden="true"></span>
+                      <span class="scan-preset-copy"><strong>Scanned Color</strong></span>
+                    </button>
+                  </div>
+                  <div class="preset-divider"></div>
+                  <span class="setting-label preset-more-label">More presets</span>
+                  <div class="preset-grid">
+                    <button class="preset-btn" data-preset="original" type="button">Original</button>
+                    <button class="preset-btn" data-preset="grayscale" type="button">Grayscale</button>
+                    <button class="preset-btn" data-preset="bw" type="button">B&amp;W</button>
+                    <button class="preset-btn" data-preset="contrast" type="button">Contrast</button>
+                    <button class="preset-btn" data-preset="paper" type="button">White paper</button>
+                    <button class="preset-btn" data-preset="soft" type="button">Soft scan</button>
+                  </div>
+                </div>
+              </details>
+              <details id="acc-appearance-compact" class="editor-accordion" open>
                 <summary class="editor-section-title">Appearance</summary>
                 <div class="details-content">
                   <div class="range-row">
@@ -816,10 +825,15 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
             </svg>
           </div>
           <div class="empty-state-copy">
-            <strong>Upload an image to get started</strong>
-            <span>Choose a scanned document or photo to crop, clean up, and prepare for printing.</span>
+            <strong>Drop an image to begin</strong>
           </div>
-          <button type="button" class="empty-upload-btn" id="emptyUploadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Upload image</button>
+          <button type="button" class="empty-upload-btn" id="emptyUploadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4m0 0L7 9m5-5 5 5"/>
+              <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+            </svg>
+            Upload image
+          </button>
         </div>
       </div>
     </div>
@@ -893,7 +907,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     </div>
     <div class="header-tools">
     <div class="print-menu-anchor" id="printMenuAnchor">
-      <button class="print-btn" id="printBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="printPopover" title="Print settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print</button>
+      <button class="print-btn" id="printBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="printPopover" aria-keyshortcuts="P" title="Print settings (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print</button>
       <div class="action-popover print-popover" id="printPopover" hidden role="dialog" aria-label="Print settings">
         <div class="action-popover-head"><div><strong>Print</strong><span>Set up your paper</span></div><button type="button" class="icon-btn" id="printPopoverClose" aria-label="Close print settings">×</button></div>
         <div class="print-popover-content">
@@ -908,6 +922,10 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
             </div>
           </div>
           <label class="printer-inline-check"><input type="checkbox" id="safeZoneToggle" checked><span>Show printer safe zone</span></label>
+          <div class="print-quality-row">
+            <label class="printer-grid-label" for="outputDpi">Export quality</label>
+            <div class="select-wrapper full"><select id="outputDpi" aria-label="Output quality"><option value="150">150 DPI</option><option value="200">200 DPI</option><option value="300" selected>300 DPI</option></select></div>
+          </div>
         </div>
         <div class="print-popover-footer"><button type="button" class="print-now-btn" id="printNowBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v8H6z"/></svg>Print now</button></div>
       </div>
@@ -997,7 +1015,6 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
           </div>
         </div>
         <hr class="adjust-layout-divider">
-        <div class="adjust-dpi-row"><label for="outputDpi">Export Quality</label><div class="select-wrapper full"><select id="outputDpi" aria-label="Output quality"><option value="150">150 DPI</option><option value="200">200 DPI</option><option value="300" selected>300 DPI</option></select></div></div>
       </div>
     </details>
 
@@ -1026,18 +1043,19 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     </div>
     <div class="shortcuts-layout">
       <nav class="shortcuts-sidebar" role="tablist" aria-label="Shortcut categories" aria-orientation="vertical">
-        <button type="button" class="shortcut-tab" id="shortcut-tab-pages" role="tab" aria-selected="true" aria-controls="shortcut-panel-pages" tabindex="0" data-shortcut-tab="pages"><span>Pages &amp; files</span><small>7 shortcuts</small></button>
+        <button type="button" class="shortcut-tab" id="shortcut-tab-pages" role="tab" aria-selected="true" aria-controls="shortcut-panel-pages" tabindex="0" data-shortcut-tab="pages"><span>Pages &amp; files</span><small>8 shortcuts</small></button>
         <button type="button" class="shortcut-tab" id="shortcut-tab-tools" role="tab" aria-selected="false" aria-controls="shortcut-panel-tools" tabindex="-1" data-shortcut-tab="tools"><span>Editing tools</span><small>7 shortcuts</small></button>
         <button type="button" class="shortcut-tab" id="shortcut-tab-history" role="tab" aria-selected="false" aria-controls="shortcut-panel-history" tabindex="-1" data-shortcut-tab="history"><span>History</span><small>2 shortcuts</small></button>
       </nav>
       <div class="shortcuts-panels">
         <section class="shortcut-panel" id="shortcut-panel-pages" role="tabpanel" aria-labelledby="shortcut-tab-pages" tabindex="0" data-shortcut-panel="pages">
-          <div class="shortcut-panel-head"><h3>Pages &amp; files</h3><p>Navigate pages and manage your document.</p></div>
+          <div class="shortcut-panel-head"><h3>Pages &amp; files</h3><p>Navigate pages, manage files, and configure printing.</p></div>
           <div class="shortcut-group">
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export document</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd></span><span>Delete selected page</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>D</kbd></span><span>Duplicate selected page</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>P</kbd></span><span>Open Print settings</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>Enter</kbd><span>/</span><kbd>Space</kbd></span><span>Select a focused page in the page list</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Select previous / next page</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Move page up / down in the page list</span></div>
@@ -1904,17 +1922,8 @@ function positionBorderPopover(){
 }
 function openBorderPopover(){const pop=$('borderPopover'),trigger=$('borderPopoverTrigger');if(!pop||!trigger)return;pop.hidden=false;trigger.setAttribute('aria-expanded','true');requestAnimationFrame(positionBorderPopover)}
 function closeBorderPopover(){const pop=$('borderPopover'),trigger=$('borderPopoverTrigger');if(!pop||!trigger)return;pop.hidden=true;trigger.setAttribute('aria-expanded','false')}
-function openPresetPopover(){
-  closePrintPopover();closeBorderPopover();
-  const pop=$('presetPopover'),trigger=$('presetToggleBtn');if(!pop||!trigger)return;
-  pop.hidden=false;trigger.setAttribute('aria-expanded','true');
-}
-function closePresetPopover(){
-  const pop=$('presetPopover'),trigger=$('presetToggleBtn');if(!pop||!trigger)return;
-  pop.hidden=true;trigger.setAttribute('aria-expanded','false');
-}
 function openPrintPopover(){
-  closePresetPopover();closeBorderPopover();
+  closeBorderPopover();
   const pop=$('printPopover'),trigger=$('printBtn');if(!pop||!trigger)return;
   pop.hidden=false;trigger.setAttribute('aria-expanded','true');
 }
@@ -2267,11 +2276,10 @@ function handleShortcutTabKeydown(e){
 }
 function openShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;setShortcutsTab('pages');modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('closeShortcutsBtn').focus()}
 function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');$('shortcutsHelpBtn')?.focus()}
-function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initNumberInputDefaults();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateResetBtn').onclick=()=>setRotateDraft(0);$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('keydown',e=>{if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||!state.rotateMode)return;e.preventDefault();const input=e.currentTarget,raw=input.value.trim(),current=raw===''||raw==='-'?state.rotateDraft:Number(raw),base=Number.isFinite(current)?current:0,direction=e.key==='ArrowUp'?1:-1,next=clamp(Math.round((base+direction*0.1)*10)/10,-360,360);input.value=String(next);setRotateDraft(next,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))setRotateDraft(clamp(n,-360,360));else setRotateDraft(0)});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;document.querySelectorAll('[data-shortcut-tab]').forEach(tab=>{tab.addEventListener('click',()=>setShortcutsTab(tab.dataset.shortcutTab));tab.addEventListener('keydown',handleShortcutTabKeydown)});$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=()=>{$('printPopover').hidden?openPrintPopover():closePrintPopover()};$('printPopoverClose').onclick=closePrintPopover;$('printNowBtn').onclick=()=>{closePrintPopover();printAll()};$('presetToggleBtn').onclick=()=>{$('presetPopover').hidden?openPresetPopover():closePresetPopover()};$('presetPopoverClose').onclick=closePresetPopover;$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>{setPreset(b.dataset.preset);closePresetPopover()});['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>$(id).addEventListener('input',updateSettingsFromControls));['Top','Right','Bottom','Left'].forEach(side=>{const id='padding'+side,input=$(id);input.addEventListener('input',()=>updatePagePadding(side.toLowerCase()));input.addEventListener('change',()=>updatePagePadding(side.toLowerCase(),true));input.addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const current=Number(input.value)||0,direction=e.key==='ArrowUp'?1:-1,next=clamp(current+direction*10,0,378);input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))})});$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
+function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.parentElement!==$('workspaceCanvas'))$('workspaceCanvas').appendChild(emptyState);loadSettings();initNumberInputDefaults();initScrubInputs();$('dropZone').addEventListener('click',()=>$('fileInput').click());$('emptyUploadBtn')?.addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});['dropZone','workspaceCanvas'].forEach(id=>{const el=$(id);el.addEventListener('dragover',e=>{e.preventDefault();if(id==='dropZone')el.classList.add('dragover')});el.addEventListener('dragleave',()=>el.classList.remove('dragover'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('dragover');if(e.dataTransfer.files?.length)addFiles(e.dataTransfer.files)})});$('clearPagesBtn').onclick=()=>{state.pages=[];state.selected=0;state.cropMode=false;state.perspectiveMode=false;state.perspectivePoints=null;clearCrop();renderAll()};$('rotateLeftBtn').onclick=beginRotate;$('rotateStepBtn').onclick=stepRotateDraft;$('rotateResetBtn').onclick=()=>setRotateDraft(0);$('rotateAngleInput').addEventListener('input',e=>{const raw=e.target.value;if(raw===''||raw==='-'||raw.endsWith('.'))return;const n=Number(raw);if(Number.isFinite(n))setRotateDraft(n,{syncInput:false})});$('rotateAngleInput').addEventListener('keydown',e=>{if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||!state.rotateMode)return;e.preventDefault();const input=e.currentTarget,raw=input.value.trim(),current=raw===''||raw==='-'?state.rotateDraft:Number(raw),base=Number.isFinite(current)?current:0,direction=e.key==='ArrowUp'?1:-1,next=clamp(Math.round((base+direction*0.1)*10)/10,-360,360);input.value=String(next);setRotateDraft(next,{syncInput:false})});$('rotateAngleInput').addEventListener('change',e=>{const raw=e.target.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n))setRotateDraft(clamp(n,-360,360));else setRotateDraft(0)});$('portraitOrientationBtn').onclick=()=>setOrientation('portrait');$('landscapeOrientationBtn').onclick=()=>setOrientation('landscape');$('fitDocumentBtn').onclick=()=>setFitMode('fit');$('fillDocumentBtn').onclick=()=>setFitMode('fill');$('cropBtn').onclick=beginCrop;$('cropZoomInput').addEventListener('input',e=>setCropZoom(e.target.value));$('cropAspectSelect').addEventListener('change',e=>{state.cropAspect=e.target.value;if(state.cropRect&&state.cropStart===null){const r=state.cropRect,ratio=cropAspectNormRatio(false);if(ratio){const cx=r.x+r.w/2,cy=r.y+r.h/2;let w=r.w,h=r.h;if(w/Math.max(h,.000001)>ratio)w=h*ratio;else h=w/ratio;const maxW=Math.min(cx,1-cx)*2,maxH=Math.min(cy,1-cy)*2;if(w>maxW){w=maxW;h=w/ratio}if(h>maxH){h=maxH;w=h*ratio}state.cropRect={x:cx-w/2,y:cy-h/2,w,h};clampCropImageTransform();updateCropBox()}}});$('perspectiveBtn').onclick=beginPerspective;$('perspectivePointCount').addEventListener('change',e=>changePerspectivePointCount(e.target.value));$('toolApplyBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)applyCrop();else if(state.perspectiveMode){if(Number($('perspectivePointCount').value)!==state.perspectiveCount)changePerspectivePointCount($('perspectivePointCount').value);applyPerspective()}else if(state.rotateMode)finishRotate();else if(state.transformMode){commitTransformInputs();applyTransform()}};$('toolCancelBtn').onclick=()=>{if(isApplyingTool)return;if(state.cropMode)cancelCrop();else if(state.perspectiveMode)cancelPerspective();else if(state.rotateMode)finishRotate();else if(state.transformMode)cancelTransform()};$('zoomOutBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom-.1)*100)/100,.1,2);fitPaper()};$('zoomInBtn').onclick=()=>{state.zoom=clamp(Math.round((state.zoom+.1)*100)/100,.1,2);fitPaper()};$('fitBtn').onclick=()=>{state.zoom=1;fitPaper()};$('undoBtn').onclick=undo;$('redoBtn').onclick=redoAction;$('editToggleBtn').onclick=()=>{$('editorModal').classList.contains('open')?closeEditor():openEditor()};$('closeEditorBtn').onclick=closeEditor;$('transformToggleBtn').onclick=beginTransform;$('transformModeSelect').addEventListener('change',e=>setTransformMode(e.target.value));$('transformScaleMinus').onclick=()=>stepTransformScale(-5);$('transformScalePlus').onclick=()=>stepTransformScale(5);$('transformScaleInput').addEventListener('input',e=>setTransformScale(e.target.value));$('transformWidthInput').addEventListener('input',e=>setTransformDimension('width',e.target.value));$('transformHeightInput').addEventListener('input',e=>setTransformDimension('height',e.target.value));$('resetTransformBtn').onclick=resetPageTransform;$('documentWrap').addEventListener('pointerdown',beginTransformMoveDrag);$('documentWrap').addEventListener('pointermove',moveTransformMoveDrag);$('documentWrap').addEventListener('pointerup',endTransformMoveDrag);$('documentWrap').addEventListener('pointercancel',endTransformMoveDrag);$('transformResizeOverlay').addEventListener('pointerdown',beginTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointermove',moveTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointerup',endTransformHandleDrag);$('transformResizeOverlay').addEventListener('pointercancel',endTransformHandleDrag);$('themeToggle').onclick=toggleTheme;$('shortcutsHelpBtn').onclick=openShortcutsModal;$('closeShortcutsBtn').onclick=closeShortcutsModal;document.querySelectorAll('[data-shortcut-tab]').forEach(tab=>{tab.addEventListener('click',()=>setShortcutsTab(tab.dataset.shortcutTab));tab.addEventListener('keydown',handleShortcutTabKeydown)});$('shortcutsModal').addEventListener('click',e=>{if(e.target===$('shortcutsModal'))closeShortcutsModal()});$('printBtn').onclick=()=>{$('printPopover').hidden?openPrintPopover():closePrintPopover()};$('printPopoverClose').onclick=closePrintPopover;$('printNowBtn').onclick=()=>{closePrintPopover();printAll()};$('exportBtn').onclick=exportFile;$('resetAllBtn').onclick=resetAll;$('resetCleanupBtn').onclick=resetCleanup;document.querySelectorAll('[data-reset-adjust]').forEach(btn=>btn.addEventListener('click',()=>resetAdjustment(btn.dataset.resetAdjust)));document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));['brightness','contrast','whiten','threshold'].forEach(k=>{let snap=false;$(k).addEventListener('pointerdown',()=>{snap=true});$(k).addEventListener('input',e=>{if(snap){snapshot(activePage());snap=false}updateAdjustment(k,e.target.value)})});['paperSize','safeZoneToggle','borderWidth','borderRadius','borderStyle','borderPosition','outputDpi'].forEach(id=>{const el=$(id);el.addEventListener('input',updateSettingsFromControls);el.addEventListener('change',updateSettingsFromControls)});['Top','Right','Bottom','Left'].forEach(side=>{const id='padding'+side,input=$(id);input.addEventListener('input',()=>updatePagePadding(side.toLowerCase()));input.addEventListener('change',()=>updatePagePadding(side.toLowerCase(),true));input.addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const current=Number(input.value)||0,direction=e.key==='ArrowUp'?1:-1,next=clamp(current+direction*10,0,378);input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))})});$('borderPopoverTrigger').onclick=()=>{$('borderPopover').hidden?openBorderPopover():closeBorderPopover()};$('borderPopoverClose').onclick=closeBorderPopover;$('resetBorderBtn').onclick=resetBorderSettings;$('borderColorPicker').addEventListener('input',e=>{$('borderColor').value=e.target.value;$('borderHex').value=e.target.value.toUpperCase();updateSettingsFromControls()});$('borderHex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('borderColor').value=v;$('borderColorPicker').value=v;updateSettingsFromControls()}});document.querySelectorAll('[data-align-x]').forEach(b=>b.onclick=()=>setAlignment('x',b.dataset.alignX));document.querySelectorAll('[data-align-y]').forEach(b=>b.onclick=()=>setAlignment('y',b.dataset.alignY));document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),tag=e.target.tagName.toLowerCase();const editorOpen=$('editorModal').classList.contains('open');const shortcutsOpen=$('shortcutsModal').classList.contains('open');
   if(e.key==='Escape'){
     if(shortcutsOpen){closeShortcutsModal();return}
     if(!$('borderPopover').hidden){closeBorderPopover();return}
-    if(!$('presetPopover').hidden){closePresetPopover();return}
     if(!$('printPopover').hidden){closePrintPopover();return}
     if(editorOpen){closeEditor();return}
     if(state.transformMode){cancelTransform();return}
@@ -2294,6 +2302,7 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
   if(['input','select','textarea'].includes(tag))return;
   if(!mod&&!e.altKey&&key==='h'&&!e.repeat){e.preventDefault();shortcutsOpen?closeShortcutsModal():openShortcutsModal();return}
   if(shortcutsOpen)return;
+  if(!mod&&!e.altKey&&key==='p'&&!e.repeat){e.preventDefault();if(editorOpen)closeEditor();openPrintPopover();return}
   if(mod&&key==='z'&&!e.shiftKey){e.preventDefault();undo()}
   else if(mod&&(key==='y'||(key==='z'&&e.shiftKey))){e.preventDefault();redoAction()}
   else if(!mod&&!e.altKey&&e.key==='Delete'&&!e.repeat){if(state.pages.length){e.preventDefault();deletePage()}}
@@ -2307,7 +2316,7 @@ function init(){const emptyState=$('emptyState');if(emptyState&&emptyState.paren
   else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowRight'){e.preventDefault();closeTransformMenu();state.selected=(state.selected+1)%state.pages.length;clearCrop();renderAll();focusSelectedPageRow()}
   else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowUp'){e.preventDefault();movePage(-1)}
   else if(!mod&&!e.altKey&&state.pages.length&&e.key==='ArrowDown'){e.preventDefault();movePage(1)}
-});document.addEventListener('pointerdown',e=>{if(!$('borderPopover').hidden&&!e.target.closest?.('#borderPopover')&&!e.target.closest?.('#borderPopoverTrigger'))closeBorderPopover();if(!$('presetPopover').hidden&&!e.target.closest?.('#presetPopover')&&!e.target.closest?.('#presetMenuAnchor'))closePresetPopover();if(!$('printPopover').hidden&&!e.target.closest?.('#printPopover')&&!e.target.closest?.('#printMenuAnchor'))closePrintPopover();if($('editorModal').classList.contains('open')&&!e.target.closest?.('#editMenuAnchor')&&!e.target.closest?.('.thumb-edit-overlay'))closeEditor()});window.addEventListener('resize',()=>{fitPaper();positionBorderPopover()});document.body.dataset.theme=state.theme;renderAll();initStartupLoader();}
+});document.addEventListener('pointerdown',e=>{if(!$('borderPopover').hidden&&!e.target.closest?.('#borderPopover')&&!e.target.closest?.('#borderPopoverTrigger'))closeBorderPopover();if(!$('printPopover').hidden&&!e.target.closest?.('#printPopover')&&!e.target.closest?.('#printMenuAnchor'))closePrintPopover();if($('editorModal').classList.contains('open')&&!e.target.closest?.('#editMenuAnchor')&&!e.target.closest?.('.thumb-edit-overlay'))closeEditor()});window.addEventListener('resize',()=>{fitPaper();positionBorderPopover()});document.body.dataset.theme=state.theme;renderAll();initStartupLoader();}
 function initStartupLoader(){
   const overlay=$('loadingOverlay'),fill=$('loadingBarFill'),label=$('loadingText');
   if(!overlay)return;
@@ -2330,3 +2339,11 @@ init();
 </script>
 </body>
 </html>
+<style>
+/* Keep the canvas empty state intentionally minimal. */
+.empty-state-card{gap:12px;padding:12px 18px}
+.empty-state-copy{gap:0}
+.empty-state-copy strong{font-size:.92rem;font-weight:600;color:var(--text-muted);letter-spacing:0}
+.empty-state-visual{width:44px;height:44px;opacity:.72}
+.empty-state-visual svg{width:36px;height:36px}
+</style>
