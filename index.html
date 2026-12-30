@@ -66,7 +66,7 @@
     .sidebar-top {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
         padding: 4px 6px;
         border-radius: 8px;
     }
@@ -644,208 +644,150 @@
         color: var(--text-muted) !important;
     }
 
-    /* ---------- TOOL SHORTCUT SETTINGS ---------- */
+    /* ---------- SETTINGS DIALOG ---------- */
     .settings-toggle-btn {
-        display: flex; align-items: center; justify-content: center;
-        width: 32px; height: 32px; background: transparent;
-        border: 1px solid var(--border); border-radius: 6px;
-        color: var(--text-muted); cursor: pointer; flex-shrink: 0;
-        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
     .settings-toggle-btn:hover { background: var(--hover-bg); color: var(--text-main); }
-    .settings-toggle-btn svg { width: 16px; height: 16px; }
+    .settings-toggle-btn svg { width: 17px; height: 17px; }
 
     .shortcut-modal-backdrop {
-        position: fixed; inset: 0; z-index: 1000;
-        display: flex; align-items: center; justify-content: center;
-        padding: 20px; background: rgba(0, 0, 0, 0.58);
-        backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
     }
     .shortcut-modal-backdrop[hidden] { display: none !important; }
     .shortcut-modal {
-        width: min(620px, 100%); max-height: min(82vh, 760px);
-        display: flex; flex-direction: column; overflow: hidden;
-        color: var(--text-main); background: var(--bg-panel);
-        border: 1px solid var(--border); border-radius: 14px;
+        width: min(860px, 100%);
+        height: min(650px, 86vh);
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: var(--text-main);
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
         box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
     }
     .shortcut-modal-header {
-        display: flex; align-items: flex-start; justify-content: space-between;
-        gap: 16px; padding: 20px 22px 16px; border-bottom: 1px solid var(--border);
-    }
-    .shortcut-modal-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
-    .shortcut-modal-description { margin-top: 5px; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
-    .shortcut-modal-close {
-        width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto;
-        border: 1px solid var(--border); border-radius: 7px;
-        background: transparent; color: var(--text-muted); cursor: pointer;
-        font-size: 1.15rem; line-height: 1;
-    }
-    .shortcut-modal-close:hover { background: var(--hover-bg); color: var(--text-main); }
-    .shortcut-list-heading {
-        display: grid; grid-template-columns: minmax(0, 1fr) 120px;
-        gap: 10px; padding: 12px 22px 8px;
-        color: var(--text-muted); font-size: 0.66rem; font-weight: 700;
-        letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .shortcut-list {
-        min-height: 120px; overflow-y: auto; padding: 0 22px 8px;
-    }
-    .shortcut-row {
-        display: grid; grid-template-columns: minmax(0, 1fr) 120px;
-        align-items: center; gap: 10px; min-height: 52px;
-        border-top: 1px solid var(--border);
-    }
-    .shortcut-tool-name {
-        min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        font-size: 0.8rem; font-weight: 600;
-    }
-    .shortcut-key-btn {
-        min-height: 32px; padding: 5px 9px; border: 1px solid var(--border);
-        border-radius: 7px; background: var(--bg-workspace); color: var(--text-main);
-        cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 700;
-    }
-    .shortcut-key-btn:hover, .shortcut-key-btn.is-capturing {
-        border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
-    }
-    .shortcut-modal-status {
-        min-height: 22px; padding: 5px 22px 0; color: var(--text-muted);
-        font-size: 0.72rem; line-height: 1.4;
-    }
-    .shortcut-modal-status.error { color: #EF7777; }
-    .shortcut-modal-footer {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 14px 22px 18px; margin-top: 8px;
-        border-top: 1px solid var(--border);
-    }
-    .shortcut-footer-left, .shortcut-footer-right { display: flex; align-items: center; gap: 8px; }
-    .shortcut-action-btn {
-        min-height: 34px; padding: 7px 12px; border: 1px solid var(--border);
-        border-radius: 7px; background: transparent; color: var(--text-main);
-        cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 600;
-    }
-    .shortcut-action-btn:hover { background: var(--hover-bg); }
-    .shortcut-action-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .shortcut-action-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-    @media (max-width: 520px) {
-        .shortcut-modal-backdrop { padding: 10px; }
-        .shortcut-modal-header { padding: 17px 16px 13px; }
-        .shortcut-list-heading { padding-left: 16px; padding-right: 16px; }
-        .shortcut-list { padding-left: 16px; padding-right: 16px; }
-        .shortcut-row, .shortcut-list-heading { grid-template-columns: minmax(0, 1fr) 92px; gap: 7px; }
-        .shortcut-modal-footer { padding-left: 16px; padding-right: 16px; }
-        .shortcut-modal-status { padding-left: 16px; padding-right: 16px; }
-    }
-
-    /* ---------- REFINED SPACING SYSTEM ---------- */
-    .sidebar {
-        width: 260px;
-        padding: 16px;
-        gap: 16px;
-    }
-    .sidebar-top { padding: 2px 2px 4px; }
-    .search-bar {
-        min-height: 40px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        gap: 10px;
-    }
-    .sidebar-navigation {
-        gap: 10px;
-        padding: 4px 4px 12px 0;
-    }
-    .sidebar-section { gap: 6px; padding-bottom: 12px; }
-    .sidebar-group-toggle { min-height: 36px; padding: 8px 10px; border-radius: 8px; }
-    .nav-item { min-height: 38px; padding: 7px 9px; border-radius: 8px; }
-    .main-content { min-width: 0; }
-    .tabs-bar {
-        min-height: 68px;
-        padding: 16px 28px 14px;
-        gap: 18px;
-    }
-    .tabs { gap: 26px; align-items: center; }
-    .tab { font-size: 0.84rem; padding: 8px 0 11px; margin-bottom: -15px; }
-    .filters { gap: 10px; }
-    .sort-toggle-btn { min-height: 36px; padding: 7px 11px; border-radius: 8px; }
-    .icon-btn-group { gap: 6px; margin-left: 0; }
-    .icon-toggle { min-width: 36px; min-height: 36px; align-items: center; justify-content: center; border-radius: 8px; }
-    .settings-toggle-btn { width: 36px; height: 36px; border-radius: 8px; }
-    .grid-container {
-        padding: 28px;
-        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-        gap: 18px;
-    }
-    .card { gap: 12px; padding: 10px; border-radius: 12px; }
-    .card-thumb { height: 168px; border-radius: 9px; }
-    .card-info { gap: 12px; }
-    .card-icon { width: 38px; height: 38px; border-radius: 9px; }
-    .card-title { font-size: 0.88rem; }
-    .empty-state { padding: 88px 24px; }
-
-    /* ---------- SETTINGS DIALOG ---------- */
-    .settings-modal-backdrop { padding: 24px; }
-    .settings-modal {
-        width: min(760px, 100%);
-        max-height: min(86vh, 820px);
-        border-radius: 16px;
-    }
-    .settings-modal-header {
-        align-items: center;
-        padding: 24px 28px 20px;
-        gap: 20px;
-    }
-    .settings-heading-copy { min-width: 0; }
-    .settings-modal-title { font-size: 1.08rem; line-height: 1.25; }
-    .settings-modal-description { margin-top: 6px; font-size: 0.82rem; line-height: 1.45; }
-    .settings-modal-close {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        font-size: 1.2rem;
-    }
-    .settings-tabs {
         display: flex;
-        align-items: stretch;
-        gap: 8px;
-        padding: 0 28px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex: 0 0 auto;
+        padding: 20px 24px;
         border-bottom: 1px solid var(--border);
     }
-    .settings-tab {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-        min-height: 46px;
-        padding: 0 14px;
-        color: var(--text-muted);
+    .shortcut-modal-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+    .shortcut-modal-description { margin-top: 5px; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+    .shortcut-modal-close {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
         background: transparent;
-        border: 0;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 1.2rem;
+        line-height: 1;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .shortcut-modal-close:hover { background: var(--hover-bg); color: var(--text-main); }
+
+    .settings-modal-body {
+        display: grid;
+        grid-template-columns: 188px minmax(0, 1fr);
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    .settings-side-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        min-height: 0;
+        padding: 16px 12px;
+        background: var(--bg-workspace);
+        border-right: 1px solid var(--border);
+    }
+    .settings-tab {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        min-height: 42px;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-muted);
+        text-align: left;
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
         cursor: pointer;
-        transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .settings-tab svg { width: 16px; height: 16px; flex: 0 0 auto; }
-    .settings-tab:hover { color: var(--text-main); background: var(--hover-bg); }
+    .settings-tab svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .settings-tab:hover { background: var(--hover-bg); color: var(--text-main); }
     .settings-tab.active {
+        background: var(--bg-panel);
+        border-color: var(--border);
         color: var(--text-main);
-        border-bottom-color: var(--text-main);
     }
+    .settings-tab:focus-visible,
+    .shortcut-modal-close:focus-visible,
+    .theme-choice:focus-visible,
+    .shortcut-key-btn:focus-visible,
+    .shortcut-action-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+    .settings-content { min-width: 0; min-height: 0; overflow: hidden; display: flex; }
     .settings-panel[hidden] { display: none !important; }
-    .appearance-panel { padding: 26px 28px 30px; }
+
+    .appearance-panel {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: stretch;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 30px;
+    }
     .settings-section-heading h3,
     .shortcuts-panel-intro h3 {
         color: var(--text-main);
-        font-size: 0.92rem;
+        font-size: 0.96rem;
         font-weight: 650;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
     }
     .settings-section-heading p,
     .shortcuts-panel-intro p {
-        margin-top: 5px;
+        margin-top: 6px;
         color: var(--text-muted);
         font-size: 0.78rem;
         line-height: 1.5;
@@ -853,24 +795,25 @@
     .theme-choice-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 22px;
+        gap: 14px;
+        margin-top: 24px;
+        max-width: 560px;
     }
     .theme-choice {
         position: relative;
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
+        gap: 12px;
         min-width: 0;
         padding: 12px;
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 11px;
         background: var(--bg-workspace);
         color: var(--text-main);
         text-align: left;
         cursor: pointer;
-        transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .theme-choice:hover { background: var(--hover-bg); }
     .theme-choice.active {
@@ -889,148 +832,156 @@
     .theme-preview-light { background: #F0F1F3; }
     .theme-preview-dark { background: #1E1E1E; }
     .theme-preview-top {
-        position: absolute; left: 0; right: 0; top: 0; height: 18%;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 18%;
         background: rgba(127,127,127,0.15);
         border-bottom: 1px solid rgba(127,127,127,0.18);
     }
     .theme-preview-sidebar {
-        position: absolute; left: 0; top: 18%; bottom: 0; width: 24%;
+        position: absolute;
+        left: 0;
+        top: 18%;
+        bottom: 0;
+        width: 24%;
         background: rgba(127,127,127,0.12);
         border-right: 1px solid rgba(127,127,127,0.18);
     }
     .theme-preview-content {
-        position: absolute; left: 31%; top: 34%; right: 9%;
-        display: flex; flex-direction: column; gap: 8%;
+        position: absolute;
+        left: 31%;
+        top: 34%;
+        right: 9%;
+        display: flex;
+        flex-direction: column;
+        gap: 8%;
     }
-    .theme-preview-content i {
-        display: block; height: 8px; border-radius: 4px;
-        background: rgba(127,127,127,0.24);
-    }
+    .theme-preview-content i { display: block; height: 8px; border-radius: 4px; background: rgba(127,127,127,0.24); }
     .theme-preview-content i:nth-child(2) { width: 78%; }
     .theme-preview-content i:nth-child(3) { width: 56%; }
     .theme-choice-copy { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
     .theme-choice-copy strong { font-size: 0.84rem; font-weight: 650; }
     .theme-choice-copy small { color: var(--text-muted); font-size: 0.72rem; line-height: 1.4; }
     .theme-choice-check {
-        position: absolute; top: 20px; right: 20px;
-        display: grid; place-items: center;
-        width: 22px; height: 22px; border-radius: 50%;
-        color: transparent; background: rgba(0,0,0,0.18);
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        color: transparent;
+        background: rgba(0,0,0,0.18);
         border: 1px solid rgba(255,255,255,0.65);
-        font-size: 0.75rem; font-weight: 700;
+        font-size: 0.75rem;
+        font-weight: 700;
     }
-    .theme-choice.active .theme-choice-check {
-        color: var(--text-main);
-        background: var(--bg-panel);
-        border-color: var(--text-muted);
-    }
-    .settings-footnote {
-        margin-top: 18px;
-        color: var(--text-muted);
-        font-size: 0.72rem;
-    }
+    .theme-choice.active .theme-choice-check { color: var(--text-main); background: var(--bg-panel); border-color: var(--text-muted); }
+    .settings-footnote { margin-top: 18px; color: var(--text-muted); font-size: 0.72rem; }
 
     .shortcuts-panel {
         display: flex;
+        flex: 1 1 auto;
         flex-direction: column;
+        min-width: 0;
         min-height: 0;
+        overflow: hidden;
         padding-top: 22px;
     }
-    .shortcuts-panel-intro { padding: 0 28px 14px; }
+    .shortcuts-panel-intro { padding: 0 26px 14px; }
     .shortcut-list-heading {
-        grid-template-columns: minmax(0, 1fr) 132px;
-        gap: 14px;
-        padding: 12px 28px 9px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        gap: 10px;
+        padding: 12px 26px 9px;
+        color: var(--text-muted);
         font-size: 0.66rem;
-        letter-spacing: 0.07em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
-    .shortcut-list {
-        min-height: 150px;
-        max-height: min(42vh, 430px);
-        overflow-y: auto;
-        padding: 0 28px 8px;
-    }
+    .shortcut-list { min-height: 120px; overflow-y: auto; padding: 0 26px 8px; }
     .shortcut-row {
-        grid-template-columns: minmax(0, 1fr) 132px;
-        gap: 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        align-items: center;
+        gap: 10px;
         min-height: 50px;
+        border-top: 1px solid var(--border);
     }
-    .shortcut-tool-name { font-size: 0.82rem; font-weight: 550; }
-    .shortcut-key-btn { min-height: 34px; border-radius: 8px; }
-    .shortcut-key-btn:hover { border-color: var(--text-muted); box-shadow: none; }
-    .shortcut-key-btn.is-capturing {
-        border-color: var(--text-muted);
-        box-shadow: 0 0 0 2px rgba(127,127,127,0.16);
-    }
-    .shortcut-modal-status { padding: 8px 28px 0; font-size: 0.74rem; }
-    .shortcut-modal-footer {
-        padding: 16px 28px 20px;
-        margin-top: 12px;
-        gap: 14px;
-    }
-    .shortcut-action-btn {
-        min-height: 36px;
-        padding: 8px 14px;
-        border-radius: 8px;
-        font-size: 0.78rem;
-    }
-    .shortcut-action-btn.primary {
+    .shortcut-tool-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 600; }
+    .shortcut-key-btn {
+        min-height: 34px;
+        padding: 5px 9px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
         background: var(--bg-workspace);
-        border-color: var(--border);
         color: var(--text-main);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
     }
-    .shortcut-action-btn.primary:hover {
-        background: var(--hover-bg);
-        border-color: var(--text-muted);
+    .shortcut-key-btn:hover { background: var(--hover-bg); }
+    .shortcut-key-btn.is-capturing { border-color: var(--text-muted); box-shadow: 0 0 0 2px rgba(127,127,127,0.16); }
+    .shortcut-modal-status { min-height: 24px; padding: 6px 26px 0; color: var(--text-muted); font-size: 0.72rem; line-height: 1.4; }
+    .shortcut-modal-status.error { color: #EF7777; }
+    .shortcut-modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 26px 18px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
     }
+    .shortcut-footer-left, .shortcut-footer-right { display: flex; align-items: center; gap: 8px; }
+    .shortcut-action-btn {
+        min-height: 35px;
+        padding: 7px 12px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-main);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .shortcut-action-btn:hover { background: var(--hover-bg); }
+    .shortcut-action-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .shortcut-action-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 
-    /* ---------- RESPONSIVE SPACING ---------- */
-    @media (max-width: 900px) {
-        .sidebar { width: 232px; padding: 14px; }
-        .tabs-bar { padding-left: 20px; padding-right: 20px; }
-        .grid-container { padding: 20px; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); }
-    }
-    @media (max-width: 680px) {
-        .sidebar { width: 210px; padding: 12px; }
-        .tabs-bar { align-items: flex-start; flex-wrap: wrap; }
-        .tabs { gap: 18px; flex-wrap: wrap; }
-        .filters { margin-left: auto; }
-        .grid-container { padding: 16px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-        .settings-modal-backdrop { padding: 12px; }
-        .settings-modal-header { padding: 18px 18px 16px; }
-        .settings-tabs { padding: 0 18px; }
-        .appearance-panel { padding: 20px 18px 22px; }
-        .shortcuts-panel-intro, .shortcut-modal-status { padding-left: 18px; padding-right: 18px; }
-        .shortcut-list-heading, .shortcut-list { padding-left: 18px; padding-right: 18px; }
-        .shortcut-modal-footer { padding-left: 18px; padding-right: 18px; }
-    }
-    @media (max-width: 520px) {
-        .sidebar { width: 76px; padding: 12px 8px; }
-        .workspace-meta, .search-bar input, .sidebar-group-name, .sidebar-group-count,
-        .sidebar-nav-label, .sidebar-tool-label { display: none; }
-        .workspace-header { justify-content: center; }
-        .sidebar-top { justify-content: center; }
-        .sidebar-navigation { padding-right: 0; }
-        .nav-item { justify-content: center; padding: 8px 4px; }
-        .sidebar-group-toggle { justify-content: center; padding: 8px 4px; }
-        .search-bar { justify-content: center; padding: 10px; }
-        .tabs-bar { padding: 14px 14px 12px; }
-        .tabs { gap: 14px; }
-        .tab { font-size: 0.76rem; }
-        .filters { width: 100%; justify-content: flex-end; }
-        .grid-container { padding: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-        .card-thumb { height: 132px; }
-        .theme-choice-grid { grid-template-columns: 1fr; gap: 10px; }
-        .theme-choice { flex-direction: row; align-items: center; gap: 12px; padding: 10px; }
-        .theme-preview { width: 112px; flex: 0 0 112px; }
+    @media (max-width: 640px) {
+        .shortcut-modal-backdrop { padding: 12px; }
+        .shortcut-modal { height: min(680px, 92vh); max-height: 92vh; }
+        .shortcut-modal-header { padding: 17px 18px; }
+        .settings-modal-body { grid-template-columns: 142px minmax(0, 1fr); }
+        .settings-side-nav { padding: 12px 8px; }
+        .settings-tab { min-height: 40px; padding: 0 9px; gap: 8px; font-size: 0.76rem; }
+        .appearance-panel { padding: 20px 18px; }
+        .theme-choice-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+        .theme-choice { flex-direction: row; align-items: center; gap: 10px; padding: 10px; }
+        .theme-preview { width: 104px; flex: 0 0 104px; }
         .theme-choice-check { top: 8px; right: 8px; }
-        .settings-modal { max-height: 92vh; }
-        .settings-tabs { gap: 2px; }
-        .settings-tab { flex: 1; min-height: 42px; padding: 0 8px; font-size: 0.76rem; }
-        .shortcut-list-heading, .shortcut-row { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; }
+        .shortcuts-panel-intro { padding: 0 16px 12px; }
+        .shortcut-list-heading, .shortcut-list { padding-left: 16px; padding-right: 16px; }
+        .shortcut-modal-status { padding-left: 16px; padding-right: 16px; }
+        .shortcut-modal-footer { padding: 12px 16px 16px; }
+        .shortcut-row, .shortcut-list-heading { grid-template-columns: minmax(0, 1fr) 92px; gap: 7px; }
+    }
+    @media (max-width: 420px) {
+        .settings-modal-body { grid-template-columns: 116px minmax(0, 1fr); }
+        .settings-side-nav { padding: 10px 6px; }
+        .settings-tab { justify-content: flex-start; padding: 0 7px; font-size: 0.72rem; }
+        .settings-tab svg { width: 15px; height: 15px; }
+        .theme-preview { width: 82px; flex-basis: 82px; }
+        .theme-choice-copy small { font-size: 0.66rem; }
         .shortcut-modal-footer { flex-wrap: wrap; }
     }
-
 </style>
 </head>
 <body>
@@ -1086,89 +1037,94 @@
         </div>
     </aside>
 
-    <div class="settings-modal-backdrop shortcut-modal-backdrop" id="shortcutModal" hidden>
-        <section class="settings-modal shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle" aria-describedby="shortcutModalDescription">
-            <header class="settings-modal-header shortcut-modal-header">
+    <div class="shortcut-modal-backdrop settings-backdrop" id="shortcutModal" hidden>
+        <section class="shortcut-modal settings-modal" role="dialog" aria-modal="true"
+                 aria-labelledby="shortcutModalTitle" aria-describedby="shortcutModalDescription">
+            <header class="shortcut-modal-header settings-modal-header">
                 <div class="settings-heading-copy">
-                    <h2 class="settings-modal-title shortcut-modal-title" id="shortcutModalTitle">Settings</h2>
-                    <p class="settings-modal-description shortcut-modal-description" id="shortcutModalDescription">Manage appearance and keyboard shortcuts.</p>
+                    <h2 class="shortcut-modal-title settings-modal-title" id="shortcutModalTitle">Settings</h2>
+                    <p class="shortcut-modal-description settings-modal-description" id="shortcutModalDescription">Manage appearance and keyboard shortcuts.</p>
                 </div>
-                <button class="settings-modal-close shortcut-modal-close" id="shortcutModalClose" type="button" aria-label="Close settings">×</button>
+                <button class="shortcut-modal-close settings-modal-close" id="shortcutModalClose" type="button" aria-label="Close settings">×</button>
             </header>
 
-            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
-                <button class="settings-tab active" id="appearanceTab" type="button" role="tab"
-                        aria-selected="true" aria-controls="appearancePanel" data-settings-tab="appearance">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
-                    </svg>
-                    <span>Appearance</span>
-                </button>
-                <button class="settings-tab" id="shortcutsTab" type="button" role="tab"
-                        aria-selected="false" aria-controls="shortcutsPanel" data-settings-tab="shortcuts">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h.01M7 13h.01m3 0h.01m3 0h.01m3 0h.01M8 16h8"/>
-                    </svg>
-                    <span>Shortcuts</span>
-                </button>
+            <div class="settings-modal-body">
+                <nav class="settings-side-nav" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
+                    <button class="settings-tab active" id="appearanceTab" type="button" role="tab"
+                            aria-selected="true" aria-controls="appearancePanel" data-settings-tab="appearance">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+                        </svg>
+                        <span>Appearance</span>
+                    </button>
+                    <button class="settings-tab" id="shortcutsTab" type="button" role="tab"
+                            aria-selected="false" aria-controls="shortcutsPanel" data-settings-tab="shortcuts">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2m3 0h2m3 0h.01M7 13h.01m3 0h.01m3 0h.01m3 0h.01M8 16h8"/>
+                        </svg>
+                        <span>Shortcuts</span>
+                    </button>
+                </nav>
+
+                <div class="settings-content">
+                    <section class="settings-panel appearance-panel" id="appearancePanel" role="tabpanel" aria-labelledby="appearanceTab">
+                        <div class="settings-section-heading">
+                            <div>
+                                <h3>Appearance</h3>
+                                <p>Choose how Digital Design looks on this device.</p>
+                            </div>
+                        </div>
+                        <div class="theme-choice-grid" role="group" aria-label="Color theme">
+                            <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">
+                                <span class="theme-preview theme-preview-light" aria-hidden="true">
+                                    <span class="theme-preview-top"></span>
+                                    <span class="theme-preview-sidebar"></span>
+                                    <span class="theme-preview-content"><i></i><i></i><i></i></span>
+                                </span>
+                                <span class="theme-choice-copy">
+                                    <strong>Light</strong>
+                                    <small>Bright surfaces and subtle borders</small>
+                                </span>
+                                <span class="theme-choice-check" aria-hidden="true">✓</span>
+                            </button>
+                            <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="false">
+                                <span class="theme-preview theme-preview-dark" aria-hidden="true">
+                                    <span class="theme-preview-top"></span>
+                                    <span class="theme-preview-sidebar"></span>
+                                    <span class="theme-preview-content"><i></i><i></i><i></i></span>
+                                </span>
+                                <span class="theme-choice-copy">
+                                    <strong>Dark</strong>
+                                    <small>Graphite surfaces with softer contrast</small>
+                                </span>
+                                <span class="theme-choice-check" aria-hidden="true">✓</span>
+                            </button>
+                        </div>
+                        <p class="settings-footnote">Your appearance preference is saved automatically.</p>
+                    </section>
+
+                    <section class="settings-panel shortcuts-panel" id="shortcutsPanel" role="tabpanel" aria-labelledby="shortcutsTab" hidden>
+                        <div class="shortcuts-panel-intro">
+                            <div>
+                                <h3>Keyboard shortcuts</h3>
+                                <p>Assign a single letter or number to open a tool instantly. Shortcuts work when you are not typing in a field.</p>
+                            </div>
+                        </div>
+                        <div class="shortcut-list-heading"><span>Tool</span><span>Shortcut key</span></div>
+                        <div class="shortcut-list" id="shortcutList"></div>
+                        <div class="shortcut-modal-status" id="shortcutStatus" role="status" aria-live="polite">Click a key field, then press the key you want to assign.</div>
+                        <footer class="shortcut-modal-footer">
+                            <div class="shortcut-footer-left">
+                                <button class="shortcut-action-btn" id="shortcutResetBtn" type="button">Reset all</button>
+                            </div>
+                            <div class="shortcut-footer-right">
+                                <button class="shortcut-action-btn" id="shortcutCancelBtn" type="button">Cancel</button>
+                                <button class="shortcut-action-btn primary" id="shortcutSaveBtn" type="button">Save shortcuts</button>
+                            </div>
+                        </footer>
+                    </section>
+                </div>
             </div>
-
-            <section class="settings-panel appearance-panel" id="appearancePanel" role="tabpanel" aria-labelledby="appearanceTab">
-                <div class="settings-section-heading">
-                    <div>
-                        <h3>Appearance</h3>
-                        <p>Choose how Digital Design looks on this device.</p>
-                    </div>
-                </div>
-                <div class="theme-choice-grid" role="group" aria-label="Color theme">
-                    <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">
-                        <span class="theme-preview theme-preview-light" aria-hidden="true">
-                            <span class="theme-preview-top"></span>
-                            <span class="theme-preview-sidebar"></span>
-                            <span class="theme-preview-content"><i></i><i></i><i></i></span>
-                        </span>
-                        <span class="theme-choice-copy">
-                            <strong>Light</strong>
-                            <small>Bright surfaces and subtle borders</small>
-                        </span>
-                        <span class="theme-choice-check" aria-hidden="true">✓</span>
-                    </button>
-                    <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="false">
-                        <span class="theme-preview theme-preview-dark" aria-hidden="true">
-                            <span class="theme-preview-top"></span>
-                            <span class="theme-preview-sidebar"></span>
-                            <span class="theme-preview-content"><i></i><i></i><i></i></span>
-                        </span>
-                        <span class="theme-choice-copy">
-                            <strong>Dark</strong>
-                            <small>Graphite surfaces with softer contrast</small>
-                        </span>
-                        <span class="theme-choice-check" aria-hidden="true">✓</span>
-                    </button>
-                </div>
-                <p class="settings-footnote">Your appearance preference is saved automatically.</p>
-            </section>
-
-            <section class="settings-panel shortcuts-panel" id="shortcutsPanel" role="tabpanel" aria-labelledby="shortcutsTab" hidden>
-                <div class="shortcuts-panel-intro">
-                    <div>
-                        <h3>Keyboard shortcuts</h3>
-                        <p>Assign a single letter or number to open a tool instantly.</p>
-                    </div>
-                </div>
-                <div class="shortcut-list-heading"><span>Tool</span><span>Shortcut key</span></div>
-                <div class="shortcut-list" id="shortcutList"></div>
-                <div class="shortcut-modal-status" id="shortcutStatus" role="status" aria-live="polite">Click a key field, then press the key you want to assign.</div>
-                <footer class="shortcut-modal-footer">
-                    <div class="shortcut-footer-left">
-                        <button class="shortcut-action-btn" id="shortcutResetBtn" type="button">Reset all</button>
-                    </div>
-                    <div class="shortcut-footer-right">
-                        <button class="shortcut-action-btn" id="shortcutCancelBtn" type="button">Cancel</button>
-                        <button class="shortcut-action-btn primary" id="shortcutSaveBtn" type="button">Save shortcuts</button>
-                    </div>
-                </footer>
-            </section>
         </section>
     </div>
 
@@ -1231,7 +1187,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const _bootStart = performance.now();
 
-            /* ---------------- APPEARANCE SETTINGS ---------------- */
+            /* ---------------- THEME SETTINGS ---------------- */
             const htmlEl = document.documentElement;
             const themeChoiceButtons = Array.from(document.querySelectorAll('[data-theme-choice]'));
 
@@ -1244,15 +1200,14 @@
             }
 
             function setTheme(theme) {
-                currentTheme = theme === 'light' ? 'light' : 'dark';
-                htmlEl.setAttribute('data-theme', currentTheme);
-                localStorage.setItem('theme', currentTheme);
-                updateThemeUI(currentTheme);
+                const nextTheme = theme === 'light' ? 'light' : 'dark';
+                htmlEl.setAttribute('data-theme', nextTheme);
+                localStorage.setItem('theme', nextTheme);
+                updateThemeUI(nextTheme);
             }
 
-            let currentTheme = localStorage.getItem('theme') || 'dark';
-            setTheme(currentTheme);
-
+            const initialTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+            setTheme(initialTheme);
             themeChoiceButtons.forEach(button => {
                 button.addEventListener('click', () => setTheme(button.dataset.themeChoice));
             });
@@ -1575,19 +1530,28 @@
             const shortcutsPanel = document.getElementById('shortcutsPanel');
 
             function setSettingsTab(tabName) {
-                const showAppearance = tabName !== 'shortcuts';
+                const activeTab = tabName === 'shortcuts' ? 'shortcuts' : 'appearance';
                 settingsTabs.forEach(tab => {
-                    const selected = tab.dataset.settingsTab === (showAppearance ? 'appearance' : 'shortcuts');
+                    const selected = tab.dataset.settingsTab === activeTab;
                     tab.classList.toggle('active', selected);
                     tab.setAttribute('aria-selected', String(selected));
                     tab.tabIndex = selected ? 0 : -1;
                 });
-                appearancePanel.hidden = !showAppearance;
-                shortcutsPanel.hidden = showAppearance;
+                appearancePanel.hidden = activeTab !== 'appearance';
+                shortcutsPanel.hidden = activeTab !== 'shortcuts';
             }
 
-            settingsTabs.forEach(tab => {
+            settingsTabs.forEach((tab, index) => {
                 tab.addEventListener('click', () => setSettingsTab(tab.dataset.settingsTab));
+                tab.addEventListener('keydown', event => {
+                    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                    event.preventDefault();
+                    const nextIndex = event.key === 'ArrowDown'
+                        ? (index + 1) % settingsTabs.length
+                        : (index - 1 + settingsTabs.length) % settingsTabs.length;
+                    settingsTabs[nextIndex].focus();
+                    setSettingsTab(settingsTabs[nextIndex].dataset.settingsTab);
+                });
             });
 
             function readSavedShortcuts() {
@@ -1726,11 +1690,11 @@
 
             function openShortcutModal() {
                 shortcutModalReturnFocus = document.activeElement;
+                setSettingsTab('appearance');
                 draftShortcutMap = { ...savedShortcutMap };
                 clearShortcutCapture();
                 renderShortcutRows();
                 setShortcutStatus('Click a key field, then press the key you want to assign.');
-                setSettingsTab('appearance');
                 shortcutModal.hidden = false;
                 shortcutModalClose.focus();
             }
