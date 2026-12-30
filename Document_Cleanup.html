@@ -828,6 +828,39 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   .shortcuts-footnote{margin:0 17px;padding:10px 0 14px}
 }
 
+
+/* Shortcut helper: keep outlines hidden at rest; reveal a neutral outline only on hover or keyboard focus. */
+.shortcut-help-btn{
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+.shortcut-help-btn:hover{
+  border-color:var(--text-main) !important;
+  background:var(--hover-bg) !important;
+  color:var(--text-main) !important;
+}
+.shortcut-help-btn:focus-visible,
+.shortcuts-close:focus-visible,
+.shortcut-tab:focus-visible{
+  outline:2px solid var(--text-main) !important;
+  outline-offset:2px;
+}
+.shortcut-tab{
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+.shortcut-tab:hover,
+.shortcut-tab[aria-selected="true"]:hover{
+  border-color:var(--text-main) !important;
+  background:var(--hover-bg) !important;
+  color:var(--text-main) !important;
+}
+.shortcut-tab[aria-selected="true"]{
+  border-color:transparent !important;
+  background:var(--hover-bg) !important;
+  color:var(--text-main) !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
