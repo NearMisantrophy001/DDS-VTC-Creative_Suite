@@ -3434,6 +3434,184 @@
   }
 </style>
 
+
+<style id="mug-printing-ux-refinement">
+/* Consistent inspector rhythm and bordered accordion cards. */
+.right-sidebar .sidebar-content {
+  padding: 16px;
+  gap: 14px;
+}
+.right-sidebar .sidebar-content > details {
+  width: 100%;
+  padding: 0 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: 0 1px 2px rgba(0,0,0,.045);
+  overflow: visible;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.right-sidebar .sidebar-content > details:not([open]) { padding-bottom: 0; }
+.right-sidebar .sidebar-content > details > summary {
+  min-height: 43px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--text-main);
+  font-size: .77rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+  transition: color .16s ease, border-color .16s ease;
+}
+.right-sidebar .sidebar-content > details[open] > summary {
+  border-bottom-color: var(--border);
+}
+.right-sidebar .sidebar-content > details > summary:hover,
+.right-sidebar .sidebar-content > details > summary:hover::after {
+  color: var(--text-main);
+}
+.right-sidebar .sidebar-content > details > summary::after {
+  content: '⌄';
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-muted);
+  transform: rotate(0deg);
+}
+.right-sidebar .sidebar-content > details[open] > summary::after { transform: rotate(180deg); }
+.right-sidebar .sidebar-content > details .details-content {
+  padding: 13px 0 1px;
+}
+.right-sidebar .sidebar-content .setting-label,
+.right-sidebar .sidebar-content .dimension-heading {
+  font-size: .72rem;
+  font-weight: 620;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.right-sidebar .sidebar-content .alignment-spacing-grid { gap: 16px; margin-bottom: 16px; }
+.right-sidebar .sidebar-content .alignment-spacing-grid .alignment-row { gap: 8px; }
+.right-sidebar .sidebar-content .border-controls { padding-top: 14px; border-top: 1px solid var(--border); }
+.right-sidebar .sidebar-content .frame-image-control { margin-bottom: 14px; }
+.right-sidebar .sidebar-content .frame-dimension-control { margin-top: 14px; }
+.right-sidebar .sidebar-content .dimension-row { gap: 8px; }
+.right-sidebar .sidebar-content .input-wrapper input { min-height: 34px; }
+
+/* Printer popover — paper and safe-zone settings are now grouped with Print. */
+.printer-popover-anchor { position: relative; display: inline-flex; align-items: center; z-index: 1200; }
+.print-btn { min-height: 32px; height: 32px; padding: 0 10px; gap: 7px; border-radius: 6px; white-space: nowrap; }
+.print-btn .printer-chevron { width: 12px; height: 12px; opacity: .7; transition: transform .16s ease; }
+.print-btn[aria-expanded="true"] .printer-chevron { transform: rotate(180deg); }
+.printer-popover {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 4000;
+  width: min(292px, calc(100vw - 24px));
+  padding: 16px;
+  display: none;
+  gap: 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: 0 18px 46px rgba(0,0,0,.28);
+}
+.printer-popover.open { display: grid; animation: printer-pop-in .14s ease-out; }
+.printer-popover[hidden] { display: none !important; }
+@keyframes printer-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.printer-popover-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.printer-popover-head strong { display:block; color:var(--text-main); font-size:.86rem; font-weight:680; }
+.printer-popover-head span { display:block; margin-top:4px; color:var(--text-muted); font-size:.68rem; line-height:1.4; }
+.printer-popover-close { width:26px; height:26px; flex:0 0 26px; display:grid; place-items:center; border:0; border-radius:5px; background:transparent; color:var(--text-muted); font-size:20px; line-height:1; cursor:pointer; }
+.printer-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+.printer-popover-field { display:grid; gap:7px; min-width:0; }
+.printer-popover-field > label { color:var(--text-muted); font-size:.7rem; font-weight:650; }
+.printer-popover-field .select-wrapper { width:100%; min-width:0; }
+.printer-popover-field select { width:100%; min-height:36px; padding:7px 28px 7px 10px; border:1px solid var(--border); border-radius:6px; background:var(--input-bg); color:var(--text-main); font-size:.74rem; }
+.printer-safe-toggle { display:flex; align-items:center; gap:9px; padding:10px 0 2px; color:var(--text-main); font-size:.72rem; font-weight:550; cursor:pointer; user-select:none; }
+.printer-safe-toggle input { width:15px; height:15px; margin:0; flex:0 0 15px; accent-color:var(--primary); }
+.printer-popover-footer { display:flex; justify-content:flex-end; padding-top:12px; border-top:1px solid var(--border); }
+.printer-now-btn { min-height:35px; padding:0 13px; border-radius:6px; font-size:.73rem; gap:7px; }
+.printer-now-btn svg { width:14px; height:14px; }
+
+/* Adjustment quick panel: a calm, compact control card with no nested scroll area. */
+.mug-edit-panel {
+  width: min(326px, calc(100vw - 28px));
+  max-height: none;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+}
+.mug-edit-head { padding-bottom: 12px; }
+.mug-edit-head h2 { font-size: .86rem; font-weight: 680; }
+.mug-edit-sub { font-size: .66rem; }
+.mug-edit-settings { max-height: none; overflow: visible; padding: 0; }
+.mug-edit-range { margin-bottom: 15px; }
+.mug-edit-range:last-child { margin-bottom: 2px; }
+.mug-edit-range-head { min-height: 25px; margin-bottom: 4px; }
+.mug-edit-range-head label { font-size: .73rem; font-weight: 600; }
+.mug-edit-slider { height: 26px; margin: 4px 0 1px; }
+.mug-edit-slider::-webkit-slider-runnable-track { height: 5px; }
+.mug-edit-slider::-moz-range-track, .mug-edit-slider::-moz-range-progress { height: 5px; }
+.mug-edit-slider::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -4.5px; }
+.mug-edit-slider::-moz-range-thumb { width: 14px; height: 14px; }
+.mug-edit-apply-all { min-height: 28px; padding: 3px 0 0; margin: 0; gap: 8px; border: 0; background: transparent; }
+.mug-edit-footer { padding-top: 11px; }
+.mug-edit-reset-all { min-height: 31px; height: 31px; padding: 0 11px; border-radius: 6px; }
+
+/* Edit Image modal: consistent 8/12/16/20px rhythm, clear working zones. */
+.edit-modal {
+  width: min(97vw, 1480px);
+  max-width: 1480px;
+  max-height: 96vh;
+  padding: 20px;
+  gap: 14px;
+  border-radius: 12px;
+}
+.edit-modal-head { min-height: 34px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.edit-modal-head h3 { font-size: 1rem; font-weight: 680; }
+.edit-modal-body { grid-template-columns: 150px minmax(0,1fr) 278px !important; gap: 16px !important; }
+.edit-tool-menu { padding: 2px 10px 4px 0; gap: 6px; }
+.edit-tool-menu-heading { padding: 0 8px 9px; margin-bottom: 3px; font-size: .63rem; }
+.edit-tool-tab { height: 39px; min-height: 39px; border-radius: 7px; }
+.edit-preview-wrap { height: min(67vh, 640px); min-height: 340px; padding: 16px 16px 64px; border-radius: 10px; }
+.edit-controls {
+  max-height: min(67vh, 640px);
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-workspace);
+  gap: 14px;
+}
+.edit-tool-panel { gap: 14px; }
+.edit-panel-title { padding-bottom: 10px; font-size: .86rem; }
+.edit-control-group { gap: 6px; }
+.edit-control-label { font-size: .73rem; font-weight: 600; }
+.edit-panel-subtitle { margin: 1px 0 0; font-size: .66rem; }
+.edit-transform-row { gap: 12px; padding-top: 12px; }
+.edit-ratio-note { padding: 11px 12px; border-radius: 8px; }
+.edit-modal-footer { padding-top: 12px; gap: 12px; }
+.edit-modal-footer .btn { min-height: 38px; padding: 8px 13px; border-radius: 6px; }
+.edit-modal-footer .reset-footer-btn { min-height: 38px; height: 38px; }
+.edit-layer-nav-btn { min-height: 38px; }
+@media (max-width: 1050px) {
+  .edit-modal { padding: 16px; }
+  .edit-modal-body { grid-template-columns: 132px minmax(0,1fr) 250px !important; gap: 12px !important; }
+  .edit-controls { padding: 11px; }
+}
+@media (max-width: 720px) {
+  .right-sidebar .sidebar-content { padding: 12px; }
+  .printer-popover { right: -4px; width: min(292px, calc(100vw - 20px)); }
+  .edit-modal { width: 98vw; max-height: 96vh; padding: 14px; gap: 12px; overflow-y: auto; }
+  .edit-modal-body { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: auto minmax(220px,1fr) auto; gap: 12px !important; }
+  .edit-tool-menu { flex-direction: row; align-items: center; padding: 0 0 9px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; }
+  .edit-controls { max-height: none; overflow: visible; }
+  .edit-preview-wrap { min-height: 250px; height: min(48vh,420px); }
+}
+</style>
+
 </head>
 <body data-theme="dark">
 
@@ -3587,9 +3765,39 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>Undo
             </button>
             <div class="header-tools">
-                <button class="print-btn" id="printBtn" type="button" onclick="triggerPrint()" title="Print">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print
-                </button>
+                <div class="printer-popover-anchor" id="printerPopoverAnchor">
+                    <button class="print-btn" id="printBtn" type="button" onclick="togglePrinterPopover()" title="Printer settings" aria-haspopup="dialog" aria-controls="printerPopover" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+                        Printer
+                        <svg class="printer-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                    </button>
+                    <div class="printer-popover" id="printerPopover" role="dialog" aria-label="Printer settings" aria-hidden="true" hidden>
+                        <div class="printer-popover-head">
+                            <div><strong>Printer</strong><span>Set up your paper before printing.</span></div>
+                            <button type="button" class="printer-popover-close" onclick="closePrinterPopover()" aria-label="Close printer settings" title="Close">×</button>
+                        </div>
+                        <div class="printer-popover-field">
+                            <label for="paperSizeSelect">Paper size</label>
+                            <div class="select-wrapper full">
+                                <select id="paperSizeSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
+                                    <option value="a4">A4 · 8.27 × 11.69 in</option>
+                                    <option value="letter">Letter · 8.5 × 11 in</option>
+                                    <option value="legal">Legal · 8.5 × 13 in</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="printer-safe-toggle" for="safeZoneToggle">
+                            <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
+                            <span>Show printer safe zone</span>
+                        </label>
+                        <div class="printer-popover-footer">
+                            <button type="button" class="btn btn-primary printer-now-btn" onclick="closePrinterPopover(); triggerPrint()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+                                Print now
+                            </button>
+                        </div>
+                    </div>
+                </div>
                 <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
                 </button>
@@ -3597,28 +3805,7 @@
         </div>
 
         <div class="sidebar-content">
-            <!-- PRINTER SAFE ZONE -->
-            <details open id="acc-safezone">
-                <summary>Printer</summary>
-                <div class="details-content">
-                    <div class="paper-size-control">
-                        <label class="dimension-label" for="paperSizeSelect">Paper Size</label>
-                        <div class="select-wrapper full">
-                            <select id="paperSizeSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
-                                <option value="a4">A4 · 8.27 × 11.69 in</option>
-                                <option value="letter">Letter · 8.5 × 11 in</option>
-                                <option value="legal">Legal · 8.5 × 13 in</option>
-                            </select>
-                        </div>
-                    </div>
-                    <label class="toggle-label safe-zone-toggle">
-                        <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
-                        Show Printer Safe Zone
-                    </label>
-                </div>
-            </details>
-
-            <!-- SPACING & BORDER -->
+<!-- SPACING & BORDER -->
             <details open id="acc-layout">
                 <summary>Spacing &amp; Border</summary>
                 <div class="details-content">
@@ -4284,7 +4471,7 @@
     function undoAction(){finalizeUndoCapture();const snapshot=undoHistory.pop();if(!snapshot){updateUndoButton();return;}restoreStateSnapshot(snapshot);}
     function installUndoHistory(){
         const inEditor=el=>!!el?.closest?.('.sidebar,.right-sidebar');
-        const skip=el=>!!el?.closest?.('#undoActionBtn,#cropModal,#customModal,button[onclick="triggerPrint()"],button[onclick="exportFile()"]');
+        const skip=el=>!!el?.closest?.('#undoActionBtn,#cropModal,#customModal,#printerPopoverAnchor,button[onclick="triggerPrint()"],button[onclick="exportFile()"]');
         document.addEventListener('pointerdown',e=>{if(!inEditor(e.target)||skip(e.target))return;beginUndoCapture(400);undoPointerActive=true;},true);
         document.addEventListener('pointerup',()=>{if(undoPointerActive){undoPointerActive=false;beginUndoCapture(220);}},true);
         document.addEventListener('pointercancel',()=>{if(undoPointerActive){undoPointerActive=false;finalizeUndoCapture();}},true);
@@ -8881,6 +9068,34 @@ function setupEditModalDrag() {
         if (modal?.classList.contains('open')) closeShortcutsModal();
         else openShortcutsModal();
     }
+    function setPrinterPopoverOpen(open) {
+        const popover = document.getElementById('printerPopover');
+        const button = document.getElementById('printBtn');
+        if (!popover || !button) return;
+        const isOpen = Boolean(open);
+        popover.hidden = !isOpen;
+        popover.classList.toggle('open', isOpen);
+        popover.setAttribute('aria-hidden', String(!isOpen));
+        button.setAttribute('aria-expanded', String(isOpen));
+    }
+    function togglePrinterPopover() {
+        const popover = document.getElementById('printerPopover');
+        setPrinterPopoverOpen(Boolean(popover?.hidden));
+    }
+    function closePrinterPopover() { setPrinterPopoverOpen(false); }
+    function initPrinterPopover() {
+        const anchor = document.getElementById('printerPopoverAnchor');
+        if (!anchor) return;
+        document.addEventListener('pointerdown', event => {
+            if (!anchor.contains(event.target)) closePrinterPopover();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !document.getElementById('printerPopover')?.hidden) {
+                closePrinterPopover();
+            }
+        });
+    }
+
     function initWorkspaceToolbar() {
         document.getElementById('zoomOutBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom - 0.1));
         document.getElementById('zoomInBtn')?.addEventListener('click', () => setCanvasZoom(viewZoom + 0.1));
@@ -8902,6 +9117,7 @@ function setupEditModalDrag() {
     initSpacingSettingsPopover();
     initBorderPopover();
     initWorkspaceToolbar();
+    initPrinterPopover();
     initMugLayout();
     initEditPopover();
     setupEditModalDrag();
