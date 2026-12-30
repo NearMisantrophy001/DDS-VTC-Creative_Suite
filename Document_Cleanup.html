@@ -862,8 +862,6 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   color:var(--text-main) !important;
 }
 
-.empty-paste-hint{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-3px;color:var(--text-muted);font-size:.7rem;line-height:1.35}
-.empty-paste-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;padding:2px 4px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;background:var(--bg-panel);color:var(--text-main);font-family:inherit;font-size:.64rem;font-weight:600;line-height:1.15}
 </style>
 </head>
 <body data-theme="dark">
@@ -1048,7 +1046,6 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
           </div>
           <div class="empty-state-copy">
             <strong>Drop an image to begin</strong>
-            <small class="empty-paste-hint">or paste an image with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd></small>
           </div>
           <button type="button" class="empty-upload-btn" id="emptyUploadBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1330,16 +1327,33 @@ function getClipboardImageFiles(clipboardData){
   const files=[];
   const seen=new Set();
   const addFile=file=>{
-    if(!file||!String(file.type||'').startsWith('image/')||seen.has(file))return;
-    seen.add(file);
+    if(!file||!String(file.type||'').toLowerCase().startsWith('image/'))return;
+    // Clipboard APIs can expose the same bitmap through both `items` and
+    // `files`. A stable signature also filters duplicate item representations.
+    const signature=[
+      String(file.type||'').toLowerCase(),
+      Number(file.size)||0,
+      String(file.name||''),
+      Number(file.lastModified)||0
+    ].join('|');
+    if(seen.has(signature))return;
+    seen.add(signature);
     files.push(file);
   };
-  Array.from(clipboardData?.items||[]).forEach(item=>{
-    if(item.kind==='file'&&String(item.type||'').startsWith('image/')){
-      try{addFile(item.getAsFile())}catch(error){console.warn('Could not read a pasted image item.',error)}
-    }
+
+  const imageItems=Array.from(clipboardData?.items||[]).filter(item=>
+    item.kind==='file'&&String(item.type||'').toLowerCase().startsWith('image/')
+  );
+  imageItems.forEach(item=>{
+    try{addFile(item.getAsFile())}
+    catch(error){console.warn('Could not read a pasted image item.',error)}
   });
-  Array.from(clipboardData?.files||[]).forEach(addFile);
+
+  // Prefer `items`. `files` commonly contains the very same pasted image,
+  // which was previously imported a second time as another page.
+  if(!files.length){
+    Array.from(clipboardData?.files||[]).forEach(addFile);
+  }
   return files;
 }
 function isTextEntryTarget(target){
