@@ -661,33 +661,64 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 .empty-state-visual{width:44px;height:44px;opacity:.72}
 .empty-state-visual svg{width:36px;height:36px}
 
-/* Shared hover/focus tooltips for visible workspace controls. */
+/* Compact Figma-inspired tooltips: action label with an optional shortcut key. */
 #uiTooltip {
   position: fixed;
   z-index: 20000;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   width: max-content;
   max-width: min(280px, calc(100vw - 24px));
-  padding: 8px 10px;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 7px;
-  background: #080808;
-  color: #fff;
-  font: 550 11px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 6px 8px;
+  border: 1px solid #3A3A3A;
+  border-radius: 6px;
+  background: #202020;
+  color: #F5F5F5;
+  font: 500 12px/1.25 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  box-shadow: 0 5px 16px rgba(0,0,0,.24);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(4px);
-  transition: opacity .14s ease, transform .14s ease, visibility .14s ease;
+  transform: translateY(3px);
+  transition: opacity .12s ease, transform .12s ease, visibility .12s ease;
 }
 #uiTooltip.is-visible {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
+#uiTooltip .ui-tooltip-label { display: block; }
+#uiTooltip .ui-tooltip-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18px;
+  padding: 1px 5px;
+  border: 1px solid #4A4A4A;
+  border-radius: 4px;
+  background: #303030;
+  color: #EAEAEA;
+  font: 500 10px/1.2 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+#uiTooltip .ui-tooltip-note {
+  display: block;
+  grid-column: 1 / -1;
+  color: #AFAFAF;
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: normal;
+}
+#uiTooltip.has-note {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+.toolbar-disabled-tooltip::after { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #uiTooltip { transition: none; }
 }
@@ -738,7 +769,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 <aside class="sidebar">
   <div class="header">
     <div class="header-left"><a class="back-btn" href="./index.html" title="Back to index" aria-label="Back to index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="logo-title"><h1>Document Cleanup</h1></div></div>
-    <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+    <button class="theme-toggle" id="themeToggle" data-ui-tooltip="Switch between dark and light themes." aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
   </div>
   <div class="sidebar-content">
     <section>
@@ -765,7 +796,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
     </div>
     
     <div class="toolbar-group topbar-actions">
-      <button class="tool-btn zoom-step-btn" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">−</button><span class="zoom-readout" id="zoomReadout">100%</span><button class="tool-btn zoom-step-btn" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">+</button><button class="tool-btn" id="fitBtn" type="button" title="Fit page to workspace">Fit</button>
+      <button class="tool-btn zoom-step-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button><span class="zoom-readout" id="zoomReadout">100%</span><button class="tool-btn zoom-step-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button><button class="tool-btn" id="fitBtn" type="button">Fit</button>
       <div class="edit-menu-anchor" id="editMenuAnchor">
         <button class="tool-btn edit-toggle-btn" id="editToggleBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="editorModal" aria-keyshortcuts="A Enter" title="Adjustment panel (A to open · Enter to apply)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Adjustment
@@ -951,12 +982,12 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
 <aside class="right-sidebar">
   <div class="header">
     <div class="history-actions">
-      <button class="undo-btn" id="undoBtn" disabled title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>Undo</button>
-      <button class="undo-btn" id="redoBtn" disabled title="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 1 0 0 14h2"/></svg>Redo</button>
+      <button class="undo-btn" id="undoBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>Undo</button>
+      <button class="undo-btn" id="redoBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 1 0 0 14h2"/></svg>Redo</button>
     </div>
     <div class="header-tools">
     <div class="print-menu-anchor" id="printMenuAnchor">
-      <button class="print-btn" id="printBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="printPopover" aria-keyshortcuts="P" title="Print settings (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print</button>
+      <button class="print-btn" id="printBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="printPopover" aria-keyshortcuts="P" data-ui-tooltip="Open paper size, safe-zone, and print quality settings. Shortcut: P."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print</button>
       <div class="action-popover print-popover" id="printPopover" hidden role="dialog" aria-label="Print settings">
         <div class="action-popover-head"><div><strong>Print</strong><span>Set up your paper</span></div><button type="button" class="icon-btn" id="printPopoverClose" aria-label="Close print settings">×</button></div>
         <div class="print-popover-content">
@@ -979,7 +1010,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
         <div class="print-popover-footer"><button type="button" class="print-now-btn" id="printNowBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v8H6z"/></svg>Print now</button></div>
       </div>
     </div>
-      <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
+      <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" aria-keyshortcuts="H" data-ui-tooltip="Open the keyboard shortcut reference. Shortcut: H.">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
       </button>
     </div>
@@ -1070,7 +1101,7 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   </div>
   <div class="sidebar-footer">
     <div class="export-row">
-      <button class="btn export-btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+      <button class="btn export-btn" id="exportBtn" data-ui-tooltip="Export the cleaned document in the selected format. Shortcut: Ctrl/⌘ + S."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
       <div class="select-wrapper format-select"><select id="exportFormat" aria-label="Export format" title="Export format"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
       <button class="btn reset-icon" id="resetAllBtn" title="Reset Canvas & Settings" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg></button>
     </div>
@@ -1151,18 +1182,20 @@ function createPage(file,dataUrl,img){return {id:'p'+Date.now().toString(36)+Mat
 function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url})}
 async function addFiles(fileList){const files=Array.from(fileList||[]).filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));if(!files.length){toast('Choose JPG, PNG or WEBP image files.');return}for(const file of files){try{const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const img=await loadImage(url);state.pages.push(createPage(file,url,img))}catch(e){console.error(e)}}if(state.pages.length){state.selected=state.pages.length-1;renderAll();toast(`${files.length} document${files.length===1?'':'s'} added`)} }
 
-const disabledToolHints={
-  transformToggleBtn:'Import an image to enable Transform.',
-  rotateLeftBtn:'Import an image to enable Rotate.',
-  cropBtn:'Import an image to enable Crop.',
-  perspectiveBtn:'Import an image to enable Perspective.',
-  zoomOutBtn:'Import an image to enable Zoom out.',
-  zoomInBtn:'Import an image to enable Zoom in.',
-  fitBtn:'Import an image to enable Fit.',
-  editToggleBtn:'Import an image to open Adjustment.'
+const toolbarToolHints={
+  transformToggleBtn:{label:'Resize the page',shortcut:'T',note:'Add an image first'},
+  rotateLeftBtn:{label:'Turn the page',shortcut:'R',note:'Add an image first'},
+  cropBtn:{label:'Trim the page edges',shortcut:'C',note:'Add an image first'},
+  perspectiveBtn:{label:'Straighten a tilted page',shortcut:'G',note:'Add an image first'},
+  zoomOutBtn:{label:'Zoom out',note:'Add an image first'},
+  zoomInBtn:{label:'Zoom in',note:'Add an image first'},
+  fitBtn:{label:'Fit the page on screen',note:'Add an image first'},
+  editToggleBtn:{label:'Adjust brightness and contrast',shortcut:'A',note:'Add an image first'},
+  undoBtn:{label:'Undo the last change',shortcut:'Ctrl/⌘ Z',note:'No changes to undo'},
+  redoBtn:{label:'Redo the last change',shortcut:'Ctrl/⌘ Y',note:'No changes to redo'}
 };
-function syncDisabledTooltips(){
-  Object.entries(disabledToolHints).forEach(([id,message])=>{
+function syncToolbarTooltips(){
+  Object.entries(toolbarToolHints).forEach(([id,definition])=>{
     const button=$(id);if(!button)return;
     let wrapper=button.parentElement;
     if(!wrapper||!wrapper.classList.contains('toolbar-disabled-tooltip')){
@@ -1170,26 +1203,27 @@ function syncDisabledTooltips(){
       wrapper.className='toolbar-disabled-tooltip';
       button.parentNode.insertBefore(wrapper,button);
       wrapper.appendChild(button);
-      wrapper.addEventListener('pointerdown',()=>{if(wrapper.classList.contains('is-disabled'))wrapper.classList.add('tooltip-dismissed')});
+      wrapper.addEventListener('pointerdown',()=>{
+        if(wrapper.classList.contains('is-disabled'))wrapper.classList.add('tooltip-dismissed');
+      });
       wrapper.addEventListener('pointerleave',()=>wrapper.classList.remove('tooltip-dismissed'));
       wrapper.addEventListener('blur',()=>wrapper.classList.remove('tooltip-dismissed'));
     }
-    wrapper.dataset.tooltip=message;
     const isDisabled=button.disabled;
     wrapper.classList.toggle('is-disabled',isDisabled);
     wrapper.tabIndex=isDisabled?0:-1;
-    if(isDisabled){
-      wrapper.setAttribute('aria-label',message);
-      if(!button.dataset.originalTitle&&button.hasAttribute('title'))button.dataset.originalTitle=button.getAttribute('title');
-      button.removeAttribute('title');
-    }else{
-      wrapper.removeAttribute('aria-label');
-      if(button.dataset.originalTitle)button.setAttribute('title',button.dataset.originalTitle);
-      wrapper.classList.remove('tooltip-dismissed');
-    }
+    wrapper.setAttribute('data-ui-tooltip',definition.label);
+    if(definition.shortcut)wrapper.setAttribute('data-ui-shortcut',definition.shortcut);
+    else wrapper.removeAttribute('data-ui-shortcut');
+    if(isDisabled&&definition.note)wrapper.setAttribute('data-ui-note',definition.note);
+    else wrapper.removeAttribute('data-ui-note');
+    wrapper.setAttribute('aria-label',definition.label+(definition.shortcut?`, ${definition.shortcut}`:''));
+    button.removeAttribute('title');
+    button.removeAttribute('data-ui-tooltip');
   });
 }
-function renderAll(){renderPageList();renderPreview();syncControls();if(state.transformMode)syncTransformPanel();$('pageCount').textContent=state.pages.length?`${state.selected+1}/${state.pages.length}`:'0/0';$('emptyState').style.display=state.pages.length?'none':'flex';const p=activePage();$('exportInfo').textContent=state.pages.length?`${state.pages.length} page${state.pages.length===1?'':'s'} ready`:'Ready to export';updateHistoryButtons();const hasDocument=!!p;['transformToggleBtn','rotateLeftBtn','cropBtn','perspectiveBtn','zoomOutBtn','zoomInBtn','fitBtn','editToggleBtn'].forEach(id=>{const button=$(id);if(button)button.disabled=!hasDocument});syncDisabledTooltips();updatePaper();fitPaper()}
+
+function renderAll(){renderPageList();renderPreview();syncControls();if(state.transformMode)syncTransformPanel();$('pageCount').textContent=state.pages.length?`${state.selected+1}/${state.pages.length}`:'0/0';$('emptyState').style.display=state.pages.length?'none':'flex';const p=activePage();$('exportInfo').textContent=state.pages.length?`${state.pages.length} page${state.pages.length===1?'':'s'} ready`:'Ready to export';updateHistoryButtons();const hasDocument=!!p;['transformToggleBtn','rotateLeftBtn','cropBtn','perspectiveBtn','zoomOutBtn','zoomInBtn','fitBtn','editToggleBtn'].forEach(id=>{const button=$(id);if(button)button.disabled=!hasDocument});syncToolbarTooltips();updatePaper();fitPaper()}
 function focusSelectedPageRow(){const row=document.querySelector('.page-item.active');if(row)row.focus({preventScroll:true})}
 function renderPageList(){
   const list=$('pageList');list.innerHTML='';
@@ -2368,8 +2402,8 @@ function closeShortcutsModal(){const modal=$('shortcutsModal');if(!modal)return;
 
 /* -------------------------------------------------------------------------
    Shared feature tooltips
-   - Uses existing title and accessible labels as tooltip copy.
-   - Supplies helpful descriptions for controls without explicit hints.
+   - Uses short, plain-language action descriptions.
+   - Shows a shortcut key when the action has one.
    - Supports dynamically-rendered page controls and both color themes.
    - Clicking dismisses immediately; hover can show it again after re-entry.
    ------------------------------------------------------------------------- */
@@ -2417,69 +2451,162 @@ function initWorkspaceTooltips() {
     return '';
   }
 
+  const tooltipShortcuts = {
+    transformToggleBtn: 'T',
+    rotateLeftBtn: 'R',
+    cropBtn: 'C',
+    perspectiveBtn: 'G',
+    editToggleBtn: 'A',
+    printBtn: 'P',
+    shortcutsHelpBtn: 'H',
+    exportBtn: 'Ctrl/⌘ S',
+    toolApplyBtn: 'Enter',
+    toolCancelBtn: 'Esc',
+    closeEditorBtn: 'Esc',
+    closeShortcutsBtn: 'Esc',
+    undoBtn: 'Ctrl/⌘ Z',
+    redoBtn: 'Ctrl/⌘ Y'
+  };
+
+  // Short, action-first descriptions. Keep each tooltip to one simple idea.
+  const explicitTooltipLabels = {
+    themeToggle: 'Switch between light and dark themes',
+    printBtn: 'Choose paper and print',
+    printPopoverClose: 'Close print settings',
+    printNowBtn: 'Print the pages',
+    paperSize: 'Choose the paper size',
+    safeZoneToggle: 'Show the printer safe area',
+    outputDpi: 'Choose print quality',
+    shortcutsHelpBtn: 'See all keyboard shortcuts',
+    exportBtn: 'Save the document as a file',
+    exportFormat: 'Choose PDF, PNG, or JPG',
+    resetAllBtn: 'Start over and reset settings',
+    clearPagesBtn: 'Remove all pages',
+    zoomOutBtn: 'Zoom out',
+    zoomInBtn: 'Zoom in',
+    fitBtn: 'Fit the page on screen',
+    closeEditorBtn: 'Close adjustments',
+    closeShortcutsBtn: 'Close keyboard shortcuts',
+    undoBtn: 'Undo the last change',
+    redoBtn: 'Redo the last change',
+    dropZone: 'Add images to your document',
+    fileInput: 'Choose image files',
+    emptyUploadBtn: 'Choose images to get started',
+    borderPopoverTrigger: 'Change the border style and color',
+    borderPopoverClose: 'Close border settings',
+    borderWidth: 'Make the border thicker or thinner',
+    borderRadius: 'Round the page corners',
+    borderColorPicker: 'Choose a border color',
+    borderHex: 'Enter a border color',
+    borderPosition: 'Place the border inside or outside',
+    borderStyle: 'Choose a solid, dashed, or dotted line',
+    resetBorderBtn: 'Reset border settings',
+    accLayout: 'Set page alignment and border',
+    'acc-layout': 'Set page alignment and border',
+    'acc-adjust-layout': 'Fit the page and set its spacing',
+    'acc-presets': 'Choose a quick image cleanup',
+    'acc-appearance-compact': 'Adjust how the page looks',
+    brightness: 'Make the page lighter or darker',
+    contrast: 'Make text and details stand out',
+    whiten: 'Whiten the paper background',
+    threshold: 'Choose which tones become black or white',
+    resetCleanupBtn: 'Restore the original image settings',
+    cropZoomInput: 'Zoom the image while cropping',
+    cropAspectSelect: 'Choose the crop shape',
+    perspectivePointCount: 'Choose how many corners to straighten',
+    rotateStepBtn: 'Turn the page 90° clockwise',
+    rotateAngleInput: 'Set the rotation angle',
+    rotateResetBtn: 'Reset the rotation angle',
+    transformModeSelect: 'Choose how to resize the image',
+    transformScaleMinus: 'Make the image smaller',
+    transformScaleInput: 'Set the image size',
+    transformScalePlus: 'Make the image larger',
+    transformWidthInput: 'Set the image width',
+    transformHeightInput: 'Set the image height',
+    resetTransformBtn: 'Reset the image size',
+    toolCancelBtn: 'Cancel the current tool',
+    toolApplyBtn: 'Apply the current changes',
+    fitDocumentBtn: 'Fit the whole page on the paper',
+    fillDocumentBtn: 'Fill the paper; edges may be cropped',
+    portraitOrientationBtn: 'Set the page upright',
+    landscapeOrientationBtn: 'Turn the page sideways',
+    paddingTop: 'Add space above the page',
+    paddingRight: 'Add space to the right of the page',
+    paddingBottom: 'Add space below the page',
+    paddingLeft: 'Add space to the left of the page',
+    modalCancel: 'Cancel this action',
+    modalConfirm: 'Confirm this action',
+    'shortcut-tab-pages': 'View page and file shortcuts',
+    'shortcut-tab-tools': 'View editing shortcuts',
+    'shortcut-tab-history': 'View undo and redo shortcuts'
+  };
+
   function inferHint(element) {
-    const title = cleanText(element.getAttribute('title'));
-    if (title) return title;
-
-    const description = cleanText(element.getAttribute('aria-description'));
-    if (description) return description;
-
-    const ariaLabel = cleanText(element.getAttribute('aria-label'));
-    if (ariaLabel) return ariaLabel;
-
     const id = element.id;
-    const label = getLabelText(element);
+    if (explicitTooltipLabels[id]) return explicitTooltipLabels[id];
+
     const tag = element.tagName.toLowerCase();
     const type = (element.getAttribute('type') || '').toLowerCase();
+    const ariaLabel = cleanText(element.getAttribute('aria-label'));
+    const label = getLabelText(element);
 
-    if (element.classList.contains('drop-zone')) {
-      return 'Drop JPG, PNG, or WEBP images here, or click to browse.';
-    }
-    if (element.classList.contains('page-item')) {
-      return cleanText(element.getAttribute('aria-label')) || 'Select this page.';
-    }
+    if (element.classList.contains('drop-zone')) return 'Add images to your document';
+    if (element.classList.contains('page-item')) return 'Select this page';
     if (element.matches('summary')) {
-      return `Expand or collapse ${cleanText(element.textContent).toLowerCase()} settings.`;
+      const sectionId = element.closest('details')?.id;
+      return explicitTooltipLabels[sectionId] || cleanText(element.textContent);
+    }
+    if (element.hasAttribute('data-align-x')) {
+      const value = element.getAttribute('data-align-x');
+      return value === 'left' ? 'Align page to the left' : value === 'right' ? 'Align page to the right' : 'Center page horizontally';
+    }
+    if (element.hasAttribute('data-align-y')) {
+      const value = element.getAttribute('data-align-y');
+      return value === 'top' ? 'Align page to the top' : value === 'bottom' ? 'Align page to the bottom' : 'Center page vertically';
     }
 
     if (tag === 'input' || tag === 'select' || tag === 'textarea') {
       if (type === 'hidden') return '';
-      const name = label || ariaLabel || id || (type === 'range' ? 'Adjustment' : 'Value');
-      if (type === 'range') return `${name} — drag to adjust.`;
-      if (type === 'checkbox') return `${name} — toggle this setting.`;
-      if (tag === 'select') return `${name} — choose an option.`;
-      if (type === 'color') return `${name} — choose a color.`;
-      if (type === 'number') return `${name} — enter or scrub a value.`;
-      if (type === 'file') return 'Choose image files to import.';
-      return `${name} — enter a value.`;
+      const name = label || ariaLabel || cleanText(id.replace(/([A-Z])/g, ' $1')) || 'Setting';
+      if (type === 'file') return 'Choose images';
+      return name.replace(/\s+/g, ' ').trim();
     }
 
     if (tag === 'button' || element.getAttribute('role') === 'button' || element.getAttribute('role') === 'tab') {
-      const text = cleanText(element.innerText || element.textContent);
-      if (id === 'clearPagesBtn') return 'Remove all imported pages.';
-      if (id === 'emptyUploadBtn') return 'Choose an image to add to the canvas.';
       if (element.classList.contains('preset-btn') || element.classList.contains('scan-preset-btn')) {
-        return `Apply the ${text} preset.`;
+        const presetActions = {
+          scan: 'Clean up as black and white',
+          'scan-color': 'Clean up as color',
+          original: 'Restore the original look',
+          grayscale: 'Remove color from the page',
+          bw: 'Turn the page black and white',
+          contrast: 'Make text and details stand out',
+          paper: 'Whiten the paper background',
+          soft: 'Soften the scanned image'
+        };
+        return presetActions[element.dataset.preset] || 'Apply this cleanup style';
       }
-      if (element.classList.contains('shortcut-tab')) {
-        return `Show ${text.replace(/\d+ shortcuts?/i, '').trim()} shortcuts.`;
-      }
-      if (text) return text;
+      if (element.classList.contains('shortcut-tab')) return cleanText(element.querySelector('span')?.textContent || element.textContent);
+      const visibleText = cleanText(element.innerText || element.textContent);
+      if (visibleText && visibleText.length < 42) return visibleText;
+      if (ariaLabel) return ariaLabel;
+      const title = cleanText(element.getAttribute('title'));
+      return title.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*[·—-].*$/, '').trim();
     }
 
-    return label;
+    const title = cleanText(element.getAttribute('title'));
+    return title.replace(/\s*\([^)]*\)\s*$/, '').trim() || ariaLabel || label;
   }
 
   function attachHint(element) {
-    if (!(element instanceof HTMLElement) || element === tooltip) return;
+    if (!(element instanceof HTMLElement) || element === tooltip || element.classList.contains('toolbar-disabled-tooltip')) return;
 
-    const hint = cleanText(element.getAttribute('data-ui-tooltip')) || inferHint(element);
+    const hint = explicitTooltipLabels[element.id] || cleanText(element.getAttribute('data-ui-tooltip')) || inferHint(element);
     if (!hint) return;
 
     element.setAttribute('data-ui-tooltip', hint);
-    if (!element.hasAttribute('aria-description')) {
-      element.setAttribute('aria-description', hint);
-    }
+    if (tooltipShortcuts[element.id]) element.setAttribute('data-ui-shortcut', tooltipShortcuts[element.id]);
+    element.setAttribute('aria-description', hint);
     if (element.hasAttribute('title')) element.removeAttribute('title');
   }
 
@@ -2492,42 +2619,74 @@ function initWorkspaceTooltips() {
   }
 
   const explicitHints = {
-    dropZone: 'Drop JPG, PNG, or WEBP images here, or click to browse.',
-    fileInput: 'Choose one or more JPG, PNG, or WEBP images to import.',
-    clearPagesBtn: 'Remove all imported pages from the workspace.',
-    emptyUploadBtn: 'Choose an image to add to the canvas.',
-    printNowBtn: 'Print all imported pages using the selected paper settings.',
-    borderPopoverTrigger: 'Open border color, position, and stroke style settings.',
-    resetBorderBtn: 'Restore the default border settings.',
-    exportBtn: 'Export the cleaned document in the selected format.',
-    resetAllBtn: 'Reset the document, pages, and workspace settings.',
-    shortcutsHelpBtn: 'Open the keyboard shortcuts reference.'
+    dropZone: 'Add images to your document',
+    fileInput: 'Choose image files',
+    clearPagesBtn: 'Remove all pages',
+    emptyUploadBtn: 'Choose images to get started',
+    printNowBtn: 'Print the pages',
+    borderPopoverTrigger: 'Change the border style and color',
+    resetBorderBtn: 'Reset border settings',
+    exportBtn: 'Save the document as a file',
+    resetAllBtn: 'Start over and reset settings',
+    shortcutsHelpBtn: 'See all keyboard shortcuts'
   };
 
   Object.entries(explicitHints).forEach(([id, hint]) => {
     const element = document.getElementById(id);
-    if (element && !element.hasAttribute('data-ui-tooltip')) {
+    if (element) {
       element.setAttribute('data-ui-tooltip', hint);
+      if (tooltipShortcuts[id]) element.setAttribute('data-ui-shortcut', tooltipShortcuts[id]);
     }
   });
 
   scan(document);
 
+  let tooltipShowTimer = null;
+  let pendingTarget = null;
+
   function hideTooltip() {
+    if (tooltipShowTimer) clearTimeout(tooltipShowTimer);
+    tooltipShowTimer = null;
+    pendingTarget = null;
     if (activeTarget && activeTarget.getAttribute('aria-describedby') === 'uiTooltip') {
       activeTarget.removeAttribute('aria-describedby');
     }
     activeTarget = null;
-    tooltip.classList.remove('is-visible');
+    tooltip.classList.remove('is-visible', 'has-note');
   }
 
   function showTooltip(target) {
     if (!target || !target.isConnected || target.matches(':disabled, [disabled], [aria-disabled="true"]')) return;
-    const message = target.getAttribute('data-ui-tooltip');
+    const message = cleanText(target.getAttribute('data-ui-tooltip') || target.getAttribute('data-tooltip'));
     if (!message) return;
 
     activeTarget = target;
-    tooltip.textContent = message;
+    tooltip.replaceChildren();
+
+    const label = document.createElement('span');
+    label.className = 'ui-tooltip-label';
+    label.textContent = message;
+    tooltip.appendChild(label);
+
+    const shortcut = cleanText(target.getAttribute('data-ui-shortcut'));
+    if (shortcut) {
+      const key = document.createElement('kbd');
+      key.className = 'ui-tooltip-shortcut';
+      key.textContent = shortcut;
+      tooltip.appendChild(key);
+    }
+
+    const note = cleanText(target.getAttribute('data-ui-note'));
+    if (note) {
+      const noteNode = document.createElement('span');
+      noteNode.className = 'ui-tooltip-note';
+      noteNode.textContent = note;
+      tooltip.appendChild(noteNode);
+      tooltip.classList.add('has-note');
+    } else {
+      tooltip.classList.remove('has-note');
+    }
+
     target.setAttribute('aria-describedby', 'uiTooltip');
     tooltip.style.left = '0px';
     tooltip.style.top = '0px';
@@ -2538,28 +2697,37 @@ function initWorkspaceTooltips() {
     const margin = 10;
     let left = rect.left + rect.width / 2 - tipRect.width / 2;
     left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
-    let top = rect.top - tipRect.height - 9;
-    if (top < margin) top = Math.min(window.innerHeight - tipRect.height - margin, rect.bottom + 9);
+    let top = rect.top - tipRect.height - 8;
+    if (top < margin) top = Math.min(window.innerHeight - tipRect.height - margin, rect.bottom + 8);
 
     tooltip.style.left = `${Math.round(left)}px`;
     tooltip.style.top = `${Math.round(Math.max(margin, top))}px`;
   }
 
+  function scheduleTooltip(target, delay = 280) {
+    if (tooltipShowTimer) clearTimeout(tooltipShowTimer);
+    pendingTarget = target;
+    tooltipShowTimer = setTimeout(() => {
+      tooltipShowTimer = null;
+      if (pendingTarget === target && target.matches(':hover')) showTooltip(target);
+    }, delay);
+  }
+
   function findHintTarget(node) {
     if (!(node instanceof Element)) return null;
-    return node.closest('[data-ui-tooltip]');
+    return node.closest('[data-ui-tooltip], .toolbar-disabled-tooltip[data-tooltip]');
   }
 
   document.addEventListener('pointerover', event => {
     const target = findHintTarget(event.target);
     if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
-    showTooltip(target);
+    scheduleTooltip(target, 280);
   });
 
   document.addEventListener('pointerout', event => {
     const target = findHintTarget(event.target);
     if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
-    if (activeTarget === target) hideTooltip();
+    if (activeTarget === target || pendingTarget === target) hideTooltip();
   });
 
   document.addEventListener('focusin', event => {
