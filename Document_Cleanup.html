@@ -1206,8 +1206,8 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   </div>
   <div class="sidebar-footer">
     <div class="export-row">
-      <button class="btn export-btn" id="exportBtn" data-ui-tooltip="Export the cleaned document in the selected format. Shortcut: Ctrl/⌘ + S."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
-      <div class="select-wrapper format-select"><select id="exportFormat" aria-label="Export format" title="Export format"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
+      <button class="btn export-btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+      <div class="select-wrapper format-select"><select id="exportFormat" aria-label="Export format"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
       <button class="btn reset-icon" id="resetAllBtn" title="Reset Canvas & Settings" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg></button>
     </div>
     <span id="exportInfo" hidden>Ready to export</span>
@@ -2563,7 +2563,6 @@ function initWorkspaceTooltips() {
     editToggleBtn: 'A',
     printBtn: 'P',
     shortcutsHelpBtn: 'H',
-    exportBtn: 'Ctrl/⌘ S',
     toolApplyBtn: 'Enter',
     toolCancelBtn: 'Esc',
     closeEditorBtn: 'Esc',
@@ -2582,8 +2581,6 @@ function initWorkspaceTooltips() {
     safeZoneToggle: 'Show the printer safe area',
     outputDpi: 'Choose print quality',
     shortcutsHelpBtn: 'See all keyboard shortcuts',
-    exportBtn: 'Save the document as a file',
-    exportFormat: 'Choose PDF, PNG, or JPG',
     resetAllBtn: 'Start over and reset settings',
     clearPagesBtn: 'Remove all pages',
     zoomOutBtn: 'Zoom out',
@@ -2730,7 +2727,6 @@ function initWorkspaceTooltips() {
     printNowBtn: 'Print the pages',
     borderPopoverTrigger: 'Change the border style and color',
     resetBorderBtn: 'Reset border settings',
-    exportBtn: 'Save the document as a file',
     resetAllBtn: 'Start over and reset settings',
     shortcutsHelpBtn: 'See all keyboard shortcuts'
   };
