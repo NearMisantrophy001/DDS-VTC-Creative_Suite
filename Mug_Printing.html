@@ -3398,6 +3398,77 @@
 .edit-modal-footer .reset-footer-btn svg { width:16px; height:16px; flex:0 0 16px; }
 .edit-modal-footer .reset-footer-btn:hover { background:var(--hover-bg); }
 
+
+
+/* Targeted fixes: themed checkboxes, visible dimension labels, and neutral modal hover. */
+.dimension-row { align-items: start; }
+.dimension-value-field { display:grid; grid-template-rows:auto auto; gap:4px; min-width:0; }
+.dimension-value-label { display:block; color:var(--text-muted); font-size:.62rem; line-height:1.15; font-weight:700; letter-spacing:.02em; }
+.dimension-value-field .dimension-input { width:100%; min-width:0; }
+
+/* Native checkboxes can retain a white browser fill in dark mode. Use theme surfaces instead. */
+.mug-edit-apply-all input[type="checkbox"],
+.printer-safe-toggle input[type="checkbox"],
+#editApplyBothLayers {
+  appearance:none; -webkit-appearance:none;
+  display:inline-grid; place-content:center;
+  width:16px; height:16px; min-width:16px; flex:0 0 16px;
+  margin:0; border:1px solid var(--border); border-radius:4px;
+  background:var(--input-bg); color:#fff; accent-color:var(--primary);
+  cursor:pointer; transition:background-color .14s,border-color .14s,box-shadow .14s;
+}
+.mug-edit-apply-all input[type="checkbox"]::after,
+.printer-safe-toggle input[type="checkbox"]::after,
+#editApplyBothLayers::after {
+  content:""; width:7px; height:4px; border-left:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(-45deg) scale(0); transform-origin:center; transition:transform .12s ease;
+}
+.mug-edit-apply-all input[type="checkbox"]:checked,
+.printer-safe-toggle input[type="checkbox"]:checked,
+#editApplyBothLayers:checked { background:var(--primary); border-color:var(--primary); }
+.mug-edit-apply-all input[type="checkbox"]:checked::after,
+.printer-safe-toggle input[type="checkbox"]:checked::after,
+#editApplyBothLayers:checked::after { transform:rotate(-45deg) scale(1); }
+.mug-edit-apply-all input[type="checkbox"]:focus-visible,
+.printer-safe-toggle input[type="checkbox"]:focus-visible,
+#editApplyBothLayers:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+/* Modal buttons use quiet, theme-aware hover states. Blue remains for selected/primary state, not hover. */
+#editModal .edit-modal button:hover:not(:disabled):not(.active):not(.btn-primary):not(.btn-apply-crop):not(.edit-panel-apply):not(.btn-done):not(.btn-apply-perspective),
+#cropModal .crop-box button:hover:not(:disabled):not(.btn-primary) {
+  background:var(--hover-bg) !important;
+  border-color:var(--border) !important;
+  color:var(--text-main) !important;
+  box-shadow:none !important; filter:none !important;
+}
+#editModal .edit-modal .btn-primary:hover:not(:disabled),
+#editModal .edit-modal .btn-apply-crop:hover:not(:disabled),
+#editModal .edit-modal .edit-panel-apply:hover:not(:disabled),
+#editModal .edit-modal .btn-done:hover:not(:disabled),
+#editModal .edit-modal .btn-apply-perspective:hover:not(:disabled),
+#cropModal .crop-box .btn-primary:hover:not(:disabled) {
+  background:var(--primary) !important; border-color:var(--primary) !important;
+  color:#fff !important; box-shadow:none !important; filter:none !important;
+}
+#editModal .edit-modal .edit-tool-tab:hover:not(.active):not(:disabled) {
+  background:var(--hover-bg) !important; border-color:var(--border) !important; color:var(--text-main) !important;
+}
+#editModal .edit-modal button:active:not(:disabled):not(.btn-primary):not(.btn-apply-crop):not(.edit-panel-apply):not(.btn-done):not(.btn-apply-perspective),
+#cropModal .crop-box button:active:not(:disabled):not(.btn-primary) {
+  background:var(--bg-workspace) !important; box-shadow:none !important;
+}
+
+/* Shared floating tooltips restored for existing title hints and key controls. */
+#uiTooltip {
+  position:fixed; z-index:20000; max-width:min(280px,calc(100vw - 24px)); width:max-content;
+  padding:8px 10px; border:1px solid rgba(255,255,255,.14); border-radius:7px;
+  background:#111111; color:#FFFFFF; font-size:11px; font-weight:550; line-height:1.4;
+  text-align:left; white-space:normal; overflow-wrap:anywhere; pointer-events:none;
+  box-shadow:0 8px 22px rgba(0,0,0,.28); opacity:0; visibility:hidden;
+  transform:translateY(4px); transition:opacity .14s ease,transform .14s ease,visibility .14s ease;
+}
+#uiTooltip.is-visible { opacity:1; visibility:visible; transform:translateY(0); }
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3723,8 +3794,8 @@
                                     <input class="mug-edit-slider" type="range" id="editSaturation" min="0" max="200" value="100">
                                 </div>
                             </div>
-                            <label class="mug-edit-apply-all" for="editApplyAll">
-                                <input type="checkbox" id="editApplyAll">
+                            <label class="mug-edit-apply-all" for="editApplyAll" title="Apply these image adjustments to every image in the current layout.">
+                                <input type="checkbox" id="editApplyAll" aria-label="Apply adjustments to all layout images">
                                 <strong>Apply to all layout</strong>
                             </label>
                             <div class="mug-edit-footer"><button type="button" class="mug-edit-reset-all" id="resetEditChangesBtn">Reset changes</button></div>
@@ -3766,20 +3837,20 @@
             </button>
             <div class="header-tools">
                 <div class="printer-popover-anchor" id="printerPopoverAnchor">
-                    <button class="print-btn" id="printBtn" type="button" onclick="togglePrinterPopover()" title="Printer settings" aria-haspopup="dialog" aria-controls="printerPopover" aria-expanded="false">
+                    <button class="print-btn" id="printBtn" type="button" onclick="togglePrinterPopover()" title="Open print settings" aria-haspopup="dialog" aria-controls="printerPopover" aria-expanded="false">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-                        Printer
+                        Print
                         <svg class="printer-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
                     </button>
-                    <div class="printer-popover" id="printerPopover" role="dialog" aria-label="Printer settings" aria-hidden="true" hidden>
+                    <div class="printer-popover" id="printerPopover" role="dialog" aria-label="Print settings" aria-hidden="true" hidden>
                         <div class="printer-popover-head">
-                            <div><strong>Printer</strong><span>Set up your paper before printing.</span></div>
-                            <button type="button" class="printer-popover-close" onclick="closePrinterPopover()" aria-label="Close printer settings" title="Close">×</button>
+                            <div><strong>Print</strong><span>Set up your paper before printing.</span></div>
+                            <button type="button" class="printer-popover-close" onclick="closePrinterPopover()" aria-label="Close print settings" title="Close">×</button>
                         </div>
                         <div class="printer-popover-field">
                             <label for="paperSizeSelect">Paper size</label>
                             <div class="select-wrapper full">
-                                <select id="paperSizeSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
+                                <select id="paperSizeSelect" onchange="setPaperSize(this.value)" aria-label="Paper size" title="Choose the paper size for your mug layout.">
                                     <option value="a4">A4 · 8.27 × 11.69 in</option>
                                     <option value="letter">Letter · 8.5 × 11 in</option>
                                     <option value="legal">Legal · 8.5 × 13 in</option>
@@ -3787,11 +3858,11 @@
                             </div>
                         </div>
                         <label class="printer-safe-toggle" for="safeZoneToggle">
-                            <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
-                            <span>Show printer safe zone</span>
+                            <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()" title="Show or hide the printer-safe margin on the canvas.">
+                            <span>Show print-safe area</span>
                         </label>
                         <div class="printer-popover-footer">
-                            <button type="button" class="btn btn-primary printer-now-btn" onclick="closePrinterPopover(); triggerPrint()">
+                            <button type="button" class="btn btn-primary printer-now-btn" onclick="closePrinterPopover(); triggerPrint()" title="Print the current mug layout using the selected paper size.">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
                                 Print now
                             </button>
@@ -3876,7 +3947,7 @@
                                 <label class="popover-field"><span>Position</span><div class="select-wrapper full"><select id="borderPositionSelect" aria-label="Border position"><option value="inside">Inside</option><option value="outside">Outside</option></select></div></label>
                                 <label class="popover-field"><span>Style</span><div class="select-wrapper full"><select id="borderStyleSelect" aria-label="Border style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></div></label>
                             </div>
-                            <div class="border-popover-footer"><button type="button" class="border-popover-reset" id="resetBorderBtn">Reset</button></div>
+                            <div class="border-popover-footer"><button type="button" class="border-popover-reset" id="resetBorderBtn" title="Reset border width, radius, color, position, and style.">Reset</button></div>
                         </div>
                     </div>
                 </div>
@@ -3890,15 +3961,21 @@
                         <div class="frame-image-control">
                             <div class="dimension-heading frame-image-heading">Image</div>
                             <div class="segmented-control" role="group" aria-label="Image fit mode">
-                                <button id="fitFill" type="button" onclick="setFit('cover')">Fill</button>
-                                <button id="fitFit" type="button" onclick="setFit('contain')">Fit</button>
+                                <button id="fitFill" type="button" onclick="setFit('cover')" title="Fill the frame and crop any overflow.">Fill</button>
+                                <button id="fitFit" type="button" onclick="setFit('contain')" title="Fit the full image inside the frame.">Fit</button>
                             </div>
                         </div>
                         <div class="frame-dimension-control">
                             <div class="dimension-heading">Dimension</div>
                             <div class="dimension-row">
-                                <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameW" step="0.01" min="1" max="8.5" data-scrub-step="0.01" value="8" oninput="applyFrameInputs()" aria-label="Width in inches" title="Drag left or right to adjust"></div>
-                                <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameH" step="0.01" min="0.5" max="13" data-scrub-step="0.01" value="3.74" oninput="applyFrameInputs()" aria-label="Height in inches" title="Drag left or right to adjust"></div>
+                                <div class="dimension-value-field">
+                                    <label class="dimension-value-label" for="frameW">W</label>
+                                    <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameW" step="0.01" min="1" max="8.5" data-scrub-step="0.01" value="8" oninput="applyFrameInputs()" aria-label="Width in inches" title="Drag left or right to adjust"></div>
+                                </div>
+                                <div class="dimension-value-field">
+                                    <label class="dimension-value-label" for="frameH">H</label>
+                                    <div class="input-wrapper dimension-input"><input class="scrub-input" type="number" id="frameH" step="0.01" min="0.5" max="13" data-scrub-step="0.01" value="3.74" oninput="applyFrameInputs()" aria-label="Height in inches" title="Drag left or right to adjust"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -9148,5 +9225,86 @@ function setupEditModalDrag() {
         }, delay);
     });
 </script>
+
+<script>
+/* Restore consistent black/white hover and keyboard tooltips for existing control hints. */
+(function initMugTooltips(){
+  const tooltip = document.createElement('div');
+  tooltip.id = 'uiTooltip';
+  tooltip.setAttribute('role','tooltip');
+  document.body.appendChild(tooltip);
+  let activeTarget = null;
+  let suppressFocusUntil = 0;
+
+  function syncTitleHint(element){
+    if (!(element instanceof HTMLElement)) return;
+    const title = element.getAttribute('title');
+    if (!title) return;
+    element.setAttribute('data-ui-tooltip', title);
+    if (!element.hasAttribute('aria-description')) element.setAttribute('aria-description', title);
+    element.removeAttribute('title');
+  }
+  document.querySelectorAll('[title]').forEach(syncTitleHint);
+  const titleObserver = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes' && record.attributeName === 'title') syncTitleHint(record.target);
+    }
+  });
+  titleObserver.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['title']});
+
+  function hideTooltip(){
+    if (activeTarget && activeTarget.getAttribute('aria-describedby') === 'uiTooltip') activeTarget.removeAttribute('aria-describedby');
+    activeTarget = null;
+    tooltip.classList.remove('is-visible');
+  }
+  function showTooltip(target){
+    if (!target || target.matches(':disabled,[disabled]')) return;
+    const message = target.getAttribute('data-ui-tooltip');
+    if (!message) return;
+    activeTarget = target;
+    tooltip.textContent = message;
+    target.setAttribute('aria-describedby','uiTooltip');
+    tooltip.style.left = '0px';
+    tooltip.style.top = '0px';
+    tooltip.classList.add('is-visible');
+    const rect = target.getBoundingClientRect();
+    const tipRect = tooltip.getBoundingClientRect();
+    const margin = 10;
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+    let top = rect.top - tipRect.height - 9;
+    if (top < margin) top = Math.min(window.innerHeight - tipRect.height - margin, rect.bottom + 9);
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(Math.max(margin,top))}px`;
+  }
+  function findHintTarget(node){
+    if (!(node instanceof Element)) return null;
+    return node.closest('[data-ui-tooltip]');
+  }
+  document.addEventListener('pointerover', event => {
+    const target = findHintTarget(event.target);
+    if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
+    showTooltip(target);
+  });
+  document.addEventListener('pointerout', event => {
+    const target = findHintTarget(event.target);
+    if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
+    if (activeTarget === target) hideTooltip();
+  });
+  document.addEventListener('focusin', event => {
+    if (Date.now() < suppressFocusUntil) { hideTooltip(); return; }
+    const target = findHintTarget(event.target);
+    if (target) showTooltip(target);
+  });
+  document.addEventListener('focusout', event => {
+    const target = findHintTarget(event.target);
+    if (target && activeTarget === target) hideTooltip();
+  });
+  document.addEventListener('pointerdown', () => { suppressFocusUntil = Date.now() + 350; hideTooltip(); }, true);
+  document.addEventListener('scroll', hideTooltip, true);
+  window.addEventListener('resize', hideTooltip);
+})();
+</script>
+
 </body>
 </html>
