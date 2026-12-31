@@ -1567,7 +1567,162 @@
         .shortcut-row { grid-template-columns:minmax(112px,auto) minmax(0,1fr); gap:10px; padding:10px 1px; }
         .workspace-topbar { padding:0 10px; }
     }
-    @media print { .shortcuts-backdrop,.spacing-popover,.border-popover,.crop-adjustment-popover { display:none !important; } }
+    @media print { .shortcuts-backdrop,.spacing-popover,.border-popover,.crop-adjustment-popover,.tile-preset-popover,.print-popover { display:none !important; } }
+
+
+
+    /* =========================================================
+       PRINT GRID UI REFINEMENT — consistent surfaces and rhythm
+       ========================================================= */
+    :root { --canvas-dot: rgba(107,114,128,.16); }
+    [data-theme="dark"] { --canvas-dot: rgba(226,232,240,.10); }
+
+    .sidebar-content { padding:16px 14px; gap:14px; }
+    .header { padding:13px 16px; }
+    .sidebar-footer { padding:13px 16px; gap:10px; }
+    .right-sidebar .sidebar-content > details {
+        padding:0 12px 10px;
+        border:1px solid var(--border);
+        border-radius:8px;
+        background:var(--bg-panel);
+        box-shadow:0 1px 1px rgba(0,0,0,.025);
+    }
+    .right-sidebar details > summary {
+        min-height:40px;
+        padding:10px 2px;
+        border-bottom:1px solid var(--border);
+        color:var(--text-main);
+        font-size:.73rem;
+        font-weight:650;
+        text-transform:none;
+        letter-spacing:0;
+    }
+    .right-sidebar details:not([open]) > summary { border-bottom:0; }
+    .right-sidebar details > summary::after { color:var(--text-muted); font-size:9px; }
+    .right-sidebar .details-content { padding:13px 0 2px; }
+    .sidebar-content > .image-tools { padding:0; }
+    .layers-heading { margin-top:18px; padding-bottom:9px; }
+    .drop-zone { min-height:104px; border-radius:8px; padding:17px 10px; }
+    .layer-item { min-height:42px; border-radius:6px; padding:5px 7px; }
+    .input-group { gap:9px; margin-bottom:13px; }
+    .static-label { font-size:.74rem; font-weight:650; }
+    .setting-value-wrapper input,.input-wrapper input,.spacing-number-control input { min-height:32px; border-radius:6px; }
+    .segmented-control,.alignment-group { border-radius:7px; }
+    .segmented-control button,.alignment-group button { border-radius:5px; }
+    .workspace-topbar { height:56px; min-height:56px; flex-basis:56px; padding:0 18px; gap:12px; }
+    .topbar-view-controls { gap:8px; }
+    .workspace-stage {
+        background-color:var(--bg-workspace);
+        background-image:radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.15px);
+        background-size:18px 18px;
+    }
+    .paper-page { background:#fff; }
+
+    /* Presets popover in the canvas toolbar. */
+    .tile-preset-trigger {
+        min-height:32px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+        padding:0 10px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-panel); color:var(--text-main); font-family:inherit; font-size:.7rem; font-weight:650; cursor:pointer;
+        transition:background .15s,border-color .15s,color .15s;
+    }
+    .tile-preset-trigger:hover:not(:disabled),
+    .tile-preset-trigger[aria-expanded="true"] { background:var(--hover-bg); border-color:var(--border); color:var(--text-main); }
+    .tile-preset-trigger:disabled { opacity:.42; cursor:not-allowed; }
+    .tile-preset-trigger > svg:first-child { width:15px; height:15px; display:block; }
+    .tile-preset-trigger .popover-chevron { width:12px; height:12px; color:var(--text-muted); }
+    .tile-preset-popover {
+        position:fixed; z-index:14500; top:0; left:0;
+        width:min(320px,calc(100vw - 24px)); max-height:min(470px,calc(100vh - 24px));
+        overflow:auto; padding:14px; display:flex; flex-direction:column; gap:15px;
+        border:1px solid var(--border); border-radius:10px; background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 16px 42px rgba(0,0,0,.42);
+    }
+    .tile-preset-popover[hidden] { display:none !important; }
+    .tile-preset-popover-head,.print-popover-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .tile-preset-popover-head strong,.print-popover-head strong { font-size:.8rem; font-weight:750; }
+    .tile-preset-popover-close,.print-popover-close { width:28px; height:28px; display:grid; place-items:center; flex:0 0 28px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:20px; cursor:pointer; }
+    .tile-preset-popover-close:hover,.print-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+    .tile-preset-section { display:flex; flex-direction:column; gap:8px; }
+    .tile-preset-section-label { color:var(--text-muted); font-size:.66rem; font-weight:700; letter-spacing:.02em; }
+    .tile-preset-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .tile-preset-option {
+        min-width:0; min-height:36px; padding:6px 5px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-workspace); color:var(--text-main); font-family:inherit; font-size:.7rem; font-weight:600; cursor:pointer;
+        transition:background .14s,border-color .14s,color .14s;
+    }
+    .tile-preset-option:hover:not(:disabled) { background:var(--hover-bg); border-color:var(--border); color:var(--text-main); }
+    .tile-preset-option.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .tile-preset-option:disabled { opacity:.4; cursor:not-allowed; }
+    .tile-preset-option:focus-visible,.tile-preset-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+    /* Print popover replaces the former Printer accordion. */
+    .print-popover-trigger { min-height:32px; gap:7px; padding:6px 11px !important; border-radius:6px !important; font-size:.75rem !important; }
+    .print-popover-trigger .popover-chevron { width:12px; height:12px; color:var(--text-muted); }
+    .print-popover-trigger[aria-expanded="true"] { background:var(--hover-bg); border-color:var(--border); }
+    .print-popover {
+        position:fixed; z-index:12500; top:0; left:0;
+        width:min(300px,calc(100vw - 24px)); max-height:calc(100vh - 24px); overflow:auto;
+        display:flex; flex-direction:column; gap:14px; padding:15px;
+        border:1px solid var(--border); border-radius:10px; background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 16px 42px rgba(0,0,0,.42);
+    }
+    .print-popover[hidden] { display:none !important; }
+    .print-popover-head { align-items:flex-start; }
+    .print-popover-head > div { display:flex; flex-direction:column; gap:4px; }
+    .print-popover-head span { color:var(--text-muted); font-size:.67rem; line-height:1.4; }
+    .print-popover .paper-size-control { margin:0; gap:7px; }
+    .print-popover .paper-size-control .dimension-label { color:var(--text-main); font-size:.7rem; }
+    .print-popover .paper-size-control .select-wrapper select { min-height:36px; border-radius:6px; padding:7px 30px 7px 10px; background:var(--input-bg); }
+    .print-popover .paper-size-control .select-wrapper select,
+    .print-popover .paper-size-control .select-wrapper select option { color:var(--text-main) !important; }
+    .print-popover .safe-zone-toggle { width:100%; min-height:36px; display:flex; align-items:center; gap:9px; padding:4px 0; color:var(--text-main); font-size:.72rem; }
+    .print-popover .safe-zone-toggle input { width:15px; height:15px; accent-color:var(--primary); }
+    .print-popover-footer { display:flex; justify-content:flex-end; padding-top:12px; border-top:1px solid var(--border); }
+    .print-now-btn { min-height:38px; padding:0 14px; border-radius:6px; gap:8px; font-size:.74rem; }
+    .print-now-btn svg { width:15px; height:15px; }
+
+    /* Keep preset choices synchronized with the existing tile-size state. */
+    #presetSelect[hidden] { display:none !important; }
+    body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:none; }
+
+    /* More deliberate Edit Image modal layout. */
+    .crop-box {
+        width:min(1160px,96vw); height:min(760px,92vh); max-width:1160px; max-height:92vh;
+        padding:24px; gap:18px; overflow:hidden; border-radius:14px;
+        box-shadow:0 24px 72px rgba(0,0,0,.5);
+    }
+    .crop-head { align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); }
+    .crop-head .modal-header { margin:0; font-size:1.05rem; letter-spacing:-.02em; }
+    .crop-sub { margin-top:5px; font-size:.73rem; }
+    .crop-content { flex:1 1 auto; min-height:0; grid-template-columns:minmax(0,1fr) 264px; gap:18px; align-items:stretch; }
+    .crop-stage-wrap { min-height:0; height:100%; padding:20px; border-radius:10px; }
+    .crop-settings { min-height:0; padding:16px; gap:16px; border:1px solid var(--border); border-radius:10px; background:var(--bg-workspace); }
+    .crop-settings > div { padding:2px 0; }
+    .crop-setting-label { margin-bottom:9px; font-size:.74rem; font-weight:650; color:var(--text-main); }
+    .crop-mode-select { min-height:38px; border-radius:6px; padding:8px 10px; }
+    .crop-footer { flex:0 0 auto; justify-content:flex-end; gap:9px; padding-top:14px; border-top:1px solid var(--border); }
+    .crop-footer .btn { min-height:38px; padding:0 14px; border-radius:6px; }
+    .crop-undo-btn { margin-right:auto; }
+    .crop-reset-btn { width:38px; min-width:38px; height:38px; }
+    .crop-adjustment-popover { border-radius:10px; padding:18px; gap:15px; }
+    .crop-adjustment-popover-head { padding-bottom:11px; }
+    .crop-adjustment-content { gap:14px; }
+    @media (max-width:820px) {
+        .crop-box { width:96vw; height:auto; max-height:96vh; padding:16px; gap:14px; overflow:auto; }
+        .crop-content { flex:0 0 auto; grid-template-columns:minmax(0,1fr); gap:14px; }
+        .crop-stage-wrap { min-height:260px; height:auto; padding:14px; }
+        .crop-settings { display:grid; grid-template-columns:minmax(0,1fr); padding:14px; }
+        .crop-footer { flex-wrap:wrap; }
+        .crop-undo-btn { margin-right:auto; }
+        .tile-preset-popover { width:min(310px,calc(100vw - 20px)); }
+    }
+    @media (max-width:960px) {
+        .workspace-topbar { flex-wrap:wrap; height:auto; min-height:52px; flex-basis:auto; padding:9px 12px; }
+        .topbar-view-controls { width:100%; justify-content:flex-start; flex-wrap:wrap; }
+    }
+    @media print {
+        .print-popover,.tile-preset-popover { display:none !important; }
+    }
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1644,6 +1799,42 @@
 <div class="workspace" id="workspaceArea">
     <div class="workspace-topbar" role="toolbar" aria-label="Canvas view controls">
         <div class="topbar-view-controls">
+            <button type="button" class="tile-preset-trigger" id="tilePresetTrigger" onclick="toggleTilePresetPopover()" aria-expanded="false" aria-controls="tilePresetPopover" title="Tile presets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Presets
+                <svg class="popover-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="tile-preset-popover" id="tilePresetPopover" role="dialog" aria-label="Tile presets" hidden>
+                <div class="tile-preset-popover-head">
+                    <strong>Tile presets</strong>
+                    <button type="button" class="tile-preset-popover-close" id="tilePresetPopoverClose" aria-label="Close presets">×</button>
+                </div>
+                <section class="tile-preset-section">
+                    <div class="tile-preset-section-label">Square</div>
+                    <div class="tile-preset-grid">
+                        <button type="button" class="tile-preset-option" data-tile-preset="5,5" aria-pressed="false">5 × 5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="4.5,4.5" aria-pressed="false">4.5 × 4.5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="4,4" aria-pressed="false">4 × 4</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="3.5,3.5" aria-pressed="false">3.5 × 3.5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="3,3" aria-pressed="false">3 × 3</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="2.5,2.5" aria-pressed="false">2.5 × 2.5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="2,2" aria-pressed="false">2 × 2</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="1.5,1.5" aria-pressed="false">1.5 × 1.5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="1,1" aria-pressed="false">1 × 1</button>
+                    </div>
+                </section>
+                <section class="tile-preset-section">
+                    <div class="tile-preset-section-label">Landscape</div>
+                    <div class="tile-preset-grid">
+                        <button type="button" class="tile-preset-option" data-tile-preset="3.5,2" aria-pressed="false">3.5 × 2</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="3,2" aria-pressed="false">3 × 2</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="2,1.5" aria-pressed="false">2 × 1.5</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="2,1" aria-pressed="false">2 × 1</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="4,3" aria-pressed="false">4 × 3</button>
+                        <button type="button" class="tile-preset-option" data-tile-preset="5,3.5" aria-pressed="false">5 × 3.5</button>
+                    </div>
+                </section>
+            </div>
             <button type="button" class="crop-adjustment-trigger" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" aria-expanded="false" aria-controls="cropAdjustmentPopover" title="Adjustment" disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
                 Adjustment
@@ -1722,23 +1913,21 @@
             Undo
         </button>
         <div class="header-tools">
-            <button class="btn" onclick="triggerPrint()" style="border-radius:6px;padding:6px 12px;font-size:.8rem;" title="Print">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <button class="btn print-popover-trigger" id="printPopoverTrigger" type="button" onclick="togglePrintPopover()" aria-expanded="false" aria-controls="printPopover" title="Print settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 Print
+                <svg class="popover-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
-            </button>
-        </div>
-    </div>
-
-    <div class="sidebar-content">
-        <!-- PRINTER: same compact UI as Mug Printing; 3 mm safe-zone margin is fixed in layout. -->
-        <details open id="acc-paper">
-            <summary>Printer</summary>
-            <div class="details-content">
+            <div class="print-popover" id="printPopover" role="dialog" aria-label="Print settings" hidden>
+                <div class="print-popover-head">
+                    <div>
+                        <strong>Print</strong>
+                        <span>Set up your paper before printing.</span>
+                    </div>
+                    <button type="button" class="print-popover-close" id="printPopoverClose" aria-label="Close print settings">×</button>
+                </div>
                 <div class="paper-size-control">
-                    <label class="dimension-label" for="paperSelect">Paper Size</label>
+                    <label class="dimension-label" for="paperSelect">Paper size</label>
                     <div class="select-wrapper full">
                         <select id="paperSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
                             <option value="A4">A4 · 8.27 × 11.69 in</option>
@@ -1750,11 +1939,22 @@
                 </div>
                 <label class="toggle-label safe-zone-toggle">
                     <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
-                    Show Printer Safe Zone
+                    <span>Show printer safe zone</span>
                 </label>
+                <div class="print-popover-footer">
+                    <button type="button" class="btn btn-primary print-now-btn" onclick="handlePrintNow()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                        Print now
+                    </button>
+                </div>
             </div>
-        </details>
+            <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
+            </button>
+        </div>
+    </div>
 
+    <div class="sidebar-content">
         <!-- SPACING & BORDER -->
         <details open id="acc-spacing">
             <summary>Spacing &amp; Border</summary>
@@ -1930,31 +2130,24 @@
                 </div>
 
                 <div id="tileLayoutControls">
-                    <div class="input-group" style="margin-bottom:12px;">
-                        <div class="static-label">Preset</div>
-                        <div class="preset-control-row" style="width:150px;">
-                            <div class="select-wrapper">
-                                <select id="presetSelect" aria-label="Select preset" required>
-                                    <option value="">Select Preset</option>
-                                    <option value="5,5">5 × 5</option>
-                                    <option value="4.5,4.5">4.5 × 4.5</option>
-                                    <option value="4,4">4 × 4</option>
-                                    <option value="3.5,3.5">3.5 × 3.5</option>
-                                    <option value="3,3">3 × 3</option>
-                                    <option value="2.5,2.5">2.5 × 2.5</option>
-                                    <option value="2,2">2 × 2</option>
-                                    <option value="1.5,1.5" selected>1.5 × 1.5</option>
-                                    <option value="1,1">1 × 1</option>
-                                    <option value="3.5,2">3.5 × 2</option>
-                                    <option value="3,2">3 × 2</option>
-                                    <option value="2,1.5">2 × 1.5</option>
-                                    <option value="2,1">2 × 1</option>
-                                    <option value="4,3">4 × 3</option>
-                                    <option value="5,3.5">5 × 3.5</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
+                    <select id="presetSelect" aria-label="Selected tile preset" hidden tabindex="-1" aria-hidden="true">
+                        <option value="">Custom size</option>
+                        <option value="5,5">5 × 5</option>
+                        <option value="4.5,4.5">4.5 × 4.5</option>
+                        <option value="4,4">4 × 4</option>
+                        <option value="3.5,3.5">3.5 × 3.5</option>
+                        <option value="3,3">3 × 3</option>
+                        <option value="2.5,2.5">2.5 × 2.5</option>
+                        <option value="2,2">2 × 2</option>
+                        <option value="1.5,1.5" selected>1.5 × 1.5</option>
+                        <option value="1,1">1 × 1</option>
+                        <option value="3.5,2">3.5 × 2</option>
+                        <option value="3,2">3 × 2</option>
+                        <option value="2,1.5">2 × 1.5</option>
+                        <option value="2,1">2 × 1</option>
+                        <option value="4,3">4 × 3</option>
+                        <option value="5,3.5">5 × 3.5</option>
+                    </select>
 
                     <div class="input-group dimension-input-group" style="margin-bottom:0;">
                         <div class="static-label">Dimension</div>
@@ -2901,7 +3094,7 @@ function loadConfig() {
    UI PREFERENCES (persisted independently from print settings)
    ========================================================= */
 const UI_PREFS_KEY = 'printgrid_ui_preferences';
-const ACCORDION_IDS = ['acc-tile', 'acc-adjust', 'acc-paper', 'acc-spacing', 'acc-info'];
+const ACCORDION_IDS = ['acc-tile', 'acc-adjust', 'acc-spacing', 'acc-info'];
 
 function loadUIPreferences() {
     let prefs = {};
@@ -3480,6 +3673,14 @@ function updatePresetActiveState() {
         return Math.abs(w - appConfig.tileW) < 0.001 && Math.abs(h - appConfig.tileH) < 0.001;
     });
     select.value = match ? match.value : '';
+    document.querySelectorAll('.tile-preset-option').forEach(button => {
+        const active = !!select.value && button.dataset.tilePreset === select.value;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.disabled = !!select.disabled;
+    });
+    const trigger = document.getElementById('tilePresetTrigger');
+    if (trigger) trigger.disabled = !!select.disabled;
 }
 
 const presetSelect = document.getElementById('presetSelect');
@@ -3493,7 +3694,83 @@ if (presetSelect) {
         saveConfig();
         renderImageQueue();
         renderCanvas();
+        updatePresetActiveState();
+        closeTilePresetPopover();
     });
+}
+
+function positionTilePresetPopover() {
+    const trigger = document.getElementById('tilePresetTrigger');
+    const popover = document.getElementById('tilePresetPopover');
+    if (!trigger || !popover || popover.hidden) return;
+    const pad = 12;
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - pad * 2);
+    popover.style.width = `${width}px`;
+    const bounds = popover.getBoundingClientRect();
+    let left = Math.max(pad, Math.min(rect.left, window.innerWidth - bounds.width - pad));
+    let top = rect.bottom + 8;
+    if (top + bounds.height > window.innerHeight - pad) top = Math.max(pad, rect.top - bounds.height - 8);
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+}
+
+function openTilePresetPopover() {
+    const trigger = document.getElementById('tilePresetTrigger');
+    const popover = document.getElementById('tilePresetPopover');
+    if (!trigger || !popover || trigger.disabled) return;
+    const printPopover = document.getElementById('printPopover');
+    if (printPopover && !printPopover.hidden) closePrintPopover();
+    const adjustmentPopover = document.getElementById('cropAdjustmentPopover');
+    if (adjustmentPopover && !adjustmentPopover.hidden) closeCropAdjustmentPopover();
+    updatePresetActiveState();
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(positionTilePresetPopover);
+}
+
+function closeTilePresetPopover(restoreFocus = false) {
+    const trigger = document.getElementById('tilePresetTrigger');
+    const popover = document.getElementById('tilePresetPopover');
+    if (popover) popover.hidden = true;
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+    }
+}
+
+function toggleTilePresetPopover() {
+    const popover = document.getElementById('tilePresetPopover');
+    if (!popover) return;
+    if (popover.hidden) openTilePresetPopover();
+    else closeTilePresetPopover();
+}
+
+function initTilePresetPopover() {
+    const trigger = document.getElementById('tilePresetTrigger');
+    const popover = document.getElementById('tilePresetPopover');
+    const select = document.getElementById('presetSelect');
+    if (!trigger || !popover || !select) return;
+    popover.addEventListener('click', event => {
+        const option = event.target.closest('[data-tile-preset]');
+        if (!option || option.disabled || select.disabled) return;
+        select.value = option.dataset.tilePreset;
+        select.dispatchEvent(new Event('change', { bubbles:true }));
+    });
+    document.getElementById('tilePresetPopoverClose')?.addEventListener('click', () => closeTilePresetPopover(true));
+    document.addEventListener('pointerdown', event => {
+        if (!popover.hidden && !popover.contains(event.target) && !trigger.contains(event.target)) closeTilePresetPopover();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popover.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeTilePresetPopover(true);
+        }
+    }, true);
+    window.addEventListener('resize', positionTilePresetPopover);
+    window.addEventListener('scroll', positionTilePresetPopover, true);
+    updatePresetActiveState();
 }
 
 function onCustomTile() {
@@ -3577,6 +3854,77 @@ function toggleSafeZone() {
     const on = document.getElementById('safeZoneToggle').checked;
     document.querySelectorAll('.paper-page').forEach(p => p.classList.toggle('safe-zone-active', on));
     renderCanvas();
+}
+
+function positionPrintPopover() {
+    const trigger = document.getElementById('printPopoverTrigger');
+    const popover = document.getElementById('printPopover');
+    if (!trigger || !popover || popover.hidden) return;
+    const pad = 12;
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.min(300, window.innerWidth - pad * 2);
+    popover.style.width = `${width}px`;
+    const bounds = popover.getBoundingClientRect();
+    let left = rect.right - bounds.width;
+    left = Math.max(pad, Math.min(left, window.innerWidth - bounds.width - pad));
+    let top = rect.bottom + 8;
+    if (top + bounds.height > window.innerHeight - pad) top = Math.max(pad, rect.top - bounds.height - 8);
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+}
+
+function openPrintPopover() {
+    const trigger = document.getElementById('printPopoverTrigger');
+    const popover = document.getElementById('printPopover');
+    if (!trigger || !popover) return;
+    const presetPopover = document.getElementById('tilePresetPopover');
+    if (presetPopover && !presetPopover.hidden) closeTilePresetPopover();
+    const adjustmentPopover = document.getElementById('cropAdjustmentPopover');
+    if (adjustmentPopover && !adjustmentPopover.hidden) closeCropAdjustmentPopover();
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(positionPrintPopover);
+}
+
+function closePrintPopover(restoreFocus = false) {
+    const trigger = document.getElementById('printPopoverTrigger');
+    const popover = document.getElementById('printPopover');
+    if (popover) popover.hidden = true;
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+    }
+}
+
+function togglePrintPopover() {
+    const popover = document.getElementById('printPopover');
+    if (!popover) return;
+    if (popover.hidden) openPrintPopover();
+    else closePrintPopover();
+}
+
+async function handlePrintNow() {
+    closePrintPopover();
+    await triggerPrint();
+}
+
+function initPrintPopover() {
+    const trigger = document.getElementById('printPopoverTrigger');
+    const popover = document.getElementById('printPopover');
+    if (!trigger || !popover) return;
+    document.getElementById('printPopoverClose')?.addEventListener('click', () => closePrintPopover(true));
+    document.addEventListener('pointerdown', event => {
+        if (!popover.hidden && !popover.contains(event.target) && !trigger.contains(event.target)) closePrintPopover();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popover.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            closePrintPopover(true);
+        }
+    }, true);
+    window.addEventListener('resize', positionPrintPopover);
+    window.addEventListener('scroll', positionPrintPopover, true);
 }
 
 function applyCanvasZoom() {
@@ -4670,6 +5018,7 @@ function syncQuantityControl(imageId = activeImageId) {
     if (presetSel) presetSel.disabled = groupSizeLocked;
     if (tileWInp)  tileWInp.disabled  = groupSizeLocked;
     if (tileHInp)  tileHInp.disabled  = groupSizeLocked;
+    updatePresetActiveState();
 
     ['paperSelect', 'safeZoneToggle', 'numGapH', 'numGapV']
         .forEach(id => {
@@ -6852,6 +7201,8 @@ loadConfig();
 bindWholeNumberStepControls();
 initScrubInputs();
 initSpacingSettingsPopover();
+initTilePresetPopover();
+initPrintPopover();
 setPaperSize(currentPaper);
 reconcileSelectionAndUI();
 initBorderPopover();
