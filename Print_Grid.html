@@ -2522,137 +2522,148 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </style>
 
 
-<style id="printGridEditorLightWideScaleRefinement">
-  /* Keep the editor itself light even when the main workspace uses dark theme. */
+<style id="printGridEditorDarkWideScaleRefinement">
+  /* The editor follows the workspace theme; this file opens in dark mode. */
   #cropModal .crop-box {
-    color-scheme: light;
-    --bg-workspace: #F7F8FA;
-    --bg-panel: #FFFFFF;
-    --text-main: #374151;
-    --text-muted: #6B7280;
-    --primary: #2563EB;
-    --primary-hover: #1D4ED8;
-    --border: #E5E7EB;
-    --hover-bg: #F9FAFB;
-    --input-bg: #FFFFFF;
-    --scrollbar-thumb: #C4C9D2;
-    --scrollbar-track: #EEF0F3;
-    --scrollbar-hover: #9CA3AF;
-    width: min(1680px, 98vw) !important;
-    max-width: 1680px !important;
-    height: min(940px, 95vh) !important;
-    max-height: 95vh !important;
-    background: #FFFFFF !important;
-    color: #374151 !important;
-    border-color: #E5E7EB !important;
-    box-shadow: 0 22px 70px rgba(15, 23, 42, .24) !important;
+    width:min(1680px,98vw)!important;
+    max-width:1680px!important;
+    height:min(940px,95vh)!important;
+    max-height:95vh!important;
+    background:var(--bg-panel)!important;
+    color:var(--text-main)!important;
+    border-color:var(--border)!important;
+    box-shadow:0 22px 70px rgba(0,0,0,.58)!important;
   }
-  #cropModal.modal-overlay { background: rgba(15, 23, 42, .32) !important; }
-  #cropModal .crop-head { border-color: #E5E7EB !important; }
-  #cropModal .crop-head .modal-header { color: #1F2937 !important; }
-  #cropModal .crop-sub { color: #6B7280 !important; }
+  body[data-theme="dark"] #cropModal .crop-box { color-scheme:dark; }
+  body:not([data-theme="dark"]) #cropModal .crop-box { color-scheme:light; }
+  #cropModal.modal-overlay { background:rgba(0,0,0,.68)!important; }
+  #cropModal .crop-head { border-color:var(--border)!important; }
+  #cropModal .crop-head .modal-header { color:var(--text-main)!important; }
+  #cropModal .crop-sub { color:var(--text-muted)!important; }
   #cropModal .crop-content {
-    grid-template-columns: 164px minmax(0, 1fr) 330px !important;
-    gap: 18px !important;
+    grid-template-columns:164px minmax(0,1fr) 330px!important;
+    gap:18px!important;
   }
   #cropModal .edit-tool-sidebar {
-    background: #FFFFFF !important;
-    border-color: #E5E7EB !important;
+    background:var(--bg-workspace)!important;
+    border-color:var(--border)!important;
   }
-  #cropModal .edit-tool-sidebar-heading { color: #6B7280 !important; border-color: #E5E7EB !important; }
-  #cropModal .edit-tool-sidebar .edit-tool-tab { color: #374151 !important; }
+  #cropModal .edit-tool-sidebar-heading { color:var(--text-muted)!important; border-color:var(--border)!important; }
+  #cropModal .edit-tool-sidebar .edit-tool-tab { color:var(--text-main)!important; }
   #cropModal .edit-tool-sidebar .edit-tool-tab.active {
-    background: #EFF6FF !important;
-    border-color: #BFDBFE !important;
-    color: #1D4ED8 !important;
+    background:color-mix(in srgb,var(--primary) 20%,var(--bg-panel))!important;
+    border-color:color-mix(in srgb,var(--primary) 55%,var(--border))!important;
+    color:var(--text-main)!important;
   }
-  #cropModal .edit-tool-sidebar .edit-tool-tab.active svg { color: #1D4ED8 !important; }
-  #cropModal .edit-tool-sidebar .edit-tool-tab kbd { background: #FFFFFF !important; color: #6B7280 !important; border-color: #E5E7EB !important; }
+  #cropModal .edit-tool-sidebar .edit-tool-tab.active svg { color:var(--primary)!important; }
+  #cropModal .edit-tool-sidebar .edit-tool-tab kbd {
+    background:var(--input-bg)!important; color:var(--text-muted)!important; border-color:var(--border)!important;
+  }
   #cropModal .crop-stage-wrap {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    padding: 12px !important;
-    overflow: hidden !important;
-    background: #F7F8FA !important;
-    border-color: #E5E7EB !important;
+    display:flex!important; flex-direction:column!important; align-items:stretch!important; justify-content:stretch!important;
+    gap:10px!important; min-width:0!important; min-height:0!important; padding:12px!important; overflow:hidden!important;
+    background:var(--bg-workspace)!important; border-color:var(--border)!important;
   }
   #cropModal .crop-stage-viewport {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    width: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: auto !important;
-    padding: 14px !important;
-    border-radius: 7px;
-    scrollbar-width: thin;
-    scrollbar-color: #C4C9D2 #EEF0F3;
+    flex:1 1 auto!important; min-width:0!important; min-height:0!important; width:100%!important;
+    display:flex!important; align-items:center!important; justify-content:center!important; overflow:auto!important;
+    padding:14px!important; border-radius:7px; background:var(--bg-workspace)!important;
+    scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track);
   }
   #cropModal .crop-stage {
-    flex: 0 0 auto !important;
-    background: #FFFFFF !important;
-    box-shadow: 0 5px 22px rgba(15, 23, 42, .15), 0 0 0 1px rgba(15, 23, 42, .12) !important;
-    transform-origin: center center !important;
+    flex:0 0 auto!important; background:#0b0b0b!important;
+    box-shadow:0 5px 22px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.10)!important;
   }
+  #cropModal .crop-stage.transform-tool-active { overflow:visible!important; }
   #cropModal .crop-view-zoom-toolbar {
-    position: static !important;
-    inset: auto !important;
-    align-self: center !important;
-    display: flex !important;
-    flex: 0 0 auto !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    z-index: auto !important;
-    background: #FFFFFF !important;
-    border-color: #E5E7EB !important;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, .07) !important;
+    position:static!important; inset:auto!important; align-self:center!important; display:flex!important;
+    flex:0 0 auto!important; max-width:100%!important; margin:0!important; z-index:auto!important;
+    background:var(--bg-panel)!important; border-color:var(--border)!important;
+    box-shadow:0 1px 5px rgba(0,0,0,.24)!important;
   }
-  #cropModal .crop-view-zoom-toolbar .icon-btn { color: #374151 !important; }
-  #cropModal .crop-view-zoom-toolbar output { color: #6B7280 !important; }
-  #cropModal .crop-view-zoom-toolbar input[type="range"] { accent-color: #2563EB !important; }
+  #cropModal .crop-view-zoom-toolbar .icon-btn { color:var(--text-main)!important; }
+  #cropModal .crop-view-zoom-toolbar output { color:var(--text-muted)!important; }
+  #cropModal .crop-view-zoom-toolbar input[type="range"] { accent-color:var(--primary)!important; }
   #cropModal .crop-settings {
-    background: #FFFFFF !important;
-    border-color: #E5E7EB !important;
-    color: #374151 !important;
-    padding: 20px !important;
-    gap: 20px !important;
+    background:var(--bg-workspace)!important; border-color:var(--border)!important;
+    color:var(--text-main)!important; padding:20px!important; gap:20px!important;
   }
-  #cropModal .crop-settings .crop-setting-label { color: #374151 !important; }
-  #cropModal .crop-settings .edit-tool-description { color: #6B7280 !important; }
+  #cropModal .crop-settings .crop-setting-label { color:var(--text-main)!important; }
+  #cropModal .crop-settings .edit-tool-description { color:var(--text-muted)!important; }
   #cropModal .crop-settings select,
-  #cropModal .crop-settings input:not([type="range"]) { background: #FFFFFF !important; color: #374151 !important; border-color: #D1D5DB !important; }
-  #cropModal .crop-footer { border-color: #E5E7EB !important; }
-  #cropModal .crop-transform-group { gap: 12px !important; }
-  #cropModal .edit-scale-control { display: grid; grid-template-columns: 34px minmax(0,1fr) 34px; align-items: center; gap: 10px; }
+  #cropModal .crop-settings input:not([type="range"]) {
+    background:var(--input-bg)!important; color:var(--text-main)!important; border-color:var(--border)!important;
+  }
+  #cropModal .crop-footer { border-color:var(--border)!important; }
+  #cropModal .crop-transform-group { gap:12px!important; }
+  #cropModal .edit-scale-control {
+    display:grid!important; grid-template-columns:36px minmax(0,1fr) 20px 36px!important;
+    align-items:center!important; gap:8px!important; width:100%!important;
+  }
   #cropModal .edit-scale-step {
-    width: 34px; height: 34px; display: inline-grid; place-items: center;
-    border: 1px solid #D1D5DB; border-radius: 7px; background: #FFFFFF;
-    color: #374151; font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer;
+    width:36px!important; height:38px!important; display:inline-grid!important; place-items:center!important;
+    border:1px solid var(--border)!important; border-radius:7px!important; background:var(--bg-panel)!important;
+    color:var(--text-main)!important; font-family:inherit!important; font-size:20px!important; font-weight:600!important;
+    line-height:1!important; cursor:pointer!important;
   }
-  #cropModal .edit-scale-step:hover { background: #F3F4F6; border-color: #9CA3AF; }
-  #cropModal #cropScaleUniform { width: 100%; accent-color: #2563EB; }
-  #cropModal .edit-panel-actions { margin-top: 8px !important; }
-  #cropModal .edit-panel-actions .edit-panel-reset { min-height: 40px !important; }
-  @media (max-width: 1120px) and (min-width: 721px) {
-    #cropModal .crop-box { width: 98vw !important; }
-    #cropModal .crop-content { grid-template-columns: 140px minmax(0,1fr) 280px !important; gap: 12px !important; }
-    #cropModal .crop-settings { padding: 14px !important; }
+  #cropModal .edit-scale-step:hover { background:var(--hover-bg)!important; border-color:var(--primary)!important; }
+  #cropModal #cropScaleUniform {
+    width:100%!important; min-width:0!important; min-height:38px!important; padding:0 10px!important;
+    border:1px solid var(--border)!important; border-radius:7px!important; background:var(--input-bg)!important;
+    color:var(--text-main)!important; text-align:center!important; font:600 .8rem ui-monospace,monospace!important;
+    appearance:textfield!important;
   }
-  @media (max-width: 720px) {
-    #cropModal .crop-box { width: 96vw !important; height: 96vh !important; max-height: 96vh !important; overflow-y: auto !important; }
-    #cropModal .crop-content { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: auto minmax(260px,48vh) auto !important; gap: 12px !important; }
-    #cropModal .edit-tool-sidebar { flex-direction: row !important; background: transparent !important; }
-    #cropModal .crop-stage-wrap { height: 48vh !important; min-height: 250px !important; }
-    #cropModal .crop-stage-viewport { min-height: 0 !important; }
-    #cropModal .crop-settings { max-height: 28vh !important; }
-    #cropModal .crop-view-zoom-toolbar { position: static !important; align-self: center !important; }
+  #cropModal #cropScaleUniform::-webkit-outer-spin-button,
+  #cropModal #cropScaleUniform::-webkit-inner-spin-button { appearance:none; margin:0; }
+  #cropModal .edit-scale-percent { color:var(--text-muted)!important; font-size:.76rem!important; }
+  #cropModal .edit-panel-actions { margin-top:8px!important; }
+  #cropModal .edit-panel-actions .edit-panel-reset { min-height:40px!important; }
+  #cropModal .transform-box-rect {
+    position:absolute; z-index:6; display:none; border:1px dashed var(--brand-cyan);
+    pointer-events:none; box-shadow:0 0 0 1px rgba(0,0,0,.28);
+  }
+  #cropModal .transform-box-rect[hidden] { display:none!important; }
+  #cropModal .crop-stage.transform-tool-active .transform-box-rect { display:block; }
+  #cropModal .transform-handle {
+    position:absolute; width:12px; height:12px; border:2px solid var(--brand-cyan);
+    border-radius:3px; background:var(--bg-panel); box-shadow:0 1px 4px rgba(0,0,0,.5);
+    pointer-events:auto; touch-action:none;
+  }
+  #cropModal .transform-handle.nw { left:0; top:0; transform:translate(-50%,-50%); cursor:nwse-resize; }
+  #cropModal .transform-handle.n { left:50%; top:0; transform:translate(-50%,-50%); cursor:ns-resize; }
+  #cropModal .transform-handle.ne { right:0; top:0; transform:translate(50%,-50%); cursor:nesw-resize; }
+  #cropModal .transform-handle.e { right:0; top:50%; transform:translate(50%,-50%); cursor:ew-resize; }
+  #cropModal .transform-handle.se { right:0; bottom:0; transform:translate(50%,50%); cursor:nwse-resize; }
+  #cropModal .transform-handle.s { left:50%; bottom:0; transform:translate(-50%,50%); cursor:ns-resize; }
+  #cropModal .transform-handle.sw { left:0; bottom:0; transform:translate(-50%,50%); cursor:nesw-resize; }
+  #cropModal .transform-handle.w { left:0; top:50%; transform:translate(-50%,-50%); cursor:ew-resize; }
+
+  /* Preset action is a plain text button, without decorative icons. */
+  #tilePresetTrigger {
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    width:100%!important; min-height:38px!important; padding:0 12px!important;
+    border:1px solid var(--border)!important; border-radius:6px!important;
+    background:var(--input-bg)!important; color:var(--text-main)!important;
+    text-align:center!important; font-size:.73rem!important; font-weight:600!important;
+  }
+  #tilePresetTrigger::before { display:none!important; content:none!important; }
+  #tilePresetTrigger .tile-preset-trigger-icon,
+  #tilePresetTrigger .tile-preset-chevron { display:none!important; }
+  #tilePresetTrigger .tile-preset-current-text { display:block!important; width:100%!important; text-align:center!important; }
+
+  @media (max-width:1120px) and (min-width:721px) {
+    #cropModal .crop-box { width:98vw!important; }
+    #cropModal .crop-content { grid-template-columns:140px minmax(0,1fr) 280px!important; gap:12px!important; }
+    #cropModal .crop-settings { padding:14px!important; }
+  }
+  @media (max-width:720px) {
+    #cropModal .crop-box { width:96vw!important; height:96vh!important; max-height:96vh!important; overflow-y:auto!important; }
+    #cropModal .crop-content { grid-template-columns:minmax(0,1fr)!important; grid-template-rows:auto minmax(260px,48vh) auto!important; gap:12px!important; }
+    #cropModal .edit-tool-sidebar { flex-direction:row!important; background:var(--bg-workspace)!important; }
+    #cropModal .crop-stage-wrap { height:48vh!important; min-height:250px!important; }
+    #cropModal .crop-stage-viewport { min-height:0!important; }
+    #cropModal .crop-settings { max-height:28vh!important; }
+    #cropModal .crop-view-zoom-toolbar { position:static!important; align-self:center!important; }
   }
 </style>
 
@@ -3007,7 +3018,7 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </div>
 </div>
 <div id="tileLayoutControls">
-<div class="adjust-preset-row" id="adjustPresetRow"><label class="static-label" for="tilePresetTrigger">Preset</label><div class="adjust-preset-control"><button aria-controls="tilePresetPopover" aria-expanded="false" aria-label="Choose tile preset" class="tile-preset-trigger" id="tilePresetTrigger" onclick="toggleTilePresetPopover()" title="Choose a tile size preset" type="button"><svg aria-hidden="true" class="tile-preset-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg><span class="tile-preset-current-text" id="tilePresetCurrentText">1.5 × 1.5</span><svg aria-hidden="true" class="tile-preset-chevron" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button><div aria-label="Tile presets" class="tile-preset-popover" hidden="" id="tilePresetPopover" role="dialog">
+<div class="adjust-preset-row" id="adjustPresetRow"><label class="static-label" for="tilePresetTrigger">Preset</label><div class="adjust-preset-control"><button aria-controls="tilePresetPopover" aria-expanded="false" aria-label="Select tile preset" class="tile-preset-trigger" id="tilePresetTrigger" onclick="toggleTilePresetPopover()" title="Select a tile size preset" type="button"><span class="tile-preset-current-text" id="tilePresetCurrentText">Select</span></button><div aria-label="Tile presets" class="tile-preset-popover" hidden="" id="tilePresetPopover" role="dialog">
 <div class="tile-preset-popover-head">
 <strong>Tile presets</strong>
 <button aria-label="Close presets" class="tile-preset-popover-close" id="tilePresetPopoverClose" type="button">×</button>
@@ -3149,6 +3160,13 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <div class="crop-handle s" data-handle="s"></div><div class="crop-handle se" data-handle="se"></div>
 </div>
 </div>
+<div aria-label="Free transform handles" class="transform-box-rect" id="transformBoxRect">
+  <span class="transform-handle nw" data-transform-handle="nw"></span><span class="transform-handle n" data-transform-handle="n"></span>
+  <span class="transform-handle ne" data-transform-handle="ne"></span><span class="transform-handle e" data-transform-handle="e"></span>
+  <span class="transform-handle se" data-transform-handle="se"></span><span class="transform-handle s" data-transform-handle="s"></span>
+  <span class="transform-handle sw" data-transform-handle="sw"></span><span class="transform-handle w" data-transform-handle="w"></span>
+</div>
+</div>
 </div>
 <div class="crop-view-zoom-toolbar" id="cropViewZoomToolbar" aria-label="Preview zoom controls">
   <button class="icon-btn" type="button" aria-label="Zoom preview out" onclick="stepCropViewZoom(-0.1)">−</button>
@@ -3176,7 +3194,7 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <div class="crop-adjust-head"><label class="crop-setting-label" for="cropRotationAngleInput">Rotation angle</label></div>
 <div class="crop-rotation-angle-wrap"><input id="cropRotationAngleInput" type="number" min="-360" max="360" step="0.1" value="0" aria-label="Rotation angle in degrees" onchange="setCropRotationAngle(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>°</span></div>
 <div class="rotate-control-row"><button aria-label="Rotate left" class="btn rotate-step-btn" data-rotate-step="-90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7v6h6 M5 13a8 8 0 1 0 2-6"></path></svg>Rotate left</button><button aria-label="Rotate right" class="btn rotate-step-btn" data-rotate-step="90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 7v6h-6 M19 13a8 8 0 1 1-2-6"></path></svg>Rotate right</button></div><div aria-live="polite" class="rotate-current-value">Current angle <strong id="cropRotationValue">0°</strong></div><button class="edit-panel-reset" id="resetCropRotationBtn" type="button">Reset rotation</button></section><section class="edit-tool-panel" data-edit-tool-panel="transform" hidden="" id="editToolPanelTransform" role="tabpanel">
-<p class="edit-tool-description">Scale the entire image up or down while keeping its proportions.</p>
+<p class="edit-tool-description">Scale proportionally with the percentage field, or scale freely with the handles.</p>
 <div class="crop-transform-group">
   <div class="crop-adjust-head">
     <label class="crop-setting-label" for="cropScaleUniform">Scale</label>
@@ -3184,11 +3202,13 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
   </div>
   <div class="edit-scale-control">
     <button class="edit-scale-step" type="button" aria-label="Decrease image scale" onclick="stepCropUniformScale(-5)">−</button>
-    <input aria-label="Scale entire image" class="crop-adjust-slider" id="cropScaleUniform" max="400" min="10" step="1" type="range" value="100" oninput="setCropUniformScale(this.value)"/>
+    <input aria-label="Scale entire image percentage" id="cropScaleUniform" max="400" min="10" step="1" type="number" value="100" inputmode="numeric" onchange="setCropUniformScale(this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
+    <span class="edit-scale-percent">%</span>
     <button class="edit-scale-step" type="button" aria-label="Increase image scale" onclick="stepCropUniformScale(5)">+</button>
   </div>
+  <p class="edit-tool-description">Drag any of the eight handles around the image to scale it freely. Use the percentage field for precise, proportional scaling.</p>
 </div>
-<div class="edit-panel-actions"><button class="edit-panel-reset" id="resetCropTransformBtn" type="button">Reset scale</button><button class="btn btn-primary" id="applyCropTransformBtn" type="button" onclick="applyCropTransform()">Apply</button></div>
+<div class="edit-panel-actions"><button class="edit-panel-reset" id="resetCropTransformBtn" type="button">Reset transform</button><button class="btn btn-primary" id="applyCropTransformBtn" type="button" onclick="applyCropTransform()">Apply</button></div>
 </section></div>
 </div>
 <div class="crop-footer">
@@ -4024,9 +4044,10 @@ function loadUIPreferences() {
     try { prefs = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || '{}') || {}; }
     catch (e) { prefs = {}; }
 
-    isDarkMode = typeof prefs.darkMode === 'boolean' ? prefs.darkMode : true;
-    if (isDarkMode) document.body.setAttribute('data-theme', 'dark');
-    else document.body.removeAttribute('data-theme');
+    // Keep this updated workspace in dark mode on launch; the theme toggle can still
+    // change the theme for the current session.
+    isDarkMode = true;
+    document.body.setAttribute('data-theme', 'dark');
 
     ACCORDION_IDS.forEach(id => {
         const section = document.getElementById(id);
@@ -4605,12 +4626,7 @@ function updatePresetActiveState() {
     const trigger = document.getElementById('tilePresetTrigger');
     if (trigger) trigger.disabled = !!select.disabled;
     const currentText = document.getElementById('tilePresetCurrentText');
-    if (currentText) {
-        const selectedOption = select.options[select.selectedIndex];
-        currentText.textContent = selectedOption && selectedOption.value
-            ? selectedOption.textContent.trim()
-            : 'Custom size';
-    }
+    if (currentText) currentText.textContent = 'Select';
 }
 
 const presetSelect = document.getElementById('presetSelect');
@@ -7714,9 +7730,28 @@ function syncCropEditToolControls() {
     }
     const scaleUniform = document.getElementById('cropScaleUniform');
     const scaleUniformValue = document.getElementById('cropScaleUniformValue');
-    const uniformScale = Math.round((((crop.scaleX || 1) + (crop.scaleY || 1)) / 2) * 100);
+    const scaleXPercent = Math.round((Number(crop.scaleX) || 1) * 100);
+    const scaleYPercent = Math.round((Number(crop.scaleY) || 1) * 100);
+    const uniformScale = Math.round((scaleXPercent + scaleYPercent) / 2);
     if (scaleUniform && document.activeElement !== scaleUniform) scaleUniform.value = String(uniformScale);
-    if (scaleUniformValue) scaleUniformValue.textContent = `${uniformScale}%`;
+    if (scaleUniformValue) scaleUniformValue.textContent = Math.abs(scaleXPercent - scaleYPercent) <= 1
+        ? `${uniformScale}%`
+        : `W ${scaleXPercent}% · H ${scaleYPercent}%`;
+    syncTransformBoxUI();
+}
+
+function syncTransformBoxUI() {
+    if (!crop) return;
+    const box = document.getElementById('transformBoxRect');
+    if (!box) return;
+    const sx = Math.max(.1, Math.min(4, Number(crop.scaleX) || 1));
+    const sy = Math.max(.1, Math.min(4, Number(crop.scaleY) || 1));
+    const width = Math.max(1, crop.stageW * sx);
+    const height = Math.max(1, crop.stageH * sy);
+    box.style.left = `${(crop.stageW - width) / 2}px`;
+    box.style.top = `${(crop.stageH - height) / 2}px`;
+    box.style.width = `${width}px`;
+    box.style.height = `${height}px`;
 }
 
 function setCropTool(tool) {
@@ -7732,14 +7767,20 @@ function setCropTool(tool) {
     });
     const stage = document.getElementById('cropStage');
     const cropFrame = document.getElementById('cropBoxRect');
-    if (stage) stage.classList.toggle('crop-tool-active', tool === 'crop');
+    const transformFrame = document.getElementById('transformBoxRect');
+    if (stage) {
+        stage.classList.toggle('crop-tool-active', tool === 'crop');
+        stage.classList.toggle('transform-tool-active', tool === 'transform');
+    }
     if (cropFrame) cropFrame.hidden = tool !== 'crop';
+    if (transformFrame) transformFrame.hidden = tool !== 'transform';
+    syncTransformBoxUI();
     const hint = document.getElementById('cropSubHint');
     if (hint) {
         const hints = {
             crop: 'Drag the crop area or its corners to choose what stays.',
             rotate: 'Turn the image in 90° steps before applying.',
-            transform: 'Scale the entire image evenly without changing its proportions.'
+            transform: 'Drag the eight handles to scale the image width and height independently.'
         };
         hint.textContent = hints[tool];
     }
@@ -7779,6 +7820,7 @@ function sizeCropStageToImage() {
     crop.freeRect = null;
     const mode = crop.aspectMode || 'free';
     setCropAspect(mode);
+    syncTransformBoxUI();
 }
 
 async function rebuildCropTransformPreview() {
@@ -7807,17 +7849,20 @@ async function rebuildCropTransformPreview() {
 
     const sx = Math.max(0.1, Math.min(4, Number(state.scaleX) || 1));
     const sy = Math.max(0.1, Math.min(4, Number(state.scaleY) || 1));
-    const capScale = Math.min(1, 6000 / (rotatedW * sx), 6000 / (rotatedH * sy));
-    const outW = Math.max(1, Math.round(rotatedW * sx * capScale));
-    const outH = Math.max(1, Math.round(rotatedH * sy * capScale));
+    const capScale = Math.min(1, 6000 / rotatedW, 6000 / rotatedH);
+    const outW = Math.max(1, Math.round(rotatedW * capScale));
+    const outH = Math.max(1, Math.round(rotatedH * capScale));
+    const drawW = outW * sx;
+    const drawH = outH * sy;
     const output = document.createElement('canvas');
     output.width = outW;
     output.height = outH;
     const ctx = output.getContext('2d');
     if (!ctx) throw new Error('Could not prepare the transformed image.');
+    ctx.clearRect(0, 0, outW, outH);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(rotated, 0, 0, outW, outH);
+    ctx.drawImage(rotated, (outW - drawW) / 2, (outH - drawH) / 2, drawW, drawH);
     rotated.width = rotated.height = 0;
 
     state.workingSrc = output.toDataURL('image/png');
@@ -7851,7 +7896,10 @@ async function setCropRotation(delta) {
 
 async function setCropUniformScale(value) {
     if (!crop) return;
-    const next = Math.max(.1, Math.min(4, Number(value) / 100));
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return;
+    const nextPercent = Math.max(10, Math.min(400, parsed));
+    const next = nextPercent / 100;
     beginCropUndoCapture(900);
     crop.scaleX = next;
     crop.scaleY = next;
@@ -8299,6 +8347,22 @@ const cropStageEl = document.getElementById('cropStage');
 const cropBoxRectEl = document.getElementById('cropBoxRect');
 cropStageEl.addEventListener('pointerdown', e => {
     if (!crop) return;
+    const transformHandle = e.target.closest?.('[data-transform-handle]');
+    if (crop.activeTool === 'transform' && transformHandle) {
+        beginCropUndoCapture(900);
+        crop.drag = {
+            mode: 'transform-scale',
+            handle: transformHandle.dataset.transformHandle,
+            startX: e.clientX,
+            startY: e.clientY,
+            originScaleX: Number(crop.scaleX) || 1,
+            originScaleY: Number(crop.scaleY) || 1
+        };
+        cropStageEl.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+    }
     if (crop.aspectMode === 'free' && crop.activeTool === 'crop') {
         const handle = e.target.dataset?.handle || null;
         if (handle || e.target === cropBoxRectEl || cropBoxRectEl.contains(e.target)) {
@@ -8323,6 +8387,25 @@ cropStageEl.addEventListener('pointermove', e => {
     const safeViewZoom = Math.max(.1, Number(cropViewZoom) || 1);
     const dx = (e.clientX - crop.drag.startX) / safeViewZoom;
     const dy = (e.clientY - crop.drag.startY) / safeViewZoom;
+    if (crop.drag.mode === 'transform-scale') {
+        const drag = crop.drag;
+        const handle = drag.handle || '';
+        let sx = drag.originScaleX;
+        let sy = drag.originScaleY;
+        if (handle.includes('e')) sx += dx / Math.max(1, crop.stageW);
+        if (handle.includes('w')) sx -= dx / Math.max(1, crop.stageW);
+        if (handle.includes('s')) sy += dy / Math.max(1, crop.stageH);
+        if (handle.includes('n')) sy -= dy / Math.max(1, crop.stageH);
+        crop.scaleX = Math.max(.1, Math.min(4, sx));
+        crop.scaleY = Math.max(.1, Math.min(4, sy));
+        const img = document.getElementById('cropImg');
+        if (img) {
+            img.style.transformOrigin = 'center center';
+            img.style.transform = `scale(${crop.scaleX / drag.originScaleX}, ${crop.scaleY / drag.originScaleY})`;
+        }
+        syncCropEditToolControls();
+        return;
+    }
     if (crop.drag.mode === 'move') {
         crop.box.x = crop.drag.origin.x + dx;
         crop.box.y = crop.drag.origin.y + dy;
@@ -8347,7 +8430,19 @@ cropStageEl.addEventListener('pointermove', e => {
     crop.panY = crop.drag.origY + dy;
     layoutCrop();
 });
-const endCropDrag = () => { if (crop) crop.drag = null; };
+const endCropDrag = () => {
+    if (!crop) return;
+    const wasTransformDrag = crop.drag?.mode === 'transform-scale';
+    crop.drag = null;
+    if (wasTransformDrag) {
+        const img = document.getElementById('cropImg');
+        if (img) img.style.transform = '';
+        cropTransformPreviewPromise = rebuildCropTransformPreview().catch(async error => {
+            console.error('Free transform failed:', error);
+            await showAlert('Transform failed', error.message || 'Could not transform this image.');
+        }).finally(() => finalizeCropUndoCapture());
+    }
+};
 cropStageEl.addEventListener('pointerup', endCropDrag);
 cropStageEl.addEventListener('pointercancel', endCropDrag);
 cropStageEl.addEventListener('wheel', e => {
