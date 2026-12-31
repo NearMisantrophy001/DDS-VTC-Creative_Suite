@@ -939,7 +939,13 @@
         box-shadow: 0 0 0 9999px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.45);
         cursor: move; touch-action: none; display: none; z-index: 2;
     }
-    .crop-stage.free-crop-active .crop-grid-lines { display: none; }
+    /* Ratio Crop keeps corner grips only; Free Form keeps all eight handles visible. */
+.crop-stage.crop-tool-active .crop-box-rect { display:block; }
+.crop-stage.ratio-crop-active .crop-handle.n,
+.crop-stage.ratio-crop-active .crop-handle.e,
+.crop-stage.ratio-crop-active .crop-handle.s,
+.crop-stage.ratio-crop-active .crop-handle.w { display:none !important; }
+.crop-stage.free-crop-active .crop-grid-lines { display: none; }
     .crop-stage.free-crop-active .crop-box-rect { display: block; }
     .crop-handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--brand-blue); border-radius: 2px; z-index: 3; }
     .crop-handle.nw { top:-5px;left:-5px;cursor:nwse-resize; } .crop-handle.ne { top:-5px;right:-5px;cursor:nesw-resize; }
@@ -2598,7 +2604,7 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </div></div><div class="summary-popover-note">Updates automatically as your layout changes.</div></div></div>
 <div class="topbar-view-controls">
 <button aria-controls="cropAdjustmentPopover" aria-expanded="false" class="crop-adjustment-trigger" disabled="" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" title="Adjustment" type="button">
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="m4 20 10.5-10.5M13 4l.8 2.2L16 7l-2.2.8L13 10l-.8-2.2L10 7l2.2-.8L13 4ZM19 12l.6 1.4L21 14l-1.4.6L19 16l-.6-1.4L17 14l1.4-.6L19 12ZM5 3l.5 1.5L7 5l-1.5.5L5 7l-.5-1.5L3 5l1.5-.5L5 3Z"></path></svg>
                 Adjustment
             </button>
 <div aria-label="Canvas zoom" class="topbar-zoom-group" role="group">
@@ -2621,10 +2627,6 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <button aria-label="Close Adjustment" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" type="button">×</button>
 </div>
 <div class="crop-adjustment-content" id="layerAdjustmentControls">
-<div class="crop-adjust-group">
-<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustZoom">Zoom</label><span class="crop-adjust-value" id="layerAdjustZoomValue">1×</span></div>
-<input aria-label="Layer zoom" class="crop-zoom-slider" id="layerAdjustZoom" max="4" min="1" oninput="handleLayerAdjustmentInput()" step="0.05" type="range" value="1"/>
-</div>
 <div class="crop-adjust-group">
 <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustBrightness">Brightness</label><span class="crop-adjust-value" id="layerAdjustBrightnessValue">100%</span></div>
 <input class="crop-adjust-slider" id="layerAdjustBrightness" max="200" min="0" oninput="handleLayerAdjustmentInput()" step="1" type="range" value="100"/>
@@ -3032,10 +3034,8 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <div class="crop-settings"><div class="edit-tool-panel" data-edit-tool-panel="crop" id="editToolPanelCrop">
 <label class="crop-setting-label" for="cropAspectSelect">Crop mode</label>
 <select class="crop-mode-select" id="cropAspectSelect" onchange="setCropAspect(this.value)">
-<option selected="" value="image">Original Image</option>
-<option value="free">Free Form</option>
-<option value="tile">Tile Ratio</option>
-<option value="square">1 : 1</option>
+<option value="free" selected="">Free Form</option>
+<option value="tile">Ratio Crop</option>
 </select>
 <div class="crop-zoom-control-group" id="cropZoomRow">
   <div class="crop-adjust-head">
@@ -3048,7 +3048,7 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </div><section class="edit-tool-panel" data-edit-tool-panel="rotate" hidden="" id="editToolPanelRotate" role="tabpanel"><div class="crop-setting-label">Rotation</div>
 <div class="crop-adjust-head"><label class="crop-setting-label" for="cropRotationAngleInput">Rotation angle</label></div>
 <div class="crop-rotation-angle-wrap"><input id="cropRotationAngleInput" type="number" min="-360" max="360" step="0.1" value="0" aria-label="Rotation angle in degrees" onchange="setCropRotationAngle(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>°</span></div>
-<div class="rotate-control-row"><button aria-label="Rotate left" class="btn rotate-step-btn" data-rotate-step="-90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7v6h6 M5 13a8 8 0 1 0 2-6"></path></svg>Rotate left</button><button aria-label="Rotate right" class="btn rotate-step-btn" data-rotate-step="90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 7v6h-6 M19 13a8 8 0 1 1-2-6"></path></svg>Rotate right</button></div><div aria-live="polite" class="rotate-current-value">Current angle <strong id="cropRotationValue">0°</strong></div><button class="edit-panel-reset" id="resetCropRotationBtn" type="button">Reset rotation</button></section><section class="edit-tool-panel" data-edit-tool-panel="transform" hidden="" id="editToolPanelTransform" role="tabpanel"><p class="edit-tool-description">Resize the image horizontally or vertically.</p><label class="edit-transform-lock" for="cropScaleLock"><input checked="" id="cropScaleLock" type="checkbox"/> Keep proportions</label><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleX">Width</label><span class="crop-adjust-value" id="cropScaleXValue">100%</span></div><input aria-label="Width scale" class="crop-adjust-slider" id="cropScaleX" max="200" min="50" step="1" type="range" value="100"/></div><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleY">Height</label><span class="crop-adjust-value" id="cropScaleYValue">100%</span></div><input aria-label="Height scale" class="crop-adjust-slider" id="cropScaleY" max="200" min="50" step="1" type="range" value="100"/></div>
+<div class="rotate-control-row"><button aria-label="Rotate left" class="btn rotate-step-btn" data-rotate-step="-90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7v6h6 M5 13a8 8 0 1 0 2-6"></path></svg>Rotate left</button><button aria-label="Rotate right" class="btn rotate-step-btn" data-rotate-step="90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 7v6h-6 M19 13a8 8 0 1 1-2-6"></path></svg>Rotate right</button></div><div aria-live="polite" class="rotate-current-value">Current angle <strong id="cropRotationValue">0°</strong></div><button class="edit-panel-reset" id="resetCropRotationBtn" type="button">Reset rotation</button></section><section class="edit-tool-panel" data-edit-tool-panel="transform" hidden="" id="editToolPanelTransform" role="tabpanel"><p class="edit-tool-description">Resize and position the image on the canvas.</p><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleUniform">Scale</label><span class="crop-adjust-value" id="cropScaleUniformValue">100%</span></div><input aria-label="Uniform image scale" class="crop-adjust-slider" id="cropScaleUniform" max="200" min="50" step="1" type="range" value="100" oninput="setCropUniformScale(this.value)"/></div><label class="edit-transform-lock" for="cropScaleLock"><input checked="" id="cropScaleLock" type="checkbox"/> Keep proportions</label><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleX">Width</label><span class="crop-adjust-value" id="cropScaleXValue">100%</span></div><input aria-label="Width scale" class="crop-adjust-slider" id="cropScaleX" max="200" min="50" step="1" type="range" value="100"/></div><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleY">Height</label><span class="crop-adjust-value" id="cropScaleYValue">100%</span></div><input aria-label="Height scale" class="crop-adjust-slider" id="cropScaleY" max="200" min="50" step="1" type="range" value="100"/></div>
 <div class="crop-transform-position-head">Position</div>
 <div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropPositionX">Horizontal</label><span class="crop-adjust-value" id="cropPositionXValue">0%</span></div><input aria-label="Horizontal position" class="crop-adjust-slider" id="cropPositionX" max="50" min="-50" step="1" type="range" value="0"/></div>
 <div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropPositionY">Vertical</label><span class="crop-adjust-value" id="cropPositionYValue">0%</span></div><input aria-label="Vertical position" class="crop-adjust-slider" id="cropPositionY" max="50" min="-50" step="1" type="range" value="0"/></div>
@@ -6359,7 +6359,7 @@ function syncCropModalFromState() {
     const source = uploadedImages.find(item => item.id === crop.imageId);
     if (img && source) img.src = crop.workingSrc || source.adjustmentBaseSrc || source.croppedSrc || source.src;
 
-    document.getElementById('cropAspectSelect').value = crop.aspectMode || 'image';
+    document.getElementById('cropAspectSelect').value = crop.aspectMode || 'free';
     const pointCountSelect = document.getElementById('perspectivePointCount');
     if (pointCountSelect) pointCountSelect.value = String(crop.perspectivePointCount || 4);
     const pointDescription = document.getElementById('perspectiveToolDescription');
@@ -6892,8 +6892,6 @@ function createTileElement(tileImage, { widthMM, heightMM, collapseLeft = false,
     img.loading = 'lazy';
     img.decoding = 'async';
     img.style.objectFit = fitObjectFit(tileImage.id);
-    const adjustmentZoom = Math.max(1, Math.min(4, Number(tileImage.adjustmentZoom) || 1));
-    if (adjustmentZoom !== 1) { img.style.transform = `scale(${adjustmentZoom})`; img.style.transformOrigin = 'center center'; }
     tile.title = `Select ${tileImage.name || 'image layer'}`;
     tile.style.cursor = 'pointer';
     tile.onclick = () => selectImage(tileImage.id);
@@ -7302,7 +7300,6 @@ function updateLayerAdjustmentTriggerState() {
 
 function getLayerAdjustmentValuesFromControls() {
     return {
-        zoom: Math.max(1, Math.min(4, Number(document.getElementById('layerAdjustZoom')?.value) || 1)),
         brightness: Number(document.getElementById('layerAdjustBrightness')?.value ?? 100),
         contrast: Number(document.getElementById('layerAdjustContrast')?.value ?? 100),
         hue: Number(document.getElementById('layerAdjustHue')?.value ?? 0),
@@ -7313,14 +7310,12 @@ function getLayerAdjustmentValuesFromControls() {
 function syncLayerAdjustmentControlsFromSelection() {
     const active = getActiveImage() || uploadedImages[0];
     const values = {
-        zoom: Math.max(1, Math.min(4, Number(active?.adjustmentZoom) || 1)),
         brightness: Number.isFinite(active?.brightness) ? active.brightness : 100,
         contrast: Number.isFinite(active?.contrast) ? active.contrast : 100,
         hue: Number.isFinite(active?.hue) ? active.hue : 0,
         saturation: Number.isFinite(active?.saturation) ? active.saturation : (active?.colorMode === 'bw' ? 0 : 100)
     };
     const controls = {
-        layerAdjustZoom: values.zoom,
         layerAdjustBrightness: values.brightness,
         layerAdjustContrast: values.contrast,
         layerAdjustHue: values.hue,
@@ -7331,7 +7326,6 @@ function syncLayerAdjustmentControlsFromSelection() {
         if (input) input.value = value;
         updateRangeProgress(input);
     });
-    document.getElementById('layerAdjustZoomValue').textContent = `${values.zoom.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}×`;
     document.getElementById('layerAdjustBrightnessValue').textContent = `${values.brightness}%`;
     document.getElementById('layerAdjustContrastValue').textContent = `${values.contrast}%`;
     document.getElementById('layerAdjustHueValue').textContent = `${values.hue}°`;
@@ -7414,17 +7408,16 @@ function toggleCropAdjustmentPopover() {
 
 function handleLayerAdjustmentInput() {
     const values = getLayerAdjustmentValuesFromControls();
-    document.getElementById('layerAdjustZoomValue').textContent = `${values.zoom.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}×`;
     document.getElementById('layerAdjustBrightnessValue').textContent = `${values.brightness}%`;
     document.getElementById('layerAdjustContrastValue').textContent = `${values.contrast}%`;
     document.getElementById('layerAdjustHueValue').textContent = `${values.hue}°`;
     document.getElementById('layerAdjustSaturationValue').textContent = `${values.saturation}%`;
-    ['layerAdjustZoom','layerAdjustBrightness','layerAdjustContrast','layerAdjustHue','layerAdjustSaturation'].forEach(id => updateRangeProgress(document.getElementById(id)));
+    ['layerAdjustBrightness','layerAdjustContrast','layerAdjustHue','layerAdjustSaturation'].forEach(id => updateRangeProgress(document.getElementById(id)));
     scheduleLayerAdjustmentApply();
 }
 
 function resetLayerAdjustments() {
-    const defaults = { layerAdjustZoom: 1, layerAdjustBrightness: 100, layerAdjustContrast: 100, layerAdjustHue: 0, layerAdjustSaturation: 100 };
+    const defaults = { layerAdjustBrightness: 100, layerAdjustContrast: 100, layerAdjustHue: 0, layerAdjustSaturation: 100 };
     Object.entries(defaults).forEach(([id, value]) => {
         const input = document.getElementById(id);
         if (input) input.value = value;
@@ -7470,7 +7463,7 @@ async function applyAdjustmentsToLayer(layer, values) {
     layer.contrast = values.contrast;
     layer.hue = values.hue;
     layer.saturation = values.saturation;
-    layer.adjustmentZoom = Math.max(1, Math.min(4, Number(values.zoom) || 1));
+    delete layer.adjustmentZoom;
     delete layer.colorMode;
 }
 
@@ -7563,13 +7556,13 @@ function openCropModal(imageId) {
             contrast: Number.isFinite(obj.contrast) ? obj.contrast : 100,
             hue: Number.isFinite(obj.hue) ? obj.hue : 0,
             saturation: Number.isFinite(obj.saturation) ? obj.saturation : (obj.colorMode === 'bw' ? 0 : 100),
-            aspectMode: 'image',
+            aspectMode: 'free',
             box: { x: 0, y: 0, w: stageW, h: stageH },
             freeRect: obj.freeCropRect ? { ...obj.freeCropRect } : null,
             drag: null
         };
 
-        document.getElementById('cropAspectSelect').value = 'image';
+        document.getElementById('cropAspectSelect').value = 'free';
         const pointCountSelect = document.getElementById('perspectivePointCount');
         if (pointCountSelect) pointCountSelect.value = '4';
         cropViewZoom = 1;
@@ -7603,6 +7596,8 @@ function syncCropEditToolControls() {
     const scaleY = document.getElementById('cropScaleY');
     const scaleXValue = document.getElementById('cropScaleXValue');
     const scaleYValue = document.getElementById('cropScaleYValue');
+    const scaleUniform = document.getElementById('cropScaleUniform');
+    const scaleUniformValue = document.getElementById('cropScaleUniformValue');
     const positionX = document.getElementById('cropPositionX');
     const positionY = document.getElementById('cropPositionY');
     const positionXValue = document.getElementById('cropPositionXValue');
@@ -7615,6 +7610,9 @@ function syncCropEditToolControls() {
     if (scaleY) scaleY.value = String(Math.round((crop.scaleY || 1) * 100));
     if (scaleXValue) scaleXValue.textContent = `${Math.round((crop.scaleX || 1) * 100)}%`;
     if (scaleYValue) scaleYValue.textContent = `${Math.round((crop.scaleY || 1) * 100)}%`;
+    const uniformScale = Math.round((((crop.scaleX || 1) + (crop.scaleY || 1)) / 2) * 100);
+    if (scaleUniform && document.activeElement !== scaleUniform) scaleUniform.value = String(uniformScale);
+    if (scaleUniformValue) scaleUniformValue.textContent = `${uniformScale}%`;
 }
 
 function setCropTool(tool) {
@@ -7631,7 +7629,10 @@ function setCropTool(tool) {
     const stage = document.getElementById('cropStage');
     const cropFrame = document.getElementById('cropBoxRect');
     const overlay = document.getElementById('perspectiveOverlay');
-    if (stage) stage.classList.toggle('perspective-mode-active', tool === 'perspective');
+    if (stage) {
+        stage.classList.toggle('perspective-mode-active', tool === 'perspective');
+        stage.classList.toggle('crop-tool-active', tool === 'crop');
+    }
     if (cropFrame) cropFrame.hidden = tool !== 'crop';
     if (overlay) overlay.toggleAttribute('hidden', tool !== 'perspective');
     const hint = document.getElementById('cropSubHint');
@@ -7679,7 +7680,7 @@ function sizeCropStageToImage() {
     crop.panX = 0;
     crop.panY = 0;
     crop.freeRect = null;
-    const mode = crop.aspectMode || 'image';
+    const mode = crop.aspectMode || 'free';
     setCropAspect(mode);
     updatePerspectiveOverlay();
 }
@@ -7751,6 +7752,25 @@ async function setCropRotation(delta) {
     } catch (error) {
         console.error('Rotate image failed:', error);
         await showAlert('Rotate failed', error.message || 'Could not rotate this image.');
+    }
+    finalizeCropUndoCapture();
+}
+
+async function setCropUniformScale(value) {
+    if (!crop) return;
+    const next = Math.max(.5, Math.min(2, Number(value) / 100));
+    beginCropUndoCapture(900);
+    crop.scaleX = next;
+    crop.scaleY = next;
+    const lock = document.getElementById('cropScaleLock');
+    if (lock) lock.checked = true;
+    syncCropEditToolControls();
+    try {
+        cropTransformPreviewPromise = rebuildCropTransformPreview();
+        await cropTransformPreviewPromise;
+    } catch (error) {
+        console.error('Scale image failed:', error);
+        await showAlert('Scale failed', error.message || 'Could not scale this image.');
     }
     finalizeCropUndoCapture();
 }
@@ -8143,10 +8163,10 @@ async function applyCropSelection() {
         crop.natW = outW; crop.natH = outH;
         crop.hasCommittedEdit = true;
         crop.zoom = 1; crop.panX = 0; crop.panY = 0;
-        crop.aspectMode = 'image'; crop.freeRect = null;
+        crop.aspectMode = 'free'; crop.freeRect = null;
         crop.perspectiveDirty = false; crop.perspectivePoints = makeCropPerspectivePoints(crop.perspectivePointCount || 4);
         img.src = src; await img.decode().catch(() => {});
-        const select = document.getElementById('cropAspectSelect'); if (select) select.value = 'image';
+        const select = document.getElementById('cropAspectSelect'); if (select) select.value = 'free';
         sizeCropStageToImage(); syncCropZoomControl(); syncCropEditToolControls();
         setCropTool('crop');
         finalizeCropUndoCapture();
@@ -8170,11 +8190,11 @@ async function resetCropEditorAll() {
     crop.perspectiveDirty = false;
     crop.zoom = 1; crop.panX = 0; crop.panY = 0; crop.freeRect = null;
     crop.brightness = 100; crop.contrast = 100; crop.hue = 0; crop.saturation = 100;
-    crop.aspectMode = 'image';
+    crop.aspectMode = 'free';
     crop.transformPreviewToken = (crop.transformPreviewToken || 0) + 1;
     img.src = crop.baseSrc; await img.decode().catch(() => {});
     crop.natW = img.naturalWidth || crop.natW; crop.natH = img.naturalHeight || crop.natH;
-    const select=document.getElementById('cropAspectSelect'); if (select) select.value='image';
+    const select=document.getElementById('cropAspectSelect'); if (select) select.value='free';
     const points=document.getElementById('perspectivePointCount'); if (points) points.value='4';
     sizeCropStageToImage(); updateCropAdjustments(); syncCropEditToolControls(); resetCropViewZoom(); setCropTool('crop');
     finalizeCropUndoCapture();
@@ -8194,6 +8214,7 @@ function syncCropAspectUI() {
     const hint = document.getElementById('cropSubHint');
     const isFree = crop.aspectMode === 'free';
     stage.classList.toggle('free-crop-active', isFree && crop.activeTool === 'crop');
+    stage.classList.toggle('ratio-crop-active', !isFree && crop.activeTool === 'crop');
     stage.classList.toggle('perspective-mode-active', crop.activeTool === 'perspective');
     const perspectiveOverlay = document.getElementById('perspectiveOverlay');
     if (perspectiveOverlay) perspectiveOverlay.toggleAttribute('hidden', crop.activeTool !== 'perspective');
@@ -8220,7 +8241,7 @@ function setCropAspect(mode) {
         crop.zoom = 1; crop.panX = 0; crop.panY = 0;
         crop.box = crop.freeRect
             ? { ...crop.freeRect }
-            : { x: crop.stageW * 0.1, y: crop.stageH * 0.1, w: crop.stageW * 0.8, h: crop.stageH * 0.8 };
+            : { x: 0, y: 0, w: crop.stageW, h: crop.stageH };
     } else {
         const aspect = getTargetAspect();
         let bw = crop.stageW, bh = bw / aspect;
