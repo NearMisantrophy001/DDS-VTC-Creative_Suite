@@ -2059,6 +2059,377 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style id="printGridPresetButtonAlignment">
+  /* Keep the Preset label separate and center only the selected size inside its button. */
+  #adjustPresetRow {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(132px, 164px) !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  #adjustPresetRow > label {
+    justify-self: start !important;
+    text-align: left !important;
+    margin: 0 !important;
+  }
+  #adjustPresetRow .adjust-preset-control { width: 100% !important; min-width: 0 !important; }
+  #tilePresetTrigger {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 0 34px !important;
+    text-align: center !important;
+  }
+  #tilePresetTrigger .tile-preset-current-text {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+  }
+  #tilePresetTrigger .tile-preset-chevron {
+    position: absolute !important;
+    right: 10px !important;
+    top: 50% !important;
+    transform: translateY(-50%) rotate(90deg) !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  @media (max-width: 520px) {
+    #adjustPresetRow { grid-template-columns: minmax(0, 1fr) 136px !important; gap: 8px !important; }
+  }
+
+  #adjustPresetRow > label.static-label {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    width:auto !important;
+    text-align:left !important;
+  }
+  #tilePresetTrigger .tile-preset-chevron {
+    right:10px !important;
+    top:50% !important;
+    transform:translateY(-50%) !important;
+  }
+</style>
+
+
+<style id="printGridValidIdModalDesign">
+  /* Print Grid editor — matched to the Valid ID editing modal design. */
+  .crop-box {
+    width: min(1360px, 96vw) !important;
+    max-width: 1360px !important;
+    height: min(840px, 92vh) !important;
+    max-height: 94vh !important;
+    padding: 24px !important;
+    gap: 18px !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 72px rgba(0,0,0,.58) !important;
+  }
+  .crop-head {
+    min-height: 36px;
+    align-items: center !important;
+    padding: 0 0 14px !important;
+    border-bottom: 1px solid var(--border) !important;
+    gap: 16px;
+  }
+  .crop-head .modal-header {
+    margin: 0 !important;
+    font-size: 1.02rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -.02em;
+    color: var(--text-main);
+  }
+  .crop-sub {
+    margin-top: 5px !important;
+    font-size: .73rem !important;
+    line-height: 1.45;
+    color: var(--text-muted) !important;
+  }
+  .crop-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: 164px minmax(0, 1fr) 300px !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+  }
+  .edit-tool-sidebar {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--bg-workspace) !important;
+  }
+  .edit-tool-sidebar-heading {
+    padding: 0 8px 10px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: .64rem;
+    font-weight: 750;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .edit-tool-sidebar .edit-tool-tabs {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  .edit-tool-sidebar .edit-tool-tab {
+    display: grid !important;
+    grid-template-columns: 19px minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+    font-size: .74rem !important;
+    font-weight: 620 !important;
+    text-align: left !important;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .edit-tool-sidebar .edit-tool-tab svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex: 0 0 17px !important;
+    color: var(--text-muted);
+  }
+  .edit-tool-sidebar .edit-tool-tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .edit-tool-sidebar .edit-tool-tab kbd {
+    min-width: 18px;
+    height: 18px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font: 600 .61rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .edit-tool-sidebar .edit-tool-tab:hover:not(.active) {
+    background: var(--hover-bg) !important;
+    border-color: transparent !important;
+    color: var(--text-main) !important;
+  }
+  .edit-tool-sidebar .edit-tool-tab.active {
+    background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)) !important;
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--border)) !important;
+    color: var(--text-main) !important;
+  }
+  .edit-tool-sidebar .edit-tool-tab.active svg { color: var(--text-main); }
+  .edit-tool-sidebar .edit-tool-tab.active kbd {
+    background: color-mix(in srgb, var(--primary) 10%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+    color: var(--text-main);
+  }
+  .crop-stage-wrap {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    overflow: auto !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--bg-workspace) !important;
+  }
+  .crop-stage {
+    border-radius: 3px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .crop-settings {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    padding: 18px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--bg-workspace) !important;
+  }
+  .crop-settings .edit-tool-panel { gap: 17px !important; }
+  .crop-zoom-control-group { display:flex; flex-direction:column; gap:8px; padding-top:4px; }
+  .crop-zoom-control-group .crop-adjust-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .crop-zoom-control-group .crop-setting-label { margin:0 !important; }
+  .crop-zoom-control-group .crop-adjust-slider { width:100%; min-height:30px; margin:0; }
+  .crop-settings .crop-setting-label {
+    margin: 0 0 8px !important;
+    color: var(--text-main) !important;
+    font-size: .76rem !important;
+    font-weight: 650 !important;
+  }
+  .crop-settings .edit-tool-description {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .74rem;
+    line-height: 1.55;
+  }
+  .crop-settings select,
+  .crop-settings input:not([type="range"]) {
+    min-height: 36px;
+    border-radius: 6px;
+  }
+  .crop-settings input[type="range"] { min-height: 26px; }
+  .crop-footer {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid var(--border) !important;
+  }
+  .crop-footer .btn {
+    min-height: 40px !important;
+    border-radius: 7px !important;
+    padding: 0 15px !important;
+  }
+  .crop-footer .crop-undo-btn { margin-right: auto !important; }
+  .crop-footer #applyCropBtn { min-width: 132px; }
+  .crop-settings,
+  .crop-stage-wrap,
+  .edit-tool-sidebar { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+  .crop-settings::-webkit-scrollbar,
+  .crop-stage-wrap::-webkit-scrollbar,
+  .edit-tool-sidebar::-webkit-scrollbar { width: 7px; height: 7px; }
+  .crop-settings::-webkit-scrollbar-track,
+  .crop-stage-wrap::-webkit-scrollbar-track,
+  .edit-tool-sidebar::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 8px; }
+  .crop-settings::-webkit-scrollbar-thumb,
+  .crop-stage-wrap::-webkit-scrollbar-thumb,
+  .edit-tool-sidebar::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  .crop-settings::-webkit-scrollbar-thumb:hover,
+  .crop-stage-wrap::-webkit-scrollbar-thumb:hover,
+  .edit-tool-sidebar::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+  /* Keep the Preset label on the left and center its selected value precisely. */
+  #adjustPresetRow {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(132px, 164px) !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  #adjustPresetRow > label { justify-self: start !important; text-align: left !important; margin: 0 !important; }
+  #adjustPresetRow .adjust-preset-control { width: 100% !important; min-width: 0 !important; }
+  #tilePresetTrigger {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 20px minmax(0, 1fr) 20px !important;
+    align-items: center !important;
+    justify-items: center !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 0 7px !important;
+    text-align: center !important;
+  }
+  #tilePresetTrigger::before { content: ""; display: block; width: 16px; height: 16px; grid-column: 1; }
+  #tilePresetTrigger .tile-preset-current-text {
+    display: block !important;
+    grid-column: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+  }
+  #tilePresetTrigger .tile-preset-chevron {
+    position: static !important;
+    grid-column: 3 !important;
+    justify-self: center !important;
+    width: 16px;
+    height: 16px;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  @media (max-width: 1120px) {
+    .crop-box { width: 97vw !important; padding: 18px !important; }
+    .crop-content { grid-template-columns: 140px minmax(0,1fr) 272px !important; gap: 12px !important; }
+    .edit-tool-sidebar { padding: 9px !important; }
+    .crop-settings { padding: 14px !important; }
+  }
+  @media (max-width: 760px) {
+    .crop-box {
+      width: 96vw !important;
+      height: auto !important;
+      max-height: 96vh !important;
+      padding: 15px !important;
+      gap: 13px !important;
+      overflow: auto !important;
+    }
+    .crop-content {
+      flex: 0 0 auto !important;
+      grid-template-columns: minmax(0,1fr) !important;
+      grid-template-rows: auto minmax(270px, 48vh) auto !important;
+      gap: 12px !important;
+    }
+    .edit-tool-sidebar { grid-column: 1 !important; grid-row: 1 !important; height: auto !important; padding: 8px !important; }
+    .edit-tool-sidebar-heading { display: none; }
+    .edit-tool-sidebar .edit-tool-tabs { display: grid !important; grid-template-columns: repeat(4,minmax(0,1fr)) !important; gap: 5px !important; }
+    .edit-tool-sidebar .edit-tool-tab {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      min-height: 56px !important;
+      height: auto !important;
+      gap: 4px !important;
+      padding: 6px 4px !important;
+      font-size: .66rem !important;
+      text-align: center !important;
+    }
+    .edit-tool-sidebar .edit-tool-tab-label { text-align: center !important; }
+    .edit-tool-sidebar .edit-tool-tab kbd { display: none; }
+    .crop-stage-wrap { grid-column: 1 !important; grid-row: 2 !important; min-height: 270px !important; height: 100% !important; padding: 12px !important; }
+    .crop-settings { grid-column: 1 !important; grid-row: 3 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+    .crop-footer { flex-wrap: wrap !important; justify-content: flex-end !important; }
+    .crop-footer .crop-undo-btn { margin-right: auto !important; }
+    #adjustPresetRow { grid-template-columns: minmax(0,1fr) minmax(128px, 44%) !important; }
+  }
+  @media (max-width: 480px) {
+    .edit-tool-sidebar .edit-tool-tabs { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    .crop-content { grid-template-rows: auto minmax(240px, 42vh) auto !important; }
+    #adjustPresetRow { grid-template-columns: minmax(0,1fr) minmax(116px, 44%) !important; }
+  }
+</style>
+
 </head>
 <body data-theme="dark">
 <!-- ================= LOADING OVERLAY ================= -->
@@ -2539,7 +2910,8 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 </div>
 <div class="crop-content">
 <aside aria-label="Edit tools" class="edit-tool-sidebar">
-<div aria-label="Image editing tools" class="edit-tool-tabs" aria-orientation="vertical" role="tablist"><button aria-controls="editToolPanelCrop" aria-selected="true" class="edit-tool-tab active" data-edit-tool="crop" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 3v12a3 3 0 0 0 3 3h12"></path><path d="M3 6h12a3 3 0 0 1 3 3v12"></path></svg>Crop</button><button aria-controls="editToolPanelRotate" aria-selected="false" class="edit-tool-tab" data-edit-tool="rotate" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"></path><path d="M3 5v6h6 M4 13a8 8 0 0 0 14.9 3L21 13 M21 19v-6h-6"></path></svg>Rotate</button><button aria-controls="editToolPanelTransform" aria-selected="false" class="edit-tool-tab" data-edit-tool="transform" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7V4h3 M17 4h3v3 M20 17v3h-3 M7 20H4v-3"></path><path d="M8 8h8v8H8z"></path></svg>Transform</button><button aria-controls="editToolPanelPerspective" aria-selected="false" class="edit-tool-tab" data-edit-tool="perspective" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7l7-3 9 3-7 4-9-4Z"></path><path d="M4 7v10l9 4V11 M20 7v10l-7 4"></path></svg>Perspective</button></div>
+<div class="edit-tool-sidebar-heading">Tools</div>
+<div aria-label="Image editing tools" class="edit-tool-tabs" aria-orientation="vertical" role="tablist"><button aria-controls="editToolPanelCrop" aria-selected="true" class="edit-tool-tab active" data-edit-tool="crop" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 3v12a3 3 0 0 0 3 3h12"></path><path d="M3 6h12a3 3 0 0 1 3 3v12"></path></svg><span class="edit-tool-tab-label">Crop</span><kbd>C</kbd></button><button aria-controls="editToolPanelRotate" aria-selected="false" class="edit-tool-tab" data-edit-tool="rotate" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"></path><path d="M3 5v6h6 M4 13a8 8 0 0 0 14.9 3L21 13 M21 19v-6h-6"></path></svg><span class="edit-tool-tab-label">Rotate</span><kbd>R</kbd></button><button aria-controls="editToolPanelTransform" aria-selected="false" class="edit-tool-tab" data-edit-tool="transform" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7V4h3 M17 4h3v3 M20 17v3h-3 M7 20H4v-3"></path><path d="M8 8h8v8H8z"></path></svg><span class="edit-tool-tab-label">Transform</span><kbd>T</kbd></button><button aria-controls="editToolPanelPerspective" aria-selected="false" class="edit-tool-tab" data-edit-tool="perspective" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7l7-3 9 3-7 4-9-4Z"></path><path d="M4 7v10l9 4V11 M20 7v10l-7 4"></path></svg><span class="edit-tool-tab-label">Perspective</span><kbd>G</kbd></button></div>
 </aside>
 
 <div class="crop-stage-wrap">
@@ -2563,6 +2935,13 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <option value="tile">Tile Ratio</option>
 <option value="square">1 : 1</option>
 </select>
+<div class="crop-zoom-control-group" id="cropZoomRow">
+  <div class="crop-adjust-head">
+    <label class="crop-setting-label" for="cropZoomSlider">Image zoom</label>
+    <output class="crop-adjust-value" id="cropZoomValue">100%</output>
+  </div>
+  <input aria-label="Zoom image inside crop frame" class="crop-adjust-slider" id="cropZoomSlider" max="400" min="100" oninput="onCropZoomInput(Number(this.value) / 100, true)" step="5" type="range" value="100"/>
+</div>
 </div><section class="edit-tool-panel" data-edit-tool-panel="rotate" hidden="" id="editToolPanelRotate" role="tabpanel"><div class="crop-setting-label">Rotation</div><div class="rotate-control-row"><button aria-label="Rotate left" class="btn rotate-step-btn" data-rotate-step="-90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7v6h6 M5 13a8 8 0 1 0 2-6"></path></svg>Rotate left</button><button aria-label="Rotate right" class="btn rotate-step-btn" data-rotate-step="90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 7v6h-6 M19 13a8 8 0 1 1-2-6"></path></svg>Rotate right</button></div><div aria-live="polite" class="rotate-current-value">Current angle <strong id="cropRotationValue">0°</strong></div><button class="edit-panel-reset" id="resetCropRotationBtn" type="button">Reset rotation</button></section><section class="edit-tool-panel" data-edit-tool-panel="transform" hidden="" id="editToolPanelTransform" role="tabpanel"><p class="edit-tool-description">Resize the image horizontally or vertically.</p><label class="edit-transform-lock" for="cropScaleLock"><input checked="" id="cropScaleLock" type="checkbox"/> Keep proportions</label><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleX">Width</label><span class="crop-adjust-value" id="cropScaleXValue">100%</span></div><input aria-label="Width scale" class="crop-adjust-slider" id="cropScaleX" max="200" min="50" step="1" type="range" value="100"/></div><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleY">Height</label><span class="crop-adjust-value" id="cropScaleYValue">100%</span></div><input aria-label="Height scale" class="crop-adjust-slider" id="cropScaleY" max="200" min="50" step="1" type="range" value="100"/></div><button class="edit-panel-reset" id="resetCropTransformBtn" type="button">Reset transform</button></section><section class="edit-tool-panel" data-edit-tool-panel="perspective" hidden="" id="editToolPanelPerspective" role="tabpanel"><div class="crop-setting-label">Perspective points</div><p class="edit-tool-description">Drag the four corners to straighten a tilted image.</p><button class="edit-panel-reset" id="resetPerspectiveBtn" type="button">Reset points</button></section></div>
 </div>
 <div class="crop-footer">
@@ -2629,6 +3008,10 @@ body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:
 <div class="shortcuts-panel-head"><h3>Editing &amp; export</h3><p>Open image editing tools, change corner styling, and save your print layout.</p></div>
 <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
 <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment popover in the image editor</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>C</kbd></span><span>Switch to Crop inside Edit Image</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>R</kbd></span><span>Switch to Rotate inside Edit Image</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>T</kbd></span><span>Switch to Transform inside Edit Image</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>G</kbd></span><span>Switch to Perspective inside Edit Image</span></div>
 <div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
 <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
 <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
@@ -7006,12 +7389,20 @@ function openCropModal(imageId) {
 
     const probe = new Image();
     probe.onload = () => {
+        // Reveal the modal before measuring the preview so stage sizing uses
+        // the actual three-column editor width rather than the hidden layout.
+        document.getElementById('cropModal').classList.add('active');
+        document.body.classList.add('crop-modal-active');
+
         const natW = probe.naturalWidth || 800;
         const natH = probe.naturalHeight || 600;
         const aspect = natW / natH;
 
-        const maxW = Math.min(860, window.innerWidth * 0.55);
-        const maxH = Math.min(620, window.innerHeight * 0.66);
+        const stageWrap = document.querySelector('.crop-stage-wrap');
+        const availableW = stageWrap ? Math.max(180, stageWrap.clientWidth - 48) : window.innerWidth * 0.55;
+        const availableH = stageWrap ? Math.max(180, stageWrap.clientHeight - 48) : window.innerHeight * 0.66;
+        const maxW = Math.min(860, window.innerWidth * 0.55, availableW);
+        const maxH = Math.min(620, window.innerHeight * 0.66, availableH);
         let stageW = maxW;
         let stageH = stageW / aspect;
         if (stageH > maxH) { stageH = maxH; stageW = stageH * aspect; }
@@ -7058,11 +7449,10 @@ function openCropModal(imageId) {
         updateCropAdjustments();
         syncCropAspectUI();
         layoutCrop();
+        syncCropZoomControl();
         syncCropEditToolControls();
         setCropTool('crop');
         updatePerspectiveOverlay();
-        document.getElementById('cropModal').classList.add('active');
-        document.body.classList.add('crop-modal-active');
     };
     probe.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
 }
@@ -7126,8 +7516,11 @@ function loadCropSource(src) {
 function sizeCropStageToImage() {
     if (!crop) return;
     const stage = document.getElementById('cropStage');
-    const maxW = Math.min(860, window.innerWidth * 0.55);
-    const maxH = Math.min(620, window.innerHeight * 0.66);
+    const stageWrap = document.querySelector('.crop-stage-wrap');
+    const availableW = stageWrap ? Math.max(180, stageWrap.clientWidth - 48) : window.innerWidth * 0.55;
+    const availableH = stageWrap ? Math.max(180, stageWrap.clientHeight - 48) : window.innerHeight * 0.66;
+    const maxW = Math.min(860, window.innerWidth * 0.55, availableW);
+    const maxH = Math.min(620, window.innerHeight * 0.66, availableH);
     const aspect = crop.natW / crop.natH;
     let stageW = maxW;
     let stageH = stageW / aspect;
@@ -7470,11 +7863,24 @@ function layoutCrop() {
     img.style.top    = clampedY + 'px';
 }
 
+function syncCropZoomControl() {
+    if (!crop) return;
+    const slider = document.getElementById('cropZoomSlider');
+    const output = document.getElementById('cropZoomValue');
+    const percent = Math.round((Number(crop.zoom) || 1) * 100);
+    if (slider) {
+        slider.value = String(percent);
+        updateRangeProgress(slider);
+    }
+    if (output) output.textContent = `${percent}%`;
+}
+
 function onCropZoomInput(val, syncSlider) {
     if (!crop) return;
     crop.zoom = Math.max(1, Math.min(4, parseFloat(val) || 1));
     layoutCrop();
     updateCropAdjustments();
+    syncCropZoomControl();
 }
 
 function updateRangeProgress(el) {
@@ -7501,6 +7907,7 @@ function resetCrop() {
     if (crop.aspectMode === 'free') setCropAspect('free');
     else layoutCrop();
     updateCropAdjustments();
+    syncCropZoomControl();
 }
 
 function closeCrop() {
@@ -7972,5 +8379,27 @@ setTimeout(() => {
     }
 }, 4000);
 </script>
+
+<script id="printGridModalKeyboardShortcuts">
+(() => {
+  const isEditableTarget = target => {
+    if (!target) return false;
+    if (target.isContentEditable) return true;
+    const tag = (target.tagName || '').toUpperCase();
+    return ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag);
+  };
+  document.addEventListener('keydown', event => {
+    const modal = document.getElementById('cropModal');
+    if (!modal || !modal.classList.contains('active') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+    const toolByKey = { c: 'crop', r: 'rotate', t: 'transform', g: 'perspective' };
+    const tool = toolByKey[event.key.toLowerCase()];
+    if (!tool) return;
+    event.preventDefault();
+    if (typeof setCropTool === 'function') setCropTool(tool);
+  });
+})();
+</script>
+
 </body>
 </html>
