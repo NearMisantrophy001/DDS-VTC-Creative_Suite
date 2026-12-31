@@ -3879,6 +3879,23 @@
   stroke: currentColor !important;
 }
 </style>
+
+<style id="mug-canvas-dot-grid">
+/* Subtle workspace dot grid, matching the Document Cleanup canvas.
+   The paper itself remains clean white and is not affected. */
+.canvas-scroll-viewport {
+    background-color: var(--bg-workspace);
+    background-image: radial-gradient(circle, rgba(107, 114, 128, 0.30) 1px, transparent 1.15px);
+    background-size: 18px 18px;
+    background-position: 0 0;
+}
+[data-theme="dark"] .canvas-scroll-viewport {
+    background-image: radial-gradient(circle, rgba(203, 213, 225, 0.19) 1px, transparent 1.15px);
+}
+@media print {
+    .canvas-scroll-viewport { background-image: none !important; }
+}
+</style>
 </head>
 <body data-theme="dark">
 
