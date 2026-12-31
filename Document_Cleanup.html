@@ -862,6 +862,62 @@ details{width:100%}details>summary{list-style:none;display:flex;justify-content:
   color:var(--text-main) !important;
 }
 
+
+/* Theme-aware checkboxes: neutral surface follows the active theme. */
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  min-height: 15px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: #fff;
+  accent-color: var(--primary);
+  flex: 0 0 15px;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+input[type="checkbox"]::before {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-right: 0;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform .12s ease;
+}
+input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+input[type="checkbox"]:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+input[type="checkbox"]:not(:disabled):hover {
+  border-color: var(--text-muted);
+}
+input[type="checkbox"]:checked:not(:disabled):hover {
+  border-color: var(--primary);
+}
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+input[type="checkbox"]:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 </style>
 </head>
 <body data-theme="dark">
