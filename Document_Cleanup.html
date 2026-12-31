@@ -918,6 +918,38 @@ input[type="checkbox"]:disabled {
   cursor: not-allowed;
 }
 
+
+/* Shortcut helper scrolling: match the app's slim, rounded neutral scrollbar. */
+.shortcuts-panels,
+.shortcuts-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  overscroll-behavior: contain;
+}
+.shortcuts-panels::-webkit-scrollbar,
+.shortcuts-sidebar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.shortcuts-panels::-webkit-scrollbar-track,
+.shortcuts-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.shortcuts-panels::-webkit-scrollbar-thumb,
+.shortcuts-sidebar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 2px solid var(--bg-panel);
+  border-radius: 999px;
+}
+.shortcuts-panels::-webkit-scrollbar-thumb:hover,
+.shortcuts-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+.shortcuts-panels::-webkit-scrollbar-corner,
+.shortcuts-sidebar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -1327,8 +1359,8 @@ input[type="checkbox"]:disabled {
         <section class="shortcut-panel" id="shortcut-panel-pages" role="tabpanel" aria-labelledby="shortcut-tab-pages" tabindex="0" data-shortcut-panel="pages">
           <div class="shortcut-panel-head"><h3>Pages &amp; files</h3><p>Navigate pages, manage files, and configure printing.</p></div>
           <div class="shortcut-group">
-            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export document</span></div>
-            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>V</kbd></span><span>Paste image from clipboard</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>+</span><kbd>S</kbd></span><span>Export document</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>+</span><kbd>V</kbd></span><span>Paste image from clipboard</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd></span><span>Delete selected page</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>D</kbd></span><span>Duplicate selected page</span></div>
             <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide keyboard shortcuts</span></div>
@@ -1353,13 +1385,13 @@ input[type="checkbox"]:disabled {
         <section class="shortcut-panel" id="shortcut-panel-history" role="tabpanel" aria-labelledby="shortcut-tab-history" tabindex="0" data-shortcut-panel="history" hidden>
           <div class="shortcut-panel-head"><h3>History</h3><p>Step backward or forward through your recent edits.</p></div>
           <div class="shortcut-group">
-            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
-            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Y</kbd></span><span>Redo</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>+</span><kbd>Z</kbd></span><span>Undo</span></div>
+            <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>+</span><kbd>Y</kbd></span><span>Redo</span></div>
           </div>
         </section>
       </div>
     </div>
-    <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page navigation shortcuts work when you are not typing in a field.</p>
+    <p class="shortcuts-footnote">Use Ctrl for document shortcuts. Page navigation shortcuts work when you are not typing in a field.</p>
   </section>
 </div>
 <script>
