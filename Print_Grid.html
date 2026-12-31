@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Print Grid</title>
-<link rel="icon" type="image/png" sizes="192x192" href="favicon_io/favicon_dark.ico">
+<link href="favicon_io/favicon_dark.ico" rel="icon" sizes="192x192" type="image/png"/>
 <style>
     :root {
         --bg-workspace: #F3F4F6;
@@ -1724,637 +1725,926 @@
         .print-popover,.tile-preset-popover { display:none !important; }
     }
 
+
+
+    /* Left-side layout tools and compact summary popover. */
+    .topbar-left-controls {
+        display:flex; align-items:center; justify-content:flex-start; gap:8px;
+        min-width:0; flex:0 0 auto; margin-right:auto;
+    }
+    .workspace-topbar > .topbar-view-controls { margin-left:auto; }
+    .summary-popover-trigger {
+        min-height:32px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+        padding:0 10px; border:1px solid var(--border); border-radius:6px;
+        background:var(--bg-panel); color:var(--text-main); font-family:inherit;
+        font-size:.7rem; font-weight:650; cursor:pointer;
+        transition:background .15s,border-color .15s,color .15s;
+    }
+    .summary-popover-trigger:hover,
+    .summary-popover-trigger[aria-expanded="true"] { background:var(--hover-bg); border-color:var(--border); color:var(--text-main); }
+    .summary-popover-trigger > svg:first-child { width:15px; height:15px; display:block; }
+    .summary-popover-trigger .popover-chevron { width:12px; height:12px; color:var(--text-muted); }
+    .summary-popover-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .summary-popover {
+        position:fixed; z-index:14500; top:0; left:0; width:min(304px,calc(100vw - 24px));
+        display:flex; flex-direction:column; gap:12px; padding:14px;
+        border:1px solid var(--border); border-radius:10px;
+        background:var(--bg-panel); color:var(--text-main);
+        box-shadow:0 16px 42px rgba(0,0,0,.38);
+    }
+    .summary-popover[hidden] { display:none !important; }
+    .summary-popover-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .summary-popover-head > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .summary-popover-head strong { font-size:.8rem; font-weight:750; }
+    .summary-popover-head span { color:var(--text-muted); font-size:.66rem; line-height:1.4; }
+    .summary-popover-close { width:28px; height:28px; display:grid; place-items:center; flex:0 0 28px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:20px; cursor:pointer; }
+    .summary-popover-close:hover { background:var(--hover-bg); color:var(--text-main); }
+    .summary-popover-content .info-card { padding:2px 1px; border:0; border-radius:0; background:transparent; gap:7px; }
+    .summary-popover-content .info-card .info-main { color:var(--text-main); font-size:.98rem; font-weight:750; line-height:1.35; }
+    .summary-popover-content .info-card .info-sub { color:var(--text-muted); font-size:.72rem; font-weight:500; line-height:1.55; white-space:normal; }
+    .summary-popover-note { padding-top:10px; border-top:1px solid var(--border); color:var(--text-muted); font-size:.64rem; line-height:1.4; }
+    .tile-preset-option {
+        display:flex; align-items:center; justify-content:flex-start; gap:8px;
+        min-height:40px; padding:6px 8px; text-align:left;
+    }
+    .tile-preset-option-icon { width:18px; height:18px; flex:0 0 18px; color:currentColor; opacity:.78; }
+    .tile-preset-option-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .tile-preset-option.active .tile-preset-option-icon { opacity:1; }
+    @media (max-width:960px) {
+        .workspace-topbar { align-items:center; flex-wrap:wrap; }
+        .topbar-left-controls { width:100%; flex:1 1 100%; order:0; }
+        .workspace-topbar > .topbar-view-controls { width:100%; flex:1 1 100%; order:1; margin-left:0; justify-content:flex-start; flex-wrap:wrap; }
+    }
+
+
+
+
+/* Preset selection now lives in Adjust Layout and opens beside the sidebar. */
+.adjust-preset-row {
+    display:grid; grid-template-columns:minmax(0,1fr) 150px; align-items:center;
+    gap:10px; width:100%; margin:0 0 13px;
+}
+.adjust-preset-row > .static-label { min-height:30px; display:flex; align-items:center; }
+.adjust-preset-control { min-width:0; }
+.tile-preset-trigger {
+    width:100%; min-width:0; min-height:34px; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; padding:0 10px; border:1px solid var(--border); border-radius:6px;
+    background:var(--input-bg); color:var(--text-main); font-family:inherit; font-size:.73rem; font-weight:600; cursor:pointer;
+}
+.tile-preset-trigger:hover:not(:disabled), .tile-preset-trigger[aria-expanded="true"] {
+    background:var(--hover-bg); border-color:var(--border); color:var(--text-main);
+}
+.tile-preset-trigger:disabled { opacity:.42; cursor:not-allowed; }
+.tile-preset-current-text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tile-preset-chevron { width:14px; height:14px; flex:0 0 14px; color:var(--text-muted); }
+.tile-preset-popover { width:min(320px,calc(100vw - 24px)); }
+.tile-preset-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+body.group-child-size-locked .tile-preset-trigger { opacity:.42; pointer-events:none; }
+
+/* The primary print action spans the complete popover footer. */
+.print-popover-footer { display:flex; width:100%; padding-top:12px; border-top:1px solid var(--border); }
+.print-now-btn { display:flex; width:100%; min-height:40px; align-items:center; justify-content:center; padding:0 16px; border-radius:6px; gap:8px; font-size:.76rem; }
+
+/* Edit Image tool navigation and controls. */
+.crop-box { width:min(1220px,97vw); max-width:1220px; }
+.crop-content { grid-template-columns:minmax(0,1fr) 286px; gap:18px; }
+.crop-settings { gap:13px; padding:14px; border:1px solid var(--border); border-radius:10px; background:var(--bg-workspace); }
+.edit-tool-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:4px; border:1px solid var(--border); border-radius:8px; background:var(--bg-panel); }
+.edit-tool-tab { min-width:0; min-height:34px; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:.7rem; font-weight:600; cursor:pointer; }
+.edit-tool-tab svg { width:14px; height:14px; flex:0 0 14px; }
+.edit-tool-tab:hover { background:var(--hover-bg); color:var(--text-main); }
+.edit-tool-tab.active { background:var(--bg-workspace); border-color:var(--border); color:var(--text-main); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.edit-tool-tab:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.edit-tool-panel { display:flex; flex-direction:column; gap:13px; min-width:0; }
+.edit-tool-panel[hidden] { display:none !important; }
+.edit-tool-description { margin:0; color:var(--text-muted); font-size:.7rem; line-height:1.5; }
+.rotate-control-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.rotate-step-btn { min-height:38px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 8px; font-size:.69rem; }
+.rotate-step-btn svg { width:14px; height:14px; }
+.rotate-current-value { color:var(--text-muted); font-size:.72rem; padding:9px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel); }
+.rotate-current-value strong { color:var(--text-main); font-weight:700; font-variant-numeric:tabular-nums; }
+.edit-panel-reset { align-self:flex-start; min-height:30px; padding:0 9px; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel); color:var(--text-main); font-family:inherit; font-size:.68rem; font-weight:600; cursor:pointer; }
+.edit-panel-reset:hover { background:var(--hover-bg); }
+.edit-transform-lock { display:flex; align-items:center; gap:8px; color:var(--text-main); font-size:.7rem; }
+.edit-transform-lock input { width:14px; height:14px; accent-color:var(--primary); }
+.crop-transform-group { display:flex; flex-direction:column; gap:8px; }
+.crop-transform-group .crop-adjust-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.crop-transform-group .crop-setting-label { margin:0; }
+.crop-transform-group input[type="range"] { width:100%; min-height:30px; margin:0; }
+.perspective-overlay { position:absolute; inset:0; width:100%; height:100%; z-index:5; overflow:visible; touch-action:none; }
+.perspective-overlay[hidden] { display:none !important; }
+.perspective-polygon { fill:rgba(37,99,235,.10); stroke:var(--brand-blue,var(--primary)); stroke-width:2; vector-effect:non-scaling-stroke; stroke-dasharray:7 4; pointer-events:none; }
+.perspective-handle { fill:#fff; stroke:var(--brand-blue,var(--primary)); stroke-width:2.5; vector-effect:non-scaling-stroke; cursor:grab; pointer-events:all; }
+.perspective-handle:active { cursor:grabbing; }
+.crop-stage.perspective-mode-active .crop-grid-lines,
+.crop-stage.perspective-mode-active .crop-box-rect { display:none !important; }
+@media (max-width:820px) {
+    .crop-content { grid-template-columns:minmax(0,1fr); }
+    .crop-settings { display:flex; }
+    .edit-tool-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .edit-tool-tab { flex-direction:column; min-height:52px; gap:3px; font-size:.62rem; }
+}
+@media (max-width:520px) {
+    .edit-tool-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .adjust-preset-row { grid-template-columns:minmax(0,1fr) 136px; }
+}
+
+
+
+/* ---------------------------------------------------------
+   Print Grid refinement: centered preset, live summary,
+   and expanded Edit Image modal with left tool navigation.
+   --------------------------------------------------------- */
+.topbar-left-controls .edit-workspace-trigger {
+    gap: 7px;
+    min-width: 82px;
+}
+.edit-workspace-trigger svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+.edit-workspace-trigger:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+}
+#summaryTriggerText {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.adjust-preset-row {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px !important;
+    width: 100%;
+    margin: 0 0 15px !important;
+}
+.adjust-preset-row > .static-label {
+    justify-content: center;
+    width: 100%;
+    min-height: auto;
+    text-align: center;
+}
+.adjust-preset-control {
+    width: min(100%, 210px);
+    margin-inline: auto;
+}
+.adjust-preset-control .tile-preset-trigger {
+    position: relative;
+    justify-content: center;
+    min-height: 38px;
+    padding-inline: 34px;
+    text-align: center;
+}
+.adjust-preset-control .tile-preset-current-text {
+    flex: 1 1 auto;
+    text-align: center;
+}
+.adjust-preset-control .tile-preset-chevron {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Larger Edit Image dialog. */
+.crop-box {
+    width: min(1500px, 98vw) !important;
+    max-width: 1500px !important;
+    height: min(920px, 94vh);
+    max-height: 94vh !important;
+    padding: 26px !important;
+    gap: 18px !important;
+    overflow: hidden !important;
+}
+.crop-head { flex: 0 0 auto; }
+.crop-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid !important;
+    grid-template-columns: 148px minmax(0, 1fr) 310px !important;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 18px !important;
+    align-items: stretch;
+}
+.edit-tool-sidebar {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-workspace);
+}
+.edit-tool-sidebar .edit-tool-tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.edit-tool-sidebar .edit-tool-tab {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: .76rem;
+    text-align: left;
+}
+.edit-tool-sidebar .edit-tool-tab svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+}
+.crop-stage-wrap {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 22px;
+    overflow: auto;
+}
+.crop-settings {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-workspace);
+}
+.crop-footer {
+    flex: 0 0 auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+.crop-settings::-webkit-scrollbar,
+.crop-stage-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+.crop-settings::-webkit-scrollbar-thumb,
+.crop-stage-wrap::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, rgba(128,128,128,.45));
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background-clip: padding-box;
+}
+.crop-settings::-webkit-scrollbar-thumb:hover,
+.crop-stage-wrap::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover, rgba(150,150,150,.62)); }
+
+@media (max-width: 1120px) {
+    .crop-box {
+        width: 97vw !important;
+        height: 93vh;
+        padding: 18px !important;
+    }
+    .crop-content {
+        grid-template-columns: 124px minmax(0, 1fr) 276px !important;
+        gap: 13px !important;
+    }
+    .edit-tool-sidebar { padding: 8px; }
+    .edit-tool-sidebar .edit-tool-tab { padding-inline: 8px; }
+    .crop-settings { padding: 14px; }
+}
+@media (max-width: 820px) {
+    .crop-box {
+        width: 96vw !important;
+        height: auto;
+        max-height: 96vh !important;
+        padding: 14px !important;
+        overflow: auto !important;
+    }
+    .crop-content {
+        flex: 0 0 auto;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto minmax(300px, 52vh) auto;
+        gap: 12px !important;
+    }
+    .edit-tool-sidebar { grid-column: 1; grid-row: 1; padding: 7px; }
+    .edit-tool-sidebar .edit-tool-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+    }
+    .edit-tool-sidebar .edit-tool-tab {
+        min-height: 54px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 4px;
+        font-size: .66rem;
+        text-align: center;
+    }
+    .crop-stage-wrap { grid-column: 1; grid-row: 2; min-height: 300px; }
+    .crop-settings { grid-column: 1; grid-row: 3; height: auto; overflow: visible; }
+    .crop-footer { flex-wrap: wrap; }
+}
+@media (max-width: 520px) {
+    .edit-tool-sidebar .edit-tool-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .crop-content { grid-template-rows: auto minmax(240px, 45vh) auto; }
+    .crop-stage-wrap { min-height: 240px; padding: 10px; }
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body data-theme="dark">
-
 <!-- ================= LOADING OVERLAY ================= -->
-<div id="loadingOverlay" class="loading-overlay">
-    <div class="loading-box">
-        <svg class="loading-logo" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-            <g class="logo-left">
-                <path fill-rule="evenodd" d="M 10 10 L 40 10 L 50 30 L 40 50 L 10 50 Z M 18 42 L 34 42 L 41 30 L 34 18 L 18 18 Z" fill="#00A5E2"/>
-            </g>
-            <g class="logo-right">
-                <path fill-rule="evenodd" d="M 60 10 L 90 10 L 90 50 L 60 50 L 50 30 Z M 66 42 L 82 42 L 82 18 L 66 18 L 59 30 Z" fill="#9FCC3A"/>
-            </g>
-        </svg>
-        <div class="loading-brand">Print Grid</div>
-        <div class="loading-progress"><div class="loading-progress-fill" id="loadingBarFill"></div></div>
-        <div class="loading-text" id="loadingText">Loading workspace...</div>
-    </div>
+<div class="loading-overlay" id="loadingOverlay">
+<div class="loading-box">
+<svg class="loading-logo" viewbox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+<g class="logo-left">
+<path d="M 10 10 L 40 10 L 50 30 L 40 50 L 10 50 Z M 18 42 L 34 42 L 41 30 L 34 18 L 18 18 Z" fill="#00A5E2" fill-rule="evenodd"></path>
+</g>
+<g class="logo-right">
+<path d="M 60 10 L 90 10 L 90 50 L 60 50 L 50 30 Z M 66 42 L 82 42 L 82 18 L 66 18 L 59 30 Z" fill="#9FCC3A" fill-rule="evenodd"></path>
+</g>
+</svg>
+<div class="loading-brand">Print Grid</div>
+<div class="loading-progress"><div class="loading-progress-fill" id="loadingBarFill"></div></div>
+<div class="loading-text" id="loadingText">Loading workspace...</div>
 </div>
-
+</div>
 <!-- ================= LEFT SIDEBAR ================= -->
 <div class="sidebar">
-    <div class="header">
-        <div class="header-left">
-            <a class="back-btn" href="index.html" title="Back">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-            </a>
-            <div class="logo-title"><h1>Print Grid</h1></div>
-        </div>
-        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn"></button>
-    </div>
-
-    <div class="sidebar-content">
-        <!-- IMAGE UPLOAD + LAYERS -->
-        <div class="image-tools">
-            <div class="panel-kicker">Upload Image</div>
-            <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/svg+xml" multiple style="display:none;">
-            <div class="drop-zone" id="imageDropZone" role="button" tabindex="0" onclick="document.getElementById('fileInput').click()">
-                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
-                <div class="drop-main">Drag &amp; drop photo here</div>
-                <div class="drop-sub">or <strong>click to browse</strong></div>
-            </div>
-            <div class="layers-heading">
-                <div class="layers-title" title="Select layers · Ctrl+A selects all · Ctrl-click toggles · Shift-click selects a range · Ctrl+D duplicates · E edits · Q toggles round border · Delete removes">Layers <span id="layerCount">0</span></div>
-                <div class="layers-actions" style="display:flex;align-items:center;gap:10px;">
-                    <button class="text-btn" id="groupLayersBtn" type="button" onclick="toggleGroupSelection()" title="Select 2 or more layers to group" disabled>Group</button>
-                    <button class="text-btn" id="clearAllBtn" type="button" onclick="clearAll()">Clear all</button>
-                </div>
-            </div>
-            <div class="image-queue" id="imageQueue">
-                <div class="queue-empty">No layers yet</div>
-            </div>
-        </div>
-
-        <div class="warning-text" id="overflowWarning">Tile size exceeds the printable area.</div>
-    </div>
-    <div class="pager" id="pager">
-        <button id="prevPageBtn" onclick="prevPage()" title="Previous page (←)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <span class="pager-label" id="pagerLabel">Page 1 / 1</span>
-        <button id="nextPageBtn" onclick="nextPage()" title="Next page (→)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-    </div>
-
+<div class="header">
+<div class="header-left">
+<a class="back-btn" href="index.html" title="Back">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="18"><line x1="19" x2="5" y1="12" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+</a>
+<div class="logo-title"><h1>Print Grid</h1></div>
 </div>
-
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()"></button>
+</div>
+<div class="sidebar-content">
+<!-- IMAGE UPLOAD + LAYERS -->
+<div class="image-tools">
+<div class="panel-kicker">Upload Image</div>
+<input accept="image/png, image/jpeg, image/jpg, image/webp, image/svg+xml" id="fileInput" multiple="" style="display:none;" type="file"/>
+<div class="drop-zone" id="imageDropZone" onclick="document.getElementById('fileInput').click()" role="button" tabindex="0">
+<svg class="upload-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"></path><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"></path></svg>
+<div class="drop-main">Drag &amp; drop photo here</div>
+<div class="drop-sub">or <strong>click to browse</strong></div>
+</div>
+<div class="layers-heading">
+<div class="layers-title" title="Select layers · Ctrl+A selects all · Ctrl-click toggles · Shift-click selects a range · Ctrl+D duplicates · E edits · Q toggles round border · Delete removes">Layers <span id="layerCount">0</span></div>
+<div class="layers-actions" style="display:flex;align-items:center;gap:10px;">
+<button class="text-btn" disabled="" id="groupLayersBtn" onclick="toggleGroupSelection()" title="Select 2 or more layers to group" type="button">Group</button>
+<button class="text-btn" id="clearAllBtn" onclick="clearAll()" type="button">Clear all</button>
+</div>
+</div>
+<div class="image-queue" id="imageQueue">
+<div class="queue-empty">No layers yet</div>
+</div>
+</div>
+<div class="warning-text" id="overflowWarning">Tile size exceeds the printable area.</div>
+</div>
+<div class="pager" id="pager">
+<button id="prevPageBtn" onclick="prevPage()" title="Previous page (←)">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<span class="pager-label" id="pagerLabel">Page 1 / 1</span>
+<button id="nextPageBtn" onclick="nextPage()" title="Next page (→)">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+</div>
+</div>
 <!-- ================= WORKSPACE ================= -->
 <div class="workspace" id="workspaceArea">
-    <div class="workspace-topbar" role="toolbar" aria-label="Canvas view controls">
-        <div class="topbar-view-controls">
-            <button type="button" class="tile-preset-trigger" id="tilePresetTrigger" onclick="toggleTilePresetPopover()" aria-expanded="false" aria-controls="tilePresetPopover" title="Tile presets">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                Presets
-                <svg class="popover-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="tile-preset-popover" id="tilePresetPopover" role="dialog" aria-label="Tile presets" hidden>
-                <div class="tile-preset-popover-head">
-                    <strong>Tile presets</strong>
-                    <button type="button" class="tile-preset-popover-close" id="tilePresetPopoverClose" aria-label="Close presets">×</button>
-                </div>
-                <section class="tile-preset-section">
-                    <div class="tile-preset-section-label">Square</div>
-                    <div class="tile-preset-grid">
-                        <button type="button" class="tile-preset-option" data-tile-preset="5,5" aria-pressed="false">5 × 5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="4.5,4.5" aria-pressed="false">4.5 × 4.5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="4,4" aria-pressed="false">4 × 4</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="3.5,3.5" aria-pressed="false">3.5 × 3.5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="3,3" aria-pressed="false">3 × 3</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="2.5,2.5" aria-pressed="false">2.5 × 2.5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="2,2" aria-pressed="false">2 × 2</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="1.5,1.5" aria-pressed="false">1.5 × 1.5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="1,1" aria-pressed="false">1 × 1</button>
-                    </div>
-                </section>
-                <section class="tile-preset-section">
-                    <div class="tile-preset-section-label">Landscape</div>
-                    <div class="tile-preset-grid">
-                        <button type="button" class="tile-preset-option" data-tile-preset="3.5,2" aria-pressed="false">3.5 × 2</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="3,2" aria-pressed="false">3 × 2</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="2,1.5" aria-pressed="false">2 × 1.5</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="2,1" aria-pressed="false">2 × 1</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="4,3" aria-pressed="false">4 × 3</button>
-                        <button type="button" class="tile-preset-option" data-tile-preset="5,3.5" aria-pressed="false">5 × 3.5</button>
-                    </div>
-                </section>
-            </div>
-            <button type="button" class="crop-adjustment-trigger" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" aria-expanded="false" aria-controls="cropAdjustmentPopover" title="Adjustment" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+<div aria-label="Canvas view controls" class="workspace-topbar" role="toolbar"><div aria-label="Layout tools" class="topbar-left-controls"><button aria-label="Edit selected image" class="summary-popover-trigger edit-workspace-trigger" disabled id="editWorkspaceTrigger" onclick="openSelectedImageEditor()" title="Edit selected image" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+<span>Edit</span>
+</button><button aria-controls="summaryPopover" aria-expanded="false" class="summary-popover-trigger" id="summaryPopoverTrigger" onclick="toggleSummaryPopover()" title="Layout summary" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="2" width="16" x="4" y="3"></rect><path d="M8 8h8M8 12h3M14 12h2M8 16h8"></path></svg><span id="summaryTriggerText">Summary</span><svg aria-hidden="true" class="popover-chevron" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></button><div aria-label="Layout summary" class="summary-popover" hidden="" id="summaryPopover" role="dialog"><div class="summary-popover-head"><div><strong>Layout summary</strong><span>Current tile and paper setup</span></div><button aria-label="Close summary" class="summary-popover-close" id="summaryPopoverClose" type="button">×</button></div><div class="summary-popover-content"><div class="info-card">
+<div class="info-main" id="layoutInfo">—</div>
+<div class="info-sub" id="layoutSub">—</div>
+</div></div><div class="summary-popover-note">Updates automatically as your layout changes.</div></div></div>
+<div class="topbar-view-controls">
+<button aria-controls="cropAdjustmentPopover" aria-expanded="false" class="crop-adjustment-trigger" disabled="" id="cropAdjustmentTrigger" onclick="toggleCropAdjustmentPopover()" title="Adjustment" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
                 Adjustment
             </button>
-            <div class="topbar-zoom-group" role="group" aria-label="Canvas zoom">
-                <button type="button" class="topbar-zoom-btn" id="zoomOutBtn" onclick="adjustCanvasZoom(-0.1)" title="Zoom out (-)" aria-label="Zoom out">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-                </button>
-                <span class="topbar-zoom-readout" id="zoomReadout" aria-live="polite">100%</span>
-                <button type="button" class="topbar-zoom-btn" id="zoomInBtn" onclick="adjustCanvasZoom(0.1)" title="Zoom in (+)" aria-label="Zoom in">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-            </div>
-            <button type="button" class="topbar-fit-btn" id="fitViewBtn" onclick="fitCanvasView()" title="Fit page to workspace (0)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 1 2 2h3"/><path d="M8 8h8v8H8z"/></svg>
+<div aria-label="Canvas zoom" class="topbar-zoom-group" role="group">
+<button aria-label="Zoom out" class="topbar-zoom-btn" id="zoomOutBtn" onclick="adjustCanvasZoom(-0.1)" title="Zoom out (-)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14"></path></svg>
+</button>
+<span aria-live="polite" class="topbar-zoom-readout" id="zoomReadout">100%</span>
+<button aria-label="Zoom in" class="topbar-zoom-btn" id="zoomInBtn" onclick="adjustCanvasZoom(0.1)" title="Zoom in (+)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+</div>
+<button class="topbar-fit-btn" id="fitViewBtn" onclick="fitCanvasView()" title="Fit page to workspace (0)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 1 2 2h3"></path><path d="M8 8h8v8H8z"></path></svg>
                 Fit
             </button>
-        </div>
-        <div class="crop-adjustment-popover" id="cropAdjustmentPopover" role="dialog" aria-label="Adjustment" hidden>
-            <div class="crop-adjustment-popover-head">
-                <strong>Adjustment</strong>
-                <button type="button" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" aria-label="Close Adjustment">×</button>
-            </div>
-            <div class="crop-adjustment-content" id="layerAdjustmentControls">
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustZoom">Zoom</label><span class="crop-adjust-value" id="layerAdjustZoomValue">1×</span></div>
-                    <input class="crop-zoom-slider" type="range" id="layerAdjustZoom" min="1" max="4" step="0.05" value="1" aria-label="Layer zoom" oninput="handleLayerAdjustmentInput()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustBrightness">Brightness</label><span class="crop-adjust-value" id="layerAdjustBrightnessValue">100%</span></div>
-                    <input class="crop-adjust-slider" type="range" id="layerAdjustBrightness" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustContrast">Contrast</label><span class="crop-adjust-value" id="layerAdjustContrastValue">100%</span></div>
-                    <input class="crop-adjust-slider" type="range" id="layerAdjustContrast" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustHue">Hue</label><span class="crop-adjust-value" id="layerAdjustHueValue">0°</span></div>
-                    <input class="crop-adjust-slider" type="range" id="layerAdjustHue" min="0" max="360" value="0" step="1" oninput="handleLayerAdjustmentInput()">
-                </div>
-                <div class="crop-adjust-group">
-                    <div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustSaturation">Saturation</label><span class="crop-adjust-value" id="layerAdjustSaturationValue">100%</span></div>
-                    <input class="crop-adjust-slider" type="range" id="layerAdjustSaturation" min="0" max="200" value="100" step="1" oninput="handleLayerAdjustmentInput()" aria-label="Saturation">
-                </div>
-            </div>
-            <div class="layer-adjustment-footer">
-                <label class="crop-apply-scope" for="layerAdjustmentApplyAll">
-                    <input type="checkbox" id="layerAdjustmentApplyAll" onchange="handleLayerAdjustmentInput()">
-                    <span>Apply to all</span>
-                </label>
-                <button type="button" class="layer-adjustment-reset-btn" onclick="resetLayerAdjustments()">Reset changes</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="workspace-stage" id="workspaceStage">
-        <div id="previewWrapper">
-            <div id="captureArea">
-                <div class="pages-wrapper" id="pagesWrapper"></div>
-            </div>
-        </div>
-    </div>
-
-    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
-        <span id="toastMessage">Layer deleted</span>
-        <button type="button" id="toastUndoBtn" class="toast-undo-btn" onclick="undoLastDeletion()">Undo</button>
-    </div>
-
 </div>
-
+<div aria-label="Adjustment" class="crop-adjustment-popover" hidden="" id="cropAdjustmentPopover" role="dialog">
+<div class="crop-adjustment-popover-head">
+<strong>Adjustment</strong>
+<button aria-label="Close Adjustment" class="crop-adjustment-popover-close" onclick="closeCropAdjustmentPopover(true)" type="button">×</button>
+</div>
+<div class="crop-adjustment-content" id="layerAdjustmentControls">
+<div class="crop-adjust-group">
+<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustZoom">Zoom</label><span class="crop-adjust-value" id="layerAdjustZoomValue">1×</span></div>
+<input aria-label="Layer zoom" class="crop-zoom-slider" id="layerAdjustZoom" max="4" min="1" oninput="handleLayerAdjustmentInput()" step="0.05" type="range" value="1"/>
+</div>
+<div class="crop-adjust-group">
+<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustBrightness">Brightness</label><span class="crop-adjust-value" id="layerAdjustBrightnessValue">100%</span></div>
+<input class="crop-adjust-slider" id="layerAdjustBrightness" max="200" min="0" oninput="handleLayerAdjustmentInput()" step="1" type="range" value="100"/>
+</div>
+<div class="crop-adjust-group">
+<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustContrast">Contrast</label><span class="crop-adjust-value" id="layerAdjustContrastValue">100%</span></div>
+<input class="crop-adjust-slider" id="layerAdjustContrast" max="200" min="0" oninput="handleLayerAdjustmentInput()" step="1" type="range" value="100"/>
+</div>
+<div class="crop-adjust-group">
+<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustHue">Hue</label><span class="crop-adjust-value" id="layerAdjustHueValue">0°</span></div>
+<input class="crop-adjust-slider" id="layerAdjustHue" max="360" min="0" oninput="handleLayerAdjustmentInput()" step="1" type="range" value="0"/>
+</div>
+<div class="crop-adjust-group">
+<div class="crop-adjust-head"><label class="crop-setting-label" for="layerAdjustSaturation">Saturation</label><span class="crop-adjust-value" id="layerAdjustSaturationValue">100%</span></div>
+<input aria-label="Saturation" class="crop-adjust-slider" id="layerAdjustSaturation" max="200" min="0" oninput="handleLayerAdjustmentInput()" step="1" type="range" value="100"/>
+</div>
+</div>
+<div class="layer-adjustment-footer">
+<label class="crop-apply-scope" for="layerAdjustmentApplyAll">
+<input id="layerAdjustmentApplyAll" onchange="handleLayerAdjustmentInput()" type="checkbox"/>
+<span>Apply to all</span>
+</label>
+<button class="layer-adjustment-reset-btn" onclick="resetLayerAdjustments()" type="button">Reset changes</button>
+</div>
+</div>
+</div>
+<div class="workspace-stage" id="workspaceStage">
+<div id="previewWrapper">
+<div id="captureArea">
+<div class="pages-wrapper" id="pagesWrapper"></div>
+</div>
+</div>
+</div>
+<div aria-live="polite" class="toast-banner" id="toastBanner" role="status">
+<span id="toastMessage">Layer deleted</span>
+<button class="toast-undo-btn" id="toastUndoBtn" onclick="undoLastDeletion()" type="button">Undo</button>
+</div>
+</div>
 <!-- ================= RIGHT SIDEBAR ================= -->
 <div class="right-sidebar">
-    <div class="header">
-        <button type="button" class="btn undo-action-btn" id="undoActionBtn" onclick="undoAction()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>
+<div class="header">
+<button aria-label="Undo" class="btn undo-action-btn" disabled="" id="undoActionBtn" onclick="undoAction()" title="Undo (Ctrl+Z)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-2"></path></svg>
             Undo
         </button>
-        <div class="header-tools">
-            <button class="btn print-popover-trigger" id="printPopoverTrigger" type="button" onclick="togglePrintPopover()" aria-expanded="false" aria-controls="printPopover" title="Print settings">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+<div class="header-tools">
+<button aria-controls="printPopover" aria-expanded="false" class="btn print-popover-trigger" id="printPopoverTrigger" onclick="togglePrintPopover()" title="Print settings" type="button">
+<svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect height="8" width="12" x="6" y="14"></rect></svg>
                 Print
-                <svg class="popover-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="print-popover" id="printPopover" role="dialog" aria-label="Print settings" hidden>
-                <div class="print-popover-head">
-                    <div>
-                        <strong>Print</strong>
-                        <span>Set up your paper before printing.</span>
-                    </div>
-                    <button type="button" class="print-popover-close" id="printPopoverClose" aria-label="Close print settings">×</button>
-                </div>
-                <div class="paper-size-control">
-                    <label class="dimension-label" for="paperSelect">Paper size</label>
-                    <div class="select-wrapper full">
-                        <select id="paperSelect" onchange="setPaperSize(this.value)" aria-label="Paper size">
-                            <option value="A4">A4 · 8.27 × 11.69 in</option>
-                            <option value="Letter">Letter · 8.5 × 11 in</option>
-                            <option value="Legal">Legal · 8.5 × 13 in</option>
-                            <option value="5R">5R · 5 × 7 in</option>
-                        </select>
-                    </div>
-                </div>
-                <label class="toggle-label safe-zone-toggle">
-                    <input type="checkbox" id="safeZoneToggle" checked onchange="toggleSafeZone()">
-                    <span>Show printer safe zone</span>
-                </label>
-                <div class="print-popover-footer">
-                    <button type="button" class="btn btn-primary print-now-btn" onclick="handlePrintNow()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                <svg aria-hidden="true" class="popover-chevron" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div aria-label="Print settings" class="print-popover" hidden="" id="printPopover" role="dialog">
+<div class="print-popover-head">
+<div>
+<strong>Print</strong>
+<span>Set up your paper before printing.</span>
+</div>
+<button aria-label="Close print settings" class="print-popover-close" id="printPopoverClose" type="button">×</button>
+</div>
+<div class="paper-size-control">
+<label class="dimension-label" for="paperSelect">Paper size</label>
+<div class="select-wrapper full">
+<select aria-label="Paper size" id="paperSelect" onchange="setPaperSize(this.value)">
+<option value="A4">A4 · 8.27 × 11.69 in</option>
+<option value="Letter">Letter · 8.5 × 11 in</option>
+<option value="Legal">Legal · 8.5 × 13 in</option>
+<option value="5R">5R · 5 × 7 in</option>
+</select>
+</div>
+</div>
+<label class="toggle-label safe-zone-toggle">
+<input checked="" id="safeZoneToggle" onchange="toggleSafeZone()" type="checkbox"/>
+<span>Show printer safe zone</span>
+</label>
+<div class="print-popover-footer">
+<button class="btn btn-primary print-now-btn" onclick="handlePrintNow()" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 9V3h12v6"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect height="7" width="12" x="6" y="14"></rect></svg>
                         Print now
                     </button>
-                </div>
-            </div>
-            <button class="shortcut-help-btn" id="shortcutsHelpBtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (H)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
-            </button>
-        </div>
-    </div>
-
-    <div class="sidebar-content">
-        <!-- SPACING & BORDER -->
-        <details open id="acc-spacing">
-            <summary>Spacing &amp; Border</summary>
-            <div class="details-content">
-                <div class="alignment-spacing-grid">
-                    <div class="alignment-block">
-                        <span class="setting-label">Alignment</span>
-                        <div class="alignment-row">
-                            <div class="alignment-group" role="group" aria-label="Horizontal alignment">
-                                <button id="alignLeftBtn" type="button" onclick="setAlignH('left')" title="Align horizontal left" aria-label="Align horizontal left">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="2.5" y1="2" x2="2.5" y2="14"></line>
-                                        <rect x="4.5" y="4.5" width="8" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="4.5" y="8.5" width="5.5" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                                <button id="alignCenterHBtn" type="button" onclick="setAlignH('center')" title="Align horizontal center" aria-label="Align horizontal center">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="8" y1="2" x2="8" y2="14"></line>
-                                        <rect x="3.5" y="4.5" width="9" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="5" y="8.5" width="6" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                                <button id="alignRightBtn" type="button" onclick="setAlignH('right')" title="Align horizontal right" aria-label="Align horizontal right">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="13.5" y1="2" x2="13.5" y2="14"></line>
-                                        <rect x="3.5" y="4.5" width="8" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="6" y="8.5" width="5.5" height="3" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="alignment-group" role="group" aria-label="Vertical alignment">
-                                <button id="alignTopBtn" type="button" onclick="setAlignV('top')" title="Align vertical top" aria-label="Align vertical top">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="2" y1="2.5" x2="14" y2="2.5"></line>
-                                        <rect x="4.5" y="4.5" width="3" height="8" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="8.5" y="4.5" width="3" height="5.5" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                                <button id="alignCenterBtn" type="button" onclick="setAlignV('center')" title="Align vertical center" aria-label="Align vertical center">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="2" y1="8" x2="14" y2="8"></line>
-                                        <rect x="4.5" y="3.5" width="3" height="9" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="8.5" y="5" width="3" height="6" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                                <button id="alignBottomBtn" type="button" onclick="setAlignV('bottom')" title="Align vertical bottom" aria-label="Align vertical bottom">
-                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <line x1="2" y1="13.5" x2="14" y2="13.5"></line>
-                                        <rect x="4.5" y="3.5" width="3" height="8" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                        <rect x="8.5" y="6" width="3" height="5.5" rx="0.75" fill="currentColor" stroke="none"></rect>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="spacing-block">
-                        <div class="spacing-heading-row">
-                            <span class="setting-label">Spacing</span>
-                        </div>
-                        <div class="spacing-input-grid" aria-label="Tile spacing">
-                            <label class="spacing-number-control" title="Horizontal spacing">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
-                                <input class="scrub-input" type="number" id="numGapH" step="1" min="0" max="200" data-scrub-step="1" value="5" oninput="updateSettings()" aria-label="Horizontal spacing" title="Drag left or right to adjust · Shift for 10×">
-                            </label>
-                            <label class="spacing-number-control" title="Vertical spacing">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
-                                <input class="scrub-input" type="number" id="numGapV" step="1" min="0" max="200" data-scrub-step="1" value="5" oninput="updateSettings()" aria-label="Vertical spacing" title="Drag left or right to adjust · Shift for 10×">
-                            </label>
-                            <button type="button" class="spacing-settings-btn" id="spacingSettingsTrigger" aria-label="Spacing settings" title="Spacing settings" aria-expanded="false" aria-controls="spacingSettingsPopover">
-                                <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
-                            </button>
-                        </div>
-                        <div class="spacing-popover" id="spacingSettingsPopover" hidden>
-                            <div class="spacing-popover-head">
-                                <strong>Spacing settings</strong>
-                                <button type="button" class="spacing-popover-close" id="spacingSettingsClose" aria-label="Close spacing settings" title="Close">×</button>
-                            </div>
-                            <label class="spacing-popover-field" for="spacingPresetSelect">
-                                <span>Spacing preset</span>
-                                <select id="spacingPresetSelect" aria-label="Spacing preset">
-                                    <option value="default" selected>Default</option>
-                                    <option value="none">No spacing</option>
-                                    <option value="custom" disabled>Custom</option>
-                                </select>
-                            </label>
-                            <label class="spacing-popover-field" for="spacingShiftIncrement">
-                                <span>Shift increment</span>
-                                <input type="number" id="spacingShiftIncrement" min="1" max="1000" step="1" value="10" inputmode="numeric" aria-label="Shift increment">
-                            </label>
-                            <div class="spacing-popover-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="border-controls">
-                    <div class="border-heading-row">
-                        <span class="setting-label border-label">Border</span>
-                    </div>
-                    <div class="border-input-row">
-                        <label class="border-number-control" title="Border width in pixels">
-                            <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/><path d="M2 8h12" stroke-width="2.6"/></svg>
-                            <div class="setting-value-wrapper">
-                                <input class="scrub-input" type="number" id="numBorderW" step="1" min="0" max="20" data-scrub-step="1" value="0" oninput="updateSettings()" aria-label="Border width" title="Drag left or right to adjust · Shift for 10×">
-                            </div>
-                        </label>
-                        <label class="border-number-control" title="Border corner radius in pixels. Press Q to toggle rounded corners.">
-                            <svg class="border-control-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M2 14V8a6 6 0 0 1 6-6h6"/></svg>
-                            <div class="setting-value-wrapper">
-                                <input class="scrub-input" type="number" id="numBorderR" step="1" min="0" max="999" data-scrub-step="1" value="0" oninput="updateSettings()" aria-label="Border radius" title="Drag left or right to adjust · Shift for 10×. Press Q to toggle rounded corners.">
-                            </div>
-                        </label>
-                        <button type="button" class="border-settings-btn" id="borderPopoverTrigger" aria-label="Border settings" title="Border settings" aria-expanded="false" aria-controls="borderPopover">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"/><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"/></svg>
-                        </button>
-                    </div>
-
-                    <div class="border-popover" id="borderPopover" hidden>
-                        <div class="border-popover-head">
-                            <strong>Stroke settings</strong>
-                            <button type="button" class="border-popover-close" id="borderPopoverClose" aria-label="Close border settings" title="Close">×</button>
-                        </div>
-                        <div class="border-popover-color-row">
-                            <label class="border-color-swatch" title="Choose border color">
-                                <input type="color" id="setBorderC" value="#E5E7EB" oninput="onBorderColorPicker(this.value)" onchange="onBorderColorPicker(this.value)" aria-label="Border color picker">
-                            </label>
-                            <label class="border-hex-input">
-                                <span>HEX</span>
-                                <input type="text" id="hexBorderC" value="#E5E7EB" maxlength="7" spellcheck="false" autocomplete="off" oninput="onBorderHexInput(this.value)" onchange="onBorderHexBlur()" aria-label="Border color hex">
-                            </label>
-                        </div>
-                        <div class="border-popover-select-grid">
-                            <label class="popover-field">
-                                <span>Style</span>
-                                <div class="select-wrapper full">
-                                    <select id="borderStyleSelect" onchange="setBorderStyle(this.value)" aria-label="Stroke style">
-                                        <option value="solid">Solid</option>
-                                        <option value="dotted">Dotted</option>
-                                    </select>
-                                </div>
-                            </label>
-                            <label class="popover-field">
-                                <span>Position</span>
-                                <div class="select-wrapper full">
-                                    <select id="borderPositionSelect" onchange="setBorderPosition(this.value)" aria-label="Stroke position">
-                                        <option value="inside">Inside</option>
-                                        <option value="outside">Outside</option>
-                                    </select>
-                                </div>
-                            </label>
-                        </div>
-                        <div class="border-popover-footer">
-                            <button type="button" class="border-popover-reset" id="resetBorderBtn">Reset border</button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </details>
-
-        <!-- ADJUST LAYOUT -->
-        <details open id="acc-adjust">
-            <summary>Adjust Layout</summary>
-            <div class="details-content">
-
-                   <div class="input-group fit-setting-row" style="margin-bottom:12px;">
-                    <div class="static-label">Image</div>
-                    <div class="segmented-control fit-control-group">
-                        <button id="fitCoverBtn" type="button" class="active" onclick="setFit('cover')" title="Fill the tile (may crop)">Fill</button>
-                        <button id="fitContainBtn" type="button" onclick="setFit('contain')" title="Fit inside the tile (no crop)">Fit</button>
-                    </div>
-                </div>
-
-                <div id="tileLayoutControls">
-                    <select id="presetSelect" aria-label="Selected tile preset" hidden tabindex="-1" aria-hidden="true">
-                        <option value="">Custom size</option>
-                        <option value="5,5">5 × 5</option>
-                        <option value="4.5,4.5">4.5 × 4.5</option>
-                        <option value="4,4">4 × 4</option>
-                        <option value="3.5,3.5">3.5 × 3.5</option>
-                        <option value="3,3">3 × 3</option>
-                        <option value="2.5,2.5">2.5 × 2.5</option>
-                        <option value="2,2">2 × 2</option>
-                        <option value="1.5,1.5" selected>1.5 × 1.5</option>
-                        <option value="1,1">1 × 1</option>
-                        <option value="3.5,2">3.5 × 2</option>
-                        <option value="3,2">3 × 2</option>
-                        <option value="2,1.5">2 × 1.5</option>
-                        <option value="2,1">2 × 1</option>
-                        <option value="4,3">4 × 3</option>
-                        <option value="5,3.5">5 × 3.5</option>
-                    </select>
-
-                    <div class="input-group dimension-input-group" style="margin-bottom:0;">
-                        <div class="static-label">Dimension</div>
-                        <div class="input-wrapper" style="gap:4px;">
-                            <input type="number" id="tileW" step="0.1" min="0.2" max="12" value="1.5" oninput="onCustomTile()">
-                            <span class="dim-tag">W</span>
-                            <span class="times">×</span>
-                            <input type="number" id="tileH" step="0.1" min="0.2" max="12" value="1.5" oninput="onCustomTile()">
-                            <span class="dim-tag">H</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div id="quantitySection" style="display:none; margin-top:12px;">
-                    <div class="input-group quantity-input-group" id="quantitySetting" style="margin-bottom:0;">
-                        <div class="static-label">Quantity</div>
-                        <div class="quantity-controls">
-                            <div class="setting-value-wrapper" id="layerQuantityValueWrap">
-                                <input type="number" id="layerQuantity" min="0" max="500" step="1" value="1"
-                                       onfocus="if (this.disabled === false) updateLayerQuantityMode('fixed')"
-                                       oninput="updateLayerQuantity(this.value)">
-                            </div>
-                            <label class="toggle-label" for="layerQuantityAuto">
-                                <input type="checkbox" id="layerQuantityAuto" checked
-                                       onchange="updateLayerQuantityMode(this.checked ? 'auto' : 'fixed')">
-                                <span>Auto</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="divider quantity-match-divider">
-
-                <div id="matchRatioControl" style="margin-top:0;">
-                    <button class="text-btn match-ratio-btn" onclick="matchImageRatio()" title="Set the tile height so the tile ratio matches the image">⤢ Match tile ratio to image</button>
-                </div>
-            </div>
-        </details>
-
-        <!-- LAYOUT INFO: original Summary accordion restored in the right sidebar. -->
-        <details open id="acc-info">
-            <summary>Summary</summary>
-            <div class="details-content">
-                <div class="info-card">
-                    <div class="info-main" id="layoutInfo">—</div>
-                    <div class="info-sub" id="layoutSub">—</div>
-                </div>
-            </div>
-        </details>
-
-    </div>
-
-    <div class="sidebar-footer">
-        <div class="input-group" style="margin-bottom:0;align-items:stretch;">
-            <button class="btn" onclick="exportFile()" style="flex-grow:1;padding:8px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+</div>
+</div>
+<button aria-label="Show keyboard shortcuts" class="shortcut-help-btn" id="shortcutsHelpBtn" title="Keyboard shortcuts (H)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"></path><path d="M12 17h.01"></path></svg>
+</button>
+</div>
+</div>
+<div class="sidebar-content">
+<!-- SPACING & BORDER -->
+<details id="acc-spacing" open="">
+<summary>Spacing &amp; Border</summary>
+<div class="details-content">
+<div class="alignment-spacing-grid">
+<div class="alignment-block">
+<span class="setting-label">Alignment</span>
+<div class="alignment-row">
+<div aria-label="Horizontal alignment" class="alignment-group" role="group">
+<button aria-label="Align horizontal left" id="alignLeftBtn" onclick="setAlignH('left')" title="Align horizontal left" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="2.5" x2="2.5" y1="2" y2="14"></line>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="8" x="4.5" y="4.5"></rect>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="5.5" x="4.5" y="8.5"></rect>
+</svg>
+</button>
+<button aria-label="Align horizontal center" id="alignCenterHBtn" onclick="setAlignH('center')" title="Align horizontal center" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="8" x2="8" y1="2" y2="14"></line>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="9" x="3.5" y="4.5"></rect>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="6" x="5" y="8.5"></rect>
+</svg>
+</button>
+<button aria-label="Align horizontal right" id="alignRightBtn" onclick="setAlignH('right')" title="Align horizontal right" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="13.5" x2="13.5" y1="2" y2="14"></line>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="8" x="3.5" y="4.5"></rect>
+<rect fill="currentColor" height="3" rx="0.75" stroke="none" width="5.5" x="6" y="8.5"></rect>
+</svg>
+</button>
+</div>
+<div aria-label="Vertical alignment" class="alignment-group" role="group">
+<button aria-label="Align vertical top" id="alignTopBtn" onclick="setAlignV('top')" title="Align vertical top" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="2" x2="14" y1="2.5" y2="2.5"></line>
+<rect fill="currentColor" height="8" rx="0.75" stroke="none" width="3" x="4.5" y="4.5"></rect>
+<rect fill="currentColor" height="5.5" rx="0.75" stroke="none" width="3" x="8.5" y="4.5"></rect>
+</svg>
+</button>
+<button aria-label="Align vertical center" id="alignCenterBtn" onclick="setAlignV('center')" title="Align vertical center" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="2" x2="14" y1="8" y2="8"></line>
+<rect fill="currentColor" height="9" rx="0.75" stroke="none" width="3" x="4.5" y="3.5"></rect>
+<rect fill="currentColor" height="6" rx="0.75" stroke="none" width="3" x="8.5" y="5"></rect>
+</svg>
+</button>
+<button aria-label="Align vertical bottom" id="alignBottomBtn" onclick="setAlignV('bottom')" title="Align vertical bottom" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 16 16">
+<line x1="2" x2="14" y1="13.5" y2="13.5"></line>
+<rect fill="currentColor" height="8" rx="0.75" stroke="none" width="3" x="4.5" y="3.5"></rect>
+<rect fill="currentColor" height="5.5" rx="0.75" stroke="none" width="3" x="8.5" y="6"></rect>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div class="spacing-block">
+<div class="spacing-heading-row">
+<span class="setting-label">Spacing</span>
+</div>
+<div aria-label="Tile spacing" class="spacing-input-grid">
+<label class="spacing-number-control" title="Horizontal spacing">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"></path></svg>
+<input aria-label="Horizontal spacing" class="scrub-input" data-scrub-step="1" id="numGapH" max="200" min="0" oninput="updateSettings()" step="1" title="Drag left or right to adjust · Shift for 10×" type="number" value="5"/>
+</label>
+<label class="spacing-number-control" title="Vertical spacing">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"></path></svg>
+<input aria-label="Vertical spacing" class="scrub-input" data-scrub-step="1" id="numGapV" max="200" min="0" oninput="updateSettings()" step="1" title="Drag left or right to adjust · Shift for 10×" type="number" value="5"/>
+</label>
+<button aria-controls="spacingSettingsPopover" aria-expanded="false" aria-label="Spacing settings" class="spacing-settings-btn" id="spacingSettingsTrigger" title="Spacing settings" type="button">
+<svg aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"></path><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"></path></svg>
+</button>
+</div>
+<div class="spacing-popover" hidden="" id="spacingSettingsPopover">
+<div class="spacing-popover-head">
+<strong>Spacing settings</strong>
+<button aria-label="Close spacing settings" class="spacing-popover-close" id="spacingSettingsClose" title="Close" type="button">×</button>
+</div>
+<label class="spacing-popover-field" for="spacingPresetSelect">
+<span>Spacing preset</span>
+<select aria-label="Spacing preset" id="spacingPresetSelect">
+<option selected="" value="default">Default</option>
+<option value="none">No spacing</option>
+<option disabled="" value="custom">Custom</option>
+</select>
+</label>
+<label class="spacing-popover-field" for="spacingShiftIncrement">
+<span>Shift increment</span>
+<input aria-label="Shift increment" id="spacingShiftIncrement" inputmode="numeric" max="1000" min="1" step="1" type="number" value="10"/>
+</label>
+<div class="spacing-popover-note">Used by Shift + ↑ / ↓ and Shift-drag. Resets to 10 after reloading.</div>
+</div>
+</div>
+</div>
+<div class="border-controls">
+<div class="border-heading-row">
+<span class="setting-label border-label">Border</span>
+</div>
+<div class="border-input-row">
+<label class="border-number-control" title="Border width in pixels">
+<svg aria-hidden="true" class="border-control-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.35" viewbox="0 0 16 16"><path d="M2 3.5h12M2 8h12M2 12.5h12"></path><path d="M2 8h12" stroke-width="2.6"></path></svg>
+<div class="setting-value-wrapper">
+<input aria-label="Border width" class="scrub-input" data-scrub-step="1" id="numBorderW" max="20" min="0" oninput="updateSettings()" step="1" title="Drag left or right to adjust · Shift for 10×" type="number" value="0"/>
+</div>
+</label>
+<label class="border-number-control" title="Border corner radius in pixels. Press Q to toggle rounded corners.">
+<svg aria-hidden="true" class="border-control-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.35" viewbox="0 0 16 16"><path d="M2 14V8a6 6 0 0 1 6-6h6"></path></svg>
+<div class="setting-value-wrapper">
+<input aria-label="Border radius" class="scrub-input" data-scrub-step="1" id="numBorderR" max="999" min="0" oninput="updateSettings()" step="1" title="Drag left or right to adjust · Shift for 10×. Press Q to toggle rounded corners." type="number" value="0"/>
+</div>
+</label>
+<button aria-controls="borderPopover" aria-expanded="false" aria-label="Border settings" class="border-settings-btn" id="borderPopoverTrigger" title="Border settings" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M8 3v6m0 6v6M16 3v2m0 6v10"></path><path d="m8 9 3 3-3 3-3-3zM16 5l3 3-3 3-3-3z"></path></svg>
+</button>
+</div>
+<div class="border-popover" hidden="" id="borderPopover">
+<div class="border-popover-head">
+<strong>Stroke settings</strong>
+<button aria-label="Close border settings" class="border-popover-close" id="borderPopoverClose" title="Close" type="button">×</button>
+</div>
+<div class="border-popover-color-row">
+<label class="border-color-swatch" title="Choose border color">
+<input aria-label="Border color picker" id="setBorderC" onchange="onBorderColorPicker(this.value)" oninput="onBorderColorPicker(this.value)" type="color" value="#E5E7EB"/>
+</label>
+<label class="border-hex-input">
+<span>HEX</span>
+<input aria-label="Border color hex" autocomplete="off" id="hexBorderC" maxlength="7" onchange="onBorderHexBlur()" oninput="onBorderHexInput(this.value)" spellcheck="false" type="text" value="#E5E7EB"/>
+</label>
+</div>
+<div class="border-popover-select-grid">
+<label class="popover-field">
+<span>Style</span>
+<div class="select-wrapper full">
+<select aria-label="Stroke style" id="borderStyleSelect" onchange="setBorderStyle(this.value)">
+<option value="solid">Solid</option>
+<option value="dotted">Dotted</option>
+</select>
+</div>
+</label>
+<label class="popover-field">
+<span>Position</span>
+<div class="select-wrapper full">
+<select aria-label="Stroke position" id="borderPositionSelect" onchange="setBorderPosition(this.value)">
+<option value="inside">Inside</option>
+<option value="outside">Outside</option>
+</select>
+</div>
+</label>
+</div>
+<div class="border-popover-footer">
+<button class="border-popover-reset" id="resetBorderBtn" type="button">Reset border</button>
+</div>
+</div>
+</div>
+</div>
+</details>
+<!-- ADJUST LAYOUT -->
+<details id="acc-adjust" open="">
+<summary>Adjust Layout</summary>
+<div class="details-content">
+<div class="input-group fit-setting-row" style="margin-bottom:12px;">
+<div class="static-label">Image</div>
+<div class="segmented-control fit-control-group">
+<button class="active" id="fitCoverBtn" onclick="setFit('cover')" title="Fill the tile (may crop)" type="button">Fill</button>
+<button id="fitContainBtn" onclick="setFit('contain')" title="Fit inside the tile (no crop)" type="button">Fit</button>
+</div>
+</div>
+<div id="tileLayoutControls">
+<div class="adjust-preset-row" id="adjustPresetRow"><label class="static-label" for="tilePresetTrigger">Preset</label><div class="adjust-preset-control"><button aria-controls="tilePresetPopover" aria-expanded="false" aria-label="Choose tile preset" class="tile-preset-trigger" id="tilePresetTrigger" onclick="toggleTilePresetPopover()" title="Choose a tile size preset" type="button"><span class="tile-preset-current-text" id="tilePresetCurrentText">1.5 × 1.5</span><svg aria-hidden="true" class="tile-preset-chevron" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button><div aria-label="Tile presets" class="tile-preset-popover" hidden="" id="tilePresetPopover" role="dialog">
+<div class="tile-preset-popover-head">
+<strong>Tile presets</strong>
+<button aria-label="Close presets" class="tile-preset-popover-close" id="tilePresetPopoverClose" type="button">×</button>
+</div>
+<section class="tile-preset-section">
+<div class="tile-preset-section-label">Square</div>
+<div class="tile-preset-grid">
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="5,5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">5 × 5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="4.5,4.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">4.5 × 4.5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="4,4" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">4 × 4</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="3.5,3.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">3.5 × 3.5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="3,3" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">3 × 3</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="2.5,2.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">2.5 × 2.5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="2,2" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">2 × 2</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="1.5,1.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">1.5 × 1.5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="1,1" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="16.00" rx="2" width="16.00" x="4.00" y="4.00"></rect></svg><span class="tile-preset-option-label">1 × 1</span></button>
+</div>
+</section>
+<section class="tile-preset-section">
+<div class="tile-preset-section-label">Landscape</div>
+<div class="tile-preset-grid">
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="3.5,2" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="9.14" rx="2" width="16.00" x="4.00" y="7.43"></rect></svg><span class="tile-preset-option-label">3.5 × 2</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="3,2" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="10.67" rx="2" width="16.00" x="4.00" y="6.67"></rect></svg><span class="tile-preset-option-label">3 × 2</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="2,1.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="12.00" rx="2" width="16.00" x="4.00" y="6.00"></rect></svg><span class="tile-preset-option-label">2 × 1.5</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="2,1" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="8.00" rx="2" width="16.00" x="4.00" y="8.00"></rect></svg><span class="tile-preset-option-label">2 × 1</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="4,3" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="12.00" rx="2" width="16.00" x="4.00" y="6.00"></rect></svg><span class="tile-preset-option-label">4 × 3</span></button>
+<button aria-pressed="false" class="tile-preset-option" data-tile-preset="5,3.5" type="button"><svg aria-hidden="true" class="tile-preset-option-icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="11.20" rx="2" width="16.00" x="4.00" y="6.40"></rect></svg><span class="tile-preset-option-label">5 × 3.5</span></button>
+</div>
+</section>
+</div></div></div><select aria-hidden="true" aria-label="Selected tile preset" hidden="" id="presetSelect" tabindex="-1">
+<option value="">Custom size</option>
+<option value="5,5">5 × 5</option>
+<option value="4.5,4.5">4.5 × 4.5</option>
+<option value="4,4">4 × 4</option>
+<option value="3.5,3.5">3.5 × 3.5</option>
+<option value="3,3">3 × 3</option>
+<option value="2.5,2.5">2.5 × 2.5</option>
+<option value="2,2">2 × 2</option>
+<option selected="" value="1.5,1.5">1.5 × 1.5</option>
+<option value="1,1">1 × 1</option>
+<option value="3.5,2">3.5 × 2</option>
+<option value="3,2">3 × 2</option>
+<option value="2,1.5">2 × 1.5</option>
+<option value="2,1">2 × 1</option>
+<option value="4,3">4 × 3</option>
+<option value="5,3.5">5 × 3.5</option>
+</select>
+<div class="input-group dimension-input-group" style="margin-bottom:0;">
+<div class="static-label">Dimension</div>
+<div class="input-wrapper" style="gap:4px;">
+<input id="tileW" max="12" min="0.2" oninput="onCustomTile()" step="0.1" type="number" value="1.5"/>
+<span class="dim-tag">W</span>
+<span class="times">×</span>
+<input id="tileH" max="12" min="0.2" oninput="onCustomTile()" step="0.1" type="number" value="1.5"/>
+<span class="dim-tag">H</span>
+</div>
+</div>
+</div>
+<div id="quantitySection" style="display:none; margin-top:12px;">
+<div class="input-group quantity-input-group" id="quantitySetting" style="margin-bottom:0;">
+<div class="static-label">Quantity</div>
+<div class="quantity-controls">
+<div class="setting-value-wrapper" id="layerQuantityValueWrap">
+<input id="layerQuantity" max="500" min="0" onfocus="if (this.disabled === false) updateLayerQuantityMode('fixed')" oninput="updateLayerQuantity(this.value)" step="1" type="number" value="1"/>
+</div>
+<label class="toggle-label" for="layerQuantityAuto">
+<input checked="" id="layerQuantityAuto" onchange="updateLayerQuantityMode(this.checked ? 'auto' : 'fixed')" type="checkbox"/>
+<span>Auto</span>
+</label>
+</div>
+</div>
+</div>
+<hr class="divider quantity-match-divider"/>
+<div id="matchRatioControl" style="margin-top:0;">
+<button class="text-btn match-ratio-btn" onclick="matchImageRatio()" title="Set the tile height so the tile ratio matches the image">⤢ Match tile ratio to image</button>
+</div>
+</div>
+</details>
+<!-- LAYOUT INFO: original Summary accordion restored in the right sidebar. -->
+</div>
+<div class="sidebar-footer">
+<div class="input-group" style="margin-bottom:0;align-items:stretch;">
+<button class="btn" onclick="exportFile()" style="flex-grow:1;padding:8px;">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                 Export
             </button>
-            <div class="select-wrapper">
-                <select id="exportFormat">
-                    <option value="pdf" selected>PDF</option>
-                    <option value="png">PNG</option>
-                    <option value="jpg">JPG</option>
-                </select>
-            </div>
-            <button class="btn" onclick="resetAll()" style="width:34px;padding:0;flex-shrink:0;" title="Reset everything">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
-            </button>
-        </div>
-    </div>
+<div class="select-wrapper">
+<select id="exportFormat">
+<option selected="" value="pdf">PDF</option>
+<option value="png">PNG</option>
+<option value="jpg">JPG</option>
+</select>
 </div>
-
+<button class="btn" onclick="resetAll()" style="width:34px;padding:0;flex-shrink:0;" title="Reset everything">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+</button>
+</div>
+</div>
+</div>
 <!-- ================= ALERT MODAL ================= -->
-<div id="customModal" class="modal-overlay">
-    <div class="modal-box">
-        <div class="modal-header" id="modalTitle">Alert</div>
-        <div class="modal-body" id="modalMessage">Message goes here.</div>
-        <div class="modal-footer">
-            <button id="modalCancelBtn" class="btn" onclick="closeModal(false)" style="display:none;">Cancel</button>
-            <button id="modalOkBtn" class="btn btn-primary" onclick="closeModal(true)">OK</button>
-        </div>
-    </div>
+<div class="modal-overlay" id="customModal">
+<div class="modal-box">
+<div class="modal-header" id="modalTitle">Alert</div>
+<div class="modal-body" id="modalMessage">Message goes here.</div>
+<div class="modal-footer">
+<button class="btn" id="modalCancelBtn" onclick="closeModal(false)" style="display:none;">Cancel</button>
+<button class="btn btn-primary" id="modalOkBtn" onclick="closeModal(true)">OK</button>
 </div>
-
+</div>
+</div>
 <!-- ================= CROP MODAL ================= -->
-<div id="cropModal" class="modal-overlay">
-    <div class="crop-box">
-        <div class="crop-head">
-            <div>
-                <div class="modal-header" style="margin-bottom:0;">Edit Image</div>
-                <div class="crop-sub" id="cropSubHint">Drag the crop box or its corners to adjust the crop</div>
-            </div>
-            <div class="crop-head-actions">
-                <button class="icon-btn" onclick="closeCrop()" title="Close (E)">✕</button>
-            </div>
-        </div>
-        <div class="crop-content">
-            <div class="crop-stage-wrap">
-                <div class="crop-stage" id="cropStage">
-                    <img id="cropImg" alt="" draggable="false">
-                    <div class="crop-grid-lines"></div>
-                    <div class="crop-box-rect" id="cropBoxRect">
-                        <div class="crop-grid-lines"></div>
-                        <div class="crop-handle nw" data-handle="nw"></div><div class="crop-handle n" data-handle="n"></div>
-                        <div class="crop-handle ne" data-handle="ne"></div><div class="crop-handle w" data-handle="w"></div>
-                        <div class="crop-handle e" data-handle="e"></div><div class="crop-handle sw" data-handle="sw"></div>
-                        <div class="crop-handle s" data-handle="s"></div><div class="crop-handle se" data-handle="se"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="crop-settings">
-                <div>
-                    <label class="crop-setting-label" for="cropAspectSelect">Crop mode</label>
-                    <select id="cropAspectSelect" class="crop-mode-select" onchange="setCropAspect(this.value)">
-                        <option value="image" selected>Original Image</option>
-                        <option value="free">Free Form</option>
-                        <option value="tile">Tile Ratio</option>
-                        <option value="square">1 : 1</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-        <div class="crop-footer">
-            <button type="button" class="btn crop-undo-btn" id="cropUndoBtn" onclick="undoCropAction()" title="Undo crop adjustment (Ctrl+Z)" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-2"></path></svg>
-                <span>Undo</span>
-            </button>
-            <button class="btn" onclick="closeCrop()">Cancel</button>
-            <button class="btn crop-reset-btn" onclick="resetCrop()" title="Reset crop" aria-label="Reset crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
-            <button type="button" id="applyCropBtn" class="btn btn-primary" onclick="applyCrop()">Apply Changes</button>
-        </div>
-    </div>
-
+<div class="modal-overlay" id="cropModal">
+<div class="crop-box">
+<div class="crop-head">
+<div>
+<div class="modal-header" style="margin-bottom:0;">Edit Image</div>
+<div class="crop-sub" id="cropSubHint">Drag the crop box or its corners to adjust the crop</div>
 </div>
+<div class="crop-head-actions">
+<button class="icon-btn" onclick="closeCrop()" title="Close (E)">✕</button>
+</div>
+</div>
+<div class="crop-content">
+<aside aria-label="Edit tools" class="edit-tool-sidebar">
+<div aria-label="Image editing tools" class="edit-tool-tabs" aria-orientation="vertical" role="tablist"><button aria-controls="editToolPanelCrop" aria-selected="true" class="edit-tool-tab active" data-edit-tool="crop" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 3v12a3 3 0 0 0 3 3h12"></path><path d="M3 6h12a3 3 0 0 1 3 3v12"></path></svg>Crop</button><button aria-controls="editToolPanelRotate" aria-selected="false" class="edit-tool-tab" data-edit-tool="rotate" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"></path><path d="M3 5v6h6 M4 13a8 8 0 0 0 14.9 3L21 13 M21 19v-6h-6"></path></svg>Rotate</button><button aria-controls="editToolPanelTransform" aria-selected="false" class="edit-tool-tab" data-edit-tool="transform" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7V4h3 M17 4h3v3 M20 17v3h-3 M7 20H4v-3"></path><path d="M8 8h8v8H8z"></path></svg>Transform</button><button aria-controls="editToolPanelPerspective" aria-selected="false" class="edit-tool-tab" data-edit-tool="perspective" role="tab" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7l7-3 9 3-7 4-9-4Z"></path><path d="M4 7v10l9 4V11 M20 7v10l-7 4"></path></svg>Perspective</button></div>
+</aside>
 
-
+<div class="crop-stage-wrap">
+<div class="crop-stage" id="cropStage">
+<img alt="" draggable="false" id="cropImg"/>
+<div class="crop-grid-lines"></div>
+<div class="crop-box-rect" id="cropBoxRect">
+<div class="crop-grid-lines"></div>
+<div class="crop-handle nw" data-handle="nw"></div><div class="crop-handle n" data-handle="n"></div>
+<div class="crop-handle ne" data-handle="ne"></div><div class="crop-handle w" data-handle="w"></div>
+<div class="crop-handle e" data-handle="e"></div><div class="crop-handle sw" data-handle="sw"></div>
+<div class="crop-handle s" data-handle="s"></div><div class="crop-handle se" data-handle="se"></div>
+</div>
+<svg aria-label="Perspective correction handles" class="perspective-overlay" hidden="" id="perspectiveOverlay" role="group" viewBox="0 0 100 100"><polygon class="perspective-polygon" id="perspectivePolygon" points="0,0 100,0 100,100 0,100"></polygon><circle aria-label="Perspective corner 1" class="perspective-handle" cx="0" cy="0" data-perspective-handle="0" id="perspectiveHandle0" r="7" role="slider" tabindex="0"></circle><circle aria-label="Perspective corner 2" class="perspective-handle" cx="100" cy="0" data-perspective-handle="1" id="perspectiveHandle1" r="7" role="slider" tabindex="0"></circle><circle aria-label="Perspective corner 3" class="perspective-handle" cx="100" cy="100" data-perspective-handle="2" id="perspectiveHandle2" r="7" role="slider" tabindex="0"></circle><circle aria-label="Perspective corner 4" class="perspective-handle" cx="0" cy="100" data-perspective-handle="3" id="perspectiveHandle3" r="7" role="slider" tabindex="0"></circle></svg></div>
+</div>
+<div class="crop-settings"><div class="edit-tool-panel" data-edit-tool-panel="crop" id="editToolPanelCrop">
+<label class="crop-setting-label" for="cropAspectSelect">Crop mode</label>
+<select class="crop-mode-select" id="cropAspectSelect" onchange="setCropAspect(this.value)">
+<option selected="" value="image">Original Image</option>
+<option value="free">Free Form</option>
+<option value="tile">Tile Ratio</option>
+<option value="square">1 : 1</option>
+</select>
+</div><section class="edit-tool-panel" data-edit-tool-panel="rotate" hidden="" id="editToolPanelRotate" role="tabpanel"><div class="crop-setting-label">Rotation</div><div class="rotate-control-row"><button aria-label="Rotate left" class="btn rotate-step-btn" data-rotate-step="-90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7v6h6 M5 13a8 8 0 1 0 2-6"></path></svg>Rotate left</button><button aria-label="Rotate right" class="btn rotate-step-btn" data-rotate-step="90" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 7v6h-6 M19 13a8 8 0 1 1-2-6"></path></svg>Rotate right</button></div><div aria-live="polite" class="rotate-current-value">Current angle <strong id="cropRotationValue">0°</strong></div><button class="edit-panel-reset" id="resetCropRotationBtn" type="button">Reset rotation</button></section><section class="edit-tool-panel" data-edit-tool-panel="transform" hidden="" id="editToolPanelTransform" role="tabpanel"><p class="edit-tool-description">Resize the image horizontally or vertically.</p><label class="edit-transform-lock" for="cropScaleLock"><input checked="" id="cropScaleLock" type="checkbox"/> Keep proportions</label><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleX">Width</label><span class="crop-adjust-value" id="cropScaleXValue">100%</span></div><input aria-label="Width scale" class="crop-adjust-slider" id="cropScaleX" max="200" min="50" step="1" type="range" value="100"/></div><div class="crop-transform-group"><div class="crop-adjust-head"><label class="crop-setting-label" for="cropScaleY">Height</label><span class="crop-adjust-value" id="cropScaleYValue">100%</span></div><input aria-label="Height scale" class="crop-adjust-slider" id="cropScaleY" max="200" min="50" step="1" type="range" value="100"/></div><button class="edit-panel-reset" id="resetCropTransformBtn" type="button">Reset transform</button></section><section class="edit-tool-panel" data-edit-tool-panel="perspective" hidden="" id="editToolPanelPerspective" role="tabpanel"><div class="crop-setting-label">Perspective points</div><p class="edit-tool-description">Drag the four corners to straighten a tilted image.</p><button class="edit-panel-reset" id="resetPerspectiveBtn" type="button">Reset points</button></section></div>
+</div>
+<div class="crop-footer">
+<button class="btn crop-undo-btn" disabled="" id="cropUndoBtn" onclick="undoCropAction()" title="Undo crop adjustment (Ctrl+Z)" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-2"></path></svg>
+<span>Undo</span>
+</button>
+<button class="btn" onclick="closeCrop()">Cancel</button>
+<button aria-label="Reset crop" class="btn crop-reset-btn" onclick="resetCrop()" title="Reset crop"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+<button class="btn btn-primary" id="applyCropBtn" onclick="applyCrop()" type="button">Apply Changes</button>
+</div>
+</div>
+</div>
 <!-- KEYBOARD SHORTCUTS -->
-<div class="shortcuts-backdrop" id="shortcutsModal" aria-hidden="true">
-    <section class="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" aria-describedby="shortcutsDescription">
-        <div class="shortcuts-head">
-            <div>
-                <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
-                <p id="shortcutsDescription">Browse shortcuts by category to find the action you need.</p>
-            </div>
-            <button type="button" class="shortcuts-close" id="closeShortcutsBtn" aria-label="Close keyboard shortcuts" title="Close">×</button>
-        </div>
-        <div class="shortcuts-browser">
-            <nav class="shortcuts-sidebar" role="tablist" aria-label="Shortcut categories" aria-orientation="vertical">
-                <button type="button" class="shortcuts-category active" id="shortcutTabCanvas" role="tab" aria-selected="true" aria-controls="shortcutPanelCanvas" tabindex="0" data-shortcut-tab="canvas">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+<div aria-hidden="true" class="shortcuts-backdrop" id="shortcutsModal">
+<section aria-describedby="shortcutsDescription" aria-labelledby="shortcutsTitle" aria-modal="true" class="shortcuts-modal" role="dialog">
+<div class="shortcuts-head">
+<div>
+<h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+<p id="shortcutsDescription">Browse shortcuts by category to find the action you need.</p>
+</div>
+<button aria-label="Close keyboard shortcuts" class="shortcuts-close" id="closeShortcutsBtn" title="Close" type="button">×</button>
+</div>
+<div class="shortcuts-browser">
+<nav aria-label="Shortcut categories" aria-orientation="vertical" class="shortcuts-sidebar" role="tablist">
+<button aria-controls="shortcutPanelCanvas" aria-selected="true" class="shortcuts-category active" data-shortcut-tab="canvas" id="shortcutTabCanvas" role="tab" tabindex="0" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
                     Canvas &amp; view
                 </button>
-                <button type="button" class="shortcuts-category" id="shortcutTabLayers" role="tab" aria-selected="false" aria-controls="shortcutPanelLayers" tabindex="-1" data-shortcut-tab="layers">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+<button aria-controls="shortcutPanelLayers" aria-selected="false" class="shortcuts-category" data-shortcut-tab="layers" id="shortcutTabLayers" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg>
                     Layers &amp; groups
                 </button>
-                <button type="button" class="shortcuts-category" id="shortcutTabEdit" role="tab" aria-selected="false" aria-controls="shortcutPanelEdit" tabindex="-1" data-shortcut-tab="edit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+<button aria-controls="shortcutPanelEdit" aria-selected="false" class="shortcuts-category" data-shortcut-tab="edit" id="shortcutTabEdit" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
                     Editing &amp; export
                 </button>
-                <button type="button" class="shortcuts-category" id="shortcutTabHelp" role="tab" aria-selected="false" aria-controls="shortcutPanelHelp" tabindex="-1" data-shortcut-tab="help">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"/><path d="M12 17h.01"/></svg>
+<button aria-controls="shortcutPanelHelp" aria-selected="false" class="shortcuts-category" data-shortcut-tab="help" id="shortcutTabHelp" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .8-1.7 1.2-1.7 2.7"></path><path d="M12 17h.01"></path></svg>
                     Help &amp; navigation
                 </button>
-            </nav>
-            <div class="shortcuts-content">
-                <section class="shortcuts-panel" id="shortcutPanelCanvas" role="tabpanel" aria-labelledby="shortcutTabCanvas" data-shortcuts-panel="canvas">
-                    <div class="shortcuts-panel-head"><h3>Canvas &amp; view</h3><p>Navigate between pages and control how the sheet appears in your workspace.</p></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd></span><span>Previous page</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>→</kbd></span><span>Next page</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd><span>/</span><kbd>=</kbd></span><span>Zoom in</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>-</kbd></span><span>Zoom out</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit page to workspace</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field by 1</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust by the configured Shift increment (10 by default)</span></div>
-                </section>
-                <section class="shortcuts-panel" id="shortcutPanelLayers" role="tabpanel" aria-labelledby="shortcutTabLayers" data-shortcuts-panel="layers" hidden>
-                    <div class="shortcuts-panel-head"><h3>Layers &amp; groups</h3><p>Select, duplicate, group, and manage image layers on the canvas.</p></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>A</kbd></span><span>Select all layers</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>D</kbd></span><span>Duplicate selected layers</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>G</kbd></span><span>Group selected layers</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Shift</kbd><kbd>G</kbd></span><span>Ungroup selected group</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>W</kbd></span><span>Toggle group size lock</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd><span>/</span><kbd>Backspace</kbd></span><span>Delete selected layers</span></div>
-                </section>
-                <section class="shortcuts-panel" id="shortcutPanelEdit" role="tabpanel" aria-labelledby="shortcutTabEdit" data-shortcuts-panel="edit" hidden>
-                    <div class="shortcuts-panel-head"><h3>Editing &amp; export</h3><p>Open image editing tools, change corner styling, and save your print layout.</p></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment popover in the image editor</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
-                </section>
-                <section class="shortcuts-panel" id="shortcutPanelHelp" role="tabpanel" aria-labelledby="shortcutTabHelp" data-shortcuts-panel="help" hidden>
-                    <div class="shortcuts-panel-head"><h3>Help &amp; navigation</h3><p>Open this guide and move between its shortcut categories.</p></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide this panel</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>?</kbd></span><span>Show or hide this panel</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close this panel</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Change page when the helper is closed</span></div>
-                </section>
-            </div>
-        </div>
-        <p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page, zoom, and layer shortcuts work when you are not typing in a field.</p>
-    </section>
+</nav>
+<div class="shortcuts-content">
+<section aria-labelledby="shortcutTabCanvas" class="shortcuts-panel" data-shortcuts-panel="canvas" id="shortcutPanelCanvas" role="tabpanel">
+<div class="shortcuts-panel-head"><h3>Canvas &amp; view</h3><p>Navigate between pages and control how the sheet appears in your workspace.</p></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd></span><span>Previous page</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>→</kbd></span><span>Next page</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>+</kbd><span>/</span><kbd>=</kbd></span><span>Zoom in</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>-</kbd></span><span>Zoom out</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>0</kbd></span><span>Fit page to workspace</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust focused number field by 1</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Adjust by the configured Shift increment (10 by default)</span></div>
+</section>
+<section aria-labelledby="shortcutTabLayers" class="shortcuts-panel" data-shortcuts-panel="layers" hidden="" id="shortcutPanelLayers" role="tabpanel">
+<div class="shortcuts-panel-head"><h3>Layers &amp; groups</h3><p>Select, duplicate, group, and manage image layers on the canvas.</p></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>A</kbd></span><span>Select all layers</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>D</kbd></span><span>Duplicate selected layers</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>G</kbd></span><span>Group selected layers</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Shift</kbd><kbd>G</kbd></span><span>Ungroup selected group</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>W</kbd></span><span>Toggle group size lock</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Del</kbd><span>/</span><kbd>Backspace</kbd></span><span>Delete selected layers</span></div>
+</section>
+<section aria-labelledby="shortcutTabEdit" class="shortcuts-panel" data-shortcuts-panel="edit" hidden="" id="shortcutPanelEdit" role="tabpanel">
+<div class="shortcuts-panel-head"><h3>Editing &amp; export</h3><p>Open image editing tools, change corner styling, and save your print layout.</p></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>E</kbd></span><span>Open image editor</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>A</kbd></span><span>Open or close Adjustment popover in the image editor</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Q</kbd></span><span>Toggle rounded corners</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>Z</kbd></span><span>Undo</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><kbd>S</kbd></span><span>Export / save</span></div>
+</section>
+<section aria-labelledby="shortcutTabHelp" class="shortcuts-panel" data-shortcuts-panel="help" hidden="" id="shortcutPanelHelp" role="tabpanel">
+<div class="shortcuts-panel-head"><h3>Help &amp; navigation</h3><p>Open this guide and move between its shortcut categories.</p></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Show or hide this panel</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>?</kbd></span><span>Show or hide this panel</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close this panel</span></div>
+<div class="shortcut-row"><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Change page when the helper is closed</span></div>
+</section>
 </div>
-
+</div>
+<p class="shortcuts-footnote">Use <kbd>Ctrl</kbd> on Windows/Linux or <kbd>⌘</kbd> on Mac. Page, zoom, and layer shortcuts work when you are not typing in a field.</p>
+</section>
+</div>
 <script>
 /* =========================================================
    LOADING OVERLAY
@@ -2568,6 +2858,7 @@ let fitScale = 1;
 let viewZoom = 1;
 let isDarkMode = true;
 let crop = null;
+let cropTransformPreviewPromise = Promise.resolve();
 
 // Editor-wide history and a separate, temporary history for the crop modal.
 let undoHistory = [];
@@ -3094,7 +3385,7 @@ function loadConfig() {
    UI PREFERENCES (persisted independently from print settings)
    ========================================================= */
 const UI_PREFS_KEY = 'printgrid_ui_preferences';
-const ACCORDION_IDS = ['acc-tile', 'acc-adjust', 'acc-spacing', 'acc-info'];
+const ACCORDION_IDS = ['acc-tile', 'acc-adjust', 'acc-spacing'];
 
 function loadUIPreferences() {
     let prefs = {};
@@ -3681,6 +3972,13 @@ function updatePresetActiveState() {
     });
     const trigger = document.getElementById('tilePresetTrigger');
     if (trigger) trigger.disabled = !!select.disabled;
+    const currentText = document.getElementById('tilePresetCurrentText');
+    if (currentText) {
+        const selectedOption = select.options[select.selectedIndex];
+        currentText.textContent = selectedOption && selectedOption.value
+            ? selectedOption.textContent.trim()
+            : 'Custom size';
+    }
 }
 
 const presetSelect = document.getElementById('presetSelect');
@@ -3702,20 +4000,27 @@ if (presetSelect) {
 function positionTilePresetPopover() {
     const trigger = document.getElementById('tilePresetTrigger');
     const popover = document.getElementById('tilePresetPopover');
+    const sidebar = document.querySelector('.right-sidebar');
     if (!trigger || !popover || popover.hidden) return;
-    const pad = 12;
+    const pad = 12, gap = 10;
     const rect = trigger.getBoundingClientRect();
+    const panel = sidebar?.getBoundingClientRect();
     const width = Math.min(320, window.innerWidth - pad * 2);
     popover.style.width = `${width}px`;
-    const bounds = popover.getBoundingClientRect();
-    let left = Math.max(pad, Math.min(rect.left, window.innerWidth - bounds.width - pad));
-    let top = rect.bottom + 8;
-    if (top + bounds.height > window.innerHeight - pad) top = Math.max(pad, rect.top - bounds.height - 8);
+    const height = popover.getBoundingClientRect().height || 300;
+    let left = panel ? panel.left - gap - width : rect.right + gap;
+    if (left < pad) {
+        left = rect.right + gap;
+        if (left + width > window.innerWidth - pad) left = Math.max(pad, rect.left - width - gap);
+    }
+    left = Math.max(pad, Math.min(left, window.innerWidth - width - pad));
+    let top = rect.top + rect.height / 2 - height / 2;
+    top = Math.max(pad, Math.min(top, window.innerHeight - height - pad));
     popover.style.left = `${left}px`;
     popover.style.top = `${top}px`;
 }
-
 function openTilePresetPopover() {
+    closeSummaryPopover();
     const trigger = document.getElementById('tilePresetTrigger');
     const popover = document.getElementById('tilePresetPopover');
     if (!trigger || !popover || trigger.disabled) return;
@@ -3723,6 +4028,8 @@ function openTilePresetPopover() {
     if (printPopover && !printPopover.hidden) closePrintPopover();
     const adjustmentPopover = document.getElementById('cropAdjustmentPopover');
     if (adjustmentPopover && !adjustmentPopover.hidden) closeCropAdjustmentPopover();
+    closeSpacingSettingsPopover();
+    closeBorderPopover();
     updatePresetActiveState();
     popover.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
@@ -3874,6 +4181,7 @@ function positionPrintPopover() {
 }
 
 function openPrintPopover() {
+    closeSummaryPopover();
     const trigger = document.getElementById('printPopoverTrigger');
     const popover = document.getElementById('printPopover');
     if (!trigger || !popover) return;
@@ -3925,6 +4233,77 @@ function initPrintPopover() {
     }, true);
     window.addEventListener('resize', positionPrintPopover);
     window.addEventListener('scroll', positionPrintPopover, true);
+}
+
+
+/* =========================================================
+   LAYOUT SUMMARY POPOVER
+   ========================================================= */
+function positionSummaryPopover() {
+    const trigger = document.getElementById('summaryPopoverTrigger');
+    const popover = document.getElementById('summaryPopover');
+    if (!trigger || !popover || popover.hidden) return;
+    const pad = 12;
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.min(304, window.innerWidth - pad * 2);
+    popover.style.width = `${width}px`;
+    const bounds = popover.getBoundingClientRect();
+    let left = Math.max(pad, Math.min(rect.left, window.innerWidth - bounds.width - pad));
+    let top = rect.bottom + 8;
+    if (top + bounds.height > window.innerHeight - pad) top = Math.max(pad, rect.top - bounds.height - 8);
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+}
+
+function openSummaryPopover() {
+    const trigger = document.getElementById('summaryPopoverTrigger');
+    const popover = document.getElementById('summaryPopover');
+    if (!trigger || !popover) return;
+    const presetPopover = document.getElementById('tilePresetPopover');
+    if (presetPopover && !presetPopover.hidden) closeTilePresetPopover();
+    const printPopover = document.getElementById('printPopover');
+    if (printPopover && !printPopover.hidden) closePrintPopover();
+    const adjustmentPopover = document.getElementById('cropAdjustmentPopover');
+    if (adjustmentPopover && !adjustmentPopover.hidden) closeCropAdjustmentPopover();
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(positionSummaryPopover);
+}
+
+function closeSummaryPopover(restoreFocus = false) {
+    const trigger = document.getElementById('summaryPopoverTrigger');
+    const popover = document.getElementById('summaryPopover');
+    if (popover) popover.hidden = true;
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+    }
+}
+
+function toggleSummaryPopover() {
+    const popover = document.getElementById('summaryPopover');
+    if (!popover) return;
+    if (popover.hidden) openSummaryPopover();
+    else closeSummaryPopover();
+}
+
+function initSummaryPopover() {
+    const trigger = document.getElementById('summaryPopoverTrigger');
+    const popover = document.getElementById('summaryPopover');
+    if (!trigger || !popover) return;
+    document.getElementById('summaryPopoverClose')?.addEventListener('click', () => closeSummaryPopover(true));
+    document.addEventListener('pointerdown', event => {
+        if (!popover.hidden && !popover.contains(event.target) && !trigger.contains(event.target)) closeSummaryPopover();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !popover.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeSummaryPopover(true);
+        }
+    }, true);
+    window.addEventListener('resize', positionSummaryPopover);
+    window.addEventListener('scroll', positionSummaryPopover, true);
 }
 
 function applyCanvasZoom() {
@@ -5234,6 +5613,7 @@ function cloneCropSnapshot(value) {
         ...value,
         box: value.box ? { ...value.box } : value.box,
         freeRect: value.freeRect ? { ...value.freeRect } : value.freeRect,
+        perspectivePoints: Array.isArray(value.perspectivePoints) ? value.perspectivePoints.map(point => ({ ...point })) : value.perspectivePoints,
         drag: value.drag ? {
             ...value.drag,
             origin: value.drag.origin ? { ...value.drag.origin } : value.drag.origin
@@ -5477,12 +5857,14 @@ function syncCropModalFromState() {
         stage.style.height = `${crop.stageH}px`;
     }
     const source = uploadedImages.find(item => item.id === crop.imageId);
-    if (img && source) img.src = source.adjustmentBaseSrc || source.croppedSrc || source.src;
+    if (img && source) img.src = crop.workingSrc || source.adjustmentBaseSrc || source.croppedSrc || source.src;
 
     document.getElementById('cropAspectSelect').value = crop.aspectMode || 'image';
     syncCropAspectUI();
     layoutCrop();
     updateCropAdjustments();
+    syncCropEditToolControls();
+    updatePerspectiveOverlay();
 }
 
 function undoCropAction() {
@@ -6131,16 +6513,20 @@ function emptyState(text, showBtn) {
 function updateLayoutInfo(layout) {
     const main = document.getElementById('layoutInfo');
     const sub = document.getElementById('layoutSub');
+    const triggerText = document.getElementById('summaryTriggerText');
+    const editTrigger = document.getElementById('editWorkspaceTrigger');
     const currentPage = pages[activePageIndex];
     const groupIds = currentPage?.imageIds || [];
 
-    const setSummary = (mainText, subText, buttonText = mainText) => {
+    const setSummary = (mainText, subText, buttonText = 'Summary') => {
         if (main) main.textContent = mainText;
         if (sub) sub.textContent = subText;
+        if (triggerText) triggerText.textContent = buttonText;
+        if (editTrigger) editTrigger.disabled = !getActiveImage();
     };
 
     if (!uploadedImages.length) {
-        setSummary('No active layout', `${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`);
+        setSummary('No active layout', `${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`, 'Summary');
         return;
     }
 
@@ -6148,13 +6534,14 @@ function updateLayoutInfo(layout) {
         const plan = computeGroupTilePlan(currentPage, layout);
         if (plan.isMixedSize) {
             const count = plan.visibleItems.length;
-            setSummary(`${count} collage tiles`, `Collage layout · ${groupIds.length} layers · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`);
+            const tileLabel = `${count} ${count === 1 ? 'tile' : 'tiles'}`;
+            setSummary(`${count} collage ${count === 1 ? 'tile' : 'tiles'}`, `Collage layout · ${groupIds.length} layers · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in`, tileLabel);
             return;
         }
     }
 
     if (layout.cols === 0 || layout.rows === 0) {
-        setSummary('Tile too large', `Reduce the tile size to fit within ${layout.paper.label}`);
+        setSummary('Tile too large', `Reduce the tile size to fit within ${layout.paper.label}`, 'Summary');
         return;
     }
 
@@ -6164,7 +6551,7 @@ function updateLayoutInfo(layout) {
         ? ` · ${groupIds.length} layers · ${isGroupSizeLocked(currentPage) ? 'locked size' : 'unlocked sizes'}`
         : '';
     const subText = `${layout.tileW} × ${layout.tileH} in · ${layout.paper.label} · ${(layout.paper.w / 25.4).toFixed(2)} × ${(layout.paper.h / 25.4).toFixed(2)} in${groupNote}`;
-    setSummary(mainText, subText);
+    setSummary(mainText, subText, `${n} ${n === 1 ? 'tile' : 'tiles'}`);
 }
 
 
@@ -6486,6 +6873,7 @@ async function flushLayerAdjustmentApply() {
 }
 
 function openCropAdjustmentPopover() {
+    closeSummaryPopover();
     const trigger = document.getElementById('cropAdjustmentTrigger');
     const popover = document.getElementById('cropAdjustmentPopover');
     if (!trigger || !popover || !uploadedImages.length) return;
@@ -6599,6 +6987,16 @@ function initCropAdjustmentPopover() {
     }, true);
 }
 
+function openSelectedImageEditor() {
+    const activeLayer = getActiveImage();
+    if (!activeLayer) return;
+    closeSummaryPopover();
+    closeTilePresetPopover();
+    closePrintPopover();
+    closeCropAdjustmentPopover();
+    openCropModal(activeLayer.id);
+}
+
 function openCropModal(imageId) {
     const obj = uploadedImages.find(i => i.id === imageId);
     if (!obj) return;
@@ -6612,8 +7010,8 @@ function openCropModal(imageId) {
         const natH = probe.naturalHeight || 600;
         const aspect = natW / natH;
 
-        const maxW = Math.min(620, window.innerWidth * 0.56);
-        const maxH = Math.min(440, window.innerHeight * 0.55);
+        const maxW = Math.min(860, window.innerWidth * 0.55);
+        const maxH = Math.min(620, window.innerHeight * 0.66);
         let stageW = maxW;
         let stageH = stageW / aspect;
         if (stageH > maxH) { stageH = maxH; stageW = stageH * aspect; }
@@ -6625,10 +7023,21 @@ function openCropModal(imageId) {
         img.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
 
         const saved = obj.cropRect;
+        cropTransformPreviewPromise = Promise.resolve();
         crop = {
             imageId,
             natW, natH,
             stageW, stageH,
+            baseSrc: obj.adjustmentBaseSrc || obj.croppedSrc || obj.src,
+            workingSrc: obj.adjustmentBaseSrc || obj.croppedSrc || obj.src,
+            rotationDegrees: 0,
+            scaleX: 1,
+            scaleY: 1,
+            transformDirty: false,
+            perspectivePoints: [{x:.025,y:.025},{x:.975,y:.025},{x:.975,y:.975},{x:.025,y:.975}],
+            perspectiveDirty: false,
+            activeTool: 'crop',
+            transformPreviewToken: 0,
             zoom: saved ? saved.zoom : 1,
             panX: saved ? saved.panX : 0,
             panY: saved ? saved.panY : 0,
@@ -6649,10 +7058,316 @@ function openCropModal(imageId) {
         updateCropAdjustments();
         syncCropAspectUI();
         layoutCrop();
+        syncCropEditToolControls();
+        setCropTool('crop');
+        updatePerspectiveOverlay();
         document.getElementById('cropModal').classList.add('active');
         document.body.classList.add('crop-modal-active');
     };
     probe.src = obj.adjustmentBaseSrc || obj.croppedSrc || obj.src;
+}
+
+
+/* =========================================================
+   EDIT IMAGE TOOLS: Crop / Rotate / Transform / Perspective
+   ========================================================= */
+function syncCropEditToolControls() {
+    if (!crop) return;
+    const rotation = document.getElementById('cropRotationValue');
+    if (rotation) rotation.textContent = `${((crop.rotationDegrees || 0) % 360 + 360) % 360}°`;
+    const scaleX = document.getElementById('cropScaleX');
+    const scaleY = document.getElementById('cropScaleY');
+    const scaleXValue = document.getElementById('cropScaleXValue');
+    const scaleYValue = document.getElementById('cropScaleYValue');
+    if (scaleX) scaleX.value = String(Math.round((crop.scaleX || 1) * 100));
+    if (scaleY) scaleY.value = String(Math.round((crop.scaleY || 1) * 100));
+    if (scaleXValue) scaleXValue.textContent = `${Math.round((crop.scaleX || 1) * 100)}%`;
+    if (scaleYValue) scaleYValue.textContent = `${Math.round((crop.scaleY || 1) * 100)}%`;
+}
+
+function setCropTool(tool) {
+    if (!crop || !['crop', 'rotate', 'transform', 'perspective'].includes(tool)) return;
+    crop.activeTool = tool;
+    document.querySelectorAll('[data-edit-tool]').forEach(button => {
+        const active = button.dataset.editTool === tool;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-edit-tool-panel]').forEach(panel => {
+        panel.hidden = panel.dataset.editToolPanel !== tool;
+    });
+    const stage = document.getElementById('cropStage');
+    const overlay = document.getElementById('perspectiveOverlay');
+    if (stage) stage.classList.toggle('perspective-mode-active', tool === 'perspective');
+    if (overlay) overlay.toggleAttribute('hidden', tool !== 'perspective');
+    const hint = document.getElementById('cropSubHint');
+    if (hint) {
+        const hints = {
+            crop: 'Drag the crop area or its corners to choose what stays.',
+            rotate: 'Turn the image in 90° steps before applying.',
+            transform: 'Adjust width and height without changing the original file.',
+            perspective: 'Drag the four corners to straighten a tilted image.'
+        };
+        hint.textContent = hints[tool];
+    }
+    syncCropAspectUI();
+    updatePerspectiveOverlay();
+}
+
+function loadCropSource(src) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Could not load the image for editing.'));
+        image.src = src;
+    });
+}
+
+function sizeCropStageToImage() {
+    if (!crop) return;
+    const stage = document.getElementById('cropStage');
+    const maxW = Math.min(860, window.innerWidth * 0.55);
+    const maxH = Math.min(620, window.innerHeight * 0.66);
+    const aspect = crop.natW / crop.natH;
+    let stageW = maxW;
+    let stageH = stageW / aspect;
+    if (stageH > maxH) { stageH = maxH; stageW = stageH * aspect; }
+    stageW = Math.max(120, Math.round(stageW));
+    stageH = Math.max(120, Math.round(stageH));
+    crop.stageW = stageW;
+    crop.stageH = stageH;
+    stage.style.width = `${stageW}px`;
+    stage.style.height = `${stageH}px`;
+    crop.zoom = 1;
+    crop.panX = 0;
+    crop.panY = 0;
+    crop.freeRect = null;
+    const mode = crop.aspectMode || 'image';
+    setCropAspect(mode);
+    updatePerspectiveOverlay();
+}
+
+async function rebuildCropTransformPreview() {
+    if (!crop) return;
+    const state = crop;
+    const requestToken = (state.transformPreviewToken || 0) + 1;
+    state.transformPreviewToken = requestToken;
+    const image = await loadCropSource(state.baseSrc);
+    if (crop !== state || state.transformPreviewToken !== requestToken) return;
+    const sourceW = image.naturalWidth || image.width;
+    const sourceH = image.naturalHeight || image.height;
+    const angle = ((Number(state.rotationDegrees) || 0) % 360 + 360) % 360;
+    const swap = angle === 90 || angle === 270;
+    const rotatedW = swap ? sourceH : sourceW;
+    const rotatedH = swap ? sourceW : sourceH;
+    const rotated = document.createElement('canvas');
+    rotated.width = rotatedW;
+    rotated.height = rotatedH;
+    const rctx = rotated.getContext('2d');
+    if (!rctx) throw new Error('Could not prepare the rotated image.');
+    rctx.translate(rotatedW / 2, rotatedH / 2);
+    rctx.rotate(angle * Math.PI / 180);
+    rctx.drawImage(image, -sourceW / 2, -sourceH / 2);
+
+    const sx = Math.max(0.25, Math.min(2, Number(state.scaleX) || 1));
+    const sy = Math.max(0.25, Math.min(2, Number(state.scaleY) || 1));
+    const capScale = Math.min(1, 6000 / (rotatedW * sx), 6000 / (rotatedH * sy));
+    const outW = Math.max(1, Math.round(rotatedW * sx * capScale));
+    const outH = Math.max(1, Math.round(rotatedH * sy * capScale));
+    const output = document.createElement('canvas');
+    output.width = outW;
+    output.height = outH;
+    const ctx = output.getContext('2d');
+    if (!ctx) throw new Error('Could not prepare the transformed image.');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(rotated, 0, 0, outW, outH);
+    rotated.width = rotated.height = 0;
+
+    state.workingSrc = output.toDataURL('image/png');
+    state.natW = outW;
+    state.natH = outH;
+    state.transformDirty = angle !== 0 || Math.abs(sx - 1) > .001 || Math.abs(sy - 1) > .001;
+    output.width = output.height = 0;
+    const img = document.getElementById('cropImg');
+    img.src = state.workingSrc;
+    await img.decode?.().catch(() => {});
+    if (crop !== state || state.transformPreviewToken !== requestToken) return;
+    sizeCropStageToImage();
+    updateCropAdjustments();
+    syncCropEditToolControls();
+}
+
+async function setCropRotation(delta) {
+    if (!crop) return;
+    beginCropUndoCapture(900);
+    crop.rotationDegrees = (((crop.rotationDegrees || 0) + delta) % 360 + 360) % 360;
+    syncCropEditToolControls();
+    try {
+        cropTransformPreviewPromise = rebuildCropTransformPreview();
+        await cropTransformPreviewPromise;
+    } catch (error) {
+        console.error('Rotate image failed:', error);
+        await showAlert('Rotate failed', error.message || 'Could not rotate this image.');
+    }
+    finalizeCropUndoCapture();
+}
+
+async function setCropScale(axis, value) {
+    if (!crop) return;
+    beginCropUndoCapture(900);
+    const next = Math.max(.5, Math.min(2, Number(value) / 100));
+    if (axis === 'x') crop.scaleX = next; else crop.scaleY = next;
+    const lock = document.getElementById('cropScaleLock')?.checked;
+    if (lock) {
+        if (axis === 'x') crop.scaleY = next;
+        else crop.scaleX = next;
+    }
+    syncCropEditToolControls();
+    try {
+        cropTransformPreviewPromise = rebuildCropTransformPreview();
+        await cropTransformPreviewPromise;
+    } catch (error) {
+        console.error('Transform image failed:', error);
+        await showAlert('Transform failed', error.message || 'Could not transform this image.');
+    }
+    finalizeCropUndoCapture();
+}
+
+async function resetCropRotation() {
+    if (!crop) return;
+    beginCropUndoCapture(900);
+    crop.rotationDegrees = 0;
+    syncCropEditToolControls();
+    cropTransformPreviewPromise = rebuildCropTransformPreview();
+    await cropTransformPreviewPromise;
+    finalizeCropUndoCapture();
+}
+
+async function resetCropTransform() {
+    if (!crop) return;
+    beginCropUndoCapture(900);
+    crop.scaleX = 1;
+    crop.scaleY = 1;
+    const lock = document.getElementById('cropScaleLock');
+    if (lock) lock.checked = true;
+    syncCropEditToolControls();
+    cropTransformPreviewPromise = rebuildCropTransformPreview();
+    await cropTransformPreviewPromise;
+    finalizeCropUndoCapture();
+}
+
+function updatePerspectiveOverlay() {
+    if (!crop) return;
+    const overlay = document.getElementById('perspectiveOverlay');
+    const polygon = document.getElementById('perspectivePolygon');
+    if (!overlay || !polygon) return;
+    overlay.setAttribute('viewBox', `0 0 ${crop.stageW} ${crop.stageH}`);
+    const points = crop.perspectivePoints || [{x:.025,y:.025},{x:.975,y:.025},{x:.975,y:.975},{x:.025,y:.975}];
+    polygon.setAttribute('points', points.map(point => `${point.x * crop.stageW},${point.y * crop.stageH}`).join(' '));
+    points.forEach((point, index) => {
+        const handle = document.getElementById(`perspectiveHandle${index}`);
+        if (handle) {
+            handle.setAttribute('cx', String(point.x * crop.stageW));
+            handle.setAttribute('cy', String(point.y * crop.stageH));
+            handle.setAttribute('aria-valuenow', `${Math.round(point.x * 100)}, ${Math.round(point.y * 100)}`);
+        }
+    });
+}
+
+function resetPerspectivePoints() {
+    if (!crop) return;
+    beginCropUndoCapture(900);
+    crop.perspectivePoints = [{x:.025,y:.025},{x:.975,y:.025},{x:.975,y:.975},{x:.025,y:.975}];
+    crop.perspectiveDirty = false;
+    updatePerspectiveOverlay();
+    finalizeCropUndoCapture();
+}
+
+function drawPerspectiveTriangle(ctx, image, src, dst) {
+    const [s0, s1, s2] = src;
+    const [d0, d1, d2] = dst;
+    const denominator = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y);
+    if (Math.abs(denominator) < 0.000001) return;
+    const a = (d0.x * (s1.y - s2.y) + d1.x * (s2.y - s0.y) + d2.x * (s0.y - s1.y)) / denominator;
+    const c = (d0.x * (s2.x - s1.x) + d1.x * (s0.x - s2.x) + d2.x * (s1.x - s0.x)) / denominator;
+    const e = (d0.x * (s1.x * s2.y - s2.x * s1.y) + d1.x * (s2.x * s0.y - s0.x * s2.y) + d2.x * (s0.x * s1.y - s1.x * s0.y)) / denominator;
+    const b = (d0.y * (s1.y - s2.y) + d1.y * (s2.y - s0.y) + d2.y * (s0.y - s1.y)) / denominator;
+    const d = (d0.y * (s2.x - s1.x) + d1.y * (s0.x - s2.x) + d2.y * (s1.x - s0.x)) / denominator;
+    const f = (d0.y * (s1.x * s2.y - s2.x * s1.y) + d1.y * (s2.x * s0.y - s0.x * s2.y) + d2.y * (s0.x * s1.y - s1.x * s0.y)) / denominator;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(d0.x, d0.y); ctx.lineTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.closePath();
+    ctx.clip();
+    ctx.transform(a, b, c, d, e, f);
+    ctx.drawImage(image, 0, 0);
+    ctx.restore();
+}
+
+function createPerspectiveWarpCanvas(image, normalizedPoints) {
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not create a canvas for perspective correction.');
+    // The user-adjusted quadrilateral marks the source corners of the page.
+    // Warp that selected area out to a clean rectangular output canvas.
+    const dst = [{x:0,y:0},{x:width,y:0},{x:width,y:height},{x:0,y:height}];
+    const src = normalizedPoints.map(point => ({x:point.x * width, y:point.y * height}));
+    drawPerspectiveTriangle(ctx, image, [src[0],src[1],src[2]], [dst[0],dst[1],dst[2]]);
+    drawPerspectiveTriangle(ctx, image, [src[0],src[2],src[3]], [dst[0],dst[2],dst[3]]);
+    return canvas;
+}
+
+function initPerspectiveHandles() {
+    const overlay = document.getElementById('perspectiveOverlay');
+    const stage = document.getElementById('cropStage');
+    if (!overlay || !stage) return;
+    overlay.addEventListener('pointerdown', event => {
+        const handleIndex = event.target?.dataset?.perspectiveHandle;
+        if (handleIndex == null || !crop) return;
+        event.preventDefault(); event.stopPropagation();
+        beginCropUndoCapture(900);
+        crop.drag = { mode:'perspective', index:Number(handleIndex) };
+        overlay.setPointerCapture(event.pointerId);
+    });
+    overlay.addEventListener('pointermove', event => {
+        if (!crop || crop.drag?.mode !== 'perspective') return;
+        const rect = stage.getBoundingClientRect();
+        const index = crop.drag.index;
+        crop.perspectivePoints[index] = {
+            x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+            y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+        };
+        crop.perspectiveDirty = true;
+        updatePerspectiveOverlay();
+        beginCropUndoCapture(900);
+    });
+    const finish = () => {
+        if (!crop || crop.drag?.mode !== 'perspective') return;
+        crop.drag = null;
+        finalizeCropUndoCapture();
+    };
+    overlay.addEventListener('pointerup', finish);
+    overlay.addEventListener('pointercancel', finish);
+    overlay.addEventListener('keydown', event => {
+        const idx = event.target?.dataset?.perspectiveHandle;
+        if (idx == null || !crop || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        beginCropUndoCapture(900);
+        const index = Number(idx);
+        const step = event.shiftKey ? .025 : .005;
+        const point = crop.perspectivePoints[index];
+        if (event.key === 'ArrowLeft') point.x = Math.max(0, point.x - step);
+        if (event.key === 'ArrowRight') point.x = Math.min(1, point.x + step);
+        if (event.key === 'ArrowUp') point.y = Math.max(0, point.y - step);
+        if (event.key === 'ArrowDown') point.y = Math.min(1, point.y + step);
+        crop.perspectiveDirty = true;
+        updatePerspectiveOverlay();
+        finalizeCropUndoCapture();
+    });
 }
 
 function getTargetAspect() {
@@ -6668,12 +7383,23 @@ function syncCropAspectUI() {
     const zoomRow = document.getElementById('cropZoomRow');
     const hint = document.getElementById('cropSubHint');
     const isFree = crop.aspectMode === 'free';
-    stage.classList.toggle('free-crop-active', isFree);
+    stage.classList.toggle('free-crop-active', isFree && crop.activeTool === 'crop');
+    stage.classList.toggle('perspective-mode-active', crop.activeTool === 'perspective');
+    const perspectiveOverlay = document.getElementById('perspectiveOverlay');
+    if (perspectiveOverlay) perspectiveOverlay.toggleAttribute('hidden', crop.activeTool !== 'perspective');
     if (zoomRow) zoomRow.style.display = isFree ? 'none' : '';
     if (hint) {
-        hint.textContent = isFree
-            ? 'Drag inside the crop box to move or drag its edges/corners to resize freely'
-            : 'Drag to pan · Scroll or use slider to zoom';
+        const tool = crop.activeTool || 'crop';
+        const hints = {
+            rotate: 'Turn the image in 90° steps before applying.',
+            transform: 'Adjust width and height without changing the original file.',
+            perspective: 'Drag the four corners to straighten a tilted image.'
+        };
+        hint.textContent = tool === 'crop'
+            ? (isFree
+                ? 'Drag inside the crop box to move or drag its edges/corners to resize freely'
+                : 'Drag to pan · Scroll to zoom')
+            : hints[tool];
     }
 }
 
@@ -6807,8 +7533,22 @@ async function applyCrop() {
     const filterString = `brightness(${values.brightness}%) contrast(${values.contrast}%) hue-rotate(${values.hue}deg) saturate(${values.saturation}%)`;
     const hasFilterChanges = values.brightness !== 100 || values.contrast !== 100 || values.hue !== 0 || values.saturation !== 100;
     const imgEl = document.getElementById('cropImg');
+    const hadPerspectiveChanges = !!crop.perspectiveDirty;
 
     try {
+        await cropTransformPreviewPromise;
+        const hadTransformChanges = !!crop.transformDirty;
+        if (hadPerspectiveChanges) {
+            const perspectiveCanvas = createPerspectiveWarpCanvas(imgEl, crop.perspectivePoints);
+            const perspectiveSrc = perspectiveCanvas.toDataURL('image/png');
+            imgEl.src = perspectiveSrc;
+            await imgEl.decode();
+            crop.natW = perspectiveCanvas.width;
+            crop.natH = perspectiveCanvas.height;
+            crop.perspectiveDirty = false;
+            crop.workingSrc = perspectiveSrc;
+            perspectiveCanvas.width = perspectiveCanvas.height = 0;
+        }
         if (crop.aspectMode === 'free') {
             const rx = crop.box.x / crop.stageW;
             const ry = crop.box.y / crop.stageH;
@@ -6871,7 +7611,7 @@ async function applyCrop() {
             const sy = ((by - imgTop) / imgH) * crop.natH;
             const sw = (bw / imgW) * crop.natW;
             const sh = (bh / imgH) * crop.natH;
-            const isDefaultImageCrop = crop.aspectMode === 'image' && values.zoom === 1 && crop.panX === 0 && crop.panY === 0;
+            const isDefaultImageCrop = crop.aspectMode === 'image' && values.zoom === 1 && crop.panX === 0 && crop.panY === 0 && !hadTransformChanges && !hadPerspectiveChanges;
 
             if (isDefaultImageCrop && !hasFilterChanges) {
                 obj.croppedSrc = null;
@@ -6929,7 +7669,8 @@ const cropStageEl = document.getElementById('cropStage');
 const cropBoxRectEl = document.getElementById('cropBoxRect');
 cropStageEl.addEventListener('pointerdown', e => {
     if (!crop) return;
-    if (crop.aspectMode === 'free') {
+    if (e.target?.closest?.('[data-perspective-handle]')) return;
+    if (crop.aspectMode === 'free' && crop.activeTool === 'crop') {
         const handle = e.target.dataset?.handle || null;
         if (handle || e.target === cropBoxRectEl || cropBoxRectEl.contains(e.target)) {
             crop.drag = {
@@ -6944,11 +7685,12 @@ cropStageEl.addEventListener('pointerdown', e => {
         }
         return;
     }
+    if (crop.activeTool !== 'crop') return;
     crop.drag = { mode: 'pan', startX: e.clientX, startY: e.clientY, origX: crop.panX, origY: crop.panY };
     cropStageEl.setPointerCapture(e.pointerId);
 });
 cropStageEl.addEventListener('pointermove', e => {
-    if (!crop || !crop.drag) return;
+    if (!crop || !crop.drag || crop.drag.mode === 'perspective') return;
     const dx = e.clientX - crop.drag.startX;
     const dy = e.clientY - crop.drag.startY;
     if (crop.drag.mode === 'move') {
@@ -6979,7 +7721,7 @@ const endCropDrag = () => { if (crop) crop.drag = null; };
 cropStageEl.addEventListener('pointerup', endCropDrag);
 cropStageEl.addEventListener('pointercancel', endCropDrag);
 cropStageEl.addEventListener('wheel', e => {
-    if (!crop || crop.aspectMode === 'free') return;
+    if (!crop || crop.activeTool !== 'crop' || crop.aspectMode === 'free') return;
     e.preventDefault();
     const step = e.deltaY < 0 ? 0.15 : -0.15;
     onCropZoomInput(crop.zoom + step, true);
@@ -7202,12 +7944,21 @@ bindWholeNumberStepControls();
 initScrubInputs();
 initSpacingSettingsPopover();
 initTilePresetPopover();
+initSummaryPopover();
 initPrintPopover();
 setPaperSize(currentPaper);
 reconcileSelectionAndUI();
 initBorderPopover();
 initShortcutsHelper();
 initCropAdjustmentPopover();
+    document.querySelectorAll('[data-edit-tool]').forEach(button => button.addEventListener('click', () => setCropTool(button.dataset.editTool)));
+    document.querySelectorAll('[data-rotate-step]').forEach(button => button.addEventListener('click', () => setCropRotation(Number(button.dataset.rotateStep))));
+    document.getElementById('resetCropRotationBtn')?.addEventListener('click', resetCropRotation);
+    document.getElementById('resetCropTransformBtn')?.addEventListener('click', resetCropTransform);
+    document.getElementById('resetPerspectiveBtn')?.addEventListener('click', resetPerspectivePoints);
+    document.getElementById('cropScaleX')?.addEventListener('input', event => setCropScale('x', event.target.value));
+    document.getElementById('cropScaleY')?.addEventListener('input', event => setCropScale('y', event.target.value));
+    initPerspectiveHandles();
 updateLayerAdjustmentTriggerState();
 
 window.addEventListener('load', () => {
